@@ -10,6 +10,7 @@ boot_splash/show_image=false
 
 [autoload]
 Eingabe="*res://ansicht/eingabe.gd"
+Klang="*res://kern/klang.gd"
 
 [display]
 window/size/viewport_width=1280

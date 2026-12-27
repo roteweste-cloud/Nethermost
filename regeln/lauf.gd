@@ -23,6 +23,7 @@ var sohle := 1
 var plan: Array[Dictionary] = []
 var etage := -1                # -1 = noch vor dem ersten Knoten
 var spalte := -1
+var spur: Array[int] = []      # gewaehlte Spalten dieser Sohle, fuer die Zeichnung des Wegs
 var phase := "weg"
 var angebot := {}              # was gerade zur Wahl steht
 var naechste_nr := 0
@@ -69,7 +70,7 @@ func moeglich() -> Array:
 	return Weg.einstiege(plan) if etage < 0 else plan[etage][spalte].nach
 func knoten() -> Dictionary: return {"art": "waechter", "dunkel": false, "nach": []} if etage >= Weg.ETAGEN else plan[etage][spalte]
 func gehe(s: int) -> void:
-	assert(s in moeglich()); etage += 1; spalte = s; var k := knoten(); angebot = {}
+	assert(s in moeglich()); etage += 1; spalte = s; spur.append(s); var k := knoten(); angebot = {}
 	if k.dunkel: zaehle("dunkel")
 	match k.art:
 		"kampf", "brocken", "waechter": phase = "kampf"; angebot = {"gegner": _gruppe(k.art)}
@@ -97,13 +98,15 @@ func beende_kampf(k: Kampf) -> void:
 	if k.ausgang == "tod": letzter = angebot.gegner[0]; _falle(); return
 	var kn := knoten(); var art: String = angebot.get("als", kn.art); zaehle("sieg_" + art)
 	for r in relikte: reife[r] = int(reife.get(r, 0)) + 1
-	heile(lauf_wert("heil_nach_kampf")); erz += roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) + (lauf_wert("erz_brocken") if art != "kampf" else 0)
+	heile(lauf_wert("heil_nach_kampf")); var fund_erz := roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) + (lauf_wert("erz_brocken") if art != "kampf" else 0); erz += fund_erz
 	var g: Array = LOHN[art]; var n := z.randi_range(g[0], g[1]) * (100 + lauf_wert("lohn_p")) / 100 + lauf_wert("lohn_nach_kampf")
 	if kn.dunkel: n = n * 3 / 2
 	lohn = maxi(lohn + n + int(k.h.beute), 0)
-	var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "als": art, "karten": _karten(art, 3 + lauf_wert("auswahl") + (1 if kn.dunkel else 0))}
+	var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _karten(art, 3 + lauf_wert("auswahl") + (1 if kn.dunkel else 0))}
 	if art == "brocken" or aus_fund: angebot["relikt"] = _relikt()
 	phase = "beute"
+## Freiwillig umkehren zaehlt wie fallen
+func gib_auf() -> void: letzter = ""; _falle()
 func _falle() -> void: zaehle("sohle_hoch", sohle); ausgang = "gefallen"; erz = int(erz * FALLEN); phase = "ende"
 ## Die erste Karte jedes Angebots passt meist zur staerksten Ader des Decks, die zweite ist meist eine Bruecke
 ## zwischen den beiden staerksten Adern. Der Rest ist frei gewuerfelt.
@@ -153,6 +156,7 @@ func _lade_laden() -> void:
 	var w := []
 	for k: Dictionary in _karten("brocken", 5): var r: String = Blatt.daten(k.id).rang; w.append({"was": "karte", "id": k.id, "plus": k.plus, "preis": _preis({"h": 45, "s": 70, "k": 130}[r] + z.randi_range(-5, 5))})
 	for i in 2: var r := _relikt(); if r != "" and not w.any(func(x: Dictionary) -> bool: return x.id == r): w.append({"was": "relikt", "id": r, "plus": false, "preis": _preis(z.randi_range(135, 160))})
+	for i in w.size(): w[i]["platz"] = i      # bleibt beim Kauf der anderen, damit die Auslage nicht verrutscht
 	angebot = {"waren": w, "entfernen": _preis(60 + 25 * entfernt)}
 func kaufe(n: int) -> bool:
 	var w: Dictionary = angebot.waren[n]; if w.preis > lohn: return false
@@ -230,14 +234,14 @@ func waehle_karte(platz: int) -> void:
 # --- Auffahren oder tiefer ---
 func fahre_auf() -> void: assert(phase == "wende"); zaehle("aufgefahren"); ausgang = "aufgefahren"; phase = "ende"
 func tiefer() -> void:
-	assert(phase == "wende"); sohle += 1; etage = -1; spalte = -1; plan = Weg.neu(z); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
+	assert(phase == "wende"); sohle += 1; etage = -1; spalte = -1; spur.clear(); plan = Weg.neu(z); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
 	var frei: Array = Tiefe.VERWERFUNGEN.keys().filter(func(v: String) -> bool: return not v in verwerfungen); var o := []
 	while o.size() < mini(2, frei.size()): var v: String = frei[z.randi_range(0, frei.size() - 1)]; if not v in o: o.append(v)
 	angebot = {"wahl": o}; phase = "verwerfung" if not o.is_empty() else "weg"
 func nimm_verwerfung(id: String) -> void: verwerfungen.append(id); phase = "weg"; angebot = {}
 
 # --- Speichern ---
-const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "lohn", "erz", "sohle", "plan", "etage", "spalte", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter"]
+const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter"]
 func sichern() -> Dictionary:
 	var d := {"stand": z.state, "letzte": get_meta("letzte", [])}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
@@ -245,6 +249,6 @@ func sichern() -> Dictionary:
 static func laden(d: Dictionary) -> Lauf:
 	var l := Lauf.new()
 	for f: String in FELDER:
-		if f in ["relikte", "verwerfungen", "plan", "gesehen"]: (l.get(f) as Array).assign(d[f].duplicate(true))
+		if f in ["relikte", "verwerfungen", "plan", "gesehen", "spur"]: (l.get(f) as Array).assign(d[f].duplicate(true))
 		else: l.set(f, d[f].duplicate(true) if d[f] is Array or d[f] is Dictionary else d[f])
 	l.z.seed = l.saat; l.z.state = d.stand; l.set_meta("letzte", d.letzte); return l

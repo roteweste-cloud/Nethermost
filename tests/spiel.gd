@@ -1,53 +1,119 @@
 extends SceneTree
-## Spielt ganze Abstiege vom Titel bis zum Ende durch das echte Spiel: Titel, Kaempfe, Kartenwahl, Ende, neuer Titel.
-## Aufruf: tests/spiel.gd -- <erste Saat> <Abstiege> [Bildordner]
+## Spielt ganze Abstiege vom Titel bis in die Kaue durch das echte Spiel: jeder Bildschirm, mit echten Tasten- oder Mausereignissen.
+## Prueft dabei, dass jedes Feld mit dem Steuerkreuz erreichbar ist, dass der Spielstand nach jedem Schritt derselbe ist und dass man mitten im Abstieg neu starten kann.
+## Aufruf: tests/spiel.gd -- pad|maus <erste Saat> <Abstiege> [Runs Vorlauf]
 var _n := 0
 var _bad := 0
-var _ordner := ""
+var _pad := true
+var s: Node
+var _gesehen := {}
+var _bot: Bot
 func ok(c: bool, t: String) -> void:
 	_n += 1
-	if not c:
-		_bad += 1
-		if _bad < 12: print("FEHLER  ", t)
+	if not c: _bad += 1; if _bad < 12: print("FEHLER  ", t)
 func _initialize() -> void: _los.call_deferred()
 func _knopf(b: int) -> void:
-	for an in [true, false]:
-		var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
-func _foto(name: String) -> void:
-	if _ordner == "": return
-	await create_timer(0.9).timeout; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_ordner, name], 0.9)
-func _warte(s: Node, phase: String) -> bool:
-	var t := Time.get_ticks_msec()
-	while s._phase != phase and Time.get_ticks_msec() - t < 4000: await process_frame
-	await create_timer(0.4).timeout; return s._phase == phase
+	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
+func _klick(n: Node2D, p: Vector2, b := MOUSE_BUTTON_LEFT) -> void:
+	var q: Vector2 = n.get_global_transform_with_canvas() * p; var m := InputEventMouseMotion.new(); m.position = q; m.global_position = q; m.relative = Vector2(9, 9); Input.parse_input_event(m); await process_frame; await process_frame
+	for an in [true, false]: var e := InputEventMouseButton.new(); e.button_index = b; e.pressed = an; e.position = q; e.global_position = q; Input.parse_input_event(e); await process_frame; await process_frame
+func _steht(w: String) -> bool:
+	var t := Time.get_ticks_msec(); while (s.wechselt or s.wo != w) and Time.get_ticks_msec() - t < 5000: await process_frame
+	await create_timer(0.14).timeout; await process_frame; ok(s.wo == w, "Bildschirm %s erwartet, da ist %s" % [w, s.wo]); return s.wo == w
+## Jedes Feld muss vom ersten aus erreichbar sein, sonst kommt man mit dem Controller nicht hin
+func _erreichbar(b: Node) -> void:
+	var da := {b.wahl: true}; var offen := [b.wahl]
+	while not offen.is_empty():
+		var i: int = offen.pop_back()
+		for v: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]: var j: int = b.nachbar(i, v); if not da.has(j): da[j] = true; offen.append(j)
+	ok(da.size() == b.felder.size(), "%s: nur %d von %d Feldern erreichbar" % [s.wo, da.size(), b.felder.size()])
+## Waehlt ein Feld aus und drueckt. Mit dem Controller geht es wirklich ueber das Steuerkreuz
+func _druecke(id: String) -> void:
+	var b: Node = s.schirm; var ziel := -1; for i in b.felder.size(): if b.felder[i].id == id: ziel = i
+	ok(ziel >= 0, "%s: Feld %s fehlt" % [s.wo, id]); if ziel < 0: return
+	if not _pad:
+		var schutz := 0; while (b.felder[ziel].r as Rect2).get_center().y > 760.0 and schutz < 40: schutz += 1; var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_WHEEL_DOWN; e.pressed = true; Input.parse_input_event(e); await process_frame; await process_frame
+		await _klick(b, (b.felder[ziel].r as Rect2).get_center()); return
+	var weg := {b.wahl: []}; var offen := [b.wahl]
+	while not offen.is_empty() and not weg.has(ziel):
+		var i: int = offen.pop_front()
+		for q: Array in [[Vector2.LEFT, JOY_BUTTON_DPAD_LEFT], [Vector2.RIGHT, JOY_BUTTON_DPAD_RIGHT], [Vector2.UP, JOY_BUTTON_DPAD_UP], [Vector2.DOWN, JOY_BUTTON_DPAD_DOWN]]: var j: int = b.nachbar(i, q[0]); if not weg.has(j): weg[j] = weg[i] + [q[1]]; offen.append(j)
+	for t: int in weg.get(ziel, []): await _knopf(t)
+	ok(b.wahl == ziel, "%s: Steuerkreuz landet auf %s statt %s" % [s.wo, b.gewaehlt(), id]); await _knopf(JOY_BUTTON_A)
+func _gespeichert() -> void:
+	var g: Object = s.st.lade(); ok(g.lauf != null and s.st.lauf != null and str(g.lauf.sichern()) == str(s.st.lauf.sichern()) and str(g.fort.sichern()) == str(s.st.fort.sichern()), "%s: Spielstand weicht ab" % s.wo)
+func _neustart() -> void:
+	var wo: String = s.wo; s.queue_free(); await process_frame; await process_frame; await _starte(); if await _steht("titel"): await _druecke("weiter"); await _steht(wo)
+func _starte() -> void: s = load("res://ansicht/spiel.tscn").instantiate(); s.tempo = 60.0; s.saat = 1; root.add_child(s); await process_frame; var ein := root.get_node("Eingabe"); ein.pad = _pad; ein.maus = not _pad
+func _kampf() -> void:
+	var bild: Node = s.schirm; var k: Kampf = bild.k; var schutz := 0; var mitte := randi_range(2, 12)
+	while is_instance_valid(bild) and k.ausgang == "" and schutz < 500:
+		schutz += 1; while is_instance_valid(bild) and bild.beschaeftigt and k.ausgang == "": await process_frame
+		if k.ausgang != "": break
+		if schutz == mitte: ok(str(s.st.lade().kampf) == str(k.sichern()), "Kampf nicht gespeichert"); await _neustart(); bild = s.schirm; k = bild.k; continue
+		var weg: Array = _bot._suche(k); var i := -1
+		for j in k.hand.size(): if not weg.is_empty() and k.hand[j].id == weg[0][0] and k.hand[j].plus == weg[0][1] and k.kann(j): i = j
+		if i < 0: bild.beende_zug()
+		elif bild.nimm(i):
+			if weg[0][2] >= 0: bild.ziel = weg[0][2]
+			bild.spiele()
+		await process_frame
+	ok(k.ausgang != "", "Kampf ohne Ende")
 func _los() -> void:
-	var a := OS.get_cmdline_user_args(); if a.size() > 2: _ordner = a[2]
-	else: root.size = Vector2i(1280, 800)
-	var ein := root.get_node("Eingabe"); ein.pad = true; ein.maus = false; var bot := Bot.new(); bot.art = "gierig"; var kaempfe := 0; var tief := 0
-	var s: Node = load("res://ansicht/spiel.tscn").instantiate(); s.tempo = 60.0; root.add_child(s); await process_frame; await _foto("titel")
-	for n in int(a[1]):
-		s.saat = int(a[0]) + n; ok(await _warte(s, "titel"), "Saat %d: kein Titel" % s.saat); await _knopf(JOY_BUTTON_A); var erste := true
-		while s.lauf != null and s._phase != "ende" and _bad < 20:
-			ok(s._phase == "kampf", "Saat %d: Kampf erwartet, Phase %s" % [s.saat, s._phase]); if s._phase != "kampf": break
-			var bild: Node = s._bild; var k: Kampf = bild.k; kaempfe += 1; var deck: int = s.lauf.deck.size(); var schutz := 0
-			while is_instance_valid(bild) and k.ausgang == "" and schutz < 400:
-				schutz += 1
-				while bild.beschaeftigt and k.ausgang == "": await process_frame
-				if erste and schutz == 1: await _foto("kampf")
-				var weg: Array = bot._suche(k); var i := -1
-				for j in k.hand.size(): if not weg.is_empty() and k.hand[j].id == weg[0][0] and k.hand[j].plus == weg[0][1] and k.kann(j): i = j
-				if i < 0: bild.beende_zug()
-				elif bild.nimm(i):
-					if weg[0][2] >= 0: bild.ziel = weg[0][2]
-					bild.spiele()
-				await process_frame
-			ok(k.ausgang != "", "Saat %d: Kampf ohne Ende" % s.saat)
-			if k.ausgang == "sieg":
-				ok(await _warte(s, "beute"), "Saat %d: keine Beute nach dem Sieg" % s.saat); ok(s._karten.size() == s.lauf.angebot.karten.size() and s._karten.size() >= 3, "Kartenwahl stimmt nicht"); if erste: await _foto("beute")
-				var nimmt := kaempfe % 3 != 0; await _knopf(JOY_BUTTON_DPAD_RIGHT); ok(s._wahl == 1, "Auswahl bewegt sich nicht"); await _knopf(JOY_BUTTON_A if nimmt else JOY_BUTTON_B)
-				ok(s.lauf.deck.size() == deck + (1 if nimmt else 0), "Saat %d: Deck %d statt %d" % [s.saat, s.lauf.deck.size(), deck + (1 if nimmt else 0)]); erste = false
-			else: ok(await _warte(s, "ende"), "Saat %d: kein Ende nach dem Tod" % s.saat)
-		if s.lauf: tief = maxi(tief, s.lauf.sohle)
-		if n == 0: await _foto("ende")
-		await create_timer(0.4).timeout; await _knopf(JOY_BUTTON_A)
-	print("TESTS spiel: %d, Fehler %d   (%d Abstiege, %d Kaempfe, tiefste Sohle %d)" % [_n, _bad, int(a[1]), kaempfe, tief]); quit(1 if _bad else 0)
+	root.size = Vector2i(1280, 800); var a := OS.get_cmdline_user_args(); _pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%s_%s/" % [a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
+	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
+	var st := Stand.new(); st.opt.vollbild = false; for r in int(a[3]) if a.size() > 3 else 0: st.fort.verbuche(_bot.run(900 + r, 2, st.fort.ausbau(), r % 2 == 0))
+	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); var tief := 0; var schritte := 0
+	for n in int(a[2]):
+		s.saat = int(a[1]) + n; if await _steht("titel"): _erreichbar(s.schirm); await _druecke("kaue")
+		await _steht("kaue"); _erreichbar(s.schirm); await _druecke("reden"); var z := 0; while not s.schirm._rede.is_empty() and z < 30: z += 1; await _druecke("weiter")
+		ok(z > 0 and z < 30, "Gespraech endet nicht"); await create_timer(0.2).timeout; for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
+		await _druecke("abstieg"); var stufe := 0
+		while s.st.lauf != null and _bad < 20 and schritte < 700:
+			schritte += 1; var l: Lauf = s.st.lauf; tief = maxi(tief, l.sohle); if not await _steht(l.phase): break
+			_gesehen[s.wo] = true; _gespeichert(); if randi() % 9 == 0 and s.wo != "kampf": await _neustart(); l = s.st.lauf
+			if s.wo != "kampf": _erreichbar(s.schirm); if randi() % 12 == 0: await _nebenbei()
+			await _schritt(l)
+		await _steht("abschluss"); await _druecke("weiter"); await _steht("kaue"); if _pad: await _knopf(JOY_BUTTON_B)
+		else: await _klick(s.schirm, Vector2(640, 780), MOUSE_BUTTON_RIGHT)
+	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
+	DirAccess.remove_absolute(Stand.ordner); print("TESTS spiel_%s: %d, Fehler %d   (%d Abstiege, tiefste Sohle %d, %d Schritte, gesehen: %s)" % [a[0], _n, _bad, int(a[2]), tief, schritte, ", ".join(_gesehen.keys())]); quit(1 if _bad else 0)
+func _bis(c: Callable) -> void:
+	var t := Time.get_ticks_msec(); while not c.call() and Time.get_ticks_msec() - t < 2500: await process_frame
+	await process_frame
+func _schritt(l: Lauf) -> void:
+	var b: Node = s.schirm; var vor := str(l.sichern())
+	match l.phase:
+		"kampf": await _kampf(); await _bis(func() -> bool: return s.st.lauf == null or s.st.lauf.phase != "kampf"); return
+		"weg": await _druecke("k%d" % l.moeglich()[randi() % l.moeglich().size()])
+		"handel":
+			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.ware.preis <= l.lohn and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
+			if l.angebot.entfernen <= l.lohn: var d := l.deck.size(); await _druecke("entfernen"); if await _steht("entfernen"): await _druecke(s.schirm.felder[0].id); await _steht("handel"); ok(l.deck.size() == d - 1, "Karte nicht entfernt")
+			await _druecke("weiter")
+		"rast": await _druecke("raste" if randi() % 2 == 0 or l.waehlbar("schaerfen").is_empty() else "schaerfe"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
+		"fund":
+			var frei: Array = range(l.fund().wahl.size()).filter(func(i: int) -> bool: return l.fund_geht(i)); ok(not frei.is_empty(), "Fund ohne Ausweg: " + str(l.angebot)); await _druecke("f%d" % frei[randi() % frei.size()]); await create_timer(0.14).timeout; await _druecke("weiter")
+		"wende": await _druecke("tiefer" if l.sohle < 3 else "auf")
+		_: var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.an); await _druecke(felder[randi() % felder.size()].id)
+	await _bis(func() -> bool: return s.st.lauf != l or str(l.sichern()) != vor); ok(s.st.lauf == null or l.phase == "beute" or str(l.sichern()) != vor, "Schritt ohne Wirkung in " + s.wo)
+## Kaue: Ort betreten, etwas druecken, zurueck
+func _ort(o: String) -> void:
+	await _druecke(o); if not await _steht(o): return
+	_gesehen[o] = true; _erreichbar(s.schirm); var b: Node = s.schirm
+	if o == "geaeder": for id: String in Geaeder.D: if s.st.fort.kaufbar(id): var e: int = s.st.fort.erz; await _druecke(id); ok(s.st.fort.erz != e and s.st.fort.hat(id), "Kauf im Geäder ohne Wirkung"); break
+	elif o == "sammlung": await _druecke("t_relikte"); ok(b.teil == "relikte", "Reiter wechselt nicht"); await _druecke("t_karten")
+	if _pad: await _knopf(JOY_BUTTON_B)
+	else: await _klick(b, Vector2(1240, 780), MOUSE_BUTTON_RIGHT)
+	await _steht("kaue")
+## Deck, Gepaeck und Menue auf und wieder zu, ohne dass sich etwas aendert
+func _nebenbei() -> void:
+	var vor := str(s.st.lauf.sichern()); var b: Node = s.schirm; var knoepfe: Array = b._kopfknoepfe()
+	for i in 3:
+		if _pad: await _knopf([JOY_BUTTON_START, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER][i])
+		else: await _klick(b, (knoepfe[i][0] as Rect2).get_center())
+		await create_timer(0.25).timeout; ok(s.menue != null if i == 0 else b._ueber != null, "%s: Ueberlagerung %d geht nicht auf" % [s.wo, i])
+		if _pad: await _knopf(JOY_BUTTON_B)
+		elif i == 0: await _klick(s.menue, (s.menue.felder[0].r as Rect2).get_center())
+		else: await _klick(b, Vector2(40, 780), MOUSE_BUTTON_RIGHT)
+		await create_timer(0.25).timeout; ok(s.menue == null and b._ueber == null and not paused, "%s: Ueberlagerung %d geht nicht zu" % [s.wo, i])
+	ok(str(s.st.lauf.sichern()) == vor, "Nebenbei etwas veraendert")

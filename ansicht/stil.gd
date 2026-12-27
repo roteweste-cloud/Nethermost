@@ -20,6 +20,7 @@ static func bild(n: String) -> Texture2D:
 		if t == null: push_error("Bild fehlt: " + n)
 		_bilder[n] = t
 	return _bilder[n]
+static func gibt(n: String) -> bool: return ResourceLoader.exists("res://kunst/" + n + ".png") or ResourceLoader.exists("res://kunst/" + n + ".jpg")
 ## art: text, fett, kursiv, zahl (sehr fett) oder titel
 static func schrift(art := "text") -> Font:
 	if not _schriften.has(art):

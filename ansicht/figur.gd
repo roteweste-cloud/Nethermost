@@ -5,6 +5,7 @@ extends Node2D
 ## weh1/weh2 = wehende Stellen (Mitte, Halbmesser) mit Kraft in Bildpunkten, farbe = Splitter beim Treffer und beim Tod
 const D := {
 	"marthe": {"hoch": 336, "fuss": 0.47, "farbe": "5a7f86", "weh1": [0.08, 0.20, 0.30, 0.22], "weh2": [0.10, 0.68, 0.26, 0.22], "kraft": [9, 5], "schlag": ["marthe_schlag", 0.42]},
+	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"stuetzennager": {"hoch": 236, "fuss": 0.55, "farbe": "7d9b3c"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},

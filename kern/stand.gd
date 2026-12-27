@@ -1,0 +1,36 @@
+class_name Stand
+extends RefCounted
+## Alles, was ein Spielstand umfasst: Fortschritt, laufender Abstieg, laufender Kampf und Einstellungen.
+## Geschrieben wird immer erst eine neue Datei, dann getauscht. Die vorige bleibt als .alt liegen und springt ein, wenn die neue nicht lesbar ist.
+signal menue
+const NAME := "stand.dat"
+const OPTIONEN := {"musik": 70, "klang": 80, "vollbild": true, "bilder": 60, "schnell": false, "ruettel": true}
+static var ordner := "user://"
+var fort := Fortschritt.new()
+var lauf: Lauf
+var kampf := {}                       # gesicherter Kampf, leer = keiner
+var opt := OPTIONEN.duplicate()
+var kaputt := false                   # Spielstand war da, liess sich aber nicht lesen
+
+func sichere() -> bool:
+	DirAccess.make_dir_recursive_absolute(ordner); var d := {"form": 1, "version": ProjectSettings.get_setting("application/config/version"), "fort": fort.sichern(), "lauf": lauf.sichern() if lauf else {}, "kampf": kampf, "opt": opt}
+	var f := FileAccess.open(ordner + NAME + ".neu", FileAccess.WRITE); if f == null: push_error("Spielstand nicht schreibbar: %d" % FileAccess.get_open_error()); return false
+	f.store_var(d); f.close(); if _lies(ordner + NAME + ".neu").is_empty(): push_error("Spielstand unlesbar geschrieben"); return false
+	var o := DirAccess.open(ordner)
+	if o.file_exists(NAME):
+		if o.file_exists(NAME + ".alt"): o.remove(NAME + ".alt")
+		o.rename(NAME, NAME + ".alt")
+	return o.rename(NAME + ".neu", NAME) == OK
+static func _lies(p: String) -> Dictionary:
+	if not FileAccess.file_exists(p): return {}
+	var f := FileAccess.open(p, FileAccess.READ); if f == null or f.get_length() < 8: return {}
+	var n := f.get_32(); if n + 4 != f.get_length(): return {}      # abgeschnittene Datei
+	f.seek(0); var v: Variant = f.get_var(); return v if v is Dictionary and v.has("fort") else {}
+static func lade() -> Stand:
+	var s := Stand.new(); var da := false
+	for n: String in [NAME, NAME + ".neu", NAME + ".alt"]:
+		da = da or FileAccess.file_exists(ordner + n); var d := _lies(ordner + n); if d.is_empty(): continue
+		s.fort = Fortschritt.laden(d.fort); s.opt.merge(d.get("opt", {}), true); if not d.get("lauf", {}).is_empty(): s.lauf = Lauf.laden(d.lauf); s.kampf = d.get("kampf", {})
+		return s
+	s.kaputt = da; return s
+func patina(r: String) -> Array: return fort.patina(r)

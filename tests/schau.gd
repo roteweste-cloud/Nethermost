@@ -1,0 +1,50 @@
+extends SceneTree
+## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
+## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b), z. B. kaue:a
+var _q := {"geraet": "pad", "saat": "5", "runs": "6", "bilder": "titel"}
+var s: Node
+var _z := ""
+func _initialize() -> void: _los.call_deferred()
+func _taste(c: String) -> void:
+	var b: int = {"l": JOY_BUTTON_DPAD_LEFT, "r": JOY_BUTTON_DPAD_RIGHT, "h": JOY_BUTTON_DPAD_UP, "u": JOY_BUTTON_DPAD_DOWN, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "s": JOY_BUTTON_START, "z": JOY_BUTTON_LEFT_SHOULDER, "g": JOY_BUTTON_RIGHT_SHOULDER}[c]
+	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
+	await create_timer(0.25).timeout
+func _foto(n: String) -> void: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_z, n], 0.9)
+func _los() -> void:
+	var a := OS.get_cmdline_user_args(); _z = a[0]; for t in a.slice(1): var i := t.find("="); _q[t.left(i)] = t.substr(i + 1)
+	DirAccess.make_dir_recursive_absolute(_z + "/stand"); Stand.ordner = _z + "/stand/"; for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
+	var st := Stand.new(); st.opt.vollbild = false; var bot := Bot.new(); bot.art = "gierig"
+	for r in int(_q.runs): var l: Lauf = bot.run(100 + r, 2, st.fort.ausbau(), r % 2 == 0); st.fort.verbuche(l)
+	if int(_q.runs) > 0: st.fort.erz += 400; for id: String in ["mitte", "risse_1", "risse_2a", "stuetzen_1", "lampe_1", "lampe_2b"]: if st.fort.kaufbar(id): st.fort.kaufe(id)
+	st.fort.pruefe(); if _q.get("reif", "") != "": for r: String in st.fort.reife.keys().slice(0, 6): st.fort.reife[r] = 100 + 60 * randi_range(0, 4)
+	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
+	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau()); st.sichere()
+	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = not ein.pad; await create_timer(1.0).timeout; var nr := 0
+	for t: String in _q.bilder.split(";"):
+		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
+		var w := t.split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau()); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
+		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss"]:
+			for r: String in ["bernstein", "korb", "lupe", "pfeife"]: l.nimm_relikt(r)
+			l.lohn = 187; l.erz = 34; l.schluss = "risse"; l.leben = 41
+			match was:
+				"weg":
+					if tasten.is_valid_int(): for i in int(tasten): l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "weg"
+					if tasten.is_valid_int(): tasten = ""
+				"fund": l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "fund"; l.angebot = {"id": tasten.get_slice(",", 0)}; tasten = tasten.get_slice(",", 1) if "," in tasten else ""
+				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "stimmgabel" if tasten == "" else ""}; l.wuehlen = 1
+				"waechter": l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": AlterMann.WAECHTER[0]}; was = "kampf"
+				"handel": l.gehe(l.moeglich()[0]); l.phase = "handel"; l._lade_laden()
+				"schlussstein": l.phase = was; l.angebot = {"wahl": ["risse", "stuetzen", "staub"]}
+				"truhe": l.gehe(l.moeglich()[0]); l.phase = was; l.angebot = {"relikt": "taschenuhr"}
+				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"
+				"wende": l.phase = was
+				"verwerfung": l.phase = was; l.angebot = {"wahl": ["nasses_holz", "alte_rechnung"]}; l.sohle = 2
+				"entfernen", "auswahl": l.phase = was; l.angebot = {"tun": "verdoppeln", "entfernen": 60}
+		elif was == "abschluss": l.leben = 0; l.erz = 63; l.kaempfe = 9; l.gespielt = {"keil": 200}; l.reife = {"korb": 25}; l.relikte.assign(["korb"]); l.stat = {"kaempfe": 9, "sohle_hoch": 3, "bruch_hoch": 60}; l.letzter = "steiger"; l.ausgang = "gefallen" if tasten == "" else "aufgefahren"; s._ende_lauf = l; s._ende_neu = s.st.fort.verbuche(l)
+		else: s.st.lauf = null
+		while s.wechselt: await process_frame
+		s.geh(was); await process_frame; while s.wechselt: await process_frame
+		await create_timer(1.5).timeout; for c in tasten: if c in "lrhuabszg": await _taste(c)
+		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])
+		if s.menue: s.menue._zurueck(); await process_frame; await process_frame
+	quit()

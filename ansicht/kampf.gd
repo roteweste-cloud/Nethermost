@@ -3,6 +3,8 @@ extends Node2D
 ## Der Kampfbildschirm. Die Regeln (regeln/kampf.gd) rechnen sofort zu Ende, hier werden ihre Ereignisse nacheinander abgespielt.
 ## Alles liegt in Buehnenkoordinaten 1280 x 800, unten mittig im Fenster. li, re und ob sind die Raender breiterer Fenster.
 signal fertig(k: Kampf)
+signal stand                          # nach jeder Karte und jedem Zug, zum Speichern
+signal menue
 const HELD := Vector2(292, 549)
 const LAMPE := Vector2(94, 640)
 const KNOPF := Rect2(1066, 616, 178, 78)
@@ -10,7 +12,8 @@ const PFOSTEN := 566.0
 enum {WAHL, ZIEL, SCHAU, STAPEL, AUS}
 
 var k: Kampf
-var info := {"sohle": 1, "etage": 1, "lohn": 0, "relikte": [], "schluss": ""}
+var info := {"sohle": 1, "etage": 1, "lohn": 0, "relikte": [], "schluss": "", "patina": {}, "bild": "ort/alter_mann", "lehre": false}
+var ruettel := true
 var b := {}                           # Stand, den die Anzeige gerade zeigt
 var modus := WAHL
 var beschaeftigt := false
@@ -56,7 +59,7 @@ var _motten: Array[Dictionary] = []
 static func neu(kampf: Kampf, info_: Dictionary) -> Kampfbild: var s := Kampfbild.new(); s.k = kampf; s.info.merge(info_, true); return s
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_grund.texture = Stil.bild("ort/alter_mann"); _grund.centered = false; _schimmer.texture = Effekt.weich(); var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _schimmer.material = add
+	_grund.texture = Stil.bild(info.bild if Stil.gibt(info.bild) else "ort/alter_mann"); _grund.centered = false; _schimmer.texture = Effekt.weich(); var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _schimmer.material = add
 	_figuren.y_sort_enabled = true; _fx = Effekt.neu()
 	for i in 34: _motten.append({"p": Vector2(randf_range(-80, 1360), randf_range(60, 600)), "v": Vector2(randf_range(-9, 9), randf_range(-12, 4)), "g": randf_range(1.0, 2.6), "z": randf() * 9.0, "f": Color("ffcf7a") if randf() < 0.6 else Color("c98be8")})
 	for n: Node in [_grund, _schimmer, Leinwand.neu(_male_luft), _figuren, Leinwand.neu(_male_stuetzen), Leinwand.neu(_male_balken), _fx]: _buehne.add_child(n)
@@ -64,13 +67,18 @@ func _ready() -> void:
 	var oben := Leinwand.neu(_male_oben); oben.z_index = 80; add_child(oben)
 	held = Figur.neu("marthe"); held.ort = HELD; _figuren.add_child(held)
 	get_viewport().size_changed.connect(_richte_ein); _richte_ein(); hand.tempo = tempo
-	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; _spiele_ab()
+	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; _setze_fort(); _spiele_ab()
+## Ein wieder geladener Kampf hat keine Ereignisse mehr: gleich alles hinstellen
+func _setze_fort() -> void:
+	if k.ereignisse.any(func(e: Dictionary) -> bool: return e.art == "gegner"): return
+	for i in k.gegner.size(): if k.gegner[i].leben > 0: _neuer(i)
+	for i in k.stuetzen.size(): _pf.append({"x": _pf_x(i), "hoch": 1.0, "n": float(k.stuetzen[i]), "zuck": 0.0, "art": 1 + i % 3, "blitz": 0.0})
 func _richte_ein() -> void:
 	var s := get_viewport_rect().size; position = Vector2(s.x * 0.5 - 640, s.y - 800); li = -position.x; re = 1280 + position.x; ob = -position.y
 	var m := maxf(1.23, s.x / 1280.0 * 1.03); _grund.scale = Vector2(m, m) * 0.5; _grund.position = Vector2(640 - 640 * m, 556 - 600 * m); _schimmer.position = _grund.position + Vector2(163, 358) * m
 	hand.stapel = Vector2(li + 58, 744); hand.ablage = Vector2(re - 58, 744)
 func warte(s: float) -> void:
-	if tempo < 30.0: await get_tree().create_timer(s / tempo).timeout
+	if tempo < 30.0: await get_tree().create_timer(s / tempo, false).timeout
 	else: await get_tree().process_frame
 
 # =============================== Ereignisse abspielen ===============================
@@ -78,7 +86,8 @@ func _spiele_ab() -> void:
 	beschaeftigt = true
 	while not k.ereignisse.is_empty():
 		var ev: Dictionary = k.ereignisse.pop_front(); await _zeige(ev); if not is_inside_tree(): return
-	_stand(k.schnappschuss()); beschaeftigt = false; droht = 0 if k.ausgang != "" else k.drohender_verlust()
+	_stand(k.schnappschuss()); beschaeftigt = false; if k.ausgang == "": stand.emit()
+	droht = 0 if k.ausgang != "" else k.drohender_verlust()
 	if k.ausgang == "sieg": modus = AUS; await warte(0.75); fertig.emit(k)
 	elif k.ausgang == "tod": modus = AUS; await warte(1.9); fertig.emit(k)
 	elif hand.wahl < 0 and not Eingabe.maus: hand.wahl = _erste_spielbare()
@@ -90,7 +99,7 @@ func _erste_spielbare() -> int:
 	for i in hand.karten.size(): if hand.karten[i].spielbar: return i
 	return mini(0, hand.karten.size() - 1)
 func _fig(i: int) -> Figur: return figuren[i] if i >= 0 and i < figuren.size() else null
-func wackle(n: float) -> void: _wackel = minf(maxf(_wackel, n), 22.0)
+func wackle(n: float) -> void: if ruettel: _wackel = minf(maxf(_wackel, n), 22.0)
 
 func _zeige(ev: Dictionary) -> void:
 	var g := _fig(ev.get("ziel", -1)); var n: int = ev.get("n", 0); var von := hand.stapel; var nach := "ablage"; b = ev.bild
@@ -342,6 +351,7 @@ func _maus() -> void:
 				for i in b.schichten.size(): if _schicht_feld(i).has_point(p): schau = ["schicht", i]
 				for i in _relikte().size(): if _relikt_feld(i).has_point(p): schau = ["relikt", i]
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and modus != STAPEL and _menuefeld().has_point(Eingabe.maus_in(self)): menue.emit(); return
 	if not e is InputEventMouseButton or beschaeftigt or modus in [STAPEL, AUS]: return
 	var p := Eingabe.maus_in(self)
 	if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
@@ -439,6 +449,7 @@ func _male_schleier(ci: CanvasItem) -> void:
 	if _hell <= 0.0: ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color(0.0, 0.01, 0.02, 0.55 * clampf(9.0 - _titel_zeit, 0.0, 1.0)))
 func _schicht_feld(i: int) -> Rect2: return Rect2(li + 12, ob + 90 + i * 50, 44, 44)
 func _relikt_feld(i: int) -> Rect2: return Rect2(li + 430 + i * 42, ob + 5, 38, 38)
+func _menuefeld() -> Rect2: return Rect2(re - 60, ob + 6, 52, 38)
 func _knopffeld() -> Rect2: return Rect2(re - 214, KNOPF.position.y, KNOPF.size.x, KNOPF.size.y)
 func _male_pult(ci: CanvasItem) -> void:
 	# Kopfleiste
@@ -450,7 +461,8 @@ func _male_pult(ci: CanvasItem) -> void:
 	for i in re_l.size():
 		var f := _relikt_feld(i); var an: bool = schau.size() > 1 and schau[0] == "relikt" and schau[1] == i; if an: ci.draw_texture_rect(Effekt.weich(), f.grow(16), false, Color(Stil.GOLD, 0.7))
 		Stil.symbol(ci, "relikt/" + re_l[i], f.get_center(), 42.0 if an else 36.0)
-	Stil.zeile(ci, Vector2(re - 16, y), "Zug %d" % maxi(b.zug, 1), 18, Stil.MATT if k.unruhe() <= 1.0 else Stil.ROT, "fett", 1, 4)
+	if Eingabe.maus: var f := _menuefeld(); ci.draw_colored_polygon(Stil.achteck(f, 6), Color(0.2, 0.33, 0.38, 0.98) if f.has_point(Eingabe.maus_in(self)) else Color(0.10, 0.17, 0.21, 0.95)); for i in 3: ci.draw_rect(Rect2(f.get_center().x - 10, f.get_center().y - 8 + i * 6.5, 20, 3), Stil.BEIN)
+	Stil.zeile(ci, Vector2(re - (70 if Eingabe.maus else 16), y), "Zug %d" % maxi(b.zug, 1), 18, Stil.MATT if k.unruhe() <= 1.0 else Stil.ROT, "fett", 1, 4)
 	# Schichten links
 	var n := 0
 	for id: String in b.schichten:
@@ -530,7 +542,7 @@ func _erklaere_schau(ci: CanvasItem) -> void:
 			_zustand_tafeln(l, g); p = Vector2(f.boden().x - f.breit * 0.5 - 250.0, 0)
 		"held": l.append(["Marthe Kolk", "%d von %d Leben" % [b.h.leben, b.h.max], Stil.GOLD, ""]); _held_tafeln(l); p = Vector2(HELD.x + 170, 0)
 		"schicht": var id: String = b.schichten.keys()[schau[1]]; l.append([Blatt.daten(id).name, Blatt.D[id].text.format({"n": b.schichten[id]}), Kartenbild.farbe({"id": id}), ""]); tafeln(ci, Vector2(li + 66, _schicht_feld(schau[1]).position.y), 250, l); return
-		"relikt": var id: String = _relikte()[schau[1]]; var d: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")] if id.begins_with("ss_") else Relikte.D[id]; l.append([d.name, d.text, Stil.GOLD, ""]); tafeln(ci, Vector2(clampf(_relikt_feld(schau[1]).position.x, li + 8, re - 270), ob + 52), 260, l); return
+		"relikt": var id: String = _relikte()[schau[1]]; var d: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")] if id.begins_with("ss_") else Relikte.mit(id, info.patina.get(id, [0, -1])); l.append([d.name, d.text, Stil.GOLD, ""]); tafeln(ci, Vector2(clampf(_relikt_feld(schau[1]).position.x, li + 8, re - 270), ob + 52), 260, l); return
 	tafeln(ci, Vector2(clampf(p.x, li + 8, re - 250), ob + 96), 242.0, l)
 func _held_tafeln(l: Array) -> void:
 	if droht > 0: l.append(["Es drohen %d" % droht, "So viel Leben kostet dich der nächste Gegnerzug, wenn du jetzt aufhörst.", Color("ff9a86"), "zeichen/hieb"])

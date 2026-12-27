@@ -1,0 +1,156 @@
+class_name Schirm
+extends Node2D
+## Grundlage aller Bildschirme ausserhalb des Kampfs. Ein Bildschirm legt Felder an (Rechteck + was beim Druecken geschieht) und malt.
+## Auswahl per Stick, Steuerkreuz, Maus oder Finger kommt von hier. Koordinaten 1280 x 800, unten mittig im Fenster, li/re/ob = Raender breiterer Fenster.
+signal fertig(was: Variant)
+var st: Stand
+var felder: Array[Dictionary] = []    # {id, r, tun, an, ...}
+var wahl := 0
+var li := 0.0
+var re := 1280.0
+var ob := 0.0
+var zeit := 0.0
+var kopf := false                     # Kopfleiste des Abstiegs zeigen
+var gesperrt := false                 # etwas liegt darueber oder es wird gewechselt
+var tempo := 1.0
+var strecke := false                  # Hintergrund dehnen statt beschneiden, wenn seine Mitte und Raender passen muessen
+var _grund := Sprite2D.new()
+var _dunkel := 0.0
+var _ueber: Node
+var _ruettel := 0.0
+var _hinten := Leinwand.neu(_male_hinten)
+var _vorn := Leinwand.neu(_male_alles)
+
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _grund.centered = false; add_child(_grund); move_child(_grund, 0); add_child(_hinten); move_child(_hinten, 1); _vorn.z_index = 60; add_child(_vorn)
+	get_viewport().size_changed.connect(_richte_ein); _richte_ein()
+func _richte_ein() -> void:
+	var s := get_viewport_rect().size; position = Vector2(s.x * 0.5 - 640, s.y - 800); li = -position.x; re = 1280 + position.x; ob = -position.y
+	if _grund.texture: var g := _grund.texture.get_size(); var m := maxf(s.x / g.x, s.y / g.y); _grund.scale = Vector2(m, m); _grund.position = Vector2(640 - g.x * m * 0.5, 800 - g.y * m)
+	if strecke and _grund.texture and s.x / s.y < 2.0: _grund.scale = s / _grund.texture.get_size(); _grund.position = Vector2(li, ob)
+	baue()
+## Hintergrundbild fuellt das Fenster, dunkel = 0 (voll) bis 1 (schwarz)
+func grund(n: String, dunkel := 0.0) -> void: _grund.texture = Stil.bild(n); _dunkel = dunkel; _grund.modulate = Color(1.0 - dunkel, 1.0 - dunkel * 0.95, 1.0 - dunkel * 0.86)
+func baue() -> void:
+	var alt: String = felder[wahl].id if wahl < felder.size() else ""; felder.clear(); _baue(); wahl = clampi(wahl, 0, maxi(felder.size() - 1, 0))
+	for i in felder.size(): if felder[i].id == alt: wahl = i
+func feld(id: String, r: Rect2, tun: Callable, an := true, mehr := {}) -> void: var f := {"id": id, "r": r, "tun": tun, "an": an}; f.merge(mehr); felder.append(f)
+func gewaehlt() -> String: return felder[wahl].id if wahl < felder.size() else ""
+func waehle(id: String) -> void: for i in felder.size(): if felder[i].id == id: wahl = i
+# --- von den Bildschirmen ausgefuellt ---
+func _baue() -> void: pass
+func _male(_ci: CanvasItem) -> void: pass
+func _male_hinten(_ci: CanvasItem) -> void: pass
+func _zurueck() -> void: pass
+func _hinweise() -> Array: return [["ja", "Wählen"]]
+func _takt(_d: float) -> void: pass
+
+# --- Bedienung ---
+func _process(d: float) -> void:
+	zeit += d; _ruettel = maxf(_ruettel - d * 4.0, 0.0); _takt(d); if gesperrt or _ueber != null or zeit < 0.12: return
+	for q: Array in [["links", Vector2.LEFT], ["rechts", Vector2.RIGHT], ["hoch", Vector2.UP], ["runter", Vector2.DOWN]]: if Eingabe.schritt(q[0]): _richtung(q[1])
+	if Eingabe.maus: var i := unter(Eingabe.maus_in(self)); if i >= 0: _setze_wahl(i)
+	if Eingabe.gedrueckt("ja"): druecke()
+	elif Eingabe.gedrueckt("nein"): _zurueck()
+	elif kopf and Eingabe.gedrueckt("zieh"): zeige_deck()
+	elif kopf and Eingabe.gedrueckt("ablage"): zeige_gepaeck()
+func _richtung(v: Vector2) -> void: if not felder.is_empty(): _setze_wahl(nachbar(wahl, v))
+func _setze_wahl(i: int) -> void: if i != wahl and i >= 0: wahl = i; Klang.spiele("tick")
+## Das naechste Feld in dieser Richtung, sonst dasselbe
+func nachbar(i: int, v: Vector2) -> int:
+	if i >= felder.size(): return 0
+	var best := i; var bw := INF; var a: Rect2 = felder[i].r; var c := a.get_center()
+	for j in felder.size():
+		if j == i: continue
+		var b: Rect2 = felder[j].r; var q := b.get_center() - c; var l := q.dot(v); if l < 6.0: continue
+		var quer := absf(q.y) if v.y == 0.0 else absf(q.x); var ueberlappt := (minf(a.end.y, b.end.y) > maxf(a.position.y, b.position.y)) if v.y == 0.0 else (minf(a.end.x, b.end.x) > maxf(a.position.x, b.position.x))
+		var w := l + quer * (0.4 if ueberlappt else 2.6) + (0.0 if ueberlappt else 60.0); if w < bw: bw = w; best = j
+	return best
+func unter(p: Vector2) -> int:
+	for i in range(felder.size() - 1, -1, -1): if (felder[i].r as Rect2).has_point(p): return i
+	return -1
+func druecke() -> void:
+	if wahl >= felder.size() or gesperrt: return
+	if not felder[wahl].an: _ruettel = 1.0; Klang.spiele("nein"); return
+	Klang.spiele("ja"); (felder[wahl].tun as Callable).call()
+func _unhandled_input(e: InputEvent) -> void:
+	if gesperrt or _ueber != null or zeit < 0.12 or not e is InputEventMouseButton or not e.pressed: return
+	if e.button_index == MOUSE_BUTTON_LEFT:
+		var p := Eingabe.maus_in(self)
+		if kopf: for q: Array in _kopfknoepfe(): if q[0].has_point(p): get_viewport().set_input_as_handled(); q[2].call(); return
+		var i := unter(p); if i >= 0: get_viewport().set_input_as_handled(); wahl = i; druecke()
+	elif e.button_index == MOUSE_BUTTON_RIGHT: _zurueck()
+func ende(was: Variant = null) -> void: if not gesperrt: gesperrt = true; fertig.emit(was)
+
+# --- Ueberlagerungen ---
+func lege_auf(n: Node2D, sig: Signal) -> void: _ueber = n; n.z_index = 200; add_child(n); sig.connect(func(_x: Variant = null) -> void: schliesse(), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+func schliesse() -> void: if _ueber != null: _ueber.queue_free(); _ueber = null; zeit = 0.0
+func zeige_deck() -> void: var s := Stapelbild.neu("Dein Deck", "", st.lauf.deck); lege_auf(s, s.zu); Klang.spiele("karte")
+func zeige_gepaeck() -> void: var g := Gepaeck.new(); g.st = st; lege_auf(g, g.fertig); Klang.spiele("karte")
+
+# --- Malen ---
+func _male_alles(ci: CanvasItem) -> void:
+	_male(ci); if kopf: _male_kopf(ci)
+	if not Eingabe.maus and _ueber == null and not gesperrt: hinweise(ci, _hinweise())
+func _kopfknoepfe() -> Array: return [[Rect2(re - 60, ob + 6, 52, 40), "menue", func() -> void: st.menue.emit()], [Rect2(re - 168, ob + 6, 102, 40), "Gepäck", zeige_gepaeck], [Rect2(re - 270, ob + 6, 96, 40), "Deck %d" % st.lauf.deck.size(), zeige_deck]]
+func _male_kopf(ci: CanvasItem) -> void:
+	var l := st.lauf; var y := ob + 32.0; var x := li + 18.0; verlauf(ci, Rect2(li, ob - 2, re - li, 78), Color(0.015, 0.03, 0.05, 0.94), Color(0.02, 0.04, 0.06, 0))
+	Stil.zeile(ci, Vector2(x, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
+	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(l.lohn), 21, Color("ffd98a"), "zahl", -1, 5); Stil.symbol(ci, "weg/erz", Vector2(li + 306, y - 8), 26); Stil.zeile(ci, Vector2(li + 322, y), str(l.erz), 21, Color("ffc35a"), "zahl", -1, 5)
+	Stil.zeile(ci, Vector2(li + 372, y), "Sohle %d%s" % [l.sohle, "" if l.etage < 0 else " · Wächter" if l.etage >= Weg.ETAGEN else " · Etage %d" % (l.etage + 1)], 18, Stil.MATT, "fett", -1, 4)
+	var alle := ([] if l.schluss == "" else ["ss_" + l.schluss]) + l.relikte; var platz := re - 280.0 - (li + 540.0); var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
+	for i in alle.size():
+		var c := Vector2(li + 556 + i * je, y - 8); if Eingabe.maus and absf(Eingabe.maus_in(self).x - c.x) < je * 0.5 and absf(Eingabe.maus_in(self).y - c.y) < 20.0: zeig = i
+		Stil.symbol(ci, "relikt/" + alle[i], c, 44.0 if zeig == i else 34.0)
+	for q: Array in _kopfknoepfe():
+		var r: Rect2 = q[0]; if q[1] == "menue": taste_oder(ci, r, "menue", "☰")
+		else: taste_oder(ci, r, "zieh" if q[1].begins_with("Deck") else "ablage", q[1])
+	if zeig >= 0: var t := relikttext(alle[zeig], l); Kampfbild.tafeln(ci, Vector2(clampf(li + 556 + zeig * je - 130, li + 8, re - 270), ob + 56), 260, [[t[0], t[1], Stil.GOLD, ""]])
+## Kleiner Knopf der Kopfleiste. Mit Controller zeigt er seine Taste
+func taste_oder(ci: CanvasItem, r: Rect2, a: String, s: String) -> void:
+	var an := Eingabe.maus and r.has_point(Eingabe.maus_in(self)); ci.draw_colored_polygon(Stil.achteck(r, 6), Color(0.10, 0.17, 0.21, 0.95) if not an else Color(0.2, 0.33, 0.38, 0.98)); var c := r.get_center()
+	if s == "☰": for i in 3: ci.draw_rect(Rect2(c.x - 10, c.y - 8 + i * 6.5, 20, 3), Stil.BEIN)
+	elif Eingabe.maus: Stil.zeile(ci, c + Vector2(0, 6), s, 18, Stil.BEIN, "fett", 0)
+	else: taste(ci, Vector2(r.position.x + 17, c.y), a); Stil.zeile(ci, c + Vector2(15, 6), s, 16, Stil.BEIN, "fett", 0)
+static func relikttext(id: String, l: Lauf) -> Array:
+	if id.begins_with("ss_"): var s: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")]; return [s.name, s.text]
+	var d := Relikte.mit(id, l.patina(id) if l else [0, -1]); return [d.name, d.text]
+static func verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
+## Beschriftung einer Taste, gibt die Breite zurueck
+static func taste(ci: CanvasItem, c: Vector2, a: String) -> float:
+	if Eingabe.maus: return 0.0
+	var s := Eingabe.name_von(a); var w := maxf(Stil.breite(s, 15, "fett") + 12.0, 24.0); var rund := s.length() == 1 and Eingabe.pad and s != "☰"
+	if rund: ci.draw_circle(c, 12, {"A": Color("4f9a4a"), "B": Color("b8443a"), "X": Color("3a78b0"), "Y": Color("b8953a")}.get(s, Color("3a4650")))
+	else: ci.draw_colored_polygon(Stil.achteck(Rect2(c.x - w * 0.5, c.y - 11, w, 22), 5), Color("3a4650"))
+	if s == "☰": for i in 3: ci.draw_rect(Rect2(c.x - 6, c.y - 5 + i * 4, 12, 2), Color.WHITE)
+	else: Stil.zeile(ci, c + Vector2(0, 5), s, 15, Color.WHITE, "fett", 0)
+	return w
+func hinweise(ci: CanvasItem, l: Array) -> void:
+	var x := re - 18.0; var q := l.duplicate(); q.reverse()
+	for h: Array in q: x -= Stil.breite(h[1], 17); Stil.zeile(ci, Vector2(x, 786), h[1], 17, Stil.BEIN, "text", -1, 5); x -= 18.0; x -= taste(ci, Vector2(x, 781), h[0]) * 0.5 + 18.0
+func ueberschrift(ci: CanvasItem, s: String, unter := "", y := 118.0) -> void:
+	Stil.zeile(ci, Vector2(640, y), s, 56, Stil.GOLD, "titel", 0, 12); if unter != "": Stil.zeile(ci, Vector2(640, y + 34), unter, 21, Stil.BEIN, "kursiv", 0, 6)
+func ist(f: Dictionary) -> bool: return gewaehlt() == f.id
+func _versatz(f: Dictionary) -> Vector2: return Vector2(sin(zeit * 60.0) * 5.0 * _ruettel, 0) if ist(f) else Vector2.ZERO
+## Emaille-Knopf mit Text
+func knopf(ci: CanvasItem, f: Dictionary, s: String, gr := 24, a := "") -> void:
+	var r: Rect2 = f.r; r.position += _versatz(f); var an := ist(f)
+	if an and f.an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(zeit * 4.0)))
+	ci.draw_texture_rect(Stil.bild("ding/knopf_an" if an and f.an else "ding/knopf_aus"), r, false, Color.WHITE if f.an else Color(0.6, 0.64, 0.7)); Stil.zeile(ci, r.get_center() + Vector2(0, gr * 0.32), s, gr, Color("fff0dc") if f.an else Stil.MATT, "titel", 0, 6)
+	if a != "": taste(ci, Vector2(r.end.x - 4, r.position.y + 4), a)
+## Grosse Wahltafel: w = {titel, text, farbe, bild, fuss, bildgroesse}
+func wahltafel(ci: CanvasItem, f: Dictionary, w: Dictionary) -> void:
+	var r: Rect2 = f.r; var an := ist(f); r.position += _versatz(f) + Vector2(0, -6 if an else 0); var fa: Color = w.get("farbe", Stil.GOLD); var hell := 1.0 if f.an else 0.55
+	if an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(r.size.x * 0.28, r.size.y * 0.22, r.size.x * 0.28, r.size.y * 0.22), false, Color(fa, 0.42 + 0.1 * sin(zeit * 3.5)))
+	Stil.tafel(ci, r, Color(fa, 1.0 if an else 0.55), Color(0.07, 0.115, 0.145, 0.97) if an else Color(0.05, 0.08, 0.10, 0.94), 12.0); if an: ci.draw_polyline(_zu(Stil.achteck(r.grow(-4), 10)), Color(fa, 0.35), 1.5, true)
+	var y := r.position.y + 16.0; var bg: float = w.get("bildgroesse", 118.0)
+	if w.get("bild", "") != "": ci.draw_texture_rect(Effekt.weich(), Rect2(r.get_center().x - bg * 0.8, y + bg * 0.5 - bg * 0.8, bg * 1.6, bg * 1.6), false, Color(fa, 0.22 if not an else 0.4)); Stil.symbol(ci, w.bild, Vector2(r.get_center().x, y + bg * 0.5), bg * (1.06 if an else 1.0), Color(hell, hell, hell)); y += bg + 8.0
+	var tg := 28; while tg > 18 and Stil.breite(w.titel, tg, "titel") > r.size.x - 28: tg -= 1
+	Stil.zeile(ci, Vector2(r.get_center().x, y + 24), w.titel, tg, Color(fa.lerp(Color.WHITE, 0.25), hell), "titel", 0, 4); y += 40.0
+	Stil.satz(ci, Rect2(r.position.x + 18, y, r.size.x - 36, 0), w.text, w.get("schrift", 18), Color(Stil.BEIN, hell), true); if w.get("fuss", "") != "": Stil.zeile(ci, Vector2(r.get_center().x, r.end.y - 16), w.fuss, 17, Color(Stil.MATT, hell), "kursiv", 0)
+static func _zu(p: PackedVector2Array) -> PackedVector2Array: p.append(p[0]); return p
+## Reihe gleich grosser Rechtecke, mittig um x = 640
+static func reihe(n: int, i: int, b: float, h: float, y: float, luft := 26.0) -> Rect2: return Rect2(640.0 - (n * b + (n - 1) * luft) * 0.5 + i * (b + luft), y, b, h)
+func warte(s: float) -> void:
+	if tempo < 30.0: await get_tree().create_timer(s / tempo, false).timeout
+	else: await get_tree().process_frame

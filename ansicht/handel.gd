@@ -1,0 +1,53 @@
+class_name Handelsbild
+extends Schirm
+## Der Troedler Krummholz: fuenf Karten, zwei Relikte, eine Karte loswerden
+const SPRUCH := ["„Alles gefunden, nichts gestohlen. Fragen Sie das Zeug.“", "„Der Berg gibt, der Krummholz wechselt.“", "„Das da? Das hat mal Ihnen gehört. Sonderpreis.“", "„Umtausch nur, solange Sie sich erinnern.“", "„Ich nehme auch Erinnerungen. Spaß. Lohn, bitte.“"]
+var _karten := {}
+var _spruch := ""
+static func neu(st_: Stand) -> Handelsbild: var h := Handelsbild.new(); h.st = st_; h.kopf = true; return h
+func _ready() -> void: grund("ort/troedler", 0.12); _spruch = SPRUCH[hash([st.lauf.saat, st.lauf.etage, st.lauf.sohle]) % SPRUCH.size()]; super()
+func _richte_ein() -> void: super(); _grund.scale *= 1.12; _grund.position = Vector2(li - (re - li) * 0.12, ob - (800 - ob) * 0.12); baue()
+func _platz(i: int) -> Vector2: return Vector2(640 + (i % 4) * 166.0, 222 if i < 4 else 494)
+func _baue() -> void:
+	var a := st.lauf.angebot; var n := 0
+	for i in a.waren.size(): var w: Dictionary = a.waren[i]; var q: int = w.platz; feld("w%d" % q, Rect2(_platz(q) - Vector2(77, 108), Vector2(154, 248)), _kaufe.bind(q), w.preis <= st.lauf.lohn, {"ware": w}); n += 1
+	if a.entfernen < 9000: feld("entfernen", Rect2(_platz(7) - Vector2(77, 108), Vector2(154, 248)), func() -> void: ende("entfernen"), a.entfernen <= st.lauf.lohn and st.lauf.deck.size() > 5)
+	feld("weiter", Rect2(re - 250, 706, 220, 58), ende.bind("weiter")); _lege()
+	if zeit <= 0.0: wahl = 0
+func _lege() -> void:
+	var da := {}
+	for f in felder: if f.has("ware") and f.ware.was == "karte":
+		da[f.id] = true; if _karten.has(f.id): continue
+		var c := Kartenbild.neu({"id": f.ware.id, "plus": f.ware.plus, "nr": -20 - f.ware.platz, "praeg": st.lauf.ausbau.get("praegung", {}).get(f.ware.id, 0)}); _karten[f.id] = c; add_child(c); c.setze(_platz(f.ware.platz), 0.0, 0.98)
+	for id: String in _karten.keys(): if not da.has(id): _karten[id].queue_free(); _karten.erase(id)
+func _kaufe(q: int) -> void:
+	var l: Array = st.lauf.angebot.waren
+	for i in l.size():
+		if l[i].platz != q: continue
+		if st.lauf.kaufe(i): Klang.spiele("lohn"); baue(); st.sichere()
+		return
+func _zurueck() -> void: waehle("weiter")
+func _takt(_d: float) -> void:
+	for f in felder: if _karten.has(f.id): var c: Kartenbild = _karten[f.id]; var an := ist(f); c.ziel_ort = _platz(f.ware.platz) + _versatz(f) + Vector2(0, -4 if an else 0); c.ziel_mass = 1.2 if an else 0.98; c.z_index = 10 if an else 0; c.schein = 1.0 if an else 0.0; c.spielbar = f.an
+func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(552, 96, re - 552, 590), Color(0.03, 0.06, 0.075, 0.62))
+func _male(ci: CanvasItem) -> void:
+	Stil.zeile(ci, Vector2(li + 36, 140), "Krummholz", 50, Stil.GOLD, "titel", -1, 10); Stil.zeile(ci, Vector2(li + 38, 170), "Trödler, meistens hier", 19, Stil.BEIN, "kursiv", -1, 6)
+	Stil.tafel(ci, Rect2(li + 30, 700, 470, 62)); Stil.satz(ci, Rect2(li + 46, 700, 438, 62), _spruch, 20, Stil.BEIN, true, true)
+	for f in felder:
+		var r: Rect2 = f.r; var an := ist(f)
+		if f.has("ware"):
+			var w: Dictionary = f.ware; var c := r.position + Vector2(77, 108) + _versatz(f)
+			if w.was == "relikt":
+				if an: ci.draw_texture_rect(Effekt.weich(), Rect2(c - Vector2(110, 110), Vector2(220, 220)), false, Color(Stil.GOLD, 0.5))
+				Stil.tafel(ci, Rect2(c - Vector2(72, 86), Vector2(144, 172)), Stil.GOLD if an else Color(0.6, 0.48, 0.28, 0.6)); Stil.symbol(ci, "relikt/" + w.id, c - Vector2(0, 22), 106.0 if an else 96.0, Color.WHITE if f.an else Color(0.6, 0.62, 0.66)); Stil.satz(ci, Rect2(c.x - 68, c.y + 34, 136, 44), Relikte.D[w.id].name, 18, Stil.BEIN, true, true)
+			_preis(ci, c + Vector2(0, 126), w.preis, f.an, an)
+		elif f.id == "entfernen": var c := r.position + Vector2(77, 108) + _versatz(f); Stil.tafel(ci, Rect2(c - Vector2(72, 86), Vector2(144, 172)), Color("ff8a6a") if an else Color(0.6, 0.35, 0.28, 0.7)); Stil.symbol(ci, "ding/ablage", c - Vector2(0, 22), 84, Color.WHITE if f.an else Color(0.55, 0.58, 0.62)); Stil.satz(ci, Rect2(c.x - 64, c.y + 34, 128, 44), "Eine Karte loswerden", 18, Stil.BEIN, true, true); _preis(ci, c + Vector2(0, 126), st.lauf.angebot.entfernen, f.an, an)
+		else: knopf(ci, f, "Weiterziehen", 23)
+	var f: Dictionary = felder[wahl]; if zeit < 0.4 or not f.has("ware"): return
+	var l := []
+	if f.ware.was == "relikt": var t := relikttext(f.ware.id, st.lauf); l.append([t[0], t[1], Stil.GOLD, ""])
+	else: for s: String in Stil.stichworte(f.ware): l.append([Stil.STICHWORT[s][0], Stil.STICHWORT[s][1], Stil.wortfarbe(Stil.STICHWORT[s][0], Stil.BEIN), ""])
+	Kampfbild.tafeln(ci, Vector2(306, 128), 236, l)
+func _preis(ci: CanvasItem, c: Vector2, n: int, geht: bool, an: bool) -> void:
+	ci.draw_colored_polygon(Stil.achteck(Rect2(c.x - 44, c.y - 15, 88, 30), 6), Color(0.05, 0.08, 0.10, 0.95)); if an: ci.draw_polyline(_zu(Stil.achteck(Rect2(c.x - 44, c.y - 15, 88, 30), 6)), Stil.GOLD, 1.5, true)
+	Stil.symbol(ci, "ding/lohn", c - Vector2(23, 0), 26); Stil.zeile(ci, c + Vector2(-6, 8), str(n), 22, Color("ffd98a") if geht else Stil.ROT, "zahl")
