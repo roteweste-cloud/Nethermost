@@ -72,7 +72,8 @@ func w_verdaemmen(t: Array, w: Dictionary, _i: int) -> void:
 	var n := verpuffe() * _v(t, 1, w); if n <= 0: return
 	if stuetzen.is_empty(): stuetze(n)
 	else: staerke_stuetzen(n)
-func w_bohrmehl(_t: Array, w: Dictionary, _i: int) -> void: staub_hand(int(w.menge) * int(w.x) / 4)
+	schade_alle(n)
+func w_bohrmehl(_t: Array, w: Dictionary, _i: int) -> void: decke(int(w.menge) * int(w.x)); staub_hand(int(w.menge) * int(w.x) / 3)
 func w_sprengloch(t: Array, w: Dictionary, i: int) -> void: risse(i, verpuffe() * _v(t, 1, w)); bruch(i, _v(t, 2, w))
 
 # --- Relikte ---

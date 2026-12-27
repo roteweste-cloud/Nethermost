@@ -1,11 +1,15 @@
 class_name Tiefe
 ## Steigerung des endlosen Abstiegs. Sohle 1 bis 3 sind von Hand gestimmt, danach waechst alles gleichmaessig vervielfachend.
-const LEBEN := [1.0, 1.65, 2.6]
-const SCHADEN := [1.0, 1.3, 1.65]
+const LEBEN := [1.0, 1.5, 2.2]
+const SCHADEN := [1.0, 1.22, 1.5]
 const LEBEN_JE := 1.40
 const SCHADEN_JE := 1.25
-static func leben(sohle: int) -> float: return LEBEN[sohle - 1] if sohle <= 3 else LEBEN[2] * pow(LEBEN_JE, sohle - 3)
-static func schaden(sohle: int) -> float: return SCHADEN[sohle - 1] if sohle <= 3 else SCHADEN[2] * pow(SCHADEN_JE, sohle - 3)
+## Zusaetzlicher Faktor fuer Messungen: um wie viel darf der Gegner wachsen, bis die Siegquote wieder dieselbe ist
+static var probe_leben := 1.0
+static var probe_schaden := 1.0
+static func leben(sohle: int) -> float: return probe_leben * _stufe(LEBEN, LEBEN_JE, sohle)
+static func schaden(sohle: int) -> float: return probe_schaden * _stufe(SCHADEN, SCHADEN_JE, sohle)
+static func _stufe(l: Array, je: float, sohle: int) -> float: return l[sohle - 1] if sohle <= 3 else l[2] * pow(je, sohle - 3)
 
 ## Ab Sohle 2 kommt je Sohle eine dazu, die Spielerin waehlt aus zweien. mod wirkt im Kampf, lauf ausserhalb.
 const VERWERFUNGEN := {

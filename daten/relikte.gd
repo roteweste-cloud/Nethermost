@@ -33,6 +33,6 @@ const D := {
 }
 const SCHLUSSSTEINE := {
 	"risse": {"name": "Alter Bruch", "text": "Ein Bruch verbraucht nur die Hälfte der Risse.", "mod": {"bruch_halb": true}},
-	"stuetzen": {"name": "Kernholz", "text": "Stützen splittern nicht mehr. Dafür bekommst du keine normale Deckung.", "mod": {"splittert_nie": true, "keine_deckung": true}},
+	"stuetzen": {"name": "Kernholz", "text": "Deine Stützen splittern nicht mehr.", "mod": {"splittert_nie": true}},
 	"staub": {"name": "Schwarze Schicht", "text": "Staub bleibt am Zugende auf der Hand.", "mod": {"staub_bleibt": true}},
 }

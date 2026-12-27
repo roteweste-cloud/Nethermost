@@ -78,12 +78,24 @@ func beende_kampf(k: Kampf) -> void:
 	if kn.art == "brocken": angebot["relikt"] = _relikt()
 	phase = "beute"
 func _falle() -> void: ausgang = "gefallen"; erz = int(erz * FALLEN); phase = "ende"
+## Die erste Karte jedes Angebots passt meist zur staerksten Ader des Decks, die zweite ist meist eine Bruecke
+## zwischen den beiden staerksten Adern. Der Rest ist frei gewuerfelt.
 func _karten(art: String, n: int) -> Array:
-	var o := []; var g: Array = KARTENRANG[art]
+	var o := []; var g: Array = KARTENRANG[art]; var ad := adern()
 	while o.size() < n:
-		var w := z.randi_range(1, 100); var l := Blatt.pool("h" if w <= g[0] else "s" if w <= g[0] + g[1] else "k"); var id := l[z.randi_range(0, l.size() - 1)]
+		var w := z.randi_range(1, 100); var l := Blatt.pool("h" if w <= g[0] else "s" if w <= g[0] + g[1] else "k")
+		if not ad.is_empty() and z.randf() < 0.6:
+			if o.is_empty(): l = l.filter(func(x: String) -> bool: return ad[0] in Blatt.daten(x).ader)
+			elif o.size() == 1: l = Blatt.pool().filter(func(x: String) -> bool: var a: Array = Blatt.daten(x).ader; return a.size() == 2 and ad[0] in a and (ad.size() < 2 or ad[1] in a))
+		var id: String = l[z.randi_range(0, l.size() - 1)]
 		if not o.any(func(k: Dictionary) -> bool: return k.id == id): o.append({"id": id, "plus": z.randf() < minf(0.08 * (sohle - 1), 0.5)})
 	return o
+## Adern des Decks, staerkste zuerst, der Schlussstein zaehlt wie drei Karten. Nur was mindestens zwei Karten hat.
+func adern() -> Array:
+	var n := {}
+	if schluss != "": n[schluss] = 3
+	for k: Dictionary in deck: for a: String in Blatt.daten(k.id).ader: n[a] = n.get(a, 0) + 1
+	var l := n.keys().filter(func(a: String) -> bool: return n[a] > 1); l.sort_custom(func(a: String, b: String) -> bool: return n[a] > n[b] if n[a] != n[b] else a < b); return l
 func _relikt() -> String:
 	var frei: Array = Relikte.D.keys().filter(func(r: String) -> bool: return not r in relikte)
 	return "" if frei.is_empty() else frei[z.randi_range(0, frei.size() - 1)]

@@ -11,9 +11,17 @@ Original hand-painted illustration for our own game about a bottomless mine. Opa
 | Risse | glühendes Zinnoberrot mit gelbem Kern |
 | Stützen | Moosgrün, Harzgold, frisches Holz |
 | Staub | Violett bis Magenta, funkelnd |
-| Marthe | petrolblaue Jacke, zinnoberrotes Halstuch, honigbraune Schürze |
+| Marthe | Petrolblau mit zinnoberrotem Stoff, Silber oder Kastanie im Haar, Bernsteinaugen |
 | Zone „Alter Mann“ | Petrol und Türkis, Rostorange, Moosgrün, leuchtende Pilze |
 | Gegner | je Art eine eigene Hauptfarbe, die in der Zone sonst selten ist |
 
 ## Hintergründe
 Boden im unteren Drittel durchgehend begehbar, keine Lücke zwischen Heldin und Gegnern. Farben etwas ruhiger als bei den Figuren, damit diese sich abheben.
+
+## Hauptfiguren sind Helden
+Vorgabe des Nutzers vom 27.12.2026: Hauptfiguren müssen wie Helden aussehen, nicht wie Bergarbeiter.
+- Sofort lesbare Silhouette, auch als schwarzer Umriss: eine übergroße Waffe oder ein übergroßes Körperteil, wehender Stoff, etwas über den Schultern
+- Eine sichtbare Kraft, die zu ihren drei Adern gehört (glühende Risse, leuchtende Stützen, violetter Staub)
+- Rüstung und Kampfkleidung statt Schürze, Hut und Arbeitshandschuhen. Keine Handlampe am Gürtel
+- Kraftvolle Haltung mit Spannung, entschlossener Blick, nie müde oder gebeugt
+- Im Stiltext für Helden steht statt „slightly exaggerated stylised proportions“ „heroic exaggerated proportions“ und statt „inviting“ „striking“

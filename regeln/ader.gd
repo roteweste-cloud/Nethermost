@@ -5,7 +5,7 @@ extends RefCounted
 ## Aufbau: ader.gd (Bausteine) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
 
 const HAND_MAX := 10
-const RISSE_JE := 3          # so viele Risse geben jedem Treffer +1 Schaden
+const RISSE_JE := 3          # so viele Risse geben allem Schaden der Heldin +1, nur dem Bruch selbst nicht
 const STUETZEN_MAX := 4
 const SPLITTERN := 2
 const STAUB := {"id": "staub", "plus": false, "nr": -1}
@@ -54,7 +54,7 @@ func haenge_an(bei: String, tun: Array, schicht := "") -> void:
 ## Ein Treffer durch eine Angriffskarte. Risse und Wucht zaehlen mit.
 func treffe(i: int, n: int) -> int:
 	if not lebt(i) or ausgang != "": return 0
-	var g := gegner[i]; n += h.wucht + int(g.risse) / int(m("risse_je", RISSE_JE))
+	var g := gegner[i]; n += h.wucht + riss_plus(i)
 	if h.blendung > 0: h.blendung -= 1; n = n / 2
 	if g.muerbe > 0: g.muerbe -= 1; n = n * 3 / 2
 	return schade(i, n)
@@ -65,7 +65,9 @@ func schade(i: int, n: int) -> int:
 	e("treffer", {"ziel": i, "schaden": weg, "geblockt": ab})
 	if g.leben <= 0: _stirbt(i)
 	return weg
-func schade_alle(n: int) -> void: for i in lebende(): schade(i, n)
+func riss_plus(i: int) -> int: return int(gegner[i].risse) / int(m("risse_je", RISSE_JE))
+func schade_alle(n: int) -> void:
+	if n > 0: for i in lebende(): schade(i, n + riss_plus(i))
 func _stirbt(i: int) -> void:
 	var g := gegner[i]; zaehl.tot += 1; e("tot", {"ziel": i})
 	if m("risse_erben", false) and g.risse > 0:
@@ -88,7 +90,6 @@ func bruch(i: int, je: int) -> int:
 # --- Deckung und Stuetzen ---
 func decke(n: int) -> void:
 	if n <= 0: return
-	if m("keine_deckung", false): return
 	h.deckung += n; e("deckung", {"n": n})
 func stuetze(n: int) -> void:
 	n += int(m("stuetze_plus"))
