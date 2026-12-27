@@ -28,3 +28,7 @@ Vorgabe des Nutzers vom 27.12.2026: Hauptfiguren müssen wie Helden aussehen, ni
 
 ### Marthe = Entwurf 1 „Felsarm“ (vom Nutzer gewählt am 27.12.2026)
 Rechter Arm aus lebendem petrolfarbenem Fels mit glühenden Rissen, schwerer Kriegshammer mit glühendem Kopf, wehender zinnoberroter Schal, silberner Zopf, Stahlharnisch, zerfetzter Petrolrock. Vorlage: `kunst/figur/marthe.png`. Jost, Hedwig und Pirmin bekommen denselben Anspruch.
+
+## Nachtrag zu Etappe 5
+- **Wächterhalle** (`ort/waechter`, 1920 × 1200): gewölbte Halle, Gerüste links und rechts, in der Mitte leuchtet die Ader rot durch den Fels. Boden frei, weil dort die Figuren stehen.
+- **App-Zeichen** (`kunst/app.png`, `kunst/app.ico`): Marthes Felsfaust hält die Grubenlampe, dahinter der Schacht als Ringe. Zuschnitt und Ecken macht `app.py`.

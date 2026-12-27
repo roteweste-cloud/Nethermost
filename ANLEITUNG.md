@@ -1,0 +1,42 @@
+# Nethermost: Anleitung
+
+## Auf dem Steam Deck starten
+1. In den **Desktopmodus** wechseln und `Nethermost-SteamDeck.tar.gz` von der [Downloadseite](https://github.com/roteweste-cloud/Nethermost/releases/latest) laden.
+2. Das Archiv dorthin legen, wo das Spiel bleiben soll, zum Beispiel in den eigenen Ordner unter „Spiele“. Rechtsklick → **Hier entpacken**. Es entsteht ein Ordner `Nethermost`.
+3. In Steam **Spiele → Steam-fremdes Spiel hinzufügen → Durchsuchen** und `Nethermost/Nethermost.x86_64` wählen. Findet Steam die Datei nicht, den Dateifilter auf **Alle Dateien** stellen.
+4. Zurück in den Spielmodus. Als Controller-Vorlage **Gamepad** wählen. Der Touchscreen funktioniert wie eine Maus.
+
+## Auf Windows starten
+1. Das passende Paket laden: `Nethermost-Windows-ARM64.zip` für Rechner mit Snapdragon-Prozessor, `Nethermost-Windows-x64.zip` für Rechner mit Intel oder AMD. Welcher es ist, steht unter **Einstellungen → System → Info → Systemtyp**.
+2. Rechtsklick auf die ZIP-Datei → **Alle extrahieren**. `Nethermost.exe` und `Nethermost.pck` müssen nebeneinander liegen.
+3. `Nethermost.exe` starten. Das Spiel ist nicht signiert, deshalb kann Windows beim ersten Mal warnen: **Weitere Informationen → Trotzdem ausführen**.
+
+Das Spiel startet im Vollbild, das lässt sich in den Einstellungen abschalten.
+
+## Aktualisieren
+Beim Start fragt das Spiel bei GitHub nach der neuesten Version. Gibt es eine, steht im Titelbild **„Update auf …“**. Dort **Jetzt aktualisieren** wählen: Das Spiel lädt das Paket, prüft es, startet neu und zeigt, was sich geändert hat. Dein Spielstand bleibt erhalten.
+
+Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abschalten. Übertragen wird nur die Anfrage an GitHub, keine Spieldaten.
+
+## Steuerung
+| Steam Deck | Tastatur | Maus und Finger | Wirkung |
+|---|---|---|---|
+| Steuerkreuz, linker Stick | Pfeiltasten, WASD | zeigen | Auswählen |
+| A | Eingabe, Leertaste | Klick oder ziehen | Karte aufnehmen, ausspielen, bestätigen |
+| B | Esc | Rechtsklick | Zurücklegen, zurück |
+| X | X | Rechtsklick auf die Karte | Karte in die Brusttasche stecken |
+| R2 halten | E | Knopf „Zug beenden“ | Zug beenden |
+| Hoch | Hoch | zeigen | Im Kampf umsehen: Gegner, Relikte, Marthe |
+| L1 / R1 | Q / R | Stapel anklicken | Ziehstapel und Ablage, unterwegs Deck und Gepäck |
+| ☰ | F1 | Knopf oben rechts | Pause und Einstellungen |
+
+## So läuft es
+- **Kampf:** Karten kosten Licht. Über jedem Gegner steht, was er als Nächstes tut. Deckung hält bis zu deinem nächsten Zug.
+- **Adern:** Marthe hat drei. *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, *Stützen* fangen Schaden ab und splittern langsam, *Staub* ist im Weg, bis du ihn verpuffen lässt. Viele Karten verbinden zwei davon.
+- **Der Schacht:** Nach jedem Wächter fährst du auf und behältst alles Erz, oder du gehst tiefer. Wer fällt, behält 60 %.
+- **Kaue:** Mit Erz öffnest du das Geäder. Oft gespielte Karten bekommen eine Prägung, oft getragene Relikte eine Patina. Beides hilft, aber sanft.
+- **Fährten** sind kleine Ziele. Sie schalten Karten, Relikte und Funde frei.
+- **Gespeichert** wird von selbst nach jedem Schritt, auch mitten im Kampf.
+
+## Spielstand
+Er liegt auf dem Steam Deck unter `~/.local/share/godot/app_userdata/Nethermost`, unter Windows unter `%APPDATA%\Godot\app_userdata\Nethermost`. Die Datei heißt `stand.dat`, daneben liegt mit `stand.dat.alt` immer die vorige Fassung.

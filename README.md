@@ -1,0 +1,35 @@
+# Nethermost
+
+Ein düsteres Deckbau-Roguelike fürs Steam Deck und für Windows. Marthe Kolk steigt in die Zeche Hollern hinab. Unter der letzten Sohle ist noch eine, und darunter wieder eine.
+
+![Titelbild von Nethermost](docs/titel.jpg)
+
+## Herunterladen
+Die fertigen Pakete liegen unter **[Releases](../../releases/latest)**:
+
+| Gerät | Paket |
+|---|---|
+| Steam Deck | `Nethermost-SteamDeck.tar.gz` |
+| Windows mit Snapdragon (ARM64) | `Nethermost-Windows-ARM64.zip` |
+| Windows mit Intel oder AMD | `Nethermost-Windows-x64.zip` |
+
+Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst. Einrichtung und Steuerung stehen in der [Anleitung](ANLEITUNG.md), was neu ist, im [Changelog](CHANGELOG.md).
+
+## Was drin ist
+- Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
+- Eine Figur mit drei Adern, die ineinandergreifen: Risse, Stützen und Staub
+- Ein Grubenplan mit Kämpfen, Funden, Truhen, Füllorten und einem Trödler
+- Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Karten, Relikte und Funde freischalten
+- Ein Schichtbuch, das die Geschichte der Zeche in Stücken erzählt
+- Controller, Tastatur, Maus und Touch. Sprache: Deutsch
+
+| | |
+|---|---|
+| ![Kampf](docs/kampf.jpg) | ![Grubenplan](docs/plan.jpg) |
+| ![Ein Wächter](docs/waechter.jpg) | ![Die Kaue](docs/kaue.jpg) |
+
+## Selbst bauen
+Nethermost ist mit Godot 4.8 in GDScript geschrieben. Projekt in Godot öffnen und starten genügt zum Spielen. `tools/export.sh` baut alle Pakete, `tools/tests.sh` prüft Regeln und Bedienung. Die Pfade zu Godot in `tools/godot.sh` und zu den Exportvorlagen in `export_presets.cfg` müssen an den eigenen Rechner angepasst werden.
+
+## Lizenzen
+Näheres in [LIZENZEN.md](LIZENZEN.md).

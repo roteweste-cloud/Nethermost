@@ -1,0 +1,22 @@
+"""Text der Veroeffentlichung: oberster Abschnitt aus CHANGELOG.md plus Hinweise. Das Spiel zeigt davon alles vor "## Herunterladen"."""
+import re, sys
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+version = re.search(r'config/version="(.+?)"', open("project.godot", encoding="utf-8").read())[1]
+for q in re.findall(r'(?:file|product)_version="(.+?)"', open("export_presets.cfg", encoding="utf-8").read()):
+    if q != version + ".0": sys.exit("export_presets.cfg nennt Version " + q)
+neu = open("CHANGELOG.md", encoding="utf-8").read().split("\n## ")[1].strip()
+if not neu.startswith(version + " "): sys.exit("CHANGELOG.md beginnt nicht mit Version " + version)
+print("## " + neu + """
+
+## Herunterladen
+| Gerät | Paket |
+|---|---|
+| Steam Deck | `Nethermost-SteamDeck.tar.gz` |
+| Windows mit Snapdragon (ARM64) | `Nethermost-Windows-ARM64.zip` |
+| Windows mit Intel oder AMD | `Nethermost-Windows-x64.zip` |
+
+Wer das Spiel schon hat, aktualisiert es im Titelbild unter „Neuigkeiten“.
+
+**Windows:** ZIP mit Rechtsklick → „Alle extrahieren“ entpacken und `Nethermost.exe` starten. Das Spiel ist nicht signiert, Windows kann beim ersten Start warnen: „Weitere Informationen“ → „Trotzdem ausführen“.
+
+Einrichtung auf dem Steam Deck und Steuerung stehen in der [Anleitung](https://github.com/roteweste-cloud/Nethermost/blob/main/ANLEITUNG.md).""")
