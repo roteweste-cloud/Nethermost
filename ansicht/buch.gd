@@ -20,7 +20,7 @@ func _male(ci: CanvasItem) -> void:
 		var id: String = alle[i]; var y := 128 + i * 28.5; var da := id in st.fort.seiten; var an := gewaehlt() == id; if an: ci.draw_rect(Rect2(212, y, 412, 27), Color(0.75, 0.45, 0.2, 0.28))
 		Stil.zeile(ci, Vector2(224, y + 20), "%d" % (i + 1), 17, Color(t, 0.6), "zahl"); Stil.zeile(ci, Vector2(256, y + 21), Schichtbuch.D[id].titel if da else "· · ·", 20, t if da else Color(t, 0.35), "fett" if an else "text"); if id in st.fort.ungelesen: Stil.zeile(ci, Vector2(612, y + 20), "neu", 17, Color("b8432f"), "kursiv", 1)
 	var id := gewaehlt(); if id == "": Stil.satz(ci, Rect2(718, 200, 360, 0), "Hier steht noch nichts. Seiten tauchen auf, wenn du unten warst.", 22, t); return
-	var d: Dictionary = Schichtbuch.D[id]; Stil.zeile(ci, Vector2(718, 122), d.titel, 32, Color("7a2f1c"), "titel"); Stil.zeile(ci, Vector2(718, 148), d.von, 19, Color(t, 0.75), "kursiv"); _absaetze(ci, Rect2(718, 168, 362, 520), d.text, t)
+	var d: Dictionary = Schichtbuch.D[id]; Stil.zeile(ci, Vector2(718, 122), d.titel, 32, Color("7a2f1c"), "titel"); Stil.zeile(ci, Vector2(718, 148), d.von, 19, Color(t, 0.75), "kursiv"); _absaetze(ci, Rect2(718, 168, 346, 520), d.text, t)
 ## Tinte statt farbiger Stichworte, Absaetze mit Abstand
 func _absaetze(ci: CanvasItem, r: Rect2, s: String, f: Color) -> void:
 	var gr := 21; var p := s.split("\n\n"); var y := r.position.y; var sch := Stil.schrift("text")

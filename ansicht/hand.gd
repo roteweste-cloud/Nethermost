@@ -41,7 +41,8 @@ func gleiche_ab(soll: Array, woher: Vector2, wohin := "ablage") -> void:
 	for k: Dictionary in soll:
 		var da: Kartenbild = null
 		for c: Kartenbild in alt: if gleich(c.karte, k): da = c; break
-		if da: alt.erase(da)
+		if da:
+			alt.erase(da); if da.karte.get("praeg", 0) != k.get("praeg", 0): da.karte = k; da.queue_redraw()
 		else: da = Kartenbild.neu(k); da.setze(woher, randf_range(-0.3, 0.3), 1.0); da.scale = Vector2(0.25, 0.25); da._alt = 1.0; add_child(da)
 		neu.append(da)
 	karten = neu

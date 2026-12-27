@@ -23,7 +23,7 @@ func _los() -> void:
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
 		var w := t.split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau()); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
-		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss"]:
+		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss", "neuigkeiten"]:
 			for r: String in ["bernstein", "korb", "lupe", "pfeife"]: l.nimm_relikt(r)
 			l.lohn = 187; l.erz = 34; l.schluss = "risse"; l.leben = 41
 			match was:

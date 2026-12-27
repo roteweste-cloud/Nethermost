@@ -1,0 +1,60 @@
+"""Alle Geraeusche von Nethermost: python tools/klang/laute.py. Schreibt klang/laute/<name>.wav, Fassungen als <name>_2.wav und so weiter."""
+from bausteine import *
+from types import SimpleNamespace
+R = np.random.default_rng(5); S = SimpleNamespace(r=R)
+def z(d): return np.arange(int(d * SR)) / SR
+def rausch(d, tief, hoch, ab, an=.001): t = z(d); return filt(R.standard_normal(len(t)), tief, hoch) * np.exp(-t * ab) * np.minimum(t / an, 1)
+def sinus(d, f, ab, fall=0., an=.001): t = z(d); return np.sin(2 * np.pi * np.cumsum(f * (1 + fall * np.exp(-t * 30))) / SR) * np.exp(-t * ab) * np.minimum(t / an, 1)
+def misch(*q):
+    n = max(int(o * SR) + len(x) for x, o, _ in q); y = np.zeros(n)
+    for x, o, l in q: i = int(o * SR); y[i:i + len(x)] += x * l
+    return y
+def zug(d, f1, f2, q=1.6):
+    """Rauschen, dessen Klangfarbe von f1 nach f2 wandert"""
+    n = int(d * SR); x = R.standard_normal(n); y = np.zeros(n); k = 512; w = np.hanning(k * 2)
+    for i in range(0, n - 2 * k, k): u = i / n; f = f1 * (f2 / f1) ** u; F = np.fft.rfft(x[i:i + 2 * k] * w); g = np.fft.rfftfreq(2 * k, 1 / SR); y[i:i + 2 * k] += np.fft.irfft(F * np.exp(-(np.log2(np.maximum(g, 1) / f) * q) ** 2), 2 * k)
+    return y * np.sin(np.pi * np.linspace(0, 1, n)) ** 1.2
+def raum(x, s=.5, l=.18):
+    n = len(x) + int(s * SR); ir = R.standard_normal(int(s * SR)) * np.exp(-6.9 * z(s) / s); m = 1 << int(np.ceil(np.log2(n + len(ir)))); h = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(filt(ir, 200, 3200), m), m)[:n]; h *= np.sqrt(np.sum(x ** 2) / max(np.sum(h ** 2), 1e-9)); y = np.zeros(n); y[:len(x)] = x; return y + h * l * 2
+def schutt(d, n, f1, f2): return misch(*[(rausch(R.uniform(.03, .09), f1 * R.uniform(.7, 1.3), f2, R.uniform(40, 90)), R.uniform(0, 1) ** 1.6 * d, R.uniform(.2, 1)) for _ in range(n)])
+def holz(f, d=.25): return sinus(d, f, 26, .1) + .6 * sinus(d, f * 2.7, 40) + .35 * sinus(d, f * 4.4, 60) + .5 * rausch(d, 700, 4000, 70)
+def zup(f, d=1.4, h=1.0): return zupf(S, f, d, h)
+L = {}
+L["tick"] = [(rausch(.04, 1800, 6000, 140) + .5 * sinus(.04, 1500 * q, 90), -30) for q in (1, 1.08)]
+L["ja"] = [(misch((holz(420), 0, .7), (amboss(R, 1400, .4, .3), .01, .35)), -22)]
+L["nein"] = [(misch((holz(150), 0, 1), (holz(120), .09, .8)), -23)]
+L["karte"] = [(misch((zug(.13, 900 * q, 4200), 0, 1.4), (rausch(.05, 1500, 7000, 90), .09, .7)), -26) for q in (1, 1.2, .85)]
+L["spiel"] = [(misch((zug(.16, 600 * q, 3000), 0, 1.4), (holz(260 * q), .10, .5)), -24) for q in (1, 1.15)]
+L["seite"] = [(misch((zug(.28, 1800, 5200), 0, 1.0), (rausch(.06, 1200, 6000, 60), .2, .5)), -27)]
+L["schritte"] = [(raum(misch(*[(rausch(.1, 150, 1400, 45) + .6 * sinus(.1, 80, 40), i * .15, .8 + .2 * (i % 2)) for i in range(3)])), -25)]
+L["lohn"] = [(misch(*[(amboss(R, f, .5, .5), i * .055, .8) for i, f in enumerate((2100, 2500, 2300, 2900))]), -27)]
+L["schaerfen"] = [(raum(misch((zug(.45, 2600, 6800, 3), 0, 1.5), (amboss(R, 1900, 1.2, .8), .36, .7))), -24)]
+L["fund"] = [(raum(misch((glocke(S, hz("E4"), 2.5), 0, .6), (glocke(S, hz("G4"), 2.5), .14, .5), (glocke(S, hz("F#5"), 2.5), .30, .4)), 1.2, .25), -24)]
+L["ader"] = [(raum(misch((zug(.6, 200, 1800), 0, .8), (zup(hz("E3")), .1, .7), (zup(hz("B3")), .2, .6), (zup(hz("G4")), .3, .6), (glocke(S, hz("E5"), 2), .4, .25)), 1.0, .22), -23)]
+L["heilen"] = [(raum(misch(*[(ton(S, hz(q), 1.0, floete, .1, .6, .005, 2), i * .11, .6) for i, q in enumerate(("G4", "B4", "D5"))]), 1.0, .3), -26)]
+L["hieb"] = [(misch((zug(.16, 500 * q, 2600), 0, .8), (pauke(R, 78 * q, .35, 1.2), .09, 1.0), (rausch(.18, 300, 3200, 34), .09, .9), (schutt(.18, 5, 900, 5000), .12, .35)), -19) for q in (1, 1.12, .9)]
+L["schwer"] = [(raum(misch((pauke(R, 52 * q, .8, 1.4), 0, 1.2), (rausch(.35, 150, 2400, 16), 0, 1.0), (schutt(.45, 14, 700, 4500), .05, .5)), .6, .15), -17) for q in (1, .9)]
+L["block"] = [(misch((amboss(R, 480 * q, .45, .6), 0, .8), (pauke(R, 110, .25, .8), 0, .6)), -22) for q in (1, 1.1)]
+L["deckung"] = [(misch((zug(.2, 300, 900), 0, .8), (amboss(R, 330, .6, .25), .08, .6), (holz(180), .08, .5)), -25)]
+L["riss"] = [(misch(*[(rausch(.03, 1600, 8000, 120), o, l) for o, l in zip(np.sort(R.uniform(0, .16, 7)), R.uniform(.4, 1, 7))]), -24) for _ in range(3)]
+L["bruch"] = [(raum(misch((rausch(.05, 2000, 9000, 60), 0, 1), (pauke(R, 46, 1.2, 1.4), .02, 1.3), (rausch(.6, 120, 2200, 9), .02, 1.0), (schutt(.8, 26, 600, 5000), .06, .6), (amboss(R, 300, 1.0, .5), .02, .3)), .9, .2), -16)]
+L["stuetze"] = [(raum(misch((zug(.12, 400, 900), 0, .5), (holz(140, .4), .07, 1), (pauke(R, 74, .4, .6), .07, .8), (holz(210), .16, .35))), -21) for _ in range(2)]
+L["splitter"] = [(misch(*[(holz(R.uniform(260, 700), .12), o, R.uniform(.4, 1)) for o in np.sort(R.uniform(0, .22, 8))]), -23) for _ in range(2)]
+L["staub"] = [(misch((zug(.35, 700, 260), 0, 1.2), (schutt(.2, 5, 1500, 6000), .02, .15)), -27)]
+L["verpufft"] = [(raum(misch((zug(.22, 300, 2400), 0, .8), (pauke(R, 60, .9, .8), .14, 1.1), (rausch(.7, 180, 3000, 8, .01), .14, 1.1)), .8, .2), -17)]
+L["licht"] = [(raum(misch((zug(.2, 800, 2600), 0, .5), (glocke(S, hz("B5"), 1.2, .4), .04, .4))), -28)]
+L["zug"] = [(raum(misch((glocke(S, hz("E4"), 1.6, .4), 0, .6), (holz(300), 0, .4)), .8, .2), -27)]
+L["schmerz"] = [(misch((pauke(R, 66 * q, .5, 1.2), 0, 1.2), (rausch(.22, 200, 1600, 24), 0, 1.0), (amboss(R, 260, .4, .3), 0, .3)), -18) for q in (1, .92)]
+L["gegner"] = [(misch((zug(.24, 260, 1300), 0, 1.2), (sinus(.3, 90, 9, .4), .02, .5)), -24) for _ in range(2)]
+L["zauber"] = [(raum(misch((ton(S, hz("E3"), .7, chor("u"), .1, .4, .01, 3), 0, .7), (ton(S, hz("F3"), .7, chor("u"), .1, .4, .01, 3), .05, .6), (zug(.5, 1600, 500), 0, .4)), .9, .3), -25)]
+L["tot"] = [(raum(misch((schutt(.7, 30, 400, 3800), 0, .8), (pauke(R, 50, .9, .8), .05, 1.0), (rausch(.7, 120, 1500, 7), 0, .7)), .8, .2), -19)]
+L["sieg"] = [(raum(misch(*[(ton(S, hz(q), d, blech, .04, .4, .003, 3), o, l) for q, o, d, l in (("E4", 0, .5, .6), ("G4", .18, .5, .6), ("B4", .36, 1.6, .7), ("E4", .36, 1.6, .5), ("G3", .36, 1.6, .5))], (pauke(R, 58, 1.2, .8), .36, .8)), 1.4, .25), -21)]
+L["fall"] = [(raum(misch((glocke(S, hz("E3"), 4.5), 0, .8), (glocke(S, hz("F2"), 4.5), .9, .8), (ton(S, hz("E2"), 3.5, chor("o"), .6, 1.6, .003, 4), .2, .8)), 2.0, .3), -21)]
+L["tief"] = [(raum(misch((pauke(R, 40, 1.8, .5), 0, 1.2), (zug(1.4, 500, 90), 0, 1.0), (glocke(S, hz("E2"), 3), .3, .4)), 1.6, .3), -20)]
+def main():
+    for n, l in L.items():
+        for i, (x, db) in enumerate(l):
+            x = filt(x, 45, 11000); x = x / np.sqrt(np.mean(x[:int(.25 * SR)] ** 2)) * 10 ** (db / 20) * 1.8; x[-200:] *= np.linspace(1, 0, 200); sp = np.abs(x).max(); x = np.tanh(x) if sp > .7 else x; schreibe(AUS / "laute" / (n + (f"_{i + 1}" if i else "") + ".wav"), x)
+            print(f"{n}{i+1}: {len(x)/SR:.2f}s Sp {np.abs(x).max():.2f}", end="  ")
+    print()
+main()

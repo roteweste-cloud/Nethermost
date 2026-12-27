@@ -29,7 +29,8 @@ func _kaufe(q: int) -> void:
 func _zurueck() -> void: waehle("weiter")
 func _takt(_d: float) -> void:
 	for f in felder: if _karten.has(f.id): var c: Kartenbild = _karten[f.id]; var an := ist(f); c.ziel_ort = _platz(f.ware.platz) + _versatz(f) + Vector2(0, -4 if an else 0); c.ziel_mass = 1.2 if an else 0.98; c.z_index = 10 if an else 0; c.schein = 1.0 if an else 0.0; c.spielbar = f.an
-func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(552, 96, re - 552, 590), Color(0.03, 0.06, 0.075, 0.62))
+func _male_hinten(ci: CanvasItem) -> void:
+	var f := Color(0.03, 0.06, 0.075, 0.62); var o := Color(f, 0.0); ci.draw_polygon(PackedVector2Array([Vector2(430, ob), Vector2(620, ob), Vector2(620, 800), Vector2(430, 800)]), PackedColorArray([o, f, f, o])); ci.draw_rect(Rect2(620, ob, re - 620, 800 - ob), f)
 func _male(ci: CanvasItem) -> void:
 	Stil.zeile(ci, Vector2(li + 36, 140), "Krummholz", 50, Stil.GOLD, "titel", -1, 10); Stil.zeile(ci, Vector2(li + 38, 170), "Trödler, meistens hier", 19, Stil.BEIN, "kursiv", -1, 6)
 	Stil.tafel(ci, Rect2(li + 30, 700, 470, 62)); Stil.satz(ci, Rect2(li + 46, 700, 438, 62), _spruch, 20, Stil.BEIN, true, true)

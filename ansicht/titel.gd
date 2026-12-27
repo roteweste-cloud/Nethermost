@@ -6,13 +6,15 @@ func _ready() -> void: grund("ort/wende", 0.18); super(); _held = Figur.neu("mar
 func _baue() -> void:
 	var l := []; var lauf := st.lauf != null
 	if lauf: l.append(["weiter", "Weiter", ende.bind("weiter")])
-	l.append(["kaue", "In die Kaue" if st.fort.wert("runs") > 0 or lauf else "Beginnen", ende.bind("kaue")]); l.append(["menue", "Einstellungen", func() -> void: st.menue.emit()]); l.append(["beenden", "Beenden", ende.bind("beenden")])
-	for i in l.size(): feld(l[i][0], Rect2(780, 470 + i * 72, 280, 62), l[i][2], true, {"text": l[i][1]})
+	l.append(["kaue", "In die Kaue" if st.fort.wert("runs") > 0 or lauf else "Beginnen", ende.bind("kaue")]); l.append(["neuigkeiten", Neuigkeitenbild.aufschrift(), ende.bind("neuigkeiten")]); l.append(["menue", "Einstellungen", func() -> void: st.menue.emit()]); l.append(["beenden", "Beenden", ende.bind("beenden")])
+	for i in l.size(): feld(l[i][0], Rect2(765, 446 + i * 64, 310, 57), l[i][2], true, {"text": l[i][1]})
 func _hinweise() -> Array: return [["ja", "Wählen"]]
+func _takt(_d: float) -> void: for f in felder: if f.id == "neuigkeiten": f.text = Neuigkeitenbild.aufschrift()
 func _male_hinten(ci: CanvasItem) -> void: verlauf(ci, Rect2(li, ob, re - li, 420 - ob), Color(0.02, 0.03, 0.06, 0.72), Color(0.02, 0.03, 0.06, 0.0)); verlauf(ci, Rect2(li, 420, re - li, 380), Color(0.02, 0.03, 0.06, 0), Color(0.02, 0.03, 0.06, 0.8))
 func _male(ci: CanvasItem) -> void:
 	Stil.zeile(ci, Vector2(920, 270), "Nethermost", 142, Stil.GOLD, "titel", 0, 18); Stil.zeile(ci, Vector2(920, 322), "Unter der letzten Sohle ist noch eine.", 27, Stil.BEIN, "kursiv", 0, 8)
-	if st.lauf: Stil.zeile(ci, Vector2(920, 442), "Marthe wartet auf Sohle %d, %d Leben" % [st.lauf.sohle, st.lauf.leben], 20, Color("ffe3ae"), "text", 0, 6)
-	elif st.kaputt: Stil.zeile(ci, Vector2(920, 442), "Dein alter Spielstand ließ sich nicht lesen. Er liegt noch im Speicherordner.", 18, Stil.ROT, "text", 0, 6)
-	for f in felder: knopf(ci, f, f.text)
-	Stil.zeile(ci, Vector2(li + 18, 786), "Version " + str(ProjectSettings.get_setting("application/config/version")), 15, Stil.MATT, "text", -1, 4)
+	if st.lauf: Stil.zeile(ci, Vector2(920, 424), "Marthe wartet auf Sohle %d, %d Leben" % [st.lauf.sohle, st.lauf.leben], 20, Color("ffe3ae"), "text", 0, 6)
+	elif st.kaputt: Stil.zeile(ci, Vector2(920, 424), "Dein alter Spielstand ließ sich nicht lesen. Er liegt noch im Speicherordner.", 18, Stil.ROT, "text", 0, 6)
+	for f in felder:
+		knopf(ci, f, f.text); var neu: bool = f.id == "neuigkeiten" and (Update.zustand == Update.NEUES or (st.opt.gesehen != Update.version() and st.fort.wert("runs") > 0)); if neu: ci.draw_circle(f.r.position + Vector2(f.r.size.x - 12, 8), 11, Color("d8402f")); Stil.zeile(ci, f.r.position + Vector2(f.r.size.x - 12, 14), "!", 18, Color.WHITE, "zahl", 0)
+	Stil.zeile(ci, Vector2(li + 18, 786), "Version " + Update.version(), 15, Stil.MATT, "text", -1, 4)

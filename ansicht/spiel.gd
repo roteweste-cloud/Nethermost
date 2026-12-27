@@ -9,16 +9,22 @@ var schirm: Node2D
 var kampf: Kampf
 var menue: Menuebild
 var wechselt := false
+var _meldung := ""             # Ergebnis eines Updates, einmal gezeigt
 var _ende_lauf: Lauf
 var _ende_neu := {}
 var _schleier := ColorRect.new()
 const VERWERFUNGSBILD := {"harter_berg": "zeichen/panzer", "matte_wetter": "weg/dunkel", "nasses_holz": "ding/stuetze_2", "sinterwasser": "zeichen/kitten", "staubige_strecke": "zeichen/staub", "unruhiger_berg": "zeichen/wucht", "knappes_oel": "ding/lampe_aus", "alte_rechnung": "weg/troedler"}
-const MUSIK := {"titel": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "buch": "kaue", "abschluss": "kaue", "kampf": "kampf"}
+const MUSIK := {"titel": "kaue", "neuigkeiten": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "buch": "kaue", "abschluss": "kaue", "kampf": "kampf"}
 
 func _ready() -> void:
-	st = Stand.lade(); if "--pruefe" in OS.get_cmdline_user_args(): _pruefe(); return
+	var a := OS.get_cmdline_user_args(); if "--installiere" in a: return       # dieser Prozess tauscht nur die Dateien aus (kern/update.gd)
+	st = Stand.lade(); if "--pruefe" in a: _pruefe(); return
 	var cl := CanvasLayer.new(); cl.layer = 50; _schleier.color = Color("05080c"); _schleier.set_anchors_preset(Control.PRESET_FULL_RECT); _schleier.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(_schleier); add_child(cl)
-	st.menue.connect(oeffne_menue); Menuebild.wende_an(st); get_tree().auto_accept_quit = true; geh("titel")
+	st.menue.connect(oeffne_menue); Menuebild.wende_an(st); get_tree().auto_accept_quit = true
+	if "--aktualisiert" in a: _meldung = "Das Update ist fertig. Du spielst jetzt Version %s." % Update.version()
+	elif "--update-fehler" in a: _meldung = "Das Update hat nicht geklappt, die bisherige Version ist unverändert. Läuft Nethermost vielleicht noch ein zweites Mal?"
+	elif st.opt.suchen: Update.suche()
+	geh("titel" if _meldung == "" else "neuigkeiten")
 ## Selbstprobe eines Pakets: jedes Bild und jede Schrift muss da sein, dann Ende
 func _pruefe() -> void:
 	var fehlt := []; for id: String in Marthe.KARTEN: if Stil.bild("karte/" + id) == null: fehlt.append("karte/" + id)
@@ -42,7 +48,7 @@ func _blende(a: float, t: float) -> void:
 	var w := create_tween(); w.tween_property(_schleier, "color:a", a, t); await w.finished
 func oeffne_menue() -> void:
 	if menue != null or wechselt: return
-	menue = Menuebild.neu(st, not wo in ["titel"] and st.lauf != null); menue.z_index = 1000; menue.top_level = true; add_child(menue); get_tree().paused = true; menue.fertig.connect(_menue_zu, CONNECT_DEFERRED)
+	menue = Menuebild.neu(st, not wo in ["titel", "neuigkeiten"] and st.lauf != null); menue.z_index = 1000; menue.top_level = true; add_child(menue); get_tree().paused = true; menue.fertig.connect(_menue_zu, CONNECT_DEFERRED)
 func _menue_zu(was: Variant) -> void:
 	menue.queue_free(); menue = null; get_tree().paused = false; if schirm is Kampfbild: schirm.tempo = _kampftempo(); schirm.ruettel = st.opt.ruettel
 	match was:
@@ -54,6 +60,7 @@ func _bau(w: String) -> Node2D:
 	var l := st.lauf
 	match w:
 		"titel": return Titelbild.neu(st)
+		"neuigkeiten": var n := Neuigkeitenbild.neu(st, _meldung); _meldung = ""; return n
 		"kaue": return Kauenbild.neu(st)
 		"geaeder": return Geaederbild.neu(st)
 		"sammlung": return Sammlungsbild.neu(st)
@@ -94,7 +101,8 @@ func _fertig(was: Variant) -> void:
 		"titel":
 			if was == "beenden": st.sichere(); get_tree().quit()
 			elif was == "weiter": weiter()
-			else: geh("kaue")
+			else: geh(was)
+		"neuigkeiten": geh("titel")
 		"kaue":
 			if was != "abstieg": geh(was)
 			else: beginne()

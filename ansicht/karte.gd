@@ -55,6 +55,9 @@ func _draw() -> void:
 	var s := Blatt.text(karte); var f := _r(TEXTFELD); var tg := 15.0
 	while tg > 12.0 and Stil.satzhoehe(s, roundi(tg * m), f.size.x) > f.size.y: tg -= 0.5
 	Stil.satz(self, f, s, roundi(tg * m), Stil.BEIN if spielbar else Color(0.72, 0.74, 0.74), true, true)
+	# Praegung: ein, zwei oder drei Niete in Bronze, Silber, Gold
+	var pr: int = karte.get("praeg", 0)
+	for i in pr: var p := (Vector2(78 + (i - (pr - 1) * 0.5) * 13.0, 133.5) - G * 0.5) * m; var h: Color = [Color("e09a5c"), Color("dbe6ee"), Color("ffd667")][pr - 1]; for z: Array in [[6.6, Color("20150c")], [5.2, h.darkened(0.25)], [3.0, h.lightened(0.35)]]: var w: float = z[0] * m; draw_colored_polygon(PackedVector2Array([p + Vector2(0, -w), p + Vector2(w, 0), p + Vector2(0, w), p + Vector2(-w, 0)]), z[1])
 	if behalten: Stil.symbol(self, "ding/tasche", (Vector2(139, 8) - G * 0.5) * m, 30 * m)
 func _rueckseite() -> void:
 	draw_texture_rect(Stil.bild("karte/rahmen_allgemein_s"), _r(Rect2(Vector2.ZERO, G)), false); var t := Stil.bild("karte/ruecken"); var g := t.get_size(); var b := g.y * 137.0 / 170.0
