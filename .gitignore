@@ -1,0 +1,8 @@
+.godot/
+art_raw/*
+!art_raw/.gdignore
+build/
+*.tmp
+__pycache__/
+# Aufloesung der Geschichte, bleibt nur auf diesem Rechner
+/geheim/
