@@ -25,3 +25,6 @@ Vorgabe des Nutzers vom 27.12.2026: Hauptfiguren müssen wie Helden aussehen, ni
 - Rüstung und Kampfkleidung statt Schürze, Hut und Arbeitshandschuhen. Keine Handlampe am Gürtel
 - Kraftvolle Haltung mit Spannung, entschlossener Blick, nie müde oder gebeugt
 - Im Stiltext für Helden steht statt „slightly exaggerated stylised proportions“ „heroic exaggerated proportions“ und statt „inviting“ „striking“
+
+### Marthe = Entwurf 1 „Felsarm“ (vom Nutzer gewählt am 27.12.2026)
+Rechter Arm aus lebendem petrolfarbenem Fels mit glühenden Rissen, schwerer Kriegshammer mit glühendem Kopf, wehender zinnoberroter Schal, silberner Zopf, Stahlharnisch, zerfetzter Petrolrock. Vorlage: `kunst/figur/marthe.png`. Jost, Hedwig und Pirmin bekommen denselben Anspruch.

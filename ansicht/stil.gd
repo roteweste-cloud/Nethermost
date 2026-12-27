@@ -1,0 +1,105 @@
+class_name Stil
+## Farben, Schriften, Bilder und Textsatz der ganzen Oberflaeche. Masse gelten fuer 1280 x 800.
+const BEIN := Color("f3e9d2")
+const MATT := Color("a9b3b0")
+const GOLD := Color("f2b84b")
+const NACHT := Color("0b1218")
+const BLAU := Color("6fc3d8")
+const GRUEN := Color("9ed16a")
+const ROT := Color("ff6a4a")
+const ADER := {"risse": Color("ff6a3c"), "stuetzen": Color("a9cc55"), "staub": Color("cf86f0"), "": Color("63c0c8")}
+const ADERNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "": "Allgemein"}
+const KLEINSTE := 12
+
+static var _bilder := {}
+static var _schriften := {}
+static func bild(n: String) -> Texture2D:
+	if not _bilder.has(n):
+		var t: Texture2D = null
+		for x: String in [".png", ".jpg"]: if ResourceLoader.exists("res://kunst/" + n + x): t = load("res://kunst/" + n + x); break
+		if t == null: push_error("Bild fehlt: " + n)
+		_bilder[n] = t
+	return _bilder[n]
+## art: text, fett, kursiv, zahl (sehr fett) oder titel
+static func schrift(art := "text") -> Font:
+	if not _schriften.has(art):
+		var v := FontVariation.new(); var q: Array = {"text": ["Alegreya", 540], "fett": ["Alegreya", 760], "zahl": ["Alegreya", 900], "kursiv": ["Alegreya-Kursiv", 520], "titel": ["GrenzeGotisch", 560]}[art]; var ts := TextServerManager.get_primary_interface()
+		v.base_font = load("res://kunst/schrift/%s.ttf" % q[0]); v.variation_opentype = {ts.name_to_tag("wght"): q[1]}; v.opentype_features = {ts.name_to_tag("lnum"): 1}; v.fallbacks = [load("res://kunst/schrift/Alegreya.ttf")]; _schriften[art] = v
+	return _schriften[art]
+static func breite(s: String, gr: int, art := "text") -> float: return schrift(art).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x
+
+## Eine Zeile. p ist die Grundlinie, aus = -1 linksbuendig, 0 mittig, 1 rechtsbuendig. rand = dunkle Kante
+static func zeile(ci: CanvasItem, p: Vector2, s: String, gr: int, f := BEIN, art := "text", aus := -1, rand := 0) -> void:
+	var t := schrift(art); if aus >= 0: p.x -= breite(s, gr, art) * (0.5 if aus == 0 else 1.0)
+	if rand > 0: ci.draw_string_outline(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, rand, Color(NACHT, 0.92 * f.a))
+	ci.draw_string(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
+
+# --- Textsatz mit farbigen Stichworten ---
+const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"]]
+static func wortfarbe(w: String, sonst: Color) -> Color:
+	for q: Array in WORTFARBE: if w.begins_with(q[0]): return ADER[q[1]]
+	if w.begins_with("Deckung"): return BLAU
+	if w.begins_with("Licht"): return GOLD
+	return sonst
+static func _betont(w: String, sonst: Color) -> bool: return (w.length() > 0 and (w[0].is_valid_int() or (w.length() > 1 and w[0] == "+" and w[1].is_valid_int()))) or wortfarbe(w, sonst) != sonst
+static var _satz := {}
+## Bricht den Text um. Gibt {zeilen: [[Breite, [[x, Wort, fett], ...]], ...]} zurueck
+static func setze(s: String, gr: int, b: float) -> Array:
+	var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
+	var o := []; var z := []; var x := 0.0; var leer := breite(" ", gr)
+	for absatz: String in s.split("\n"):
+		for w: String in absatz.split(" ", false):
+			var fett := _betont(w, BEIN); var wb := breite(w, gr, "fett" if fett else "text")
+			if not z.is_empty() and x + leer + wb > b: o.append([x, z]); z = []; x = 0.0
+			if not z.is_empty(): x += leer
+			z.append([x, w, fett]); x += wb
+		o.append([x, z]); z = []; x = 0.0
+	if _satz.size() > 900: _satz.clear()
+	_satz[k] = o; return o
+static func satzhoehe(s: String, gr: int, b: float) -> float: return setze(s, gr, b).size() * gr * 1.14
+## Absatz ab der oberen Kante von r. mittig: Zeilen zentriert, hoch: zusaetzlich senkrecht in r zentriert. Gibt die Hoehe zurueck
+static func satz(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN, mittig := false, hoch := false) -> float:
+	var l := setze(s, gr, r.size.x); var zh := gr * 1.14; var y := r.position.y + (maxf((r.size.y - l.size() * zh) * 0.5, 0.0) if hoch else 0.0) + gr * 0.86
+	for z: Array in l:
+		var x: float = r.position.x + ((r.size.x - z[0]) * 0.5 if mittig else 0.0)
+		for w: Array in z[1]:
+			var wort: String = w[1]; var kern := wort.rstrip(".,:;"); var t := schrift("fett" if w[2] else "text"); ci.draw_string(t, Vector2(x + w[0], y), kern, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(wortfarbe(wort, f), f.a))
+			if kern != wort: ci.draw_string(t, Vector2(x + w[0] + breite(kern, gr, "fett" if w[2] else "text"), y), wort.substr(kern.length()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
+		y += zh
+	return l.size() * zh
+
+# --- Flaechen ---
+## Tafel mit abgeschnittenen Ecken: dunkle Flaeche, duenne Messingkante, eine Farbfacette
+static func tafel(ci: CanvasItem, r: Rect2, kante := Color("b98a3c"), grund := Color(0.055, 0.085, 0.11, 0.95), ecke := 9.0) -> void:
+	var p := achteck(r, ecke); ci.draw_colored_polygon(achteck(r.grow(3), ecke + 1.5), Color(0, 0, 0, 0.45 * grund.a)); ci.draw_colored_polygon(p, grund)
+	var q := PackedVector2Array([Vector2(r.position.x + ecke, r.position.y), Vector2(r.position.x + r.size.x * 0.62, r.position.y), Vector2(r.position.x + r.size.x * 0.30, r.position.y + minf(r.size.y, 90.0)), Vector2(r.position.x, r.position.y + minf(r.size.y - ecke, 90.0)), Vector2(r.position.x, r.position.y + ecke)]); ci.draw_colored_polygon(q, Color(0.45, 0.75, 0.85, 0.05))
+	p.append(p[0]); ci.draw_polyline(p, kante, 1.5, true)
+static func achteck(r: Rect2, e: float) -> PackedVector2Array:
+	var a := r.position; var b := r.end; return PackedVector2Array([Vector2(a.x + e, a.y), Vector2(b.x - e, a.y), Vector2(b.x, a.y + e), Vector2(b.x, b.y - e), Vector2(b.x - e, b.y), Vector2(a.x + e, b.y), Vector2(a.x, b.y - e), Vector2(a.x, a.y + e)])
+static func symbol(ci: CanvasItem, n: String, c: Vector2, gr: float, f := Color.WHITE) -> void: var t := bild(n); var g := t.get_size() * gr / maxf(t.get_width(), t.get_height()); ci.draw_texture_rect(t, Rect2(c - g * 0.5, g), false, f)
+
+# --- Stichworte: erklaeren sich neben der gewaehlten Karte ---
+const STICHWORT := {
+	"risse": ["Risse", "Je 3 Risse geben deinem Schaden +1. Ein Bruch löst alle auf einmal aus."],
+	"bruch": ["Bruch", "Verbraucht alle Risse des Ziels. Je mehr Risse, desto mehr Schaden."],
+	"stuetze": ["Stütze", "Fängt Schaden ab, sobald deine Deckung weg ist. Splittert zu Beginn deines Zuges um 2. Platz ist für 4."],
+	"staub": ["Staub", "Nicht spielbar und im Weg, bis du ihn verpuffen lässt."],
+	"verpufft": ["Verpuffen", "Der Staub verschwindet aus dem Kampf und löst die Wirkung aus."],
+	"deckung": ["Deckung", "Fängt Schaden ab. Verfällt zu Beginn deines Zuges."],
+	"licht": ["Licht", "Damit spielst du Karten. Füllt sich jeden Zug wieder auf."],
+	"schicht": ["Schicht", "Wirkt bis zum Ende des Kampfes."],
+	"einmalig": ["Einmalig", "Danach für diesen Kampf verbraucht."],
+	"behalten": ["Brusttasche", "Diese Karte bleibt am Zugende auf deiner Hand."],
+	"wucht": ["Wucht", "So viel mehr Schaden macht jeder Angriff."],
+	"muerbe": ["Mürbe", "Der nächste Treffer schadet um die Hälfte mehr."],
+	"blendung": ["Blendung", "Der nächste Angriff macht nur halben Schaden."],
+	"klamm": ["Klamm", "Im nächsten Zug so viele Karten weniger."],
+	"dunkel": ["Dunkel", "Im nächsten Zug so viel Licht weniger."],
+}
+static func stichworte(k: Dictionary) -> Array:
+	var d := Blatt.daten(k.id); var t := Blatt.text(k); var o := []
+	if d.art == "schicht": o.append("schicht")
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Einmalig", "einmalig"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	return o
+## Was ein Gegner vorhat, als Bild und Satz
+const ABSICHT := {"hieb": ["hieb", "Greift an"], "nagen": ["nagen", "Nagt: trifft Stützen doppelt"], "panzer": ["panzer", "Gibt sich Deckung"], "wucht": ["wucht", "Wird stärker"], "kitten": ["kitten", "Kittet seine Risse"], "heilen": ["heilen", "Heilt sich"], "staub": ["staub", "Wirft dir Staub in die Ablage"], "frisst": ["frisst", "Frisst den Staub in deiner Ablage und wird stärker"], "muerbe": ["muerbe", "Macht dich mürbe"], "blendung": ["blendung", "Blendet dich"], "klamm": ["klamm", "Macht dich klamm"], "dunkel": ["dunkel", "Nimmt dir Licht"], "ruf": ["ruf", "Ruft Verstärkung"], "flieht": ["flieht", "Will fliehen"], "stiehlt": ["stiehlt", "Will deinen Lohn"]}

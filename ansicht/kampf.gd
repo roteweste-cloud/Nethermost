@@ -1,0 +1,552 @@
+class_name Kampfbild
+extends Node2D
+## Der Kampfbildschirm. Die Regeln (regeln/kampf.gd) rechnen sofort zu Ende, hier werden ihre Ereignisse nacheinander abgespielt.
+## Alles liegt in Buehnenkoordinaten 1280 x 800, unten mittig im Fenster. li, re und ob sind die Raender breiterer Fenster.
+signal fertig(k: Kampf)
+const HELD := Vector2(292, 549)
+const LAMPE := Vector2(94, 640)
+const KNOPF := Rect2(1066, 616, 178, 78)
+const PFOSTEN := 566.0
+enum {WAHL, ZIEL, SCHAU, STAPEL, AUS}
+
+var k: Kampf
+var info := {"sohle": 1, "etage": 1, "lohn": 0, "relikte": [], "schluss": ""}
+var b := {}                           # Stand, den die Anzeige gerade zeigt
+var modus := WAHL
+var beschaeftigt := false
+var tempo := 1.0
+var ziel := -1                        # Gegner, auf den gezielt wird
+var schau := []                       # ["held"], ["gegner", i], ["relikt", i] oder ["schicht", i]
+var tasche: Array = []                # nr der Karten, die bleiben sollen
+var hand := Handfaecher.new()
+var held: Figur
+var figuren: Array[Figur] = []        # wie k.gegner, Gefallene sind null
+var li := 0.0
+var re := 1280.0
+var ob := 0.0
+var droht := 0                        # so viel Leben kostet der angekuendigte Zug
+var _vor := {}                        # Vorschau der aufgenommenen Karte
+var _anz := {}                        # weich nachlaufende Balkenwerte
+var _weg := {}                        # Gegner, deren Absicht schon ausgefuehrt ist
+var _pf: Array[Dictionary] = []       # Stuetzen auf der Buehne
+var _buehne := Node2D.new()
+var _figuren := Node2D.new()
+var _grund := Sprite2D.new()
+var _schimmer := Sprite2D.new()
+var _fx: Effekt
+var _stapelbild: Stapelbild
+var _wackel := 0.0
+var _zeit := 0.0
+var _hell := 1.0
+var _lampe := 0.0                     # Zucken der Lampe
+var _druck := 0.0                     # gehaltener Zugende-Knopf
+var _puffer := ""
+var _puffer_zeit := 0.0
+var _klage := ""
+var _klage_zeit := 0.0
+var _titel := ""
+var _titel_zeit := 0.0
+var _karte_farbe := Stil.GOLD
+var _schau_zeit := 0.0
+var _maus_unten := Vector2.INF
+var _zieht := false
+var _letzte := {}                     # zuletzt gespielte Karte
+var _motten: Array[Dictionary] = []
+
+static func neu(kampf: Kampf, info_: Dictionary) -> Kampfbild: var s := Kampfbild.new(); s.k = kampf; s.info.merge(info_, true); return s
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_grund.texture = Stil.bild("ort/alter_mann"); _grund.centered = false; _schimmer.texture = Effekt.weich(); var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _schimmer.material = add
+	_figuren.y_sort_enabled = true; _fx = Effekt.neu()
+	for i in 34: _motten.append({"p": Vector2(randf_range(-80, 1360), randf_range(60, 600)), "v": Vector2(randf_range(-9, 9), randf_range(-12, 4)), "g": randf_range(1.0, 2.6), "z": randf() * 9.0, "f": Color("ffcf7a") if randf() < 0.6 else Color("c98be8")})
+	for n: Node in [_grund, _schimmer, Leinwand.neu(_male_luft), _figuren, Leinwand.neu(_male_stuetzen), Leinwand.neu(_male_balken), _fx]: _buehne.add_child(n)
+	for n: Node in [_buehne, Leinwand.neu(_male_schleier), Leinwand.neu(_male_pult), hand]: add_child(n)
+	var oben := Leinwand.neu(_male_oben); oben.z_index = 80; add_child(oben)
+	held = Figur.neu("marthe"); held.ort = HELD; _figuren.add_child(held)
+	get_viewport().size_changed.connect(_richte_ein); _richte_ein(); hand.tempo = tempo
+	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; _spiele_ab()
+func _richte_ein() -> void:
+	var s := get_viewport_rect().size; position = Vector2(s.x * 0.5 - 640, s.y - 800); li = -position.x; re = 1280 + position.x; ob = -position.y
+	var m := maxf(1.23, s.x / 1280.0 * 1.03); _grund.scale = Vector2(m, m) * 0.5; _grund.position = Vector2(640 - 640 * m, 556 - 600 * m); _schimmer.position = _grund.position + Vector2(163, 358) * m
+	hand.stapel = Vector2(li + 58, 744); hand.ablage = Vector2(re - 58, 744)
+func warte(s: float) -> void:
+	if tempo < 30.0: await get_tree().create_timer(s / tempo).timeout
+	else: await get_tree().process_frame
+
+# =============================== Ereignisse abspielen ===============================
+func _spiele_ab() -> void:
+	beschaeftigt = true
+	while not k.ereignisse.is_empty():
+		var ev: Dictionary = k.ereignisse.pop_front(); await _zeige(ev); if not is_inside_tree(): return
+	_stand(k.schnappschuss()); beschaeftigt = false; droht = 0 if k.ausgang != "" else k.drohender_verlust()
+	if k.ausgang == "sieg": modus = AUS; await warte(0.75); fertig.emit(k)
+	elif k.ausgang == "tod": modus = AUS; await warte(1.9); fertig.emit(k)
+	elif hand.wahl < 0 and not Eingabe.maus: hand.wahl = _erste_spielbare()
+func _stand(s: Dictionary) -> void:
+	b = s; hand.gleiche_ab(b.hand, hand.stapel); tasche = tasche.filter(func(n: int) -> bool: return b.hand.any(func(c: Dictionary) -> bool: return c.nr == n)); _faerbe_hand()
+func _faerbe_hand() -> void:
+	for i in hand.karten.size(): var c := hand.karten[i]; var ko := Blatt.kosten(c.karte); c.spielbar = ko >= 0 and ko <= b.h.licht; c.behalten = c.karte.nr in tasche
+func _erste_spielbare() -> int:
+	for i in hand.karten.size(): if hand.karten[i].spielbar: return i
+	return mini(0, hand.karten.size() - 1)
+func _fig(i: int) -> Figur: return figuren[i] if i >= 0 and i < figuren.size() else null
+func wackle(n: float) -> void: _wackel = minf(maxf(_wackel, n), 22.0)
+
+func _zeige(ev: Dictionary) -> void:
+	var g := _fig(ev.get("ziel", -1)); var n: int = ev.get("n", 0); var von := hand.stapel; var nach := "ablage"; b = ev.bild
+	match ev.art:
+		"gegner": _neuer(ev.ziel); await warte(0.10)
+		"zug":
+			_weg.clear(); _lampe = 1.0; _fx.glanz(Vector2(li + LAMPE.x, LAMPE.y), Stil.GOLD, 150, 0.4)
+			if n > 1: _titel = "Dein Zug"; _titel_zeit = 0.9; await warte(0.16)
+		"gespielt": await _gespielt(ev)
+		"gezogen": hand.gleiche_ab(b.hand, von); _faerbe_hand(); await warte(0.055); return
+		"gemischt": _fx.wolke(hand.stapel, 5, Color("7fb6c4"), 20, 40); await warte(0.18)
+		"hand_weg", "zugende": hand.gleiche_ab(b.hand, von); await warte(0.22)
+		"licht": _lampe = 1.0; _fx.zahl(Vector2(li + LAMPE.x, LAMPE.y - 62), "+%d" % n, Stil.GOLD, 32); await warte(0.1)
+		"wucht": held.leuchte(Color("ff9a3c")); _fx.zahl(held.kopf(), "+%d" % n, Color("ffb05a"), 34, "zeichen/wucht"); await warte(0.12)
+		"leben":
+			if n < 0:
+				held.wanke(clampf(-n / 9.0, 0.6, 1.8), Color("ff5a3c")); _fx.splitter(held.mitte(), Color("d8452b"), 5 - n / 2, 300, 24, -1); _fx.zahl(held.mitte() + Vector2(10, -60), str(n), Stil.ROT, clampi(36 - n, 38, 62)); wackle(6.0 - n * 0.6); await warte(0.12)
+			else: held.leuchte(Color("8fe06a"), 0.4); _fx.zahl(held.mitte() - Vector2(0, 60), "+%d" % n, Stil.GRUEN, 38); await warte(0.12)
+		"deckung": _schild(held, n); await warte(0.10)
+		"geblockt": _fx.zahl(held.mitte() + Vector2(46, -30), str(n), Stil.BLAU, 32, "zeichen/panzer"); _fx.ring(held.mitte() + Vector2(50, 0), Stil.BLAU, 110, 0.25, 9); _fx.splitter(held.mitte() + Vector2(60, 0), Color("6fc3d8"), 7, 260, 14, -0.6); wackle(3); await warte(0.08)
+		"treffer": await _treffer(g, ev)
+		"tot": _stirb(ev.ziel); await warte(0.16)
+		"geflohen": if g: var t := g.create_tween(); t.tween_property(g, "versatz", Vector2(700, 0), 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_callback(g.queue_free); figuren[ev.ziel] = null; _titel = "Entwischt"; _titel_zeit = 1.0; await warte(0.35)
+		"risse": if g: _fx.risse(g.mitte() + Vector2(randf_range(-26, 26), randf_range(-30, 30)), 5, 58.0 + n * 4.0, 0.5); _fx.funken(g.mitte(), 5 + n, 260); _fx.zahl(g.mitte() - Vector2(0, g.hoch * 0.26), "+%d" % n, Stil.ADER.risse, 32, "zeichen/risse", 0.05); await warte(0.08)
+		"bruch":
+			if g: _fx.risse(g.mitte(), 11, 170, 0.6); _fx.glanz(g.mitte(), Color(1.0, 0.45, 0.12), 300, 0.4); _fx.ring(g.mitte(), Color(1.0, 0.5, 0.2), 230, 0.42, 20); _fx.funken(g.mitte(), 34, 720); _fx.splitter(g.mitte(), Color("3fb0b0"), 14, 520, 30); wackle(9.0 + n * 0.4); held.gluehen = 4.0; held.create_tween().tween_property(held, "gluehen", 1.0, 0.7); await warte(0.10)
+		"stuetze", "stuetze_staerker", "stuetzen_staerker", "stuetze_weg", "stuetze_getroffen", "splittern": await _stuetze(ev)
+		"staub":
+			von = Vector2(640, 520); _fx.wolke(Vector2(640, 640) if ev.ort == "hand" else hand.ablage, 7, Stil.ADER.staub, 70 if ev.ort == "hand" else 24, 62)
+			if ev.ort == "ablage": _fx.zahl(hand.ablage - Vector2(10, 54), "+%d" % n, Stil.ADER.staub, 28, "zeichen/staub")
+			await warte(0.12)
+		"verpufft":
+			nach = "staub"; for i in lebend(): var f := _fig(i); if f: _fx.wolke(f.mitte(), 6 + n * 2, Color("b45ce0"), 70, 80, 60)
+			_fx.glanz(Vector2(900, 400), Color("a040e0"), 420, 0.5); _fx.ring(Vector2(620, 420), Stil.ADER.staub, 520, 0.5, 26); _fx.funken(Vector2(700, 430), 16 + n * 5, 800, Color("e08cff")); wackle(5.0 + n * 2.0); hand.gleiche_ab(b.hand, von, nach); await warte(0.16)
+		"schicht": held.leuchte(_karte_farbe, 0.4); _fx.ring(held.mitte(), _karte_farbe, 190, 0.45, 14); await warte(0.12)
+		"gegnerzug":
+			_weg[ev.ziel] = true; if g: g.leuchte(Color("ffd9a0"), 0.22)
+			await warte(0.14)
+		"hieb":
+			var f := _fig(ev.von); if f: await warte(f.schlage(130.0 if f.schwebt == 0.0 else 170.0)); _hieb(f)
+		"panzer": if g: _schild(g, 0); await warte(0.16)
+		"staerker": if g: g.wirke(); g.leuchte(Color("ff9a3c")); _fx.zahl(g.mitte(), "+%d" % n, Color("ffb05a"), 32, "zeichen/wucht"); await warte(0.2)
+		"gekittet": if g: _fx.zahl(g.mitte(), "−%d" % n, Color("f0a48c"), 28, "zeichen/kitten"); _fx.wolke(g.mitte(), 4, Color("e59a7c"), 40, 44); await warte(0.12)
+		"geheilt": if g: g.leuchte(Color("8fe06a"), 0.4); _fx.zahl(g.mitte(), "+", Stil.GRUEN, 34, "zeichen/heilen"); await warte(0.16)
+		"frisst": if g: g.wirke(); _fx.wolke(g.mitte() - Vector2(90, 0), 9, Stil.ADER.staub, 50, 50); _fx.zahl(g.mitte(), "+%d" % n, Color("ffb05a"), 32, "zeichen/frisst"); await warte(0.2)
+		"zustand": held.leuchte(Color("b9a0ff"), 0.35); _fx.zahl(held.kopf() + Vector2(20, 60), Stil.STICHWORT[ev.was][0], Color("e6d9a8"), 26, "zeichen/" + ev.was); await warte(0.2)
+		"gestohlen": _fx.zahl(held.mitte() - Vector2(0, 40), "−%d" % n, Stil.GOLD, 32, "ding/lohn"); await warte(0.2)
+		"duenne_luft": _titel = "Dünne Luft"; _titel_zeit = 0.8; _fx.wolke(held.kopf() + Vector2(0, 60), 6, Color("9fd4e6"), 40, 50); await warte(0.08)
+		"sieg": _titel = "Überstanden"; _titel_zeit = 9.0; await warte(0.35)
+		"tod": _hell = 0.0; held.ruhe(); held.create_tween().tween_property(held, "lehnen", -0.35, 0.8); held.create_tween().tween_property(held, "modulate:a", 0.0, 1.4); _titel = "Dein Licht erlischt"; _titel_zeit = 9.0; await warte(0.5)
+	hand.gleiche_ab(b.hand, von, nach); _faerbe_hand()
+
+func _gespielt(ev: Dictionary) -> void:
+	var c: Dictionary = ev.karte; var d := Blatt.daten(c.id); _letzte = c; _karte_farbe = Kartenbild.farbe(c); tasche.erase(c.nr)
+	var wie := "schicht" if d.art == "schicht" else "einmalig" if Blatt.einmalig(c) else "ablage"; var zu := Vector2(li + 34, ob + 112 + 50 * mini(b.schichten.size(), 8))
+	hand.spiele(c, wie, zu, func(x: Kartenbild) -> void: _fx.splitter(x.position, _karte_farbe, 26, 420, 60); _fx.wolke(x.position, 5, _karte_farbe, 40, 70))
+	if d.art == "angriff":
+		var f := _fig(ev.ziel); await warte(held.schlage(150.0 if f else 110.0)); _bogen(held.mitte() + Vector2(190, 0))
+	else: await warte(held.wirke())
+func _bogen(p: Vector2) -> void: _fx.funken(p + Vector2(40, 30), 7, 380); _fx.ring(p + Vector2(30, 10), _karte_farbe, 90, 0.2, 10)
+func _treffer(g: Figur, ev: Dictionary) -> void:
+	if g == null: return
+	var n: int = ev.schaden; var p := g.mitte() + Vector2(randf_range(-22, 22), randf_range(-26, 26))
+	if ev.geblockt > 0: _fx.ring(p, Stil.BLAU, 120, 0.25, 10); _fx.zahl(g.mitte() + Vector2(-44, -10), str(ev.geblockt), Stil.BLAU, 28, "zeichen/panzer")
+	if n > 0:
+		g.wanke(clampf(n / 14.0, 0.5, 1.9)); _fx.splitter(p, g.farbe, clampi(5 + n / 3, 5, 26), 260 + n * 7, 22, 1); _fx.funken(p, clampi(4 + n / 3, 4, 24), 360 + n * 6, _karte_farbe.lerp(Color(1, 0.8, 0.5), 0.4)); _fx.glanz(p, _karte_farbe, 90 + n * 2, 0.22)
+		_fx.zahl(g.mitte() - Vector2(0, g.hoch * 0.18), str(n), Color("fff2d6"), clampi(34 + n / 2, 36, 70)); wackle(1.5 + n * 0.28)
+	else: g.wanke(0.3, Stil.BLAU)
+	await warte(0.075)
+func _hieb(f: Figur) -> void:
+	var p := Vector2(PFOSTEN + 10, 440) if not b.stuetzen.is_empty() and b.h.deckung == 0 else held.mitte() + Vector2(50, 0); _fx.funken(p, 8, 380, Color("ffd9a0")); _fx.splitter(p, f.farbe, 5, 240, 12, -1); wackle(2)
+func _schild(f: Figur, n: int) -> void:
+	_fx.ring(f.mitte(), Stil.BLAU, f.hoch * 0.52, 0.42, 14); _fx.glanz(f.mitte(), Color(0.2, 0.5, 0.62), f.hoch * 0.6, 0.35); f.leuchte(Color("6fc3d8"), 0.3)
+	if n > 0: _fx.zahl(f.mitte() + Vector2(0, -20), "+%d" % n, Stil.BLAU, 34, "zeichen/panzer")
+
+# --- Gegner auf der Buehne ---
+func lebend() -> Array[int]:
+	var o: Array[int] = []
+	for i in b.gegner.size(): if b.gegner[i].leben > 0: o.append(i)
+	return o
+func _neuer(i: int) -> void:
+	while figuren.size() <= i: figuren.append(null)
+	var f := Figur.neu(b.gegner[i].id); figuren[i] = f; _figuren.add_child(f); f.ort = Vector2(1420, 549); _anz[i] = {"leben": float(b.gegner[i].leben), "geist": float(b.gegner[i].leben)}; _stelle_auf(true); f.modulate.a = 0.0; f.versatz = Vector2(90, 0)
+	var t := f.create_tween().set_speed_scale(tempo); t.tween_property(f, "versatz", Vector2.ZERO, 0.34).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); t.parallel().tween_property(f, "modulate:a", 1.0, 0.25)
+## Verteilt die Gegner, vorn steht der erste. Zu viele ruecken zusammen.
+func _stelle_auf(sofort := false) -> void:
+	var l := lebend().filter(func(i: int) -> bool: return _fig(i) != null); if l.is_empty(): return
+	var b_ := 0.0; for i: int in l: b_ += _fig(i).breit * 0.86
+	var platz := 600.0; var m := minf(platz / b_, 1.0); var x := 958.0 - b_ * m * 0.5
+	for j in l.size():
+		var f := _fig(l[j]); var w := f.breit * 0.86 * m; var o := Vector2(x + w * 0.5 + (Figur.D[f.id].fuss - 0.5) * f.breit, 549.0 + (0.0 if l.size() < 3 else (9.0 if j % 2 else -9.0))); x += w
+		if sofort: f.ort = o
+		else: f.create_tween().tween_property(f, "ort", o, 0.35).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+func _stirb(i: int) -> void:
+	var f := _fig(i); if f == null: return
+	figuren[i] = null; var r := f.flaeche(); r.size.y = f.hoch; r.position += Vector2(f.versatz.x, 0); _fx.scherben(Stil.bild("figur/" + f.id), r); _fx.wolke(f.boden() - Vector2(0, 20), 9, Color("5b6f7c"), f.breit * 0.35, 70); _fx.glanz(f.mitte(), Color(1, 0.8, 0.5), f.hoch * 0.7, 0.25); wackle(8); f.queue_free(); _stelle_auf()
+	if ziel == i: ziel = -1
+
+# --- Stuetzen ---
+func _pf_x(i: int) -> float: return PFOSTEN - i * (34.0 if b.stuetzen.size() > 4 else 40.0)
+func _stuetze(ev: Dictionary) -> void:
+	var p: int = ev.get("platz", -1)
+	match ev.art:
+		"stuetze":
+			_pf.append({"x": _pf_x(p) - 30.0, "hoch": 0.0, "n": float(ev.n), "zuck": 1.0, "art": 1 + (_pf.size() + b.zug) % 3, "blitz": 1.0}); _fx.wolke(Vector2(_pf_x(p), 552), 5, Color("b99a62"), 22, 46); _fx.splitter(Vector2(_pf_x(p), 545), Color("c99542"), 6, 240, 12); wackle(3); await warte(0.13)
+		"stuetze_staerker", "stuetzen_staerker":
+			for i in _pf.size():
+				if p < 0 or i == p: _pf[i].blitz = 1.0; _fx.zahl(Vector2(_pf_x(i), 400), "+%d" % ev.n, Stil.ADER.stuetzen, 26); _fx.glanz(Vector2(_pf_x(i), 460), Color("7a9a30"), 90, 0.3)
+			await warte(0.12)
+		"stuetze_weg":
+			if p < _pf.size():
+				var q := _pf[p]; _pf.remove_at(p); var h := _pf_hoch(q); _fx.scherben(Stil.bild("ding/stuetze_%d" % q.art), Rect2(q.x - 32, 552 - h, 64, h), 1.0 if ev.wie == "geraubt" else -0.6, 3, 7, 0.9); _fx.splitter(Vector2(q.x, 470), Color("d8a04a"), 14, 380, 30, 1.0 if ev.wie == "geraubt" else -0.5); wackle(5)
+			await warte(0.12)
+		"stuetze_getroffen":
+			if not _pf.is_empty(): _pf[0].zuck = 1.0; _fx.splitter(Vector2(_pf[0].x + 8, 450), Color("d8a04a"), 9, 300, 14, -0.4); _fx.zahl(Vector2(_pf[0].x, 380), "−%d" % ev.n, Color("e6bf6a"), 30); wackle(3)
+			await warte(0.09)
+		"splittern":
+			for q in _pf: q.zuck = 0.5; _fx.splitter(Vector2(q.x, 480), Color("c99542"), 3, 150, 16)
+			await warte(0.05)
+	for i in _pf.size(): if i < b.stuetzen.size(): _pf[i].n = float(b.stuetzen[i])
+func _pf_hoch(q: Dictionary) -> float: return (196.0 + minf(q.n, 40.0) * 2.4) * q.hoch
+## Kopf und Fuss behalten ihre Form, nur der Schaft streckt sich
+func _pfosten(ci: CanvasItem, t: Texture2D, w: float, h: float, f: Color) -> void:
+	var g := t.get_size(); var e := minf(w * 0.62, h * 0.4); var q := g.x * 0.62
+	for z: Array in [[-h, e, 0.0, q], [-h + e, h - 2.0 * e, q, g.y - 2.0 * q], [-e, e, g.y - q, q]]: ci.draw_texture_rect_region(t, Rect2(-w * 0.5, z[0], w, z[1]), Rect2(0, z[2], g.x, z[3]), f)
+func _male_stuetzen(ci: CanvasItem) -> void:
+	for i in range(_pf.size() - 1, -1, -1):
+		var q := _pf[i]; var t := Stil.bild("ding/stuetze_%d" % q.art); var h := _pf_hoch(q); var w := 56.0 + minf(q.n, 40.0) * 0.4; var y := 556.0 + (i % 2) * 5.0
+		ci.draw_texture_rect(Figur.schattenbild(), Rect2(q.x - 44, y - 12, 88, 22), false, Color(1, 1, 1, 0.9)); ci.draw_set_transform(Vector2(q.x, y), sin(_zeit * 60.0) * 0.06 * q.zuck); _pfosten(ci, t, w, h, Color.WHITE.lerp(Color(1.9, 1.9, 1.2), q.blitz)); ci.draw_set_transform(Vector2.ZERO)
+	for i in range(mini(_pf.size(), b.stuetzen.size()) - 1, -1, -1):
+		var q := _pf[i]; var p := Vector2(q.x, 556.0 + (i % 2) * 5.0 - _pf_hoch(q) * 0.70); ci.draw_colored_polygon(Stil.achteck(Rect2(p - Vector2(17, 14), Vector2(34, 28)), 7), Color(0.05, 0.08, 0.06, 0.82)); Stil.zeile(ci, p + Vector2(0, 8), str(b.stuetzen[i]), 24, Color("e4f0a8") if b.stuetzen[i] > 2 else Color("ff9a6a"), "zahl", 0)
+
+# =============================== Eingabe ===============================
+func _process(d: float) -> void:
+	_zeit += d; _schau_zeit += d; _titel_zeit -= d; _klage_zeit -= d; _puffer_zeit -= d; _lampe = move_toward(_lampe, 0.0, d * 2.2); _bewege(d)
+	if modus == STAPEL: return
+	var frei := not beschaeftigt and modus != AUS and k.ausgang == ""
+	_druck = clampf(_druck + (d / 0.34 if Eingabe.pad and Eingabe.haelt("ende") and frei and modus == WAHL else -d * 5.0), 0.0, 1.0)
+	if modus != AUS:
+		if modus == WAHL and not Eingabe.maus:
+			if Eingabe.schritt("links") and not hand.karten.is_empty(): hand.wahl = posmod(maxi(hand.wahl, 0) - 1, hand.karten.size()); _schau_zeit = 0.0
+			if Eingabe.schritt("rechts") and not hand.karten.is_empty(): hand.wahl = posmod(hand.wahl + 1, hand.karten.size()); _schau_zeit = 0.0
+		for a: String in ["ja", "nein", "behalten", "ende", "zieh", "ablage", "hoch", "runter"]:
+			if not Eingabe.gedrueckt(a) or (a == "ende" and Eingabe.pad): continue
+			if frei: tue(a)
+			elif a in ["ja", "ende"]: _puffer = a; _puffer_zeit = 0.7
+		if modus in [ZIEL, SCHAU] and frei:
+			if Eingabe.schritt("links"): tue("links")
+			if Eingabe.schritt("rechts"): tue("rechts")
+	if frei and _puffer != "":
+		var a := _puffer; _puffer = ""; if _puffer_zeit > 0.0: tue(a)
+	if _druck >= 1.0 and frei: _druck = 0.0; Input.action_release("e_ende"); beende_zug()
+	if Eingabe.maus and frei: _maus()
+## Alle Handlungen laufen hier durch, auch in den Tests
+func tue(a: String) -> void:
+	match a:
+		"ja":
+			if modus == WAHL: nimm(hand.wahl)
+			elif modus == ZIEL: spiele()
+			elif modus == SCHAU: _schau_aus()
+		"nein":
+			if modus == ZIEL: lege_zurueck()
+			elif modus == SCHAU: _schau_aus()
+		"links", "rechts":
+			var r := 1 if a == "rechts" else -1
+			if modus == ZIEL and _einzeln(): var l := lebend(); ziel = l[posmod(maxi(l.find(ziel), 0) + r, l.size())]; _rechne_vor()
+			elif modus == SCHAU: _schaue(r, 0)
+		"hoch":
+			if modus == WAHL: modus = SCHAU; schau = ["gegner", lebend()[0]]; _schau_zeit = 9.0
+			elif modus == SCHAU: _schaue(0, -1)
+		"runter":
+			if modus == ZIEL: lege_zurueck()
+			elif modus == SCHAU: _schaue(0, 1)
+		"behalten": if modus == WAHL: merke(hand.wahl)
+		"ende": if modus in [WAHL, SCHAU]: _schau_aus(); beende_zug()
+		"zieh", "ablage": if modus in [WAHL, SCHAU]: zeige_stapel(a)
+func _einzeln() -> bool: return hand.auf != null and Blatt.daten(hand.auf.karte.id).ziel == "einer"
+func nimm(i: int) -> bool:
+	if beschaeftigt or i < 0 or i >= hand.karten.size(): return false
+	var c := hand.karten[i]
+	if not k.kann(i): _klage_an("Staub lässt sich nicht spielen" if Blatt.kosten(c.karte) < 0 else "Zu wenig Licht"); c.position.x += 14; return false
+	hand.wahl = i; hand.auf = c; modus = ZIEL; hand.auf_ort = Vector2(640, 634); ziel = ziel if ziel in lebend() else lebend()[0]; _rechne_vor(); return true
+func lege_zurueck() -> void: hand.auf = null; modus = WAHL; _vor = {}; _zieht = false
+func spiele() -> void:
+	if hand.auf == null: return
+	var i := hand.karten.find(hand.auf); var z := ziel if _einzeln() else -1; modus = WAHL; _vor = {}; _zieht = false
+	if not k.spiele(i, z): hand.auf = null; return
+	if Eingabe.maus: hand.wahl = -1
+	_spiele_ab()
+func merke(i: int) -> void:
+	if i < 0 or i >= hand.karten.size(): return
+	var c := hand.karten[i].karte; if c.id == "staub": _klage_an("Staub passt nicht in die Brusttasche"); return
+	if c.nr in tasche: tasche.erase(c.nr)
+	else:
+		tasche.append(c.nr); if tasche.size() > k.taschen(): tasche.pop_front()
+	_faerbe_hand()
+func beende_zug() -> void:
+	if beschaeftigt or k.ausgang != "": return
+	hand.auf = null; modus = WAHL; _vor = {}; k.beende_zug(tasche.duplicate()); tasche.clear(); droht = 0; _spiele_ab()
+func _klage_an(s: String) -> void: _klage = s; _klage_zeit = 1.4
+func _rechne_vor() -> void:
+	var p := k.probe(hand.karten.find(hand.auf), ziel if _einzeln() else -1); _vor = {"droht": p.drohender_verlust() if p.ausgang == "" else 0, "gegner": []}
+	for i in k.gegner.size(): var n: Dictionary = p.gegner[i]; _vor.gegner.append({"schaden": k.gegner[i].leben - maxi(n.leben, 0), "risse": n.risse, "tot": n.leben <= 0 and k.gegner[i].leben > 0, "deckung": n.deckung})
+func _schau_aus() -> void:
+	if modus == SCHAU: modus = WAHL
+	schau = []
+## Umsehen mit dem Controller: unten die Figuren, darueber Schichten und Relikte
+func _schaue(dx: int, dy: int) -> void:
+	var figs := [["held"]]; for i in lebend(): figs.append(["gegner", i])
+	var dinge := []; for i in b.schichten.size(): dinge.append(["schicht", i])
+	for i in _relikte().size(): dinge.append(["relikt", i])
+	var unten := schau in figs
+	if dy > 0:
+		if unten: _schau_aus()
+		else: schau = ["held"]
+		return
+	if dy < 0:
+		if unten and not dinge.is_empty(): schau = dinge[-1]
+		return
+	var l := figs if unten else dinge; schau = l[posmod(l.find(schau) + dx, l.size())]
+func _relikte() -> Array: return ([] if info.schluss == "" else ["ss_" + info.schluss]) + info.relikte
+func zeige_stapel(a: String) -> void:
+	var l: Array = (k.zieh if a == "zieh" else k.ablage).duplicate(); if l.is_empty(): _klage_an("Dieser Stapel ist leer"); return
+	_schau_aus(); modus = STAPEL; _stapelbild = Stapelbild.neu("Ziehstapel" if a == "zieh" else "Ablage", "Die Reihenfolge bleibt verborgen." if a == "zieh" else "", l); _stapelbild.z_index = 100; add_child(_stapelbild)
+	_stapelbild.zu.connect(func() -> void: modus = WAHL; _stapelbild.queue_free())
+
+# --- Maus und Finger ---
+func _gegner_unter(p: Vector2) -> int:
+	var best := -1; var d := INF
+	for i in lebend():
+		var f := _fig(i); if f == null or not f.trifft(p): continue
+		var w := minf(absf(p.x - f.boden().x), absf(p.x - f.versatz.x - f.boden().x))
+		if w < d: d = w; best = i
+	return best
+func _maus() -> void:
+	var p := Eingabe.maus_in(self)
+	if modus == ZIEL:
+		var g := _gegner_unter(p); if _einzeln() and g >= 0 and g != ziel: ziel = g; _rechne_vor()
+		if _zieht and not _einzeln(): hand.auf_ort = p
+		elif _maus_unten != Vector2.INF and p.distance_to(_maus_unten) > 14.0 and not _zieht: _zieht = true
+	elif modus == WAHL:
+		var n := hand.unter(p); if n != hand.wahl: hand.wahl = n; _schau_zeit = 0.0
+		schau = []
+		if n < 0:
+			var g := _gegner_unter(p)
+			if g >= 0: schau = ["gegner", g]
+			elif held.flaeche().has_point(p): schau = ["held"]
+			else:
+				for i in b.schichten.size(): if _schicht_feld(i).has_point(p): schau = ["schicht", i]
+				for i in _relikte().size(): if _relikt_feld(i).has_point(p): schau = ["relikt", i]
+func _unhandled_input(e: InputEvent) -> void:
+	if not e is InputEventMouseButton or beschaeftigt or modus in [STAPEL, AUS]: return
+	var p := Eingabe.maus_in(self)
+	if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+		if modus == ZIEL: lege_zurueck()
+		elif hand.wahl >= 0: merke(hand.wahl)
+	elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+		if modus == ZIEL:
+			if _einzeln():
+				if _gegner_unter(p) >= 0: ziel = _gegner_unter(p); spiele()
+				else: lege_zurueck()
+			elif p.y < 640.0 or hand.auf.trifft(Eingabe.ort): spiele()
+			else: lege_zurueck()
+			return
+		if _knopffeld().has_point(p): beende_zug(); return
+		if p.distance_to(hand.stapel) < 46: zeige_stapel("zieh"); return
+		if p.distance_to(hand.ablage) < 46: zeige_stapel("ablage"); return
+		hand.wahl = hand.unter(p); if hand.wahl >= 0 and nimm(hand.wahl): _maus_unten = p; _zieht = false
+	elif e.button_index == MOUSE_BUTTON_LEFT:
+		var zog := _zieht; _maus_unten = Vector2.INF; _zieht = false
+		if modus == ZIEL and zog:
+			if _einzeln() and _gegner_unter(p) >= 0: ziel = _gegner_unter(p); spiele()
+			elif not _einzeln() and p.y < 560.0: spiele()
+			else: lege_zurueck()
+
+# =============================== Bewegung und Licht ===============================
+func _bewege(d: float) -> void:
+	_wackel = move_toward(_wackel, 0.0, d * 46.0); _buehne.position = Vector2(sin(_zeit * 71.0), cos(_zeit * 83.0)) * _wackel * 0.5
+	var hell := (0.80 + 0.20 * clampf(float(b.h.licht) / maxf(b.h.lichtmax, 1.0), 0.0, 1.0)) if _hell > 0.0 else 0.18; var fl := 0.5 + 0.5 * sin(_zeit * 7.3) * sin(_zeit * 3.1 + 1.0) + 0.25 * sin(_zeit * 17.0)
+	var soll := Color(hell * 0.96 + 0.015 * fl, hell, hell + (1.0 - hell) * 0.35); _grund.modulate = _grund.modulate.lerp(soll, 1.0 - exp(-3.0 * d)); _figuren.modulate = _figuren.modulate.lerp(soll.lerp(Color.WHITE, 0.5) if _hell > 0.0 else soll, 1.0 - exp(-3.0 * d))
+	var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, 0.20 + 0.05 * fl)
+	for q in _motten:
+		q.p += (q.v + Vector2(sin(_zeit * 0.7 + q.z) * 8.0, 0)) * d; if q.p.y < 40.0 or q.p.y > 610.0 or q.p.x < li - 30 or q.p.x > re + 30: q.p = Vector2(randf_range(li, re), randf_range(480, 600))
+	for i in _pf.size(): var q := _pf[i]; q.x = lerpf(q.x, _pf_x(i), 1.0 - exp(-12.0 * d)); q.hoch = lerpf(q.hoch, 1.0, 1.0 - exp(-16.0 * d)); q.zuck = move_toward(q.zuck, 0.0, d * 3.5); q.blitz = move_toward(q.blitz, 0.0, d * 3.0)
+	_laufe("held", b.h.leben, d); for i in b.gegner.size(): if _anz.has(i): _laufe(i, b.gegner[i].leben, d)
+	for i in hand.karten.size(): var c := hand.karten[i]; c.scheinfarbe = Stil.GOLD if c != hand.auf else Kartenbild.farbe(c.karte); c.schein = (0.95 if i == hand.wahl or c == hand.auf else 0.36) if c.spielbar and not beschaeftigt else (0.5 if i == hand.wahl else 0.0)
+	hand.ruhig = beschaeftigt or (modus == SCHAU and not Eingabe.maus); hand.unten = lerpf(hand.unten, 1.0 if k.ausgang != "" else 0.0, 1.0 - exp(-6.0 * d))
+func _laufe(w: Variant, soll: int, d: float) -> void: var a: Dictionary = _anz[w]; a.leben = move_toward(lerpf(a.leben, soll, 1.0 - exp(-22.0 * d)), soll, d * 4.0); a.geist = maxf(move_toward(lerpf(a.geist, soll, 1.0 - exp(-2.6 * d)), soll, d * 3.0), a.leben)
+func _male_luft(ci: CanvasItem) -> void:
+	for i in 5: var p := Vector2(560 + i * 90 + sin(_zeit * 0.23 + i * 2.1) * 60, 470 + cos(_zeit * 0.31 + i) * 22); var g := 150.0 + 30.0 * sin(_zeit * 0.4 + i * 1.7); ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(g, g * 0.55), Vector2(g * 2, g * 1.1)), false, Color(0.62, 0.32, 0.78, 0.13))
+	for q in _motten: ci.draw_circle(q.p, q.g, Color(q.f, 0.25 + 0.3 * sin(_zeit * 1.3 + q.z)))
+
+# =============================== Balken und Absichten ===============================
+func _male_balken(ci: CanvasItem) -> void:
+	var c := hand.auf; var alle: bool = c != null and Blatt.daten(c.karte.id).ziel == "alle"; var puls := 0.6 + 0.4 * sin(_zeit * 6.0)
+	if modus == ZIEL and c != null:
+		var f := Kartenbild.farbe(c.karte); if not alle and not _einzeln(): _markiere(ci, held, f, puls)
+		for i in lebend(): if alle or (_einzeln() and i == ziel): _markiere(ci, _fig(i), f, puls)
+	elif modus == SCHAU and not schau.is_empty(): _markiere(ci, held if schau[0] == "held" else _fig(schau[1]) if schau[0] == "gegner" else null, Stil.BEIN, puls)
+	if _hell > 0.0: _balken(ci, "held", held, b.h, _vor.get("droht", droht) if not beschaeftigt else 0, 186.0)
+	var l := lebend().filter(func(i: int) -> bool: return _fig(i) != null); var eng := 190.0   # so viel Platz hat jeder Balken bis zum Nachbarn
+	for j in l.size() - 1: eng = minf(eng, absf(_fig(l[j + 1]).boden().x - _fig(l[j]).boden().x) - 44.0)
+	for i: int in l:
+		var f := _fig(i); var v: Dictionary = _vor.gegner[i] if _vor.has("gegner") and i < _vor.gegner.size() else {}; _balken(ci, i, f, b.gegner[i], v.get("schaden", 0), clampf(f.breit * 0.62, 58.0, maxf(eng, 58.0)), v)
+		if not _weg.has(i): _absicht(ci, i, f)
+func _markiere(ci: CanvasItem, f: Figur, farbe: Color, puls: float) -> void:
+	if f == null: return
+	var p := f.boden(); var w := f.breit * 0.46; ci.draw_set_transform(p, 0.0, Vector2(1.0, 0.24)); ci.draw_arc(Vector2.ZERO, w, 0, TAU, 44, Color(farbe, 0.9 * puls), 7.0, true); ci.draw_arc(Vector2.ZERO, w * 0.86, 0, TAU, 44, Color(farbe, 0.3), 12.0, true); ci.draw_set_transform(Vector2.ZERO)
+func _balken(ci: CanvasItem, wer: Variant, f: Figur, w: Dictionary, verlust: int, breit: float, v := {}) -> void:
+	var p := f.boden(); var r := Rect2(p.x - breit * 0.5, 568, breit, 15); var a: Dictionary = _anz[wer]; var m := maxf(w.max, 1.0); var farbe := Color("d8402f") if w.deckung == 0 else Color("3b8ea8")
+	ci.draw_colored_polygon(Stil.achteck(r.grow(3), 6), Color(0.03, 0.05, 0.07, 0.92)); ci.draw_colored_polygon(Stil.achteck(r, 4), Color(0.16, 0.12, 0.15))
+	var x := func(q: float) -> float: return clampf(q / m, 0.0, 1.0) * breit
+	if a.geist > a.leben + 0.2: ci.draw_rect(Rect2(r.position.x + x.call(a.leben), r.position.y, x.call(a.geist) - x.call(a.leben), r.size.y), Color("f7d9a0"))
+	ci.draw_rect(Rect2(r.position, Vector2(x.call(a.leben), r.size.y)), farbe); ci.draw_rect(Rect2(r.position, Vector2(x.call(a.leben), r.size.y * 0.42)), farbe.lightened(0.18))
+	if verlust > 0: var u: float = x.call(maxf(a.leben - verlust, 0.0)); ci.draw_rect(Rect2(r.position.x + u, r.position.y, x.call(a.leben) - u, r.size.y), Color("ffd27a").lerp(farbe, 0.35 + 0.35 * sin(_zeit * 7.0)))
+	Stil.zeile(ci, Vector2(p.x, r.position.y + 13), "%d/%d" % [w.leben, w.max], 17, Stil.BEIN, "zahl", 0, 5)
+	if w.deckung > 0: var q := Vector2(r.position.x - 12, r.position.y + 6); Stil.symbol(ci, "zeichen/panzer", q, 42); Stil.zeile(ci, q + Vector2(0, 7), str(w.deckung), 21, Color.WHITE, "zahl", 0, 5)
+	var ri: int = v.get("risse", w.get("risse", 0)); if ri > 0: var q := Vector2(r.end.x + 14, r.position.y + 6); Stil.symbol(ci, "zeichen/risse", q, 50); Stil.zeile(ci, q + Vector2(0, 8), str(ri), 23, Color("ffe9b8"), "zahl", 0, 6)
+	# Vorschau
+	if wer is String and verlust > 0: Stil.zeile(ci, Vector2(r.end.x + 8, r.position.y + 14), "−%d" % verlust, 23, Stil.ROT if verlust < w.leben else Color(1, 0.3, 0.2).lerp(Color.WHITE, 0.5 + 0.5 * sin(_zeit * 9.0)), "zahl", -1, 6)
+	if v.get("tot", false): Stil.zeile(ci, f.mitte() + Vector2(0, 16), "fällt", 40, Color("fff2d6"), "titel", 0, 8)
+	elif not wer is String and verlust > 0: Stil.zeile(ci, f.mitte() + Vector2(0, 14), "−%d" % verlust, 42, Color("fff2d6"), "zahl", 0, 8)
+	# Zustaende
+	var z := _zustaende(w); var zx := p.x - (z.size() - 1) * 19.0
+	for q: Array in z: Stil.symbol(ci, "zeichen/" + q[0] if q[0] != "dieb" else "ding/lohn", Vector2(zx, 600), 27); Stil.zeile(ci, Vector2(zx + 10, 612), str(q[1]), 17, Color.WHITE, "zahl", 0, 5); zx += 38.0
+func _zustaende(w: Dictionary) -> Array:
+	var o := []; for n: String in ["wucht", "muerbe", "blendung", "klamm", "dunkel", "dieb"]: if int(w.get(n, 0)) != 0: o.append([n, int(w[n])])
+	return o
+func _absicht(ci: CanvasItem, i: int, f: Figur) -> void:
+	if i >= b.absichten.size(): return
+	var a: Dictionary = b.absichten[i]; var t := []; var w := 0.0
+	for q: Array in a.hiebe: var s := str(q[0]) + ("×%d" % q[1] if q[1] > 1 else ""); t.append(["nagen" if q[2] else "hieb", s, 40.0]); w += 40.0 + Stil.breite(s, 30, "zahl") + 8.0
+	for q: String in a.sonst: t.append([Stil.ABSICHT[q][0], "", 34.0]); w += 38.0
+	if t.is_empty(): return
+	var p := f.kopf() + Vector2(0, -22 + sin(_zeit * 2.2 + i) * 3.0); p.y = maxf(p.y, ob + 84.0); p.x = clampf(p.x, li + w * 0.5 + 8, re - w * 0.5 - 8); ci.draw_texture_rect(Effekt.weich(), Rect2(p.x - w * 0.7, p.y - 38, w * 1.4, 76), false, Color(0.02, 0.04, 0.06, 0.75)); var x := p.x - w * 0.5
+	for q: Array in t:
+		Stil.symbol(ci, "zeichen/" + q[0], Vector2(x + q[2] * 0.5, p.y), q[2]); x += q[2] + 1.0
+		if q[1] != "": Stil.zeile(ci, Vector2(x, p.y + 11), q[1], 30, Color("ffe3c4"), "zahl", -1, 7); x += Stil.breite(q[1], 30, "zahl") + 7.0
+		else: x += 3.0
+
+# =============================== Pult: Leiste, Lampe, Stapel, Knopf ===============================
+func _verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
+func _male_schleier(ci: CanvasItem) -> void:
+	_verlauf(ci, Rect2(li, 610, re - li, 90), Color(0.02, 0.04, 0.06, 0), Color(0.02, 0.04, 0.06, 0.72)); _verlauf(ci, Rect2(li, 700, re - li, 110), Color(0.02, 0.04, 0.06, 0.72), Color(0.015, 0.03, 0.05, 0.95))
+	_verlauf(ci, Rect2(li, ob - 2, re - li, 74), Color(0.015, 0.03, 0.05, 0.9), Color(0.02, 0.04, 0.06, 0))
+	if _hell <= 0.0: ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color(0.0, 0.01, 0.02, 0.55 * clampf(9.0 - _titel_zeit, 0.0, 1.0)))
+func _schicht_feld(i: int) -> Rect2: return Rect2(li + 12, ob + 90 + i * 50, 44, 44)
+func _relikt_feld(i: int) -> Rect2: return Rect2(li + 430 + i * 42, ob + 5, 38, 38)
+func _knopffeld() -> Rect2: return Rect2(re - 214, KNOPF.position.y, KNOPF.size.x, KNOPF.size.y)
+func _male_pult(ci: CanvasItem) -> void:
+	# Kopfleiste
+	var y := ob + 32.0; Stil.zeile(ci, Vector2(li + 18, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [b.h.leben, b.h.max], 21, Color("ff9a86"), "zahl", -1, 5)
+	var weg: int = _vor.get("droht", droht)   # auch hier, weil eine grosse Karte den Balken am Boden verdecken kann
+	if weg > 0 and not beschaeftigt and _hell > 0.0: Stil.zeile(ci, Vector2(li + 138, y + 24), "tödlich!" if weg >= b.h.leben else "%d droht" % -weg, 17, Color("ff7a5c"), "fett", -1, 5)
+	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(maxi(info.lohn + int(b.h.beute) - _gestohlen(), 0)), 21, Color("ffd98a"), "zahl", -1, 5); Stil.zeile(ci, Vector2(li + 296, y), "Sohle %d · %s" % [info.sohle, info.ort if info.has("ort") else "Etage %d" % info.etage], 18, Stil.MATT, "fett", -1, 4)
+	var re_l := _relikte()
+	for i in re_l.size():
+		var f := _relikt_feld(i); var an: bool = schau.size() > 1 and schau[0] == "relikt" and schau[1] == i; if an: ci.draw_texture_rect(Effekt.weich(), f.grow(16), false, Color(Stil.GOLD, 0.7))
+		Stil.symbol(ci, "relikt/" + re_l[i], f.get_center(), 42.0 if an else 36.0)
+	Stil.zeile(ci, Vector2(re - 16, y), "Zug %d" % maxi(b.zug, 1), 18, Stil.MATT if k.unruhe() <= 1.0 else Stil.ROT, "fett", 1, 4)
+	# Schichten links
+	var n := 0
+	for id: String in b.schichten:
+		var f := _schicht_feld(n); var c := f.get_center(); var t := Stil.bild("karte/" + id); var g := t.get_size(); var an: bool = schau.size() > 1 and schau[0] == "schicht" and schau[1] == n; var gr := 52.0 if an else 44.0; var kreis := PackedVector2Array(); var uv := PackedVector2Array()
+		for i in 20: var v := Vector2.from_angle(TAU * i / 20.0); kreis.append(c + v * gr * 0.42); uv.append(Vector2(0.5, 0.5) + v * Vector2(0.48 * g.y / g.x, 0.48))
+		ci.draw_polygon(kreis, PackedColorArray([Color.WHITE]), uv, t); ci.draw_arc(c, gr * 0.44, 0, TAU, 28, Kartenbild.farbe({"id": id}), 3.5, true); Stil.zeile(ci, c + Vector2(15, 20), str(b.schichten[id]), 18, Color.WHITE, "zahl", 0, 6); n += 1
+	# Lampe
+	var l := Vector2(li + LAMPE.x, LAMPE.y); var an_ := clampf(float(b.h.licht) / maxf(b.h.lichtmax, 1.0), 0.0, 1.4); var fl := 0.92 + 0.08 * sin(_zeit * 9.0) * sin(_zeit * 4.1)
+	ci.draw_texture_rect(Effekt.weich(), Rect2(l - Vector2(120, 110), Vector2(240, 240)), false, Color(0.02, 0.03, 0.05, 0.85))
+	if b.h.licht > 0 and _hell > 0.0: ci.draw_texture_rect(Effekt.weich(), Rect2(l - Vector2(105, 95), Vector2(210, 210)), false, Color(1.0, 0.62, 0.22, (0.22 + 0.3 * an_) * fl + _lampe * 0.3))
+	ci.draw_set_transform(l - Vector2(0, 62), sin(_zeit * 1.3) * 0.02 + sin(_zeit * 24.0) * 0.07 * _lampe); Stil.symbol(ci, "ding/lampe_an" if b.h.licht > 0 and _hell > 0.0 else "ding/lampe_aus", Vector2(0, 62), 128.0 + _lampe * 8.0); ci.draw_set_transform(Vector2.ZERO)
+	Stil.zeile(ci, l + Vector2(0, 33), "%d/%d" % [b.h.licht, b.h.lichtmax], 38, Color("fff0c2") if b.h.licht > 0 else Color("a9b8c4"), "zahl", 0, 9)
+	# Stapel
+	_stapel(ci, hand.stapel, "ding/ziehstapel", b.zieh, "zieh"); _stapel(ci, hand.ablage, "ding/ablage", b.ablage, "ablage")
+	# Zugende
+	var r := _knopffeld(); var fertig_ := not hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar); var zu := beschaeftigt or k.ausgang != ""; var druck := _druck * 3.0
+	if fertig_ and not zu: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(50, 40, 50, 40), false, Color(1.0, 0.45, 0.2, 0.45 + 0.2 * sin(_zeit * 4.0)))
+	ci.draw_texture_rect(Stil.bild("ding/knopf_aus" if zu else "ding/knopf_an"), Rect2(r.position + Vector2(0, druck), r.size), false, Color(0.75, 0.8, 0.85) if zu else Color.WHITE)
+	Stil.zeile(ci, r.get_center() + Vector2(0, 8 + druck), "Zug beenden" if not zu else "Gegner" if modus != AUS and _weg.size() > 0 else "…", 25, Color("fff0dc") if not zu else Stil.MATT, "titel", 0, 6)
+	if _druck > 0.0: ci.draw_rect(Rect2(r.position.x + 18, r.end.y - 15, (r.size.x - 36) * _druck, 4), Color("ffe08a"))
+	if not zu: _zeichen(ci, Vector2(r.end.x - 4, r.position.y + 4), "ende")
+	_hinweise(ci)
+func _gestohlen() -> int:
+	var s := 0; for g: Dictionary in b.gegner: if g.leben > 0: s += int(g.get("dieb", 0))
+	return s
+func _stapel(ci: CanvasItem, p: Vector2, bild: String, n: int, a: String) -> void:
+	Stil.symbol(ci, bild, p, 84, Color.WHITE if n > 0 else Color(0.4, 0.45, 0.5, 0.8)); ci.draw_circle(p + Vector2(0, 6), 17, Color(0.03, 0.05, 0.07, 0.86)); Stil.zeile(ci, p + Vector2(0, 14), str(n), 23, Stil.BEIN, "zahl", 0); _zeichen(ci, p + Vector2(-32 if a == "zieh" else 32, -34), a)
+## Beschriftung einer Taste, gibt die Breite zurueck
+func _zeichen(ci: CanvasItem, c: Vector2, a: String) -> float:
+	if Eingabe.maus: return 0.0
+	var s := Eingabe.name_von(a); var w := maxf(Stil.breite(s, 15, "fett") + 12.0, 24.0); var rund := s.length() == 1 and Eingabe.pad
+	if rund: ci.draw_circle(c, 12, {"A": Color("4f9a4a"), "B": Color("b8443a"), "X": Color("3a78b0"), "Y": Color("b8953a")}.get(s, Color("3a4650")))
+	else: ci.draw_colored_polygon(Stil.achteck(Rect2(c.x - w * 0.5, c.y - 11, w, 22), 5), Color("3a4650"))
+	Stil.zeile(ci, c + Vector2(0, 5), s, 15, Color.WHITE, "fett", 0); return w
+func _hinweise(ci: CanvasItem) -> void:
+	if beschaeftigt or modus == AUS or Eingabe.maus: return
+	var l: Array = [["ja", "Aufnehmen"], ["behalten", "Behalten"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
+	for q: Array in l: x -= Stil.breite(q[1], 16) ; Stil.zeile(ci, Vector2(x, ob + 62), q[1], 16, Stil.MATT, "text", -1, 4); x -= 18.0; x -= _zeichen(ci, Vector2(x, ob + 57), q[0]) * 0.5 + 16.0
+
+# =============================== Ganz oben: Zielbogen, Erklaerungen, Ansagen ===============================
+func _male_oben(ci: CanvasItem) -> void:
+	if modus == ZIEL and hand.auf != null and _einzeln(): _bogen_zum_ziel(ci)
+	var c := hand.auf if modus == ZIEL else hand.gewaehlt() if modus == WAHL else null
+	if c != null and not beschaeftigt and modus == WAHL and _schau_zeit > 0.5: _erklaere_karte(ci, c)
+	elif not schau.is_empty() and not beschaeftigt: _erklaere_schau(ci)
+	if _klage_zeit > 0.0: Stil.zeile(ci, Vector2(640, 440), _klage, 28, Color(Stil.ROT, minf(_klage_zeit * 3.0, 1.0)), "titel", 0, 8)
+	if _titel_zeit > 0.0: var a := minf(minf(_titel_zeit * 3.0, 1.0), 1.0); var gross := modus == AUS or k.ausgang != ""; Stil.zeile(ci, Vector2(640, 250 if gross else 190), _titel, 84 if gross else 54, Color(Stil.GOLD if _hell > 0.0 else Color("b9c6d6"), a), "titel", 0, 12)
+func _bogen_zum_ziel(ci: CanvasItem) -> void:
+	var g := _fig(ziel); var von := hand.auf.position - Vector2(0, Kartenbild.G.y * 0.5 * hand.auf_mass - 6); var zu := g.mitte() if g else Eingabe.maus_in(self); if Eingabe.maus and _gegner_unter(Eingabe.maus_in(self)) < 0: zu = Eingabe.maus_in(self)
+	var f := Kartenbild.farbe(hand.auf.karte); var h := Vector2(lerpf(von.x, zu.x, 0.25), minf(von.y, zu.y) - 90.0); const N := 15
+	for i in N:
+		var t := fposmod(float(i) / N + _zeit * 0.35 / 1.6, 1.0); var p := von.bezier_interpolate(von.lerp(h, 0.66), zu.lerp(h, 0.66), zu, t); var q := von.bezier_interpolate(von.lerp(h, 0.66), zu.lerp(h, 0.66), zu, t + 0.01); var w := (q - p).angle(); var s := (9.0 + 12.0 * t) * smoothstep(0.0, 0.12, t) * smoothstep(1.0, 0.93, t)
+		if s > 0.6: ci.draw_set_transform(p, w, Vector2(s, s)); ci.draw_colored_polygon(PackedVector2Array([Vector2(1.25, 0), Vector2(-0.7, 0.95), Vector2(-0.2, 0), Vector2(-0.7, -0.95)]), Color(0.04, 0.05, 0.07, 0.75)); ci.draw_colored_polygon(PackedVector2Array([Vector2(1.0, 0), Vector2(-0.5, 0.68), Vector2(-0.12, 0), Vector2(-0.5, -0.68)]), f.lightened(0.25 * t))
+	ci.draw_set_transform(Vector2.ZERO); if g: _winkel(ci, g.flaeche().grow(4.0 + 3.0 * sin(_zeit * 6.0)), f)
+## Vier Klammern um das Ziel
+func _winkel(ci: CanvasItem, r: Rect2, f: Color) -> void:
+	r = r.intersection(Rect2(li + 4, ob + 60, re - li - 8, 640)); var l := 26.0
+	for q: Array in [[r.position, 1, 1], [Vector2(r.end.x, r.position.y), -1, 1], [r.end, -1, -1], [Vector2(r.position.x, r.end.y), 1, -1]]: ci.draw_polyline(PackedVector2Array([q[0] + Vector2(l * q[1], 0), q[0], q[0] + Vector2(0, l * q[2])]), Color(f, 0.95), 4.0, true)
+const ARTNAME := {"angriff": "Angriff", "handgriff": "Handgriff", "schicht": "Schicht", "staub": "Hindernis"}
+const RANGNAME := {"g": "Grundkarte", "h": "häufig", "s": "selten", "k": "kostbar", "-": ""}
+func _erklaere_karte(ci: CanvasItem, c: Kartenbild) -> void:
+	var d := Blatt.daten(c.karte.id); var l := []; var ad := " und ".join((d.ader as Array).map(func(x: String) -> String: return Stil.ADERNAME[x])); var kopf: Array = [ARTNAME[d.art]] + ([ad] if ad != "" else []) + ([RANGNAME[d.rang]] if d.rang != "-" else []); l.append(["", " · ".join(kopf), Stil.MATT, ""])
+	for s: String in Stil.stichworte(c.karte): l.append([Stil.STICHWORT[s][0], Stil.STICHWORT[s][1], Stil.wortfarbe(Stil.STICHWORT[s][0], Stil.BEIN), ""])
+	if c.behalten: l.append([Stil.STICHWORT.behalten[0], Stil.STICHWORT.behalten[1], Color("e0a878"), "ding/tasche"])
+	var hb := Kartenbild.G.x * 0.5 * c.ziel_mass + 14.0; var x := c.ziel_ort.x + hb if c.ziel_ort.x < 660.0 else c.ziel_ort.x - hb - 236.0; tafeln(ci, Vector2(x, 0), 236.0, l, 792.0)
+func _erklaere_schau(ci: CanvasItem) -> void:
+	var l := []; var p := Vector2.ZERO
+	match schau[0]:
+		"gegner":
+			var i: int = schau[1]; var f := _fig(i); if f == null or not i in lebend(): return
+			var g: Dictionary = b.gegner[i]; l.append([Gegner.D[g.id].name, "%d von %d Leben" % [g.leben, g.max], Stil.GOLD, ""])
+			if i < b.absichten.size():
+				for q: Array in b.absichten[i].hiebe: l.append(["Greift an" if not q[2] else "Nagt", ("%d Schaden" % q[0] if q[1] == 1 else "%d-mal %d Schaden" % [q[1], q[0]]) + (", Stützen doppelt" if q[2] else "") + ".", Color("ff9a86"), "zeichen/nagen" if q[2] else "zeichen/hieb"])
+				for q: String in b.absichten[i].sonst: l.append(["Hat vor", Stil.ABSICHT[q][1] + ".", Stil.BEIN, "zeichen/" + Stil.ABSICHT[q][0]])
+			if g.risse > 0: l.append(["%d Risse" % g.risse, "+%d Schaden für jeden deiner Treffer." % (g.risse / int(k.m("risse_je", Ader.RISSE_JE))), Stil.ADER.risse, "zeichen/risse"])
+			var kitt: int = Gegner.D[g.id].get("kitten", 0); if kitt > 0: l.append(["Kittet", "Verliert am Ende seines Zuges %d Risse." % kitt, Color("f0a48c"), "zeichen/kitten"])
+			_zustand_tafeln(l, g); p = Vector2(f.boden().x - f.breit * 0.5 - 250.0, 0)
+		"held": l.append(["Marthe Kolk", "%d von %d Leben" % [b.h.leben, b.h.max], Stil.GOLD, ""]); _held_tafeln(l); p = Vector2(HELD.x + 170, 0)
+		"schicht": var id: String = b.schichten.keys()[schau[1]]; l.append([Blatt.daten(id).name, Blatt.D[id].text.format({"n": b.schichten[id]}), Kartenbild.farbe({"id": id}), ""]); tafeln(ci, Vector2(li + 66, _schicht_feld(schau[1]).position.y), 250, l); return
+		"relikt": var id: String = _relikte()[schau[1]]; var d: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")] if id.begins_with("ss_") else Relikte.D[id]; l.append([d.name, d.text, Stil.GOLD, ""]); tafeln(ci, Vector2(clampf(_relikt_feld(schau[1]).position.x, li + 8, re - 270), ob + 52), 260, l); return
+	tafeln(ci, Vector2(clampf(p.x, li + 8, re - 250), ob + 96), 242.0, l)
+func _held_tafeln(l: Array) -> void:
+	if droht > 0: l.append(["Es drohen %d" % droht, "So viel Leben kostet dich der nächste Gegnerzug, wenn du jetzt aufhörst.", Color("ff9a86"), "zeichen/hieb"])
+	if b.h.deckung > 0: l.append(["%d Deckung" % b.h.deckung, Stil.STICHWORT.deckung[1], Stil.BLAU, "zeichen/panzer"])
+	if not b.stuetzen.is_empty(): l.append(["%d Stützen" % b.stuetzen.size(), Stil.STICHWORT.stuetze[1], Stil.ADER.stuetzen, "ding/stuetze_1"])
+	_zustand_tafeln(l, b.h)
+func _zustand_tafeln(l: Array, w: Dictionary) -> void:
+	for q: Array in _zustaende(w):
+		if q[0] == "dieb": l.append(["Diebesgut", "Trägt %d von deinem Lohn. Besiege ihn, bevor er flieht." % q[1], Stil.GOLD, "ding/lohn"])
+		else: l.append(["%s %d" % [Stil.STICHWORT[q[0]][0], q[1]], Stil.STICHWORT[q[0]][1], Color("e6d9a8"), "zeichen/" + q[0]])
+## Untereinander gestellte Tafeln aus [Titel, Text, Farbe, Bild]. bis > 0: Unterkante liegt dort
+static func tafeln(ci: CanvasItem, p: Vector2, w: float, l: Array, bis := 0.0) -> void:
+	var hs := []; var summe := 0.0
+	for q: Array in l: var ein := 34.0 if q[3] != "" else 0.0; var h := 14.0 + (21.0 if q[0] != "" else 0.0) + Stil.satzhoehe(q[1], 16, w - 22.0 - ein); hs.append(h); summe += h + 5.0
+	var y := p.y if bis == 0.0 else bis - summe
+	for i in l.size():
+		var q: Array = l[i]; var r := Rect2(p.x, y, w, hs[i]); var ein := 34.0 if q[3] != "" else 0.0; Stil.tafel(ci, r, Color(q[2], 0.55)); if ein > 0.0: Stil.symbol(ci, q[3], r.position + Vector2(24, minf(r.size.y * 0.5, 28)), 30)
+		var ty := y + 6.0; if q[0] != "": Stil.zeile(ci, Vector2(p.x + 11 + ein, ty + 15), q[0], 19, q[2], "titel"); ty += 21.0
+		Stil.satz(ci, Rect2(p.x + 11 + ein, ty, w - 22 - ein, 0), q[1], 16, Stil.BEIN if q[0] != "" else q[2]); y += hs[i] + 5.0

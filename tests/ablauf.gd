@@ -1,0 +1,63 @@
+extends SceneTree
+## Spielt ganze Kaempfe ueber die Oberflaeche, mit echten Ereignissen von Controller oder Maus, und vergleicht nach jeder Handlung Anzeige und Regeln.
+## Aufruf: tests/ablauf.gd -- pad|maus <erste Saat> <Kaempfe>
+var _n := 0
+var _bad := 0
+var _pad := true
+var s: Node2D
+var k: Kampf
+func ok(c: bool, t: String) -> void:
+	_n += 1
+	if not c: _bad += 1; if _bad < 12: print("FEHLER  ", t)
+func _initialize() -> void: _los.call_deferred()
+func _knopf(b: int) -> void:
+	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
+func _maus(p: Vector2, taste := 0, an := true) -> void:
+	var q: Vector2 = s.get_global_transform_with_canvas() * p; var m := InputEventMouseMotion.new(); m.position = q; m.global_position = q; m.relative = Vector2(9, 9); Input.parse_input_event(m); await process_frame; await process_frame
+	if taste: var e := InputEventMouseButton.new(); e.button_index = taste; e.pressed = an; e.position = q; e.global_position = q; Input.parse_input_event(e); await process_frame; await process_frame
+func _ruhe() -> void:
+	var w := 0; while is_instance_valid(s) and s.beschaeftigt and k.ausgang == "": await process_frame; w += 1; if w > 4000: ok(false, "Anzeige haengt"); return
+	await process_frame
+func _los() -> void:
+	root.size = Vector2i(1280, 800); await process_frame; var a := OS.get_cmdline_user_args(); _pad = a[0] == "pad"; var ein := root.get_node("Eingabe"); ein.pad = _pad; ein.maus = not _pad; var bot := Bot.new(); bot.art = "gierig"; var zuege := 0
+	var gruppen: Array = AlterMann.LEICHT + AlterMann.SCHWER + AlterMann.BROCKEN + AlterMann.WAECHTER; var karten: Array = Marthe.KARTEN.keys()
+	for n in int(a[2]):
+		var saat := int(a[1]) + n; seed(saat); var deck := []; for i in 16: deck.append(Blatt.neu(karten[randi() % karten.size()], i, randf() < 0.3))
+		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [Relikte.D.keys()[saat % 24], Relikte.D.keys()[(saat * 7 + 3) % 24]], "gegner": gruppen[saat % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe()
+		while k.ausgang == "" and k.zug < 14 and _bad < 30:
+			var weg: Array = bot._suche(k); var schritt: Array = weg[0] if not weg.is_empty() else []; var i := -1
+			for j in k.hand.size(): if not schritt.is_empty() and k.hand[j].id == schritt[0] and k.hand[j].plus == schritt[1] and k.kann(j): i = j
+			if i < 0: await _ende(); zuege += 1
+			else: await _spiele(i, schritt[2])
+			if k.ausgang == "": await _ruhe(); _vergleiche()
+		var q := 0; while k.ausgang != "" and not k.ereignisse.is_empty() and q < 400: await process_frame; q += 1
+		if k.ausgang != "": ok(s.figuren.filter(func(f: Variant) -> bool: return f != null and is_instance_valid(f)).size() == k.lebende().size(), "Saat %d: gefallene Gegner stehen noch" % saat)
+		s.queue_free(); await process_frame
+	print("TESTS ablauf_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege)" % [a[0], _n, _bad, int(a[2]), zuege]); quit(1 if _bad else 0)
+func _ende() -> void:
+	var z := k.zug
+	if _pad:
+		for w in [1.0, 0.0]:
+			var e := InputEventJoypadMotion.new(); e.axis = JOY_AXIS_TRIGGER_RIGHT; e.axis_value = w; Input.parse_input_event(e); var t := 0
+			while w > 0.0 and k.zug == z and k.ausgang == "" and t < 3000: await process_frame; t += 1
+			await process_frame
+	else: await _maus(s._knopffeld().get_center(), MOUSE_BUTTON_LEFT); await _maus(s._knopffeld().get_center(), MOUSE_BUTTON_LEFT, false)
+	ok(k.zug > z or k.ausgang != "", "Zug liess sich nicht beenden")
+func _spiele(i: int, ziel: int) -> void:
+	var c: Dictionary = k.hand[i]; var vorher := k.gespielt; var z := k.zug; var einer: bool = Blatt.daten(c.id).ziel == "einer"
+	if _pad:
+		var t := 0; while s.hand.wahl != i and t < 14: await _knopf(JOY_BUTTON_DPAD_RIGHT if s.hand.wahl < i else JOY_BUTTON_DPAD_LEFT); t += 1
+		await _knopf(JOY_BUTTON_A); ok(s.modus == 1, "Karte %s nicht aufgenommen" % c.id); t = 0
+		while einer and s.ziel != ziel and t < 6: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		await _knopf(JOY_BUTTON_A)
+	else:
+		var p: Vector2 = s.hand.platz(i) + Vector2(0, -20); await _maus(p); ok(s.hand.wahl == i, "Maus waehlt %d statt %d" % [s.hand.wahl, i]); var hin: Vector2 = s.figuren[ziel].mitte() if einer else Vector2(640, 300)
+		await _maus(p, MOUSE_BUTTON_LEFT)
+		if i % 2: await _maus(p.lerp(hin, 0.5)); await _maus(hin, MOUSE_BUTTON_LEFT, false)   # ziehen und loslassen
+		else: await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(k.gespielt == vorher + 1 or k.zug != z or k.ausgang != "", "Karte %s wurde nicht gespielt (Zug %d, Ziel %d, Saat %d)" % [c.id, k.zug, ziel, k.z.seed])
+func _vergleiche() -> void:
+	ok(str(s.hand.karten.map(func(c: Kartenbild) -> String: return c.karte.id)) == str(k.hand.map(func(c: Dictionary) -> String: return c.id)), "Hand stimmt nicht: %s statt %s" % [s.hand.karten.map(func(c: Kartenbild) -> String: return c.karte.id), k.hand.map(func(c: Dictionary) -> String: return c.id)])
+	ok(s._pf.size() == k.stuetzen.size(), "Stuetzen: %d statt %d" % [s._pf.size(), k.stuetzen.size()]); ok(s.figuren.filter(func(f: Variant) -> bool: return f != null).size() == k.lebende().size(), "Figuren stimmen nicht")
+	ok(s.b.h == k.h and s.b.gegner == k.gegner and s.b.zieh == k.zieh.size(), "Anzeigestand stimmt nicht")
+	ok(s.droht >= 0, "Drohung")

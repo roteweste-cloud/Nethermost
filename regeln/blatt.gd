@@ -17,7 +17,7 @@ static func einmalig(k: Dictionary) -> bool:
 	var d: Dictionary = D[k.id]; return d.plus.get("einmalig", d.get("einmalig", false)) if k.plus else d.get("einmalig", false)
 static func name(k: Dictionary) -> String: return D[k.id].name + ("+" if k.plus else "")
 static func text(k: Dictionary) -> String:
-	var s: String = D[k.id].text.format(werte(k)); return s + (" Einmalig." if einmalig(k) else "")
+	var s: String = D[k.id].text.format(werte(k)).replace(" +0,", ","); return s + (" Einmalig." if einmalig(k) else "")
 ## Alle Karten, die als Beute vorkommen koennen
 static func pool(rang := "") -> Array[String]:
 	var o: Array[String] = []

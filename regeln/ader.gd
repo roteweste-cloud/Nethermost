@@ -32,7 +32,10 @@ var ereignisse: Array = []
 var z := RandomNumberGenerator.new()
 
 func e(art: String, d := {}) -> void:
-	if not stumm: d["art"] = art; ereignisse.append(d)
+	if not stumm: d["art"] = art; d["bild"] = schnappschuss(); ereignisse.append(d)
+## Alles Sichtbare in diesem Augenblick. Die Anzeige spielt die Ereignisse nacheinander ab und stimmt so nach jedem einzelnen.
+func schnappschuss() -> Dictionary:
+	return {"h": h.duplicate(), "stuetzen": stuetzen.duplicate(), "gegner": gegner.duplicate(true), "hand": hand.duplicate(), "zieh": zieh.size(), "ablage": ablage.size(), "raus": raus.size(), "schichten": schichten.duplicate(), "zug": zug}
 func m(n: String, sonst: Variant = 0) -> Variant: return mod.get(n, sonst)
 func lebt(i: int) -> bool: return i >= 0 and i < gegner.size() and gegner[i].leben > 0
 func lebende() -> Array[int]:
@@ -162,6 +165,7 @@ func getroffen(i: int, n: int, nagt := false) -> void:
 	if ausgang != "": return
 	if h.muerbe > 0: h.muerbe -= 1; n = n * 3 / 2
 	var ab: int = mini(h.deckung, n); h.deckung -= ab; n -= ab; var getroffene := false
+	if ab > 0: e("geblockt", {"n": ab})
 	while n > 0 and not stuetzen.is_empty():
 		var kraft := n * 2 if nagt else n; getroffene = true
 		if stuetzen[0] > kraft: stuetzen[0] -= kraft; n = 0; e("stuetze_getroffen", {"n": kraft})

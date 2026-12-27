@@ -34,6 +34,23 @@ func kopie(saat: int) -> Kampf:
 	k.schichten = schichten.duplicate(); k.haken = haken; k.mod = mod; k.zaehl = zaehl.duplicate(); k.zug = zug; k.gespielt = gespielt
 	k.f_leben = f_leben; k.f_schaden = f_schaden; k.ausgang = ausgang; k.stumm = true; k.z.seed = saat; return k
 
+# --- Vorschau fuer die Anzeige ---
+func schnappschuss() -> Dictionary:
+	var d := super(); d["absichten"] = []
+	for i in gegner.size(): d.absichten.append(absicht(i) if lebt(i) and gegner[i].absicht != "" else {"hiebe": [], "sonst": []})
+	return d
+## So viel Leben kostet der angekuendigte Gegnerzug, wenn die Heldin jetzt aufhoert. Deckung, Stuetzen und Schichten sind eingerechnet.
+func drohender_verlust() -> int:
+	var k := kopie(1); k.loese("zugende")
+	for i in k.gegner.size():
+		if k.ausgang != "" or not k.lebt(i): continue
+		for t: Array in Gegner.zug(k.gegner[i]).tun: if t[0] in ["hieb", "nagen"] and k.ausgang == "" and k.lebt(i): k._handle(i, k.gegner[i], t)
+	return h.leben - k.h.leben
+## Kopie, in der die Karte schon gespielt ist. Was sie ziehen wuerde, bleibt verdeckt.
+func probe(n: int, ziel: int) -> Kampf:
+	var k := kopie(1); k.zieh = []; for i in 40: k.zieh.append({"id": "verdeckt", "plus": false, "nr": -2})
+	k.spiele(n, ziel); return k
+
 # --- Speichern ---
 const FELDER := ["h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "f_leben", "f_schaden", "ausgang"]
 func sichern() -> Dictionary:

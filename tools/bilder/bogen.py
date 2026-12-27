@@ -1,0 +1,43 @@
+"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|karten [Buchstabe]
+dinge und zeichen werden freigestellt, Kartenbilder an ihren weissen Stegen erkannt und auf 480 x 340 zugeschnitten."""
+import sys
+from pathlib import Path
+import cv2
+import numpy as np
+from freistellen import W, frei, lies, schreib
+G = W / "art_raw/gemini/kampf"
+DINGE = ["stuetze_1", "stuetze_2", "stuetze_3", "lampe_an", "lampe_aus", "staub", "ziehstapel", "ablage", "lohn"]
+ZEICHEN = ["hieb", "nagen", "panzer", "wucht", "heilen", "staub", "muerbe", "blendung", "klamm", "dunkel", "ruf", "stiehlt", "flieht", "kitten", "frisst", "risse"]
+TEILE = ["knopf_an", "knopf_aus", "ring", "kosten", "tafel", "tasche"]
+RELIKTE = {"a": "meissel stimmgabel lupe bernstein fichte eisenschuh zollstock diele halstuch", "b": "feuerstein kanarienfeder schaufel korb zweitlampe sohlen lohnbeutel pfeife schleifstein",
+    "c": "filzhut hering knochenwuerfel taschenuhr oelkanne handschuh ss_risse ss_stuetzen ss_staub"}
+KARTEN = {"a": "hauen ducken durchatmen anreissen haarriss durchbruch kurze_schlaege abklopfen keil", "b": "nachsetzen klueftung absplittern sollbruch bergschlag lampe schichtwechsel henkelmann ruecken",
+    "c": "strebe rauben schulterstoss verzug tuerstock gewoelbe zimmerung einsturz grundpfeiler", "d": "widerlager schraemen wetterzug aufwirbeln grober_hieb staubtuch funkenschlag auskehren russlunge",
+    "e": "kettenzuendung zweiter_atem gebirgsdruck setzriss verdaemmen kohlenstoss bohrmehl sprengloch staub"}
+def zelle(datei, namen, n, ziel, gr, reihen=None):
+    reihen = reihen or [i / n for i in range(n + 1)]   # Grenzen der Zeilen als Anteil der Hoehe
+    im = lies(datei); c, a = frei(im); h, b = a.shape
+    if namen is DINGE:   # gemalter Lichtschein der brennenden Lampe: ihren Umriss von der dunklen Lampe daneben uebernehmen
+        s = h // 3; yx = [np.where(a[s:2 * s, k * s:(k + 1) * s] > .6) for k in (0, 1)]; dx = round(np.median(yx[0][1]) - np.median(yx[1][1])); a[s:2 * s, :s] = np.minimum(a[s:2 * s, :s], np.roll(a[s:2 * s, s:2 * s], dx, 1))
+    for i, k in enumerate(namen):
+        y0, x0, sb = round(h * reihen[i // n]), b * (i % n) // n, b // n; s = round(h * reihen[i // n + 1]) - y0; za, zc = a[y0:y0 + s, x0:x0 + sb], c[y0:y0 + s, x0:x0 + sb]; ys, xs = np.where(za > .15); p = 6
+        y1, y2, x1, x2 = max(ys.min() - p, 0), min(ys.max() + p, s), max(xs.min() - p, 0), min(xs.max() + p, sb); za, zc = za[y1:y2, x1:x2], zc[y1:y2, x1:x2]
+        m = max(za.shape); f = gr / m; g = (max(round(za.shape[1] * f), 1), max(round(za.shape[0] * f), 1)); q = cv2.resize(np.dstack([zc * za[..., None], za * 255]), g, interpolation=cv2.INTER_AREA)
+        o = np.zeros((gr, gr, 4), np.float32) if ziel in ("zeichen", "relikt") else np.zeros((g[1], g[0], 4), np.float32); oy, ox = (o.shape[0] - g[1]) // 2, (o.shape[1] - g[0]) // 2; o[oy:oy + g[1], ox:ox + g[0]] = q; al = np.maximum(o[..., 3:] / 255, 1e-3)
+        schreib(W / f"kunst/{ziel}/{k}.png", np.clip(np.dstack([o[..., :3] / al, o[..., 3:]]), 0, 255).astype(np.uint8))
+def karten(b):
+    im = lies(G / f"karten_{b}.jpeg"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(int); weiss = ((lab[..., 0] > 205) & (abs(lab[..., 1] - 128) < 9) & (abs(lab[..., 2] - 128) < 12)).astype(np.uint8)
+    bild = cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8)); n, _, st, mi = cv2.connectedComponentsWithStats(bild); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .04]; assert len(f) == 9, f"Bogen {b}: {len(f)} Felder statt 9"
+    f.sort(key=lambda i: (round(mi[i][1] / im.shape[0] * 3 - .5), mi[i][0]))
+    for k, i in zip(KARTEN[b].split(), f): x, y, w, h, _ = st[i]; einzel(im[y + 9:y + h - 9, x + 9:x + w - 9], k)
+def einzel(z, k):
+    h, w = z.shape[:2]; v = 480 / 340; nw, nh = (w, round(w / v)) if w / h < v else (round(h * v), h); x, y = (w - nw) // 2, (h - nh) // 2; z = cv2.resize(z[y:y + nh, x:x + nw], (480, 340), interpolation=cv2.INTER_AREA)
+    p = W / f"kunst/karte/{k}.jpg"; p.parent.mkdir(parents=True, exist_ok=True); cv2.imencode(".jpg", z, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tofile(str(p))
+if __name__ == "__main__":
+    a = sys.argv[1]
+    if a == "dinge": zelle(G / "bogen_dinge.jpeg", DINGE, 3, "ding", 320)
+    elif a == "zeichen": zelle(G / "bogen_zeichen.jpeg", ZEICHEN, 4, "zeichen", 128)
+    elif a == "teile": zelle(G / "bogen_teile.jpeg", TEILE, 2, "ding", 640, [0, .31, .625, 1])
+    elif a == "relikte": [zelle(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), 3, "relikt", 160) for b in sys.argv[2:]]
+    elif a == "karten": [karten(b) for b in sys.argv[2:]]; F = W / "art_raw/gemini/farbprobe"; einzel(lies(F / "karte_stuetzen.jpeg"), "nachkeilen")
+    elif a == "einzeln": [einzel(lies(G / f"{k}.jpeg"), k) for k in sys.argv[2:]]
