@@ -4,13 +4,13 @@ Jede Anfrage besteht aus dem festen Stiltext und einem Motiv. Zwei Varianten je 
 **A** = ruhig und malerisch, **B** = kantiger, stärker vereinfacht, kräftigere Kontraste.
 
 ## Stiltext (immer gleich)
-Original hand-painted 2D game illustration for a dark fairy-tale mining world. Visible broad gouache brushwork, large clear shapes, strong readable silhouette. Cold slate blue and blue-grey everywhere, with exactly one warm light source, an amber miner's lamp, that models the forms. No black outlines: edges are defined by thin warm or cool rim light. Few colours, quiet background, slightly gloomy but not cruel, no blood. No text, no letters, no numbers, no frame, no signature, no user interface. Not a 3D render, not a photo, not anime.
+Original hand-painted illustration for our own game about a bottomless mine. Painted like opaque gouache on dark slate-blue paper: only what the amber lamp touches is painted, in warm ochre, rust and honey tones; everything turned away from the lamp sinks into flat slate-blue and blue-black shapes with almost no detail. Absolutely no outlines and no ink lines: shapes meet edge to edge, separated only by light against dark and a thin pale-blue rim light. Big simple shapes, slightly exaggerated stylised proportions, visible wide brush strokes. Few colours, slightly gloomy but not cruel, no blood. No text, no letters, no numbers, no frame, no signature. Not a 3D render, not a photo, not anime, not comic inking.
 
 ## Zusatz A
-Soft, painterly transitions, calm atmosphere, fine dry-brush texture in the light.
+Soft painterly transitions, calm and quiet, fine dry-brush texture where light fades into shadow.
 
 ## Zusatz B
-Bolder and more simplified: angular planes of colour like cut paper painted with a wide brush, stronger contrast between lamp light and darkness.
+Angular and bold: forms built from flat facets of colour like cut paper laid in layers, hard edges, very strong contrast between lamp light and darkness.
 
 ## Motive
 1. **marthe** (hochkant 3:4): Full body of Marthe Kolk, a sturdy hewer of about forty-five in a bottomless mine, standing in a ready stance and facing right. Weathered face, grey-streaked braid tucked under a dented felt miner's cap, heavy dark leather apron over a quilted slate-blue jacket, thick gloves, a short broad pickaxe held low in both hands, a small brass lamp burning on her belt. Whole figure visible with space around it, plain flat dark blue-grey background without any objects or ground shadow.

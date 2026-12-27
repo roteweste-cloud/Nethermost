@@ -1,0 +1,19 @@
+# Verbindlicher Stil: kantiges Laternenlicht, farbig
+
+Entscheidung vom 27.12.2026: Variante B der Stilprobe, aber deutlich farbiger. Die Handschrift (Farbfacetten statt Linien, eine Lampe als Hauptlicht) ist unsere eigene und bleibt.
+
+## Stiltext (immer gleich)
+Original hand-painted illustration for our own game about a bottomless mine. Opaque gouache, angular and bold: forms built from flat facets of colour like cut paper laid in layers, hard edges, big simple shapes, slightly exaggerated stylised proportions, visible wide brush strokes. No outlines and no ink lines, shapes meet edge to edge. Rich, clearly separated local colours with strong saturation in the lit areas; one amber lamp is the main light, shadows are deep teal, plum and indigo, never grey or black. A little gloomy, but colourful and inviting, no blood. No text, no letters, no numbers, no frame, no signature. Not a 3D render, not a photo, not anime, not comic inking.
+
+## Leitfarben
+| Wofür | Farbe |
+|---|---|
+| Risse | glühendes Zinnoberrot mit gelbem Kern |
+| Stützen | Moosgrün, Harzgold, frisches Holz |
+| Staub | Violett bis Magenta, funkelnd |
+| Marthe | petrolblaue Jacke, zinnoberrotes Halstuch, honigbraune Schürze |
+| Zone „Alter Mann“ | Petrol und Türkis, Rostorange, Moosgrün, leuchtende Pilze |
+| Gegner | je Art eine eigene Hauptfarbe, die in der Zone sonst selten ist |
+
+## Hintergründe
+Boden im unteren Drittel durchgehend begehbar, keine Lücke zwischen Heldin und Gegnern. Farben etwas ruhiger als bei den Figuren, damit diese sich abheben.

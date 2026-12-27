@@ -1,0 +1,171 @@
+class_name Ader
+extends RefCounted
+## Zustand eines Kampfes und die Grundbausteine: Schaden, Ziehen und Marthes drei Adern (Risse, Stuetzen, Staub).
+## Kennt keine Szenen. Alles, was die Anzeige wissen muss, landet als Ereignis in `ereignisse`.
+## Aufbau: ader.gd (Bausteine) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
+
+const HAND_MAX := 10
+const RISSE_JE := 3          # so viele Risse geben jedem Treffer +1 Schaden
+const STUETZEN_MAX := 4
+const SPLITTERN := 2
+const STAUB := {"id": "staub", "plus": false, "nr": -1}
+
+## Alles flach, damit eine Kopie fuer die Vorausschau der Bots billig bleibt
+var h := {"leben": 72, "max": 72, "deckung": 0, "licht": 3, "lichtmax": 3, "wucht": 0, "blendung": 0, "muerbe": 0, "klamm": 0, "dunkel": 0, "beute": 0}
+var stuetzen: Array[int] = []            # Staerke je Stuetze, vorn steht Platz 0
+var gegner: Array[Dictionary] = []
+var zieh: Array = []                     # oberste Karte liegt am Ende
+var hand: Array = []
+var ablage: Array = []
+var raus: Array = []                     # fuer diesen Kampf verbraucht
+var schichten := {}                      # Kennung -> Staerke
+var haken := {}                          # Ausloeser -> Liste aus [Wirkungen, Schicht oder ""]
+var mod := {}                            # Dauerwerte aus Relikten, Schlussstein und Verwerfungen
+var zaehl := {"angriffe": 0, "treffer_genommen": 0, "staub_zug": 0, "brueche": 0, "tot": 0}
+var zug := 0
+var gespielt := 0                        # Karten in diesem Zug
+var f_leben := 1.0
+var f_schaden := 1.0
+var ausgang := ""                        # "", "sieg" oder "tod"
+var stumm := false
+var ereignisse: Array = []
+var z := RandomNumberGenerator.new()
+
+func e(art: String, d := {}) -> void:
+	if not stumm: d["art"] = art; ereignisse.append(d)
+func m(n: String, sonst: Variant = 0) -> Variant: return mod.get(n, sonst)
+func lebt(i: int) -> bool: return i >= 0 and i < gegner.size() and gegner[i].leben > 0
+func lebende() -> Array[int]:
+	var o: Array[int] = []
+	for i in gegner.size(): if gegner[i].leben > 0: o.append(i)
+	return o
+func zufallsziel() -> int: var l := lebende(); return -1 if l.is_empty() else l[z.randi_range(0, l.size() - 1)]
+
+## Ruft alles auf, was auf einen Ausloeser wartet. ziel = betroffener Gegner, menge = Zahl zum Ereignis
+func loese(bei: String, ziel := -1, menge := 0) -> void:
+	if ausgang != "" or not haken.has(bei): return
+	for q: Array in haken[bei]:
+		var w := {"x": schichten.get(q[1], 0) if q[1] != "" else 0, "menge": menge}
+		for t: Array in q[0]: call("w_" + t[0], t, w, ziel)
+func haenge_an(bei: String, tun: Array, schicht := "") -> void:
+	var l: Array = haken.get(bei, []).duplicate(); l.append([tun, schicht]); haken = haken.duplicate(); haken[bei] = l
+
+# --- Schaden an Gegnern ---
+## Ein Treffer durch eine Angriffskarte. Risse und Wucht zaehlen mit.
+func treffe(i: int, n: int) -> int:
+	if not lebt(i) or ausgang != "": return 0
+	var g := gegner[i]; n += h.wucht + int(g.risse) / int(m("risse_je", RISSE_JE))
+	if h.blendung > 0: h.blendung -= 1; n = n / 2
+	if g.muerbe > 0: g.muerbe -= 1; n = n * 3 / 2
+	return schade(i, n)
+## Schaden ohne Zuschlaege, Deckung hilft trotzdem
+func schade(i: int, n: int) -> int:
+	if not lebt(i) or n <= 0: return 0
+	var g := gegner[i]; var ab := mini(g.deckung, n); g.deckung -= ab; n -= ab; var weg := mini(n, g.leben); g.leben -= weg
+	e("treffer", {"ziel": i, "schaden": weg, "geblockt": ab})
+	if g.leben <= 0: _stirbt(i)
+	return weg
+func schade_alle(n: int) -> void: for i in lebende(): schade(i, n)
+func _stirbt(i: int) -> void:
+	var g := gegner[i]; zaehl.tot += 1; e("tot", {"ziel": i})
+	if m("risse_erben", false) and g.risse > 0:
+		var n := zufallsziel(); if n >= 0: risse(n, g.risse)
+	if lebende().is_empty(): ausgang = "sieg"; e("sieg")
+	else: loese("gegner_tot", i)
+
+# --- Risse ---
+func risse(i: int, n: int) -> void:
+	if lebt(i) and n > 0: gegner[i].risse += n; e("risse", {"ziel": i, "n": n})
+func risse_alle(n: int) -> void: for i in lebende(): risse(i, n)
+## Loest alle Risse eines Gegners auf einmal aus und gibt ihre Zahl zurueck
+func bruch(i: int, je: int) -> int:
+	if not lebt(i): return 0
+	var g := gegner[i]; var n: int = g.risse
+	if n <= 0: return 0
+	g.risse = n / 2 if m("bruch_halb", false) else 0; zaehl.brueche += 1; e("bruch", {"ziel": i, "n": n})
+	schade(i, je * n); loese("bruch", i, n); return n
+
+# --- Deckung und Stuetzen ---
+func decke(n: int) -> void:
+	if n <= 0: return
+	if m("keine_deckung", false): return
+	h.deckung += n; e("deckung", {"n": n})
+func stuetze(n: int) -> void:
+	n += int(m("stuetze_plus"))
+	if stuetzen.size() >= int(m("stuetzen_max", STUETZEN_MAX)):   # kein Platz mehr: die schwaechste wird verstaerkt
+		var k := schwaechste(); stuetzen[k] += n; e("stuetze_staerker", {"platz": k, "n": n}); return
+	stuetzen.append(n); e("stuetze", {"platz": stuetzen.size() - 1, "n": n})
+func schwaechste() -> int:
+	var k := 0
+	for i in stuetzen.size(): if stuetzen[i] < stuetzen[k]: k = i
+	return k
+func staerkste() -> int:
+	var k := 0
+	for i in stuetzen.size(): if stuetzen[i] > stuetzen[k]: k = i
+	return k
+func staerke_stuetzen(n: int) -> void:
+	for i in stuetzen.size(): stuetzen[i] += n
+	if not stuetzen.is_empty(): e("stuetzen_staerker", {"n": n})
+func summe_stuetzen() -> int:
+	var s := 0
+	for n in stuetzen: s += n
+	return s
+func entferne_stuetze(k: int, wie: String) -> void:
+	stuetzen.remove_at(k); e("stuetze_weg", {"platz": k, "wie": wie}); loese("stuetze_weg")
+func splittere() -> void:
+	var n := maxi(SPLITTERN + int(m("splittern")) - int(schichten.get("zimmerung", 0)), 0)
+	if n == 0 or m("splittert_nie", false): return
+	for k in range(stuetzen.size() - 1, -1, -1):
+		stuetzen[k] -= n
+		if stuetzen[k] <= 0: entferne_stuetze(k, "gesplittert")
+	e("splittern", {"n": n})
+
+# --- Staub und Karten ---
+func staub_hand(n: int) -> void:
+	for i in n: (hand if hand.size() < HAND_MAX else ablage).append(STAUB)
+	if n > 0: e("staub", {"n": n, "ort": "hand"})
+func staub_ablage(n: int) -> void:
+	for i in n: ablage.append(STAUB)
+	if n > 0: e("staub", {"n": n, "ort": "ablage"})
+static func staub_in(l: Array) -> int:
+	var n := 0
+	for k: Dictionary in l: if k.id == "staub": n += 1
+	return n
+static func ohne_staub(l: Array) -> Array: return l.filter(func(k: Dictionary) -> bool: return k.id != "staub")
+## Entfernt allen Staub von der Hand und meldet, wie viel es war
+func verpuffe() -> int:
+	var n := staub_in(hand); if n == 0: return 0
+	hand = ohne_staub(hand); e("verpufft", {"n": n}); n += int(m("staub_plus")); loese("verpufft", -1, n); return n
+func mische(l: Array) -> void:
+	for i in range(l.size() - 1, 0, -1): var j := z.randi_range(0, i); var t: Variant = l[i]; l[i] = l[j]; l[j] = t
+func ziehe(n: int) -> int:
+	var staub := 0
+	for i in n:
+		if hand.size() >= HAND_MAX: break
+		if zieh.is_empty():
+			if ablage.is_empty(): break
+			zieh = ablage; ablage = []; mische(zieh); e("gemischt")
+		var k: Dictionary = zieh.pop_back(); hand.append(k); e("gezogen", {"karte": k})
+		if k.id == "staub": staub += 1; zaehl.staub_zug += 1; loese("staub_gezogen", -1, zaehl.staub_zug)
+		if ausgang != "": break
+	return staub
+
+# --- Schaden an der Heldin ---
+func verliere(n: int) -> void:
+	if n <= 0: return
+	h.leben = maxi(h.leben - n, 0); e("leben", {"n": -n})
+	if h.leben == 0 and ausgang == "": ausgang = "tod"; e("tod")
+func heile(n: int) -> void: var v: int = mini(n, h.max - h.leben); if v > 0: h.leben += v; e("leben", {"n": v})
+## Ein Treffer durch Gegner i: erst Deckung, dann die Stuetzen von vorn, dann das Leben. nagt = doppelt gegen Stuetzen
+func getroffen(i: int, n: int, nagt := false) -> void:
+	if ausgang != "": return
+	if h.muerbe > 0: h.muerbe -= 1; n = n * 3 / 2
+	var ab: int = mini(h.deckung, n); h.deckung -= ab; n -= ab; var getroffene := false
+	while n > 0 and not stuetzen.is_empty():
+		var kraft := n * 2 if nagt else n; getroffene = true
+		if stuetzen[0] > kraft: stuetzen[0] -= kraft; n = 0; e("stuetze_getroffen", {"n": kraft})
+		else: n -= ceili(stuetzen[0] / 2.0) if nagt else stuetzen[0]; entferne_stuetze(0, "zerbrochen")
+	if getroffene: loese("stuetze_getroffen", i)
+	if n > 0:
+		if zaehl.treffer_genommen == 0 and m("erster_treffer", 0) > 0: n = mini(n, m("erster_treffer"))
+		zaehl.treffer_genommen += 1; verliere(n)
