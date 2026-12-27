@@ -14,7 +14,7 @@ var _held: Figur
 var _grund := Sprite2D.new()
 
 func _ready() -> void:
-	if "--pruefe" in OS.get_cmdline_user_args(): print("START ok ", ProjectSettings.get_setting("application/config/version"), " ", Engine.get_architecture_name()); get_tree().quit(); return
+	if "--pruefe" in OS.get_cmdline_user_args(): print("START ok ", ProjectSettings.get_setting("application/config/version"), " ", Engine.get_architecture_name()); set_process(false); get_tree().quit(); return
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _grund.texture = Stil.bild("ort/alter_mann"); _grund.centered = false; add_child(_grund); add_child(Leinwand.neu(_male_hinten)); _held = Figur.neu("marthe", 1.45); _held.ort = Vector2(330, 664); add_child(_held); var v := Leinwand.neu(_male); v.z_index = 60; add_child(v)
 	get_viewport().size_changed.connect(_richte_ein); _richte_ein()
 func _richte_ein() -> void:
