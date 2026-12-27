@@ -48,7 +48,7 @@ static var _satz := {}
 static func setze(s: String, gr: int, b: float) -> Array:
 	var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
 	var o := []; var z := []; var x := 0.0; var leer := breite(" ", gr)
-	for absatz: String in s.split("\n"):
+	for absatz: String in s.replace(" %", "\u00a0%").split("\n"):
 		for w: String in absatz.split(" ", false):
 			var fett := _betont(w, BEIN); var wb := breite(w, gr, "fett" if fett else "text")
 			if not z.is_empty() and x + leer + wb > b: o.append([x, z]); z = []; x = 0.0

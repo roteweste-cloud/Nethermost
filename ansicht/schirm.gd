@@ -116,10 +116,11 @@ static func relikttext(id: String, l: Lauf) -> Array:
 	if id.begins_with("ss_"): var s: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")]; return [s.name, s.text]
 	var d := Relikte.mit(id, l.patina(id) if l else [0, -1]); return [d.name, d.text]
 static func verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
+static func tastenbreite(a: String) -> float: return maxf(Stil.breite(Eingabe.name_von(a), 15, "fett") + 12.0, 24.0)
 ## Beschriftung einer Taste, gibt die Breite zurueck
 static func taste(ci: CanvasItem, c: Vector2, a: String) -> float:
 	if Eingabe.maus: return 0.0
-	var s := Eingabe.name_von(a); var w := maxf(Stil.breite(s, 15, "fett") + 12.0, 24.0); var rund := s.length() == 1 and Eingabe.pad and s != "☰"
+	var s := Eingabe.name_von(a); var w := tastenbreite(a); var rund := s.length() == 1 and Eingabe.pad and s != "☰"
 	if rund: ci.draw_circle(c, 12, {"A": Color("4f9a4a"), "B": Color("b8443a"), "X": Color("3a78b0"), "Y": Color("b8953a")}.get(s, Color("3a4650")))
 	else: ci.draw_colored_polygon(Stil.achteck(Rect2(c.x - w * 0.5, c.y - 11, w, 22), 5), Color("3a4650"))
 	if s == "☰": for i in 3: ci.draw_rect(Rect2(c.x - 6, c.y - 5 + i * 4, 12, 2), Color.WHITE)
@@ -127,7 +128,9 @@ static func taste(ci: CanvasItem, c: Vector2, a: String) -> float:
 	return w
 func hinweise(ci: CanvasItem, l: Array) -> void:
 	var x := re - 18.0; var q := l.duplicate(); q.reverse()
-	for h: Array in q: x -= Stil.breite(h[1], 17); Stil.zeile(ci, Vector2(x, 786), h[1], 17, Stil.BEIN, "text", -1, 5); x -= 18.0; x -= taste(ci, Vector2(x, 781), h[0]) * 0.5 + 18.0
+	for i in q.size():       # von rechts nach links; eine Taste ohne Text gehoert zur naechsten
+		var h: Array = q[i]; var w := tastenbreite(h[0]); x -= Stil.breite(h[1], 17); Stil.zeile(ci, Vector2(x, 786), h[1], 17, Stil.BEIN, "text", -1, 5); x -= w * 0.5 + (7.0 if h[1] != "" else 0.0)
+		taste(ci, Vector2(x, 781), h[0]); x -= w * 0.5 + (5.0 if i + 1 < q.size() and q[i + 1][1] == "" else 18.0)
 func ueberschrift(ci: CanvasItem, s: String, unter := "", y := 118.0) -> void:
 	Stil.zeile(ci, Vector2(640, y), s, 56, Stil.GOLD, "titel", 0, 12); if unter != "": Stil.zeile(ci, Vector2(640, y + 34), unter, 21, Stil.BEIN, "kursiv", 0, 6)
 func ist(f: Dictionary) -> bool: return gewaehlt() == f.id

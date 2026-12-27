@@ -1,5 +1,9 @@
 # Neuigkeiten
 
+## 0.1.1 – 27.12.2026
+- Behoben: Mit der Tastatur überdeckten die Tastenhinweise am unteren Rand das Wort daneben.
+- Behoben: In manchen Texten rutschte das Prozentzeichen allein in die nächste Zeile.
+
 ## 0.1.0 – 27.12.2026
 Die erste Fassung. Marthe Kolk steigt in die Zeche Hollern hinab, und unter der letzten Sohle ist noch eine.
 - **Ein Abstieg ohne Ende:** Nach jedem Wächter fährst du auf und nimmst alles Erz mit, oder du gehst tiefer. Jede Sohle wird schwerer als die davor und bringt eine Verwerfung mit, die bis zum Schluss bleibt.

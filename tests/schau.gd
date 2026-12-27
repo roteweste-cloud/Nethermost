@@ -1,5 +1,5 @@
 extends SceneTree
-## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
+## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus|taste saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
 ## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b), z. B. kaue:a
 var _q := {"geraet": "pad", "saat": "5", "runs": "6", "bilder": "titel"}
 var s: Node
@@ -19,7 +19,7 @@ func _los() -> void:
 	st.fort.pruefe(); if _q.get("reif", "") != "": for r: String in st.fort.reife.keys().slice(0, 6): st.fort.reife[r] = 100 + 60 * randi_range(0, 4)
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
 	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau()); st.sichere()
-	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = not ein.pad; await create_timer(1.0).timeout; var nr := 0
+	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
 		var w := t.split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau()); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1

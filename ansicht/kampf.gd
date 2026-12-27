@@ -507,7 +507,7 @@ func _zeichen(ci: CanvasItem, c: Vector2, a: String) -> float:
 func _hinweise(ci: CanvasItem) -> void:
 	if beschaeftigt or modus == AUS or Eingabe.maus: return
 	var l: Array = [["ja", "Aufnehmen"], ["behalten", "Behalten"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
-	for q: Array in l: x -= Stil.breite(q[1], 16) ; Stil.zeile(ci, Vector2(x, ob + 62), q[1], 16, Stil.MATT, "text", -1, 4); x -= 18.0; x -= _zeichen(ci, Vector2(x, ob + 57), q[0]) * 0.5 + 16.0
+	for q: Array in l: x -= Stil.breite(q[1], 16) ; Stil.zeile(ci, Vector2(x, ob + 62), q[1], 16, Stil.MATT, "text", -1, 4); var w := Schirm.tastenbreite(q[0]); x -= 7.0 + w * 0.5; _zeichen(ci, Vector2(x, ob + 57), q[0]); x -= w * 0.5 + 14.0
 
 # =============================== Ganz oben: Zielbogen, Erklaerungen, Ansagen ===============================
 func _male_oben(ci: CanvasItem) -> void:
