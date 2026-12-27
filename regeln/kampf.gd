@@ -11,7 +11,9 @@ const UNRUHE := 11           # so viele Zuege bleibt der Berg ruhig, danach +25 
 static func beginne(o: Dictionary) -> Kampf:
 	var k := Kampf.new(); k.z.seed = o.saat; k.h.leben = o.leben; k.h.max = o.max; k.stumm = o.get("stumm", false)
 	k.f_leben = Tiefe.leben(o.sohle); k.f_schaden = Tiefe.schaden(o.sohle)
-	for r: String in o.get("relikte", []): k._quelle(Relikte.D[r])
+	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1])))
+	for q: Dictionary in o.get("quellen", []): k._quelle(q)
+	if o.get("funke", false): k.mod.erase("funke")
 	if o.get("schluss", "") != "": k._quelle(Relikte.SCHLUSSSTEINE[o.schluss])
 	for v: String in o.get("verwerfungen", []): k._quelle(Tiefe.VERWERFUNGEN[v])
 	k.zieh = o.deck.duplicate(); k.mische(k.zieh)
@@ -31,7 +33,7 @@ func rufe(id: String) -> void:
 func kopie(saat: int) -> Kampf:
 	var k := Kampf.new(); k.h = h.duplicate(); k.stuetzen = stuetzen.duplicate(); k.gegner = gegner.duplicate(true)
 	k.zieh = zieh.duplicate(); k.hand = hand.duplicate(); k.ablage = ablage.duplicate(); k.raus = raus.duplicate()
-	k.schichten = schichten.duplicate(); k.haken = haken; k.mod = mod; k.zaehl = zaehl.duplicate(); k.zug = zug; k.gespielt = gespielt
+	k.schichten = schichten.duplicate(); k.praeg_weg = praeg_weg.duplicate(); k.haken = haken; k.mod = mod; k.zaehl = zaehl.duplicate(); k.zug = zug; k.gespielt = gespielt
 	k.f_leben = f_leben; k.f_schaden = f_schaden; k.ausgang = ausgang; k.stumm = true; k.z.seed = saat; return k
 
 # --- Vorschau fuer die Anzeige ---
@@ -52,7 +54,7 @@ func probe(n: int, ziel: int) -> Kampf:
 	k.spiele(n, ziel); return k
 
 # --- Speichern ---
-const FELDER := ["h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "f_leben", "f_schaden", "ausgang"]
+const FELDER := ["h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "f_leben", "f_schaden", "ausgang"]
 func sichern() -> Dictionary:
 	var d := {"saat": z.seed, "stand": z.state}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
@@ -73,6 +75,12 @@ func _zugbeginn() -> void:
 	h.licht = maxi(h.lichtmax - h.dunkel, 0); h.dunkel = 0; e("zug", {"n": zug})
 	if zug == 1: loese("erster_zug")
 	loese("zugstart"); ziehe(maxi(ZIEHEN - h.klamm + (int(m("start_ziehen")) if zug == 1 else 0), 1)); h.klamm = 0; loese("gezogen")
+## Praegung wirkt je Karte einmal im Kampf. Hier steht, welche schon verbraucht sind ("*" = die Zusatzkarte der Meisterpraegung)
+var praeg_weg := {}
+func _entpraege(id: String) -> void:
+	praeg_weg[id] = true
+	for l: Array in [zieh, hand, ablage, raus]:
+		for i in l.size(): if l[i].id == id and l[i].get("praeg", 0) > 0: l[i] = l[i].duplicate(); l[i].praeg = 0      # Kopie: Das Deck des Laufs bleibt unberuehrt
 func kosten(k: Dictionary) -> int: return Blatt.kosten(k)
 func kann(n: int) -> bool:
 	if ausgang != "" or n < 0 or n >= hand.size(): return false
@@ -82,13 +90,18 @@ func spiele(n: int, ziel := -1) -> bool:
 	if not kann(n): return false
 	var k: Dictionary = hand[n]; var d := Blatt.daten(k.id)
 	if d.ziel == "einer" and not lebt(ziel): return false
-	var c := kosten(k); h.licht -= c; hand.remove_at(n); gespielt += 1; e("gespielt", {"karte": k, "ziel": ziel})
+	var c := kosten(k); h.licht -= c; hand.remove_at(n); gespielt += 1; zaehl.karten_hoch = maxi(zaehl.karten_hoch, gespielt); verlauf[k.id] = int(verlauf.get(k.id, 0)) + 1; e("gespielt", {"karte": k, "ziel": ziel})
 	if gespielt > int(m("duenne_luft", DUENNE_LUFT)): e("duenne_luft"); verliere(1)
 	if ausgang == "":
 		var w := Blatt.werte(k)
 		for t: Array in d.tun: call("w_" + t[0], t, w, ziel)
 		if d.art == "angriff": zaehl.angriffe += 1; loese("angriff", ziel if lebt(ziel) else zufallsziel())
 		if c == 0: loese("gratis")
+		var p: int = k.get("praeg", 0)
+		if p > 0:
+			_entpraege(k.id); if Blatt.haupt(k) == "": decke(Blatt.PRAEG_DECKUNG[p])
+			if p >= 3 and ausgang == "" and not praeg_weg.has("*"): praeg_weg["*"] = true; ziehe(1)
+			k = k.duplicate(); k.praeg = 0
 	# Schichten bleiben im Kampf liegen, Einmaliges ist verbraucht
 	if d.art == "schicht" or Blatt.einmalig(k): raus.append(k)
 	else: ablage.append(k)

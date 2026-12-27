@@ -4,13 +4,24 @@ class_name Blatt
 static var D: Dictionary = Marthe.KARTEN.merged({"staub": {"name": "Staub", "art": "staub", "kosten": -1, "ader": ["staub"], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."}})
 static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN
 static var _w := {}
+## Praegung verstaerkt den Hauptwert beim ersten Ausspielen im Kampf, danach nimmt der Kampf sie von allen Karten dieses Namens (praeg = 0)
+const PRAEG := [0.0, 0.2, 0.3, 0.3]
+const PRAEG_DECKUNG := [0, 1, 2, 2]      # fuer Karten ohne Hauptwert
 
 static func neu(id: String, nr: int, plus := false) -> Dictionary: return {"id": id, "plus": plus, "nr": nr}
 static func daten(id: String) -> Dictionary: return D[id]
 static func werte(k: Dictionary) -> Dictionary:
-	var s: String = k.id + ("+" if k.plus else "")
-	if not _w.has(s): _w[s] = D[k.id].w.merged(D[k.id].plus, true) if k.plus else D[k.id].w
+	var pr: int = k.get("praeg", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr)
+	if not _w.has(s):
+		var w: Dictionary = D[k.id].w.merged(D[k.id].plus, true) if k.plus else D[k.id].w; var h := haupt(k)
+		if pr > 0 and h != "": w = w.duplicate(); w[h] = int(w[h]) + ceili(int(w[h]) * PRAEG[pr])
+		_w[s] = w
 	return _w[s]
+## Der Wert, den eine Praegung verstaerkt: der erste ab 4. Karten ohne solchen Wert geben stattdessen Deckung.
+static func haupt(k: Dictionary) -> String:
+	var w: Dictionary = D[k.id].w
+	for n: String in w: if n in ["s", "d", "n", "r"] and int(w[n]) >= 4 and D[k.id].art != "schicht": return n
+	return ""
 static func kosten(k: Dictionary) -> int:
 	var d: Dictionary = D[k.id]; return d.plus.get("kosten", d.kosten) if k.plus else d.kosten
 static func einmalig(k: Dictionary) -> bool:

@@ -1,6 +1,6 @@
 extends Pruefer
 ## Grubenplan, Gleichlauf, Speichern und Laden, Wirtschaft des Runs
-func _init() -> void: _plaene(10000); _gleichlauf(); _wirtschaft(); fertig("lauf")
+func _init() -> void: _plaene(10000); _gleichlauf(); _wirtschaft(); _funde(); fertig("lauf")
 
 func _plaene(zahl: int) -> void:
 	var z := RandomNumberGenerator.new(); var arten := {}; var knoten := 0; var gabeln := 0; var schlimm := {}
@@ -45,7 +45,8 @@ func _spiele(saat: int, sprung := -1) -> Array:
 			"rast": if w.randf() < 0.5: l.raste()
 			else: l.schaerfe(w.randi_range(0, l.deck.size() - 1))
 			"handel": l.kaufe(0); l.entferne(0); l.verlasse()
-			"fund": l.verlasse()
+			"fund": var i := w.randi_range(0, 2); l.waehle_fund(i if l.fund_geht(i) else 2)
+			"auswahl": var o := l.waehlbar(l.angebot.tun); l.waehle_karte(o[w.randi_range(0, o.size() - 1)])
 			"wende": l.tiefer()
 			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[0])
 		spur.append(hash([l.leben, l.lohn, l.erz, l.sohle, l.etage, l.phase, l.deck, l.relikte, l.angebot]))
@@ -65,3 +66,24 @@ func _wirtschaft() -> void:
 	l.phase = "wende"; l.erz = 80; l.fahre_auf(); gleich([l.erz, l.ausgang, l.phase], [80, "aufgefahren", "ende"], "Auffahren behaelt alles")
 	var z := {}; l = Lauf.neu(9); for i in 4000: for k: Dictionary in l._karten("kampf", 3): var r: String = Blatt.daten(k.id).rang; z[r] = z.get(r, 0) + 1
 	print("   Raritaeten in 12000 Karten: ", z); ok(z.h > 6500 and z.s > 2900 and z.k > 500, "Raritaeten")
+
+## Jede Wahl jedes Funds, auch in der spaeteren Fassung, bei guter und schlechter Verfassung
+func _funde() -> void:
+	for id: String in Funde.D:
+		for spaet: bool in ([false, true] if Funde.D[id].has("spaeter") else [false]):
+			for i in 3:
+				var d: Dictionary = Funde.D[id].spaeter if spaet else Funde.D[id]; if i >= d.wahl.size(): continue
+				ok(d.wahl[i].text != "" and d.wahl[i].dann != "", "%s %d hat Text" % [id, i])
+				for saat in 12:
+					var l := Lauf.neu(saat); l.etage = 5; l.spalte = l.plan[5].keys()[0]; l.lohn = 100; l.leben = 5 if saat % 2 else 50; l.phase = "fund"; l.angebot = {"id": id}
+					if spaet: l.merk[d.merk] = true
+					var vor := [l.deck.size(), l.relikte.size()]; var s := l.waehle_fund(i); var t := "%s %d%s" % [id, i, " spaeter" if spaet else ""]
+					ok(l.phase in ["weg", "auswahl", "beute", "kampf"] and l.leben >= 1 and l.leben <= l.leben_max and l.lohn >= 0 and s != "", t + " Zustand"); ok(l.phase == "weg" or not l.angebot.is_empty(), t + " Angebot")
+					var ein := {}; for u: Array in d.wahl[i].tun: ein[u[0]] = true
+					if ein.has("relikt"): gleich(l.relikte.size(), vor[1] + 1, t + " Relikt")
+					if l.phase == "auswahl":
+						l.waehle_karte(l.waehlbar(l.angebot.tun)[0]); gleich(l.phase, "weg", t + " danach")
+						gleich(l.deck.size() - vor[0], {"schaerfen": 0, "entfernen": -1, "verdoppeln": 1, "tauschen": 0}[d.wahl[i].tun.filter(func(u: Array) -> bool: return u[0] == "wahl")[0][1]], t + " Deck")
+					elif l.phase == "beute": l.nimm_beute(0); gleich([l.phase, l.deck.size()], ["weg", vor[0] + 1], t + " Karten")
+					elif l.phase == "kampf": var k := l.beginne_kampf(true); k.ausgang = "sieg"; k.h.leben = 20; l.beende_kampf(k); ok(l.phase == "beute" and l.angebot.get("relikt", "") != "", t + " Kampflohn"); l.nimm_beute(-1); gleich([l.phase, l.relikte.size()], ["weg", vor[1] + 1], t + " nach dem Kampf")
+	var l := Lauf.neu(3); l.phase = "fund"; l.angebot = {"id": "spieltisch"}; l.lohn = 10; ok(not l.fund_geht(0) and l.fund_geht(1), "Ohne Lohn kein Spiel")

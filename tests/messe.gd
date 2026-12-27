@@ -2,7 +2,9 @@ extends SceneTree
 ## Balancemessung: godot --headless --script res://tests/messe.gd -- <art> <adern mit + oder "alle"> <ab> <zahl> <Ausgabedatei>
 func _init() -> void:
 	var a := OS.get_cmdline_user_args(); var b := Bot.new(); b.art = a[0]; b.vorliebe = [] if a[1] == "alle" else Array(a[1].split("+")); var runs := []; if a.size() > 5: Tiefe.probe_leben = float(a[5]); Tiefe.probe_schaden = float(a[6])
+	var ausbau: Dictionary = {}
+	if a.size() > 7: var q := FileAccess.open(a[7], FileAccess.READ); ausbau = q.get_var()   # Fortschritt aus kampagne.gd
 	var t := Time.get_ticks_msec()
 	for s in range(int(a[2]), int(a[2]) + int(a[3])):
-		var l := b.run(s); runs.append({"sohle": l.sohle, "etage": l.etage, "deck": l.deck.size(), "schluss": l.schluss, "relikte": l.relikte, "karten": l.deck.map(func(k: Dictionary) -> String: return k.id), "erz": l.erz})
+		var l := b.run(s, int(a[8]) if a.size() > 8 else 12, ausbau); runs.append({"sohle": l.sohle, "etage": l.etage, "deck": l.deck.size(), "schluss": l.schluss, "relikte": l.relikte, "karten": l.deck.map(func(k: Dictionary) -> String: return k.id), "erz": l.erz})
 	var f := FileAccess.open(a[4], FileAccess.WRITE); f.store_string(JSON.stringify({"art": a[0], "adern": a[1], "ms": Time.get_ticks_msec() - t, "runs": runs, "protokoll": b.protokoll})); f.close(); quit()

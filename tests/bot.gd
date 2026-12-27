@@ -133,19 +133,54 @@ func _wegwert(l: Lauf, e: int, s: int, tief: int) -> float:
 	for n: int in k.nach: b = maxf(b, _wegwert(l, e + 1, n, tief - 1))
 	return p + b * 0.8
 func _liebste(l: Lauf) -> String:
-	for a: String in l.adern(): if a in vorliebe: return a
-	return vorliebe[w.randi_range(0, vorliebe.size() - 1)]
+	if l.angebot.wahl.filter(func(a: String) -> bool: return a in vorliebe).is_empty(): return l.angebot.wahl[0]
+	for a: String in l.adern(): if a in vorliebe and a in l.angebot.wahl: return a
+	return l.angebot.wahl.filter(func(a: String) -> bool: return a in vorliebe)[0]
 func _schlechteste(l: Lauf) -> int:
 	var b := 0; var bp := 99.0
 	for i in l.deck.size(): var p: float = WERT[l.deck[i].id] + (2 if l.deck[i].plus else 0) + (0.0 if passt(l.deck[i].id) else -1.5); if p < bp: bp = p; b = i
+	return b
+func _beste(l: Lauf) -> int:
+	var b := 0; var bp := -99.0
+	for i in l.deck.size(): var p := kartenwert(l.deck[i], []) + (1.0 if l.deck[i].plus else 0.0); if p > bp: bp = p; b = i
 	return b
 func _schaerfste(l: Lauf) -> int:
 	var b := -1; var bp := -1.0
 	for i in l.deck.size(): if not l.deck[i].plus: var p: float = WERT[l.deck[i].id]; if p > bp: bp = p; b = i
 	return b
 
-func run(saat: int, bis_sohle := 12) -> Lauf:
-	w.seed = saat * 7919 + 13; var l := Lauf.neu(saat)
+## Was eine Wirkung aus einem Fund ungefaehr wert ist, in Lebenspunkten
+func _fundwert(l: Lauf, t: Array) -> float:
+	var not_ := 1.0 + 1.5 * (1.0 - float(l.leben) / l.leben_max)
+	match t[0]:
+		"lohn": return int(t[1]) * 0.11
+		"leben": return -99.0 if l.leben + int(t[1]) < 12 else int(t[1]) * not_
+		"heile": return minf(t[1], l.leben_max - l.leben) * 0.8
+		"heile_p": return minf(l.leben_max * int(t[1]) / 100, l.leben_max - l.leben) * 0.8
+		"max": return int(t[1]) * 1.6
+		"erz": return int(t[1]) * 0.5
+		"relikt": return 15.0
+		"karten", "karte_rang": return 7.0
+		"karte": return 3.0
+		"schaerfe": return 5.0 * int(t[1])
+		"wahl": return {"schaerfen": 7.0, "entfernen": 7.0, "verdoppeln": 6.0, "tauschen": 6.0}[t[1]]
+		"kampf": return -14.0 * not_ + 12.0
+		"glueck":
+			var a := 0.0; var b := 0.0
+			for u: Array in t[2]: a += _fundwert(l, u)
+			for u: Array in t[3]: b += _fundwert(l, u)
+			return a * int(t[1]) / 100.0 + b * (1.0 - int(t[1]) / 100.0)
+	return 0.0
+func _fundwahl(l: Lauf) -> int:
+	var f := l.fund(); var b := f.wahl.size() - 1 as int; var bp := -999.0
+	for i in f.wahl.size():
+		if not l.fund_geht(i): continue
+		var p := 0.0; for t: Array in f.wahl[i].tun: p += _fundwert(l, t)
+		if p > bp: bp = p; b = i
+	return b
+## auf = ab dieser Sohle faehrt er nach dem Waechter auf, wenn er angeschlagen ist
+func run(saat: int, bis_sohle := 12, ausbau := {}, auf := 99) -> Lauf:
+	w.seed = saat * 7919 + 13; var l := Lauf.neu(saat, ausbau)
 	while l.phase != "ende":
 		match l.phase:
 			"weg":
@@ -158,11 +193,12 @@ func run(saat: int, bis_sohle := 12) -> Lauf:
 				var k := l.beginne_kampf(true); var vor := l.leben; var n := "%d %s" % [l.sohle, "+".join(l.angebot.gegner)]; var kn: String = l.knoten().art; kaempfe(k, l.deck); l.beende_kampf(k)
 				var g: Array = protokoll.gegner.get(n, [0, 0, 0, 0, kn]); g[0] += 1; g[1] += vor - k.h.leben; g[2] += 1 if k.ausgang == "tod" else 0; g[3] += k.zug; protokoll.gegner[n] = g
 			"beute":
+				if art != "zufall" and l.wuehlen > 0 and l.angebot.lohn > 0 and not vorliebe.is_empty() and waehle(l.angebot.karten, l.deck) < 0: l.wuehle()
 				var n := waehle(l.angebot.karten, l.deck) if art != "zufall" else w.randi_range(-1, l.angebot.karten.size() - 1)
 				for c: Dictionary in l.angebot.karten: _zaehle(c.id, "gesehen")
 				if n >= 0: _zaehle(l.angebot.karten[n].id, "gewaehlt")
 				l.nimm_beute(n)
-			"schlussstein": l.nimm_schlussstein(_liebste(l) if not vorliebe.is_empty() else l.angebot.wahl[w.randi_range(0, 2)])
+			"schlussstein": l.nimm_schlussstein(_liebste(l) if not vorliebe.is_empty() else l.angebot.wahl[w.randi_range(0, l.angebot.wahl.size() - 1)])
 			"truhe": l.nimm_truhe()
 			"rast":
 				var s := _schaerfste(l); if l.leben > l.leben_max * 0.6 and s >= 0: l.schaerfe(s)
@@ -173,8 +209,15 @@ func run(saat: int, bis_sohle := 12) -> Lauf:
 					for i in range(l.angebot.waren.size() - 1, -1, -1):
 						var x: Dictionary = l.angebot.waren[i]; if x.was == "relikt" or kartenwert(x, l.deck) >= 7.5: l.kaufe(i)
 				l.verlasse()
-			"fund": l.lohn += 20; l.verlasse()      # Platzhalter, bis es Funde gibt
-			"wende": if l.sohle >= bis_sohle: l.fahre_auf()
+			"fund":
+				var i := _fundwahl(l)
+				if art == "zufall": i = w.randi_range(0, 2); i = i if l.fund_geht(i) else 2
+				_zaehle("%s %d" % [l.angebot.id, i], "gewaehlt"); l.waehle_fund(i)
+			"auswahl":
+				var o := l.waehlbar(l.angebot.tun); var i: int = o[w.randi_range(0, o.size() - 1)]
+				if art != "zufall": i = _schaerfste(l) if l.angebot.tun == "schaerfen" else _schlechteste(l) if l.angebot.tun in ["entfernen", "tauschen"] else _beste(l)
+				l.waehle_karte(i)
+			"wende": if l.sohle >= bis_sohle or (l.sohle >= auf and l.leben < l.leben_max * 0.7): l.fahre_auf()
 			else: l.tiefer()
 			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[w.randi_range(0, l.angebot.wahl.size() - 1)])
 	return l

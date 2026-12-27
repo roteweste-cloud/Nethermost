@@ -36,3 +36,11 @@ const SCHLUSSSTEINE := {
 	"stuetzen": {"name": "Kernholz", "text": "Deine Stützen splittern nicht mehr.", "mod": {"splittert_nie": true}},
 	"staub": {"name": "Schwarze Schicht", "text": "Staub bleibt am Zugende auf der Hand.", "mod": {"staub_bleibt": true}},
 }
+
+## Relikt samt Patina. p = [Stufe 0 bis 3, gewaehlte Eigenheit 0 oder 1, -1 = noch keine]
+static var _mit := {}
+static func mit(id: String, p: Array) -> Dictionary:
+	if int(p[0]) <= 0: return D[id]
+	var kn := "%s%d%d" % [id, p[0], p[1]]
+	if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1])
+	return _mit[kn]

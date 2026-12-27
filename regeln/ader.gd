@@ -21,9 +21,10 @@ var raus: Array = []                     # fuer diesen Kampf verbraucht
 var schichten := {}                      # Kennung -> Staerke
 var haken := {}                          # Ausloeser -> Liste aus [Wirkungen, Schicht oder ""]
 var mod := {}                            # Dauerwerte aus Relikten, Schlussstein und Verwerfungen
-var zaehl := {"angriffe": 0, "treffer_genommen": 0, "staub_zug": 0, "brueche": 0, "tot": 0}
+var zaehl := {"angriffe": 0, "treffer_genommen": 0, "staub_zug": 0, "brueche": 0, "tot": 0, "stuetzen": 0, "staub_kampf": 0, "verpufft": 0, "staub_hoch": 0, "schlag_hoch": 0, "karten_hoch": 0, "risse_hoch": 0, "stuetzen_hoch": 0, "schichten_hoch": 0}
 var zug := 0
 var gespielt := 0                        # Karten in diesem Zug
+var verlauf := {}                        # Kennung -> wie oft in diesem Kampf gespielt
 var f_leben := 1.0
 var f_schaden := 1.0
 var ausgang := ""                        # "", "sieg" oder "tod"
@@ -64,7 +65,7 @@ func treffe(i: int, n: int) -> int:
 ## Schaden ohne Zuschlaege, Deckung hilft trotzdem
 func schade(i: int, n: int) -> int:
 	if not lebt(i) or n <= 0: return 0
-	var g := gegner[i]; var ab := mini(g.deckung, n); g.deckung -= ab; n -= ab; var weg := mini(n, g.leben); g.leben -= weg
+	var g := gegner[i]; var ab := mini(g.deckung, n); g.deckung -= ab; n -= ab; var weg := mini(n, g.leben); g.leben -= weg; zaehl.schlag_hoch = maxi(zaehl.schlag_hoch, weg)
 	e("treffer", {"ziel": i, "schaden": weg, "geblockt": ab})
 	if g.leben <= 0: _stirbt(i)
 	return weg
@@ -80,7 +81,7 @@ func _stirbt(i: int) -> void:
 
 # --- Risse ---
 func risse(i: int, n: int) -> void:
-	if lebt(i) and n > 0: gegner[i].risse += n; e("risse", {"ziel": i, "n": n})
+	if lebt(i) and n > 0: gegner[i].risse += n; zaehl.risse_hoch = maxi(zaehl.risse_hoch, gegner[i].risse); e("risse", {"ziel": i, "n": n})
 func risse_alle(n: int) -> void: for i in lebende(): risse(i, n)
 ## Loest alle Risse eines Gegners auf einmal aus und gibt ihre Zahl zurueck
 func bruch(i: int, je: int) -> int:
@@ -95,10 +96,10 @@ func decke(n: int) -> void:
 	if n <= 0: return
 	h.deckung += n; e("deckung", {"n": n})
 func stuetze(n: int) -> void:
-	n += int(m("stuetze_plus"))
-	if stuetzen.size() >= int(m("stuetzen_max", STUETZEN_MAX)):   # kein Platz mehr: die schwaechste wird verstaerkt
+	n += int(m("stuetze_plus")) + (int(m("erste_stuetze")) if zaehl.stuetzen == 0 else 0); zaehl.stuetzen += 1
+	if stuetzen.size() >= int(m("stuetzen_max", STUETZEN_MAX)) + int(m("stuetzen_mehr")):   # kein Platz mehr: die schwaechste wird verstaerkt
 		var k := schwaechste(); stuetzen[k] += n; e("stuetze_staerker", {"platz": k, "n": n}); return
-	stuetzen.append(n); e("stuetze", {"platz": stuetzen.size() - 1, "n": n})
+	stuetzen.append(n); zaehl.stuetzen_hoch = maxi(zaehl.stuetzen_hoch, stuetzen.size()); e("stuetze", {"platz": stuetzen.size() - 1, "n": n})
 func schwaechste() -> int:
 	var k := 0
 	for i in stuetzen.size(): if stuetzen[i] < stuetzen[k]: k = i
@@ -118,7 +119,7 @@ func entferne_stuetze(k: int, wie: String) -> void:
 	stuetzen.remove_at(k); e("stuetze_weg", {"platz": k, "wie": wie}); loese("stuetze_weg")
 func splittere() -> void:
 	var n := maxi(SPLITTERN + int(m("splittern")) - int(schichten.get("zimmerung", 0)), 0)
-	if n == 0 or m("splittert_nie", false): return
+	if n == 0 or m("splittert_nie", false) or zug < int(m("splittern_ab")): return
 	for k in range(stuetzen.size() - 1, -1, -1):
 		stuetzen[k] -= n
 		if stuetzen[k] <= 0: entferne_stuetze(k, "gesplittert")
@@ -139,7 +140,7 @@ static func ohne_staub(l: Array) -> Array: return l.filter(func(k: Dictionary) -
 ## Entfernt allen Staub von der Hand und meldet, wie viel es war
 func verpuffe() -> int:
 	var n := staub_in(hand); if n == 0: return 0
-	hand = ohne_staub(hand); e("verpufft", {"n": n}); n += int(m("staub_plus")); loese("verpufft", -1, n); return n
+	hand = ohne_staub(hand); e("verpufft", {"n": n}); n += int(m("staub_plus")); zaehl.verpufft += n; zaehl.staub_hoch = maxi(zaehl.staub_hoch, n); loese("verpufft", -1, n); return n
 func mische(l: Array) -> void:
 	for i in range(l.size() - 1, 0, -1): var j := z.randi_range(0, i); var t: Variant = l[i]; l[i] = l[j]; l[j] = t
 func ziehe(n: int) -> int:
@@ -150,7 +151,7 @@ func ziehe(n: int) -> int:
 			if ablage.is_empty(): break
 			zieh = ablage; ablage = []; mische(zieh); e("gemischt")
 		var k: Dictionary = zieh.pop_back(); hand.append(k); e("gezogen", {"karte": k})
-		if k.id == "staub": staub += 1; zaehl.staub_zug += 1; loese("staub_gezogen", -1, zaehl.staub_zug)
+		if k.id == "staub": staub += 1; zaehl.staub_zug += 1; zaehl.staub_kampf += 1; loese("staub_gezogen", -1, zaehl.staub_zug)
 		if ausgang != "": break
 	return staub
 
@@ -158,6 +159,7 @@ func ziehe(n: int) -> int:
 func verliere(n: int) -> void:
 	if n <= 0: return
 	h.leben = maxi(h.leben - n, 0); e("leben", {"n": -n})
+	if h.leben == 0 and m("funke") > 0 and int(h.get("funke", 0)) == 0: h.leben = int(m("funke")); h["funke"] = 1; e("funke", {"n": h.leben})
 	if h.leben == 0 and ausgang == "": ausgang = "tod"; e("tod")
 func heile(n: int) -> void: var v: int = mini(n, h.max - h.leben); if v > 0: h.leben += v; e("leben", {"n": v})
 ## Ein Treffer durch Gegner i: erst Deckung, dann die Stuetzen von vorn, dann das Leben. nagt = doppelt gegen Stuetzen

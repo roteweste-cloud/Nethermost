@@ -18,7 +18,7 @@ func w_heilen(t: Array, w: Dictionary, _i: int) -> void: heile(_v(t, 1, w))
 func w_neue_hand(t: Array, w: Dictionary, _i: int) -> void: ablage.append_array(hand); hand = []; e("hand_weg"); ziehe(_v(t, 1, w))
 ## ["schicht", Kennung, Wert]: wirkt bis zum Ende des Kampfes. Mehrere gleiche addieren sich.
 func w_schicht(t: Array, w: Dictionary, _i: int) -> void:
-	var id: String = t[1]; var neu := not schichten.has(id); schichten[id] = int(schichten.get(id, 0)) + _v(t, 2, w); e("schicht", {"id": id, "n": schichten[id]})
+	var id: String = t[1]; var neu := not schichten.has(id); schichten[id] = int(schichten.get(id, 0)) + _v(t, 2, w); zaehl.schichten_hoch = maxi(zaehl.schichten_hoch, schichten.size()); e("schicht", {"id": id, "n": schichten[id]})
 	if neu: for q: Array in Blatt.SCHICHTEN[id].get("haken", []): haenge_an(q[0], q[1], id)
 
 # --- Risse ---
@@ -79,3 +79,18 @@ func w_sprengloch(t: Array, w: Dictionary, i: int) -> void: risse(i, verpuffe() 
 # --- Relikte ---
 func w_schleifstein(t: Array, w: Dictionary, i: int) -> void: if zaehl.angriffe % _v(t, 1, w) == 0: schade(i, _v(t, 2, w) + h.wucht)
 func w_jeder_dritte(t: Array, w: Dictionary, _i: int) -> void: if zug % 3 == 0: w_licht(t, w, -1)
+
+# --- Geaeder und Patina ---
+func w_erster_risse(t: Array, w: Dictionary, i: int) -> void: if zaehl.angriffe == 1: risse(i, _v(t, 1, w))
+func w_erster_schaden(t: Array, w: Dictionary, i: int) -> void: if zaehl.angriffe == 1: schade(i, _v(t, 1, w))
+func w_nachhall(t: Array, w: Dictionary, _i: int) -> void: if int(w.menge) >= _v(t, 1, w): ziehe(1)
+## Risse auf den Gegner mit dem meisten Leben
+func w_narbe(t: Array, w: Dictionary, _i: int) -> void:
+	var b := -1
+	for k in lebende(): if b < 0 or gegner[k].leben > gegner[b].leben: b = k
+	if b >= 0: risse(b, _v(t, 1, w))
+func w_spaene(t: Array, w: Dictionary, _i: int) -> void: schade(zufallsziel(), _v(t, 1, w))
+func w_nase(t: Array, w: Dictionary, _i: int) -> void: if zaehl.staub_kampf == 1: w_licht(t, w, -1)
+func w_filter(t: Array, w: Dictionary, _i: int) -> void: decke(int(w.menge) * _v(t, 1, w))
+func w_russmantel(t: Array, w: Dictionary, _i: int) -> void: decke(staub_in(hand) * _v(t, 1, w))
+func w_nackt(t: Array, w: Dictionary, _i: int) -> void: if h.deckung == 0: decke(_v(t, 1, w))
