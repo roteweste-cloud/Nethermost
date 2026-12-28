@@ -1,4 +1,4 @@
-"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|karten|traenke|zustaende [Buchstabe]
+"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende [Buchstabe]
 dinge und zeichen werden freigestellt, Kartenbilder an ihren weissen Stegen erkannt und auf 480 x 340 zugeschnitten."""
 import sys
 from pathlib import Path
@@ -14,7 +14,8 @@ RELIKTE = {"a": "meissel stimmgabel lupe bernstein fichte eisenschuh zollstock d
     "d": "echolot diamantspitze wuenschelrute kittmesser wasserwaage harztopf bleistift nagelbrett blasrohr russbrille goldsieb zunderdose grubenfahne hufeisen spiegel wecker",
     "e": "sanduhr taschenmesser spieluhr schnuersenkel fingerhut glocke kohlestift notizbuch zigarrenkiste kartenspiel schutzbrief stacheldraht stoffpuppe steppdecke murmel laternenglas",
     "f": "waermflasche besen steckbrief kompass wanderstab blechschwein visitenkarte feile goldzahn schwarzbrot gluecksgroschen guertel destille messbecher korkenzieher feldflasche",
-    "g": "herz_maschine herz_ruhlos herz_gold herz_blind herz_flink herz_stein herz_wut herz_hohl herz_warm herz_feuer herz_glatt herz_trunken ss_risse2 ss_stuetzen2 ss_staub2 -"}
+    "g": "herz_maschine herz_ruhlos herz_gold herz_blind herz_flink herz_stein herz_wut herz_hohl herz_warm herz_feuer herz_glatt herz_trunken ss_risse2 ss_stuetzen2 ss_staub2 -",
+    "h": "kesselstein sieb aschenbecher fernrohr schwarze_kohle schlagwetter_zeiger grubenbuch talisman herz_zweiter_stein herz_erzherz herz_tiefengier herz_schachtkern herz_urlicht herz_bergecho schrein -"}
 TRAENKE = {"a": "feuerwasser schlagpatrone eisenbier kraeuterbitter lampenoel kaffee kraftbruehe pressluft zielwasser nebel quecksilber stilles_wasser steinsalz flaschenpost schlafmohn bernsteintropfen",
     "b": "goldrausch erinnerungstropfen lebenswasser scheidewasser rissige_flasche koenigswasser baumharz fichtennadelsud leim kohlenwasser zuendpulver blasebalg leer trank alle scherben"}
 ZUSTAENDE = "schutt zehrung frost rost echo starr dornen schuppen kruste nimmt saugt laedt kehrt_wieder platzt takt geist".split()
@@ -24,7 +25,9 @@ KARTEN = {"a": "hauen ducken durchatmen anreissen haarriss durchbruch kurze_schl
     "f": "spaltkeil horchen feine_spalten teilbruch ausbreiten nachbeben ins_mark zuendriss glutader", "g": "schwerer_stempel balkenwurf umsetzen flechtwerk junge_triebe ramme bollwerk felsanker kerbschlag",
     "h": "kleine_flamme kohlensack schwarze_faust tief_einatmen russwolke staubteufel grubenbrand russbalken sprengkammer", "i": "felsfaust roter_schal drei_kurz steinwurf rundschlag ausholen schienbein sand wegducken",
     "j": "schulterpolster wachsam griff_tasche vorarbeit atempause doppelhieb ausnutzen hinterhalt brotzeit", "k": "knauf kaltes_wasser echo kalte_wut anlauf alles_geben einigeln schlussakkord lehrgeld",
-    "l": "aderlass zwilling losglueck feinschliff erinnern kopfnuss kettenhemd ruecklage gegenwehr", "m": "vorrat festung geistesgegenwart tiefe_luft grubenlicht zorn eine_karte schutt -"}
+    "l": "aderlass zwilling losglueck feinschliff erinnern kopfnuss kettenhemd ruecklage gegenwehr", "m": "vorrat festung geistesgegenwart tiefe_luft grubenlicht zorn eine_karte schutt -",
+    "n": "gesteinsprobe spaltblick riss_ernte richtschnur einspannen bauplan staubsichtung flammenwahl asche_zu_glut", "o": "wuenschelblick stollen_echo ausmisten grubenplan spiegelstollen taubes_gestein rostiger_nagel klamme_angst schachtschuld",
+    "p": "grubenzweifel gieriger_griff - - - - - - -"}
 def zelle(datei, namen, n, ziel, gr, reihen=None):
     reihen = reihen or [i / n for i in range(n + 1)]   # Grenzen der Zeilen als Anteil der Hoehe
     im = lies(datei); c, a = frei(im); h, b = a.shape
@@ -46,6 +49,10 @@ def gitter(datei, namen, ziel, gr, n=4):
         f = gr / max(za.shape); g = (max(round(za.shape[1] * f), 1), max(round(za.shape[0] * f), 1)); q = cv2.resize(np.dstack([zc * za[..., None], za * 255]), g, interpolation=cv2.INTER_AREA)
         o = np.zeros((gr, gr, 4), np.float32); oy, ox = (gr - g[1]) // 2, (gr - g[0]) // 2; o[oy:oy + g[1], ox:ox + g[0]] = q; al = np.maximum(o[..., 3:] / 255, 1e-3)
         schreib(W / f"kunst/{ziel}/{name}.png", np.clip(np.dstack([o[..., :3] / al, o[..., 3:]]), 0, 255).astype(np.uint8))
+def hof_weg(p):
+    """Nimmt den hellen Lichthof um leuchtende Dinge weg: blasse, helle Flaechen, die vom Rand her erreichbar sind."""
+    q = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_UNCHANGED); g = cv2.cvtColor(q[..., :3], cv2.COLOR_BGR2HSV); blass = ((q[..., 3] < 128) | ((g[..., 1] < 95) & (g[..., 2] > 150))).astype(np.uint8)
+    n, l = cv2.connectedComponents(np.pad(blass, 1, constant_values=1)); weg = cv2.dilate((l[1:-1, 1:-1] == l[0, 0]).astype(np.uint8), np.ones((3, 3), np.uint8)); q[..., 3] = np.minimum(q[..., 3], cv2.GaussianBlur((1 - weg) * 255, (0, 0), .7)); schreib(p, q)
 def karten(b):
     im = lies(G / f"karten_{b}.jpeg"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(int); weiss = ((lab[..., 0] > 205) & (abs(lab[..., 1] - 128) < 9) & (abs(lab[..., 2] - 128) < 12)).astype(np.uint8)
     bild = cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8)); n, _, st, mi = cv2.connectedComponentsWithStats(bild); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .04]; assert len(f) == 9, f"Bogen {b}: {len(f)} Felder statt 9"
@@ -64,5 +71,8 @@ if __name__ == "__main__":
     elif a == "relikte": [zelle(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), 3, "relikt", 160) for b in sys.argv[2:] if b in "abc"]; [gitter(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), "relikt", 160) for b in sys.argv[2:] if b not in "abc"]
     elif a == "traenke": [gitter(G / f"traenke_{b}.jpeg", TRAENKE[b].split(), "trank", 160) for b in sys.argv[2:]]
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
+    elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
+        gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"
+        if q.exists(): (W / "kunst/weg/schrein.png").write_bytes(q.read_bytes()); q.unlink(); hof_weg(W / "kunst/relikt/herz_urlicht.png")
     elif a == "karten": [karten(b) for b in sys.argv[2:]]; "c" in sys.argv[2:] and einzel(lies(W / "art_raw/gemini/farbprobe/karte_stuetzen.jpeg"), "nachkeilen")
     elif a == "einzeln": [einzel(lies(G / f"{k}.jpeg"), k) for k in sys.argv[2:]]

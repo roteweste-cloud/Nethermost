@@ -18,9 +18,10 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 ## Was drin ist
 - Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
 - Vier Gebiete mit 70 Gegnern und Wächtern
-- Eine Figur mit drei Adern, die ineinandergreifen: Risse, Stützen und Staub
-- 112 Karten, 72 Relikte, 28 Tränke und 61 Funde
-- Ein Grubenplan mit Kämpfen, Truhen, Füllorten und einem Trödler
+- Marthe mit drei Adern, die ineinandergreifen: Risse, Stützen und Staub. Dazu vier Aspekte mit eigenem Startdeck
+- 126 Karten, 80 Relikte, 28 Tränke und 61 Funde
+- Ein Grubenplan mit Kämpfen, Truhen, Schreinen, Füllorten und einem Trödler
+- Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Neues freischalten
 - Ein Schichtbuch, das die Geschichte der Zeche in Stücken erzählt
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
@@ -28,6 +29,7 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 | | |
 |---|---|
 | ![Kampf](docs/kampf.jpg) | ![Grubenplan](docs/plan.jpg) |
+| ![Am Schacht](docs/schacht.jpg) | ![Schrein der Tiefe](docs/schrein.jpg) |
 | ![Ein Wächter](docs/waechter.jpg) | ![Die Kaue](docs/kaue.jpg) |
 
 ## Selbst bauen

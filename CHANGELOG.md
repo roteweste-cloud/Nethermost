@@ -1,5 +1,20 @@
 # Neuigkeiten
 
+## 0.3.0 – 28.12.2026
+Mehr Entscheidungen, mehr Wucht. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Am Schacht** wählst du, womit du hinabsteigst: vier Aspekte von Marthe, jeder mit eigenem Startdeck. Dazu gibt Odilie dir einen **Segen** mit.
+- **Tiefendruck:** 20 Stufen für alle, denen der Berg zu freundlich ist. Jede macht es schwerer und bringt mehr Erz.
+- **Tages-Abstieg und Saat:** Jeden Tag ein Berg mit eigenen Regeln, für alle derselbe. Mit einer Saat spielst du denselben Berg noch einmal oder gibst ihn weiter.
+- **Auswahl mitten im Kampf:** Karten schauen voraus, entdecken, verbrauchen, kopieren oder holen aus der Ablage zurück, und du entscheidest, welche.
+- **14 neue Karten, 8 Relikte und 6 Tiefenherzen.** Tiefenherzen findest du ab Sohle 5, sie lassen sich stapeln.
+- **Flüche:** Sechs Karten, die niemand haben will. Loswerden kannst du sie beim Trödler, am Füllort und am Schrein.
+- **Schreine** und **Brennende Brocken** auf dem Grubenplan. Am Füllort kannst du jetzt auch säubern und stählen, der Trödler legt neue Ware aus.
+- **Der Grubenplan** zeigt den Wächter der Sohle, beleuchtet deine Wege und sucht Orte über die Legende.
+- **Kampfbild:** Treffer haben Gewicht, Risse glühen am Gegner, Relikte zeigen ihren Zähler, und die Zahlen auf den Karten rechnen alles mit ein, was gerade wirkt.
+- **Kampftempo** in drei Stufen, Karten lassen sich mit 1 bis 0 aufnehmen.
+- **Kaue:** Vier Ausbauten gegen Erz, eine Chronik deiner letzten 40 Abstiege, ein vierter Platz für Prägungen und 6 neue Fährten.
+- **Geändert:** Eine Karte, die du in diesem Zug gespielt hast, kommt frühestens im nächsten Zug zurück. Dafür fallen die alten Bremsen für lange Züge weg.
+
 ## 0.2.0 – 28.12.2026
 Das Spiel ist jetzt vollständig, vorerst mit Marthe als einziger Figur. Dein Spielstand bleibt erhalten.
 - **Drei neue Gebiete unter dem Alten Mann:** Unterhollern, das Meer ohne Ufer und der untere Himmel, jedes mit eigenen Gegnern, Wächtern, Funden, Bildern und eigener Musik. Danach geht es endlos weiter, in wechselnder Folge und immer härter.

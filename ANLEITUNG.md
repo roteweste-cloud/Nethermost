@@ -25,6 +25,7 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 | A | Eingabe, Leertaste | Klick oder ziehen | Karte aufnehmen, ausspielen, bestätigen |
 | B | Esc | Rechtsklick | Zurücklegen, zurück |
 | X | X | Rechtsklick auf die Karte | Karte in die Brusttasche stecken |
+| | 1 bis 0 | | Die erste bis zehnte Karte aufnehmen |
 | R2 halten | E | Knopf „Zug beenden“ | Zug beenden |
 | L2 | T | Trank anklicken | Im Kampf einen Trank trinken oder werfen |
 | Hoch | Hoch | zeigen | Im Kampf umsehen: Gegner, Relikte, Marthe |
@@ -34,10 +35,13 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 ## So läuft es
 - **Kampf:** Karten kosten Licht. Über jedem Gegner steht, was er als Nächstes tut. Deckung hält bis zu deinem nächsten Zug.
 - **Adern:** Marthe hat drei. *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, *Stützen* fangen Schaden ab und splittern langsam, *Staub* ist im Weg, bis du ihn verpuffen lässt. Viele Karten verbinden zwei davon.
+- **Auswahl:** Manche Karten lassen dich mitten im Kampf wählen. Mit L1 (Tastatur: Q) siehst du dabei auf die Bühne. Was du in einem Zug gespielt hast, kommt frühestens im nächsten Zug zurück.
+- **Flüche** bleiben im Deck, bis du sie beim Trödler, am Füllort oder am Schrein loswirst.
 - **Tränke** hängen am Gürtel, drei Plätze hast du am Anfang. Sie kosten kein Licht und wirken sofort, jeder nur einmal. Ist der Gürtel voll, darfst du tauschen. Im Gepäck kannst du einen Trank weggießen.
+- **Am Schacht** wählst du vor jedem Abstieg einen Aspekt, also dein Startdeck. Schaffst du Sohle 3, öffnet sich nach und nach der *Tiefendruck*: schwerer, dafür mehr Erz. Der *Tages-Abstieg* ist für alle gleich und lässt deinen Ausbau weg. Mit derselben *Saat* bekommst du denselben Berg.
 - **Herzstücke:** Gehst du nach einem Wächter tiefer, darfst du eines von dreien mitnehmen. Jedes gibt viel und nimmt etwas, du kannst sie auch liegen lassen.
 - **Der Schacht:** Nach jedem Wächter fährst du auf und behältst alles Erz, oder du gehst tiefer. Wer fällt, behält 60 %.
-- **Kaue:** Mit Erz öffnest du das Geäder. Oft gespielte Karten bekommen eine Prägung, oft getragene Relikte eine Patina. Beides hilft, aber sanft.
+- **Kaue:** Mit Erz öffnest du das Geäder. Oft gespielte Karten bekommen eine Prägung, oft getragene Relikte eine Patina. Beides hilft, aber sanft. Für Erz kannst du dort auch die Kaue ausbauen.
 - **Fährten** sind kleine Ziele. Sie schalten Karten, Relikte, Tränke und Funde frei.
 - **Gespeichert** wird von selbst nach jedem Schritt, auch mitten im Kampf.
 
