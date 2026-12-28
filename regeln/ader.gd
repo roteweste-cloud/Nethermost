@@ -2,7 +2,7 @@ class_name Ader
 extends RefCounted
 ## Zustand eines Kampfes und die Grundbausteine: Schaden, Ziehen und Marthes drei Adern (Risse, Stuetzen, Staub).
 ## Kennt keine Szenen. Alles, was die Anzeige wissen muss, landet als Ereignis in `ereignisse`.
-## Aufbau: ader.gd (Bausteine) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
+## Aufbau: ader.gd (Bausteine) <- glut.gd (Josts Regeln) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
 
 var held := "marthe"         # wer kaempft (siehe helden.gd)
 const HAND_MAX := 10
@@ -18,7 +18,8 @@ const SCHUTT := {"id": "schutt", "plus": false, "nr": -1}      # legen Gegner in
 ## Alles flach, damit eine Kopie fuer die Vorausschau der Bots billig bleibt
 var h := {"leben": 72, "max": 72, "deckung": 0, "licht": 3, "lichtmax": 3, "wucht": 0, "blendung": 0, "muerbe": 0, "klamm": 0, "dunkel": 0, "beute": 0,
 	"zehrung": 0, "frost": 0, "rost": 0, "echo": 0, "wucht_zug": 0, "morgen_licht": 0, "morgen_karten": 0, "geist": 0,
-	"stein": 0, "arm": -1, "arm_weg": 0, "nein": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt
+	"stein": 0, "arm": -1, "arm_weg": 0, "nein": 0,
+	"rauch": 0, "brand": 0, "feuer_weg": 0, "eisen": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt
 var stuetzen: Array[int] = []            # Staerke je Stuetze, vorn steht Platz 0
 var gegner: Array[Dictionary] = []
 var zieh: Array = []                     # oberste Karte liegt am Ende

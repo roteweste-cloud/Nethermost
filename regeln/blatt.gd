@@ -2,14 +2,15 @@ class_name Blatt
 ## Spielkarten. Eine Karte im Deck ist nur {id, plus, nr}, alles Weitere steht in daten/.
 ## nr ist im ganzen Run eindeutig, damit sich gleiche Karten unterscheiden lassen.
 ## Die eigenen Karten jeder Figur
-static var EIGENE := {"marthe": Marthe.KARTEN}
+static var EIGENE := {"marthe": Marthe.KARTEN, "jost": Jost.KARTEN}
 static var D: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN).merged(Flueche.D).merged({"staub": {"name": "Staub", "art": "staub", "kosten": -1, "ader": ["staub"], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
 	"schutt": {"name": "Schutt", "art": "staub", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
-	"verdeckt": {"name": "Unbekannte Karte", "art": "verdeckt", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Noch nicht gezogen."}})      # Platzhalter in Vorschauen
-static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN.merged(Fuer_alle.SCHICHTEN)
+	"verdeckt": {"name": "Unbekannte Karte", "art": "verdeckt", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Noch nicht gezogen."}}).merged(Jost.KARTEN)      # Platzhalter in Vorschauen
+static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN.merged(Fuer_alle.SCHICHTEN).merged(Jost.SCHICHTEN)
 static var _w := {}
 ## Praegung verstaerkt den Hauptwert beim ersten Ausspielen im Kampf, danach nimmt der Kampf sie von allen Karten dieses Namens (praeg = 0)
 const PRAEG := [0.0, 0.3, 0.5, 0.5]
+const GLUT_JE := 0.4                     # um so viel verstaerkt jede Glutstufe den Hauptwert (siehe glut.gd)
 const PRAEG_DECKUNG := [0, 2, 3, 3]      # fuer Karten ohne Hauptwert
 
 static func neu(id: String, nr: int, plus := false) -> Dictionary: return {"id": id, "plus": plus, "nr": nr}
@@ -18,13 +19,13 @@ static func daten(id: String) -> Dictionary: return D[id]
 static func hindernis(id: String) -> bool: return D[id].art in ["staub", "fluch", "verdeckt"]
 static func fluch(id: String) -> bool: return D[id].art == "fluch"
 ## Karten, die Karten erschaffen, zurueckholen oder das Licht ganz auffuellen. Sie lassen sich selbst nicht erschaffen oder zurueckholen, sonst entstuenden endlose Ketten.
-const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut", "noch_eine_sohle"]
+const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut", "noch_eine_sohle", "aus_der_asche", "kohlen_holen", "meisterstueck", "noch_ein_scheit"]
 static func schafft(id: String) -> bool: return id in SCHAFFT
 static func werte(k: Dictionary) -> Dictionary:
-	var pr: int = k.get("praeg", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr)
+	var pr: int = k.get("praeg", 0); var gl: int = k.get("glut", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr) + "^".repeat(gl)
 	if not _w.has(s):
 		var w: Dictionary = D[k.id].w.merged(D[k.id].plus, true) if k.plus else D[k.id].w; var h := haupt(k)
-		if pr > 0 and h != "": w = w.duplicate(); w[h] = int(w[h]) + ceili(int(w[h]) * PRAEG[pr])
+		if (pr > 0 or gl > 0) and h != "": w = w.duplicate(); w[h] = int(w[h]) + ceili(int(w[h]) * PRAEG[pr]); w[h] = int(w[h]) + ceili(int(w[h]) * GLUT_JE * gl)
 		_w[s] = w
 	return _w[s]
 ## Der Wert, den eine Praegung verstaerkt: der erste ab 4. Karten ohne solchen Wert geben stattdessen Deckung.
@@ -36,7 +37,9 @@ static func haupt(k: Dictionary) -> String:
 static func kosten(k: Dictionary) -> int:
 	if k.has("eis"): return -1
 	if k.has("frei"): return 0
-	var d: Dictionary = D[k.id]; var c: int = d.plus.get("kosten", d.kosten) if k.plus else d.kosten; return maxi(c - int(k.get("billig", 0)), 0) if c > 0 else c
+	var d: Dictionary = D[k.id]; var c: int = d.plus.get("kosten", d.kosten) if k.plus else d.kosten; if c <= 0: return c
+	var ab := int(k.get("billig", 0)); if k.has("glut") and (d.get("waermer", false) or haupt(k) == ""): ab += int(k.glut)      # ohne Hauptwert macht Glut billiger
+	return maxi(c - ab, 0)
 static func einmalig(k: Dictionary) -> bool:
 	var d: Dictionary = D[k.id]; return d.plus.get("einmalig", d.get("einmalig", false)) if k.plus else d.get("einmalig", false)
 static func name(k: Dictionary) -> String: return D[k.id].name + ("+" if k.plus else "")

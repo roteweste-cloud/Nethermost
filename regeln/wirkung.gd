@@ -1,5 +1,5 @@
 class_name Wirkung
-extends Ader
+extends Glut
 ## Alle Wirkungen, die Karten, Schichten und Relikte ausloesen. Jede heisst w_<name> und bekommt
 ## t = [Name, Werte ...], w = die Werte der Karte (ein Text in t ist ein Verweis auf w), i = Ziel.
 
@@ -146,7 +146,7 @@ func _neue_nr() -> int: frische_nr += 1; return frische_nr
 func gib_karte(k: Dictionary) -> void: (hand if hand.size() < HAND_MAX else ablage).append(k); e("bekommen", {"karte": k})
 func w_zwilling(_t: Array, _w: Dictionary, _i: int) -> void:
 	if letzte.is_empty(): return
-	var k := letzte.duplicate(); k.nr = _neue_nr(); k["frei"] = true; k["praeg"] = 0; gib_karte(k)
+	var k := kalt(letzte).duplicate(); k.nr = _neue_nr(); k["frei"] = true; k["praeg"] = 0; gib_karte(k)
 func w_losglueck(t: Array, w: Dictionary, _i: int) -> void:
 	var l := Blatt.pool("", held).filter(func(id: String) -> bool: return not Blatt.schafft(id)); for q in _v(t, 1, w): var k := Blatt.neu(l[z.randi_range(0, l.size() - 1)], _neue_nr()); k["frei"] = true; gib_karte(k)
 func w_schaerfe_hand(_t: Array, _w: Dictionary, _i: int) -> void:
@@ -240,3 +240,86 @@ func schluss_machen() -> void:
 	ausgang = "sieg"; e("sieg")
 func w_streichholz(_t: Array, _w: Dictionary, _i: int) -> void: if not m("waechter", false): schluss_machen()
 func w_koenigswasser(t: Array, w: Dictionary, i: int) -> void: if lebt(i): var n: int = gegner[i].risse; bruch(i, _v(t, 1, w)); risse(i, n)
+
+# --- Jost: Glut ---
+func w_schuerhaken(t: Array, w: Dictionary, i: int) -> void:
+	if stufe(jetzt) < WEISS: treffe(i, _v(t, 1, w))
+	else: for k in lebende(): treffe(k, _v(t, 1, w))
+func w_fache_an(t: Array, w: Dictionary, i: int) -> void: _frage("anfachen", _v(t, 1, w), w, i)
+func w_fache_alle(t: Array, w: Dictionary, _i: int) -> void: for n in hand.size(): heize(n, _v(t, 1, w))
+## Die kaelteste Karte, bei Gleichstand die aelteste
+func w_fache_heisseste(t: Array, w: Dictionary, _i: int) -> void:
+	var b := -1; for n in hand.size(): if _taugt("anfachen", hand[n]) and (b < 0 or stufe(hand[n]) < stufe(hand[b])): b = n
+	if b >= 0: heize(b, _v(t, 1, w))
+func w_nagel(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * heisse())
+func w_ofentuer(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) + _v(t, 2, w) * heisse())
+func w_funkenregen(t: Array, w: Dictionary, _i: int) -> void: var n := _v(t, 1, w) + _v(t, 2, w) * heisse(); for k in lebende(): treffe(k, n)
+func w_zange(t: Array, w: Dictionary, i: int) -> void: _frage("zange", _v(t, 1, w), w, i)
+func w_nachlegen(t: Array, w: Dictionary, _i: int) -> void:
+	var vor := hand.map(func(k: Dictionary) -> int: return k.nr); ziehe(_v(t, 1, w)); for n in hand.size(): if not hand[n].nr in vor and not Blatt.hindernis(hand[n].id): heize(n, _v(t, 2, w))
+func w_abschrecken(t: Array, w: Dictionary, i: int) -> void: _frage("abschrecken", _v(t, 1, w), w, i, [["je_stufe_deckung", t[2]]])
+## w.stufen = wie heiss die ausgesuchten Karten zusammen waren
+func w_je_stufe_deckung(t: Array, w: Dictionary, _i: int) -> void: decke(int(w.get("stufen", 0)) * _v(t, 1, w))
+func w_amboss(t: Array, w: Dictionary, i: int) -> void: for q in 2 if stufe(jetzt) >= WEISS else 1: treffe(i, _v(t, 1, w))
+func w_nicht_anfassen(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) * weisse())
+func w_geduld(t: Array, w: Dictionary, _i: int) -> void: if gespielt <= GEDULD_KARTEN: h.morgen_licht += _v(t, 1, w)
+# --- Jost: Meiler ---
+func w_einlegen(t: Array, w: Dictionary, i: int) -> void: _frage("einlegen", _v(t, 1, w), w, i)
+func w_erdmantel(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) + _v(t, 2, w) * meiler.size())
+func w_meilerstoss(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * meiler.size())
+func w_nachtwache(t: Array, w: Dictionary, _i: int) -> void:
+	for q in _v(t, 1, w):
+		if meiler_platz() <= 0: return
+		for n in range(zieh.size() - 1, -1, -1): if not Blatt.hindernis(zieh[n].id): var k: Dictionary = zieh[n]; zieh.remove_at(n); schichte(k); break
+func w_luftloch(t: Array, w: Dictionary, _i: int) -> void: meiler_reift(_v(t, 1, w))
+func w_aufbrechen(_t: Array, _w: Dictionary, _i: int) -> void: meiler_reift(99)
+func w_umstossen(t: Array, w: Dictionary, _i: int) -> void:
+	var n := meiler.size(); if n == 0: return
+	for q: Dictionary in meiler: ablage.append(kalt(q.karte))
+	meiler = []; e("meiler_leer", {"n": n}); schade_alle(n * _v(t, 1, w))
+func w_huette(t: Array, w: Dictionary, _i: int) -> void:
+	for q in _v(t, 1, w):
+		var l := []; for n in ablage.size(): if not Blatt.hindernis(ablage[n].id) and not ablage[n].nr in ruht: l.append(n)
+		if l.is_empty() or meiler_platz() <= 0: return
+		var n: int = l[z.randi_range(0, l.size() - 1)]; var k: Dictionary = ablage[n]; ablage.remove_at(n); schichte(k)
+func w_langer_brand(t: Array, w: Dictionary, i: int) -> void: _frage("langer_brand", _v(t, 1, w), w, i)
+func w_grasnarbe(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) * meiler.size())
+func w_meisterstueck(t: Array, w: Dictionary, i: int) -> void: _frage("meisterstueck", _v(t, 1, w), w, i)
+# --- Jost: Rauch ---
+func w_rauch(t: Array, w: Dictionary, _i: int) -> void: rauch(_v(t, 1, w))
+func w_husten(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_rauch_weg() * _v(t, 1, w))
+func w_qualm(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * int(h.rauch))
+func w_verbrenne(t: Array, w: Dictionary, i: int) -> void: _frage("verbrenne", _v(t, 1, w), w, i, t[2] if t.size() > 2 else [])
+func w_nicht_sehe(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) * (2 if h.rauch >= _v(t, 2, w) else 1))
+func w_aschehaufen(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * int(zaehl.get("verbrannt", 0)))
+func w_rauch_doppelt(_t: Array, _w: Dictionary, _i: int) -> void: rauch(h.rauch)
+func w_frische_luft(t: Array, w: Dictionary, _i: int) -> void: var n := _rauch_weg() / _v(t, 1, w) * _v(t, 2, w); if n > 0: h.licht += n; e("licht", {"n": n})
+func w_stickluft(t: Array, w: Dictionary, i: int) -> void: schade(i, _v(t, 1, w) * int(h.rauch))
+func w_schwefel(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) * int(h.rauch))
+func w_aus_der_asche(t: Array, w: Dictionary, i: int) -> void: _frage("asche", _v(t, 1, w), w, i)
+# --- Jost: Bruecken und Brandmal ---
+func w_offener_meiler(t: Array, w: Dictionary, i: int) -> void: for q in 1 + meiler.size(): treffe(i, _v(t, 1, w))
+func w_heiss_einlegen(t: Array, w: Dictionary, i: int) -> void: _frage("einlegen", _v(t, 1, w), w, i, [["je_stufe_deckung", t[2]]])
+func w_kohlenbrenner(t: Array, w: Dictionary, i: int) -> void:
+	treffe(i, _v(t, 1, w))
+	for q in meiler.size():
+		var l := []; for n in hand.size(): if _taugt("anfachen", hand[n]): l.append(n)
+		if l.is_empty() or ausgang != "": return
+		heize(l[z.randi_range(0, l.size() - 1)], _v(t, 2, w))
+func w_feuerschlucker(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * int(w.get("stufen", 0)))
+func w_ueberhitzt(t: Array, w: Dictionary, _i: int) -> void:
+	var l := hand.filter(func(k: Dictionary) -> bool: return stufe(k) == WEISS); hand = hand.filter(func(k: Dictionary) -> bool: return stufe(k) < WEISS)
+	for k: Dictionary in l: if ausgang == "": verbrenne(k); h.licht += _v(t, 1, w); rauch(_v(t, 2, w)); e("licht", {"n": _v(t, 1, w)})
+func w_funken_im_qualm(t: Array, w: Dictionary, _i: int) -> void:
+	for q in _v(t, 1, w):
+		var l := []; for n in hand.size(): if _taugt("anfachen", hand[n]): l.append(n)
+		if not l.is_empty(): heize(l[z.randi_range(0, l.size() - 1)], WEISS)
+func w_brandgeruch(t: Array, w: Dictionary, _i: int) -> void: rauch(_v(t, 1, w) * stufe(jetzt))
+func w_schwelbrand(t: Array, w: Dictionary, _i: int) -> void: rauch(_v(t, 1, w) * meiler.size())
+func w_zugedeckt(t: Array, w: Dictionary, _i: int) -> void: rauch(_v(t, 1, w) * meiler.size())
+func w_meilerbrand(t: Array, w: Dictionary, _i: int) -> void:
+	var l := meiler; meiler = []; for q: Dictionary in l: if ausgang == "": verbrenne(q.karte); schade_alle(_v(t, 1, w))
+func w_brandnarbe(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * int(h.brand))
+func w_brandmal(t: Array, w: Dictionary, _i: int) -> void: brandmal(_v(t, 1, w))
+func w_zu_asche(t: Array, w: Dictionary, i: int) -> void:
+	if lebt(i) and gegner[i].leben <= _v(t, 1, w): gegner[i].leben = 0; e("zu_asche", {"ziel": i}); _stirbt(i); rauch(_v(t, 2, w))
