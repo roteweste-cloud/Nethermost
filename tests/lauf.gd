@@ -1,6 +1,6 @@
 extends Kampfpruefer
 ## Grubenplan, Gleichlauf, Speichern und Laden, Wirtschaft des Runs
-func _init() -> void: _plaene(10000); _gleichlauf(); _wirtschaft(); _funde(); _alter_stand(); puppen(); _segen(); _schrein(); _feuer(); _druck(); _tag(); _tief(); fertig("lauf")
+func _init() -> void: _plaene(10000); _gleichlauf(); _wirtschaft(); _funde(); _funde_neu(); _alter_stand(); puppen(); _segen(); _schrein(); _feuer(); _druck(); _tag(); _tief(); fertig("lauf")
 
 func _plaene(zahl: int) -> void:
 	var z := RandomNumberGenerator.new(); var arten := {}; var knoten := 0; var gabeln := 0; var schlimm := {}
@@ -108,6 +108,19 @@ func _funde() -> void:
 	# Was die Wahl verspricht, muss auch geschehen: Zahlen im Text und in den Wirkungen vergleichen
 	for id: String in Funde.D: for d: Dictionary in [Funde.D[id]] + ([Funde.D[id].spaeter] if Funde.D[id].has("spaeter") else []): for x: Dictionary in d.wahl: for u: Array in x.tun: _verspricht(id, x, u)
 ## Hoechstes Leben gibt gleich so viel Leben dazu. Was die Wahl danach abzieht, ist deshalb um so viel groesser als im Text.
+## Jede Wahl jedes Funds mit jeder Figur und frischem Spielstand: Anfangs fehlen den Neuen noch ganze Kartenraenge
+func _funde_neu() -> void:
+	for asp: String in ["hauerin", "koehler", "markscheiderin", "vogelwart"]:
+		for id: String in Funde.D:
+			for spaet in ([false, true] if Funde.D[id].has("spaeter") else [false]):
+				var d: Dictionary = Funde.D[id].spaeter if spaet else Funde.D[id]
+				for i in d.wahl.size():
+					var l := Lauf.neu(7 + i, Fortschritt.new().ausbau(), {"aspekt": asp}); if spaet: l.merk[d.merk] = true
+					l.lohn = 999; l.phase = "fund"; l.angebot = {"id": id}; if not l.fund_geht(i): l.nimm_trank(l.zufallstrank()); l.nimm_relikt("korb")
+					if not l.fund_geht(i): continue
+					var vor := l.deck.size(); l.waehle_fund(i); ok(not d.wahl[i].tun.any(func(t: Array) -> bool: return t[0] == "karte_rang") or l.deck.size() > vor, "%s %d gibt %s keine Karte" % [id, i, asp])
+		var l := Lauf.neu(3, Fortschritt.new().ausbau(), {"aspekt": asp}); l._lade_schrein(); ok(l.angebot.karte != "", "Schrein mit " + asp)
+		l.phase = "auswahl"; l.angebot = {"tun": "tauschen"}; var n := l.deck.size(); l.waehle_karte(0); gleich(l.deck.size(), n, "Tauschen mit " + asp)
 func _verspricht(id: String, x: Dictionary, u: Array) -> void:
 	if not u[0] in ["lohn", "leben", "max", "erz", "heile"]: return
 	var mit := 0; if u[0] == "leben": for v: Array in x.tun: if v[0] == "max": mit += maxi(int(v[1]), 0)

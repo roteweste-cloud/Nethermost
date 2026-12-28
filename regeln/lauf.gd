@@ -161,7 +161,7 @@ func _bekommen() -> String:
 	return s
 ## Der Schrein der Tiefe: verdoppeln, opfern oder fluch. "" = weitergehen. Was er nimmt und gibt, steht vorher da.
 func _lade_schrein() -> void:
-	var l := relikte.filter(func(r: String) -> bool: return not Relikte.herz(r)); var k := pool("k"); if k.is_empty(): k = pool("s")
+	var l := relikte.filter(func(r: String) -> bool: return not Relikte.herz(r)); var k := _aus_rang("k")
 	angebot = {"opfer": "" if l.is_empty() else l[z.randi_range(0, l.size() - 1)], "fluch": _fluch(), "karte": k[z.randi_range(0, k.size() - 1)]}
 func nimm_schrein(was: String) -> String:
 	assert(phase == "schrein"); var a := angebot; phase = "weg"; angebot = {}
@@ -298,6 +298,10 @@ func adern() -> Array:
 	for k: Dictionary in deck: for a: String in Blatt.daten(k.id).ader: n[a] = n.get(a, 0) + 1
 	var l := n.keys().filter(func(a: String) -> bool: return n[a] > 1); l.sort_custom(func(a: String, b: String) -> bool: return n[a] > n[b] if n[a] != n[b] else a < b); return l
 ## Karten, die schon entdeckt sind
+## Karten dieses Rangs. Eine neue Figur hat anfangs noch keine kostbaren freigeschaltet, dann gilt der naechstkleinere Rang
+func _aus_rang(rang: String) -> Array[String]:
+	var l := pool(rang); while l.is_empty() and rang != "h": rang = "s" if rang == "k" else "h"; l = pool(rang)
+	return l
 func pool(rang := "") -> Array[String]:
 	var l := Blatt.pool(rang, held()); return l if not ausbau.has("karten") else l.filter(func(id: String) -> bool: return id in ausbau.karten)
 func wuehle() -> void:
@@ -395,7 +399,7 @@ func _f(t: Array) -> void:
 			if r != "": nimm_relikt(r)
 			else: lohn += 40
 		"karte": var id := Funde.karte(t[1], held()); nimm_karte(id); angebot["fund_karte"] = id
-		"karte_rang": var l := pool(t[1]); var id: String = l[z.randi_range(0, l.size() - 1)]; nimm_karte(id); angebot["fund_karte"] = id
+		"karte_rang": var l := _aus_rang(t[1]); var id: String = l[z.randi_range(0, l.size() - 1)]; nimm_karte(id); angebot["fund_karte"] = id
 		"schaerfe": schaerfe_zufaellig(t[1])
 		"trank":      # kein Platz am Guertel: Der Trank wird verkauft
 			for n: int in t[1]:
@@ -432,7 +436,7 @@ func waehle_karte(platz: int) -> void:
 		"schaerfen": k.plus = true
 		"entfernen": deck.remove_at(platz); zaehle("entfernt")
 		"verdoppeln": nimm_karte(k.id, k.plus)
-		"tauschen": deck.remove_at(platz); var l := pool("s"); nimm_karte(l[z.randi_range(0, l.size() - 1)])
+		"tauschen": deck.remove_at(platz); var l := _aus_rang("s"); nimm_karte(l[z.randi_range(0, l.size() - 1)])
 	if int(angebot.get("noch", 1)) > 1 and not waehlbar(angebot.tun).is_empty(): angebot.noch -= 1; return
 	phase = "weg"; angebot = {}
 
