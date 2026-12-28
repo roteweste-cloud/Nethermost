@@ -27,7 +27,7 @@ const KARTEN := {
 	"hand_ins_feuer": [{"hp": 47, "l": 3, "g": [2, 1, 3]}, {"hp": 49, "l": 3, "g": [2, 1, 3]}], "brandnarbe": [{"s0": 7}, {"s0": 9}], "noch_ein_scheit": [{"l": 3, "b": 1, "g": [1, 0, 3, 0, 0, 0], "as": 2, "raus": 2}, {"l": 3, "b": 1, "g": [1, 0, 3, 0, 0, 0, 0, 0], "as": 2, "raus": 2}],
 	"zu_asche": [WEG, WEG], "kohlen_holen": [{"d": 5, "g": [1, 0, 3, 0], "as": 2}, {"d": 8, "g": [1, 0, 3, 0], "as": 2}],
 }
-func _init() -> void: puppen(); _karten(); _glut(); _meiler(); _rauch(); _schichten(); _feuer(); _relikte(); _schluss(); _traenke(); _geaeder(); _funde(); _stand(); fertig("jost")
+func _init() -> void: puppen(); _karten(); _glut(); _meiler(); _rauch(); _schichten(); _feuer(); _relikte(); _schluss(); _traenke(); _geaeder(); _funde(); _stand(); _ketten(); fertig("jost")
 
 func heiss(id: String, nr: int, g := 0) -> Dictionary:
 	var k := Blatt.neu(id, nr); if g > 0: k["glut"] = g
@@ -154,6 +154,24 @@ func _geaeder() -> void:
 func _funde() -> void:
 	for id: String in Funde.ERSATZ.jost: ok(Blatt.held(id) == "marthe" and Blatt.held(Funde.karte(id, "jost")) == "jost", "Fund fuer Jost: " + id)
 	for id: String in Funde.D: for d: Dictionary in [Funde.D[id]] + ([Funde.D[id].spaeter] if Funde.D[id].has("spaeter") else []): for x: Dictionary in d.wahl: for t: Array in x.tun: if t[0] == "karte": ok(Blatt.held(Funde.karte(t[1], "jost")) in ["", "jost"], "Fund %s schenkt Jost %s" % [id, t[1]]); ok("„%s“" % Blatt.D[Funde.karte(t[1], "jost")].name in Funde.folge(x.folge, "jost"), "Fund %s nennt die Karte" % id)
+## Kein Zug darf endlos sein, auch nicht mit Meiler, Asche und Licht im Ueberfluss
+func _ketten() -> void:
+	var gut := ["abwarten", "pfeife_stopfen", "verheizen", "aus_der_asche", "rauchfang", "noch_ein_scheit", "kohlen_holen", "einschichten", "aufbrechen", "umstossen", "holz_vor_huette", "meisterstueck", "ueberhitzt", "holzkohle", "nachlegen", "nachtwache", "meilerbrand", "heiss_einlegen", "kienholz", "horchen", "erinnern", "losglueck", "griff_tasche", "kienspan"]
+	for id: String in gut: ok(Blatt.D.has(id), "Karte gibt es: " + id)
+	var w := RandomNumberGenerator.new(); w.seed = 7; var hoch := 0; var b := Bot.new(); b.art = "zufall"
+	for s in 1500:
+		var deck := []; for i in w.randi_range(5, 8): deck.append(Blatt.neu(gut[w.randi_range(0, gut.size() - 1)], i, w.randf() < 0.5))
+		var k := Kampf.beginne({"held": "jost", "leben": 70, "max": 72, "deck": deck, "relikte": ["schnuersenkel", "oelkanne", "herz_bergecho", "korkenzieher"], "schluss": ["glut", "meiler", "rauch"][s % 3], "gegner": ["puppe", "puppe"], "sohle": 1, "saat": s, "stumm": true}); b.w.seed = s; b.antworte(k)
+		for zug in 3:
+			var n := 0
+			while n < 400 and k.ausgang == "":
+				k.h.licht = 9; k.h.leben = 70; var o := []; for i in k.hand.size(): if k.kann(i): o.append(i)
+				if o.is_empty(): break
+				ok(k.spiele(o[w.randi_range(0, o.size() - 1)], 0 if k.lebt(0) else 1), "Karte laesst sich spielen"); b.antworte(k); n += 1
+			hoch = maxi(hoch, n); if n >= 400: ok(false, "Endloser Zug mit " + str(deck.map(func(c: Dictionary) -> String: return c.id + ("+" if c.plus else "")))); return
+			if k.ausgang != "": break
+			k.h.leben = 70; k.beende_zug(); b.antworte(k)
+	ok(hoch < 400, "Alle Zuege enden"); print("   laengster Zug: %d Karten" % hoch)
 func _stand() -> void:
 	var k := voll(); karte(k, "einschichten"); var z := Kampf.laden(k.sichern()); gleich([z.held, z.meiler, z.h.rauch, z.wahl.size(), glut(z)], ["jost", k.meiler, 4, 1, glut(k)], "Stand mitten in der Auswahl"); antworte(z); gleich(z.meiler.size(), 2, "geht nach dem Laden weiter")
 	var a := voll(); var b := a.kopie(5); b.spiele(0, 0); b.beende_zug(); gleich([glut(a), a.meiler[0].zuege, a.h.rauch], [[1, 0, 3], 2, 4], "Kopie laesst das Vorbild in Ruhe")
