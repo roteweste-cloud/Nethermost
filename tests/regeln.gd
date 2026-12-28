@@ -40,15 +40,45 @@ const KARTEN := {
 	"aderlass": [{"hp": 47, "l": 4, "hk": 1}, {"hp": 47, "l": 4, "hk": 2}], "zwilling": [{"raus": 1}, {"raus": 1, "l": 3}], "losglueck": [{"raus": 1, "hk": 2}, {"raus": 1, "hk": 3}], "feinschliff": [{"raus": 1}, {"raus": 1, "l": 3}], "erinnern": [{}, {}], "kopfnuss": [{"s0": 12, "raus": 1, "l": 1}, {"s0": 18, "raus": 1, "l": 1}],
 	"kettenhemd": [{"raus": 1}, {"raus": 1}], "ruecklage": [{"raus": 1}, {"raus": 1, "l": 3}], "gegenwehr": [{"raus": 1}, {"raus": 1}], "vorrat": [{"raus": 1, "l": 3}, {"raus": 1, "l": 3}], "festung": [{"raus": 1, "l": 1}, {"raus": 1, "l": 1}],
 	"geistesgegenwart": [{"raus": 1, "l": 1}, {"raus": 1}], "tiefe_luft": [{"raus": 1, "l": 1}, {"raus": 1}], "grubenlicht": [{"raus": 1, "l": 0}, {"raus": 1, "l": 1}], "zorn": [{"raus": 1, "l": 1}, {"raus": 1, "l": 1}], "eine_karte": [{"s0": 37, "l": 0}, {"s0": 48, "l": 0}],
+	# --- Felsarm ---
+	"berg_nein": [{"raus": 1, "l": 1}, {"raus": 1}], "kopf_wand": [{"s0": 17, "l": 1}, {"s0": 22, "l": 1}], "noch_eine_sohle": [{"hs": 0, "as": 5, "hk": 5, "l": 3, "raus": 1}, {"hs": 0, "as": 5, "hk": 7, "l": 3, "raus": 1}], "schicht_schacht": [{"raus": 1}, {"raus": 1}],
 	# --- mit Auswahl, hier vor der Antwort ---
 	"gesteinsprobe": [{"r0": 14}, {"r0": 16}], "spaltblick": [{"raus": 1}, {"raus": 1, "l": 3}], "riss_ernte": [{"r0": 17}, {"r0": 20}], "richtschnur": [{"st": [7, 4, 5, 6]}, {"st": [7, 4, 5, 9]}], "bauplan": [{"raus": 1}, {"raus": 1, "l": 3}], "einspannen": [{"l": 3}, {"l": 3}],
 	"staubsichtung": [{"hs": 4, "l": 3}, {"hs": 4, "l": 3}], "flammenwahl": [{}, {}], "asche_zu_glut": [{"hs": 0, "d": 9}, {"hs": 0, "d": 12}], "wuenschelblick": [{"d": 6}, {"d": 9}], "ausmisten": [{"d": 7}, {"d": 10}], "stollen_echo": [{"raus": 1}, {"raus": 1, "l": 3}], "grubenplan": [{"raus": 1}, {"raus": 1, "l": 3}], "spiegelstollen": [{"raus": 1}, {"raus": 1, "l": 3}],
 }
 func _init() -> void:
-	puppen(); _karten(); _schichten(); _relikte(); _schluss(); _grenzen(); _texte(); _auswahl(); _flueche(); _neue_relikte(); _live(); _ketten(); fertig("regeln")
+	puppen(); _karten(); _schichten(); _relikte(); _schluss(); _grenzen(); _texte(); _auswahl(); _flueche(); _neue_relikte(); _live(); _ketten(); _arm(); fertig("regeln")
 
+## Der Felsarm: faengt einmal je Kampf einen Hieb, danach ein Stein mehr. Stein macht Angriffe staerker und Heilung schwaecher.
+func _arm() -> void:
+	var o := {"gegner": ["schlaeger", "schlaeger"]}; var k := lage(o); k.stuetzen.clear(); ok(k.kann_arm() and k.hebe_arm(0) and k.h.arm == 0, "Arm heben"); gleich([k.drohender_schaden(), k.drohender_verlust()], [10, 10], "Gefangenes droht nicht")
+	ok(k.hebe_arm(0) and k.h.arm == -1 and k.hebe_arm(1), "Zuruecknehmen und umentscheiden"); k.beende_zug(); gleich([k.h.leben, k.h.stein, k.h.arm, k.kann_arm()], [40, 1, -1, false], "Ein Hieb gefangen, ein Stein mehr"); k.beende_zug(); gleich(k.h.leben, 20, "nur einmal je Kampf")
+	gleich([k.trefferwert(1, 7), k.live(Blatt.neu("hauen", 1), 1)], [8, {"s": 8}], "Stein verstaerkt Angriffe"); k.heile(10); gleich(k.h.leben, 29, "Stein schwaecht Heilung")
+	k = lage(o); k.h.stein = Ader.STEIN_MAX; ok(not k.kann_arm() and not k.hebe_arm(0), "Voller Arm faengt nichts"); k = lage(o); k.hebe_arm(0); k.schade(0, 999); gleich([k.h.arm, k.kann_arm()], [-1, true], "Faellt das Ziel, ist der Arm wieder frei")
+	k = lage({"gegner": ["puppe", "schlaeger"]}); k.hebe_arm(0); k.beende_zug(); gleich([k.h.arm, k.h.stein], [0, 0], "Ohne Hieb bleibt der Arm oben"); k = lage({"gegner": ["tropfling"]}); k.stuetzen.clear(); k.gegner[0].absicht = "tropf"; k.hebe_arm(0); k.beende_zug(); gleich(k.h.leben, 48, "Von zwei Hieben faengt er einen")
+	# Karten vom Felsarm
+	k = lage(o); k.stuetzen.clear(); karte(k, "berg_nein"); gleich(k.drohender_verlust(), 10, "Der Berg droht mit"); k.beende_zug(); gleich([k.h.leben, 200 - k.gegner[0].leben, k.h.nein], [40, 10, 0], "Der Berg sagt nein")
+	k = lage(); k.h.stein = 2; k.gegner[0].deckung = 50; k.gegner[0].risse = 0; karte(k, "kopf_wand"); gleich([200 - k.gegner[0].leben, k.gegner[0].deckung], [14 + 6 + 2, 50], "Kopf durch die Wand"); k = lage(); k.h.licht = 1; karte(k, "noch_eine_sohle"); gleich([k.h.licht, k.h.stein], [3, 1], "Noch eine Sohle")
+	k = lage(); karte(k, "schicht_schacht"); gleich(k.ausgang, "", "Zu viel Leben fuer Feierabend"); k = lage(); k.gegner[0].leben = 15; k.gegner[1].leben = 3; karte(k, "schicht_schacht"); gleich([k.ausgang, k.zaehl.tot], ["sieg", 2], "Schicht im Schacht")
+	k = lage({"traenke": ["streichholz"], "art": "waechter"}); ok(not k.kann_trinken(0), "Ein Waechter pustet das Streichholz aus")
+	# Im Abstieg
+	var l := Lauf.neu(1); l.stein = 3; l.leben = 10; l.heile(20); gleich(l.leben, 24, "Heilung mit drei Steinen"); l.phase = "rast"; ok(l.kann_abschlagen(), "abschlagen"); l.schlage_ab(); gleich([l.stein, l.phase, Lauf.laden(l.sichern()).stein], [2, "weg", 2], "Ein Stein weniger")
+	l = Lauf.neu(1); l.nimm_relikt("streichholz"); gleich(l.traenke, ["streichholz"], "Streichholz am Guertel"); l = Lauf.neu(1); l.nimm_relikt("loch_tasche"); l.gehe(l.moeglich()[0]); gleich([l.traenke.size(), l.lauf_wert("lohn_nach_kampf")], [1, -5], "Loch in der Tasche")
+	for t in 50: ok(l.zufallstrank() != "streichholz", "Streichholz liegt nirgends herum")
+	# Probeschicht: Alle sechs kommen vor
+	for s in 12:
+		var da := {}; var b := Bot.new(); b.art = "gierig"; b.vorliebe = ["risse", "stuetzen"]; b.w.seed = s; l = Lauf.neu(s, {}, {"probe": true}); gleich([l.etage, l.moeglich().is_empty()], [Lauf.PROBE_AB, false], "Einstieg der Probeschicht")
+		while l.phase != "ende" and not (l.phase == "wende" and l.sohle == 2):
+			if l.phase == "wende": l.tiefer(); l.phase = "weg"; l.angebot = {}
+			if l.phase == "kampf": for g: String in l.angebot.gegner: da[g] = true
+			if l.phase == "kampf": var q := l.beginne_kampf(true); q.ausgang = "sieg"; l.beende_kampf(q); l.nimm_beute(-1); continue
+			if l.phase == "weg": l.gehe(l.moeglich()[0])
+			elif l.phase == "schlussstein": l.nimm_schlussstein(l.angebot.wahl[0])
+			elif l.phase == "rast": l.geh_weiter()
+			else: l.phase = "weg"; l.angebot = {}
+		for g in ["leerer_kittel", "grubenpferd", "steiger", "haustuer", "karussell", "buergermeister"]: ok(da.has(g), "Probeschicht %d ohne %s" % [s, g])
 func _karten() -> void:
-	gleich([Marthe.KARTEN.size(), Fuer_alle.KARTEN.size()], [84, 45], "Zahl der Karten"); var alle: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN)
+	gleich([Marthe.KARTEN.size(), Fuer_alle.KARTEN.size()], [88, 45], "Zahl der Karten"); var alle: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN)
 	for id: String in alle:
 		ok(KARTEN.has(id), "Karte ohne Test: " + id)
 		for p in 2:
@@ -101,9 +131,9 @@ func _schichten() -> void:
 	k = lage(); karte(k, "anlauf"); karte(k, "hauen", false, 1); gleich(200 - k.gegner[1].leben, 10, "Anlauf"); k.beende_zug(); gleich(k.h.wucht_zug, 0, "Anlauf vergeht"); k = lage(); k.hand.append(Blatt.neu("roter_schal", 77)); k.beende_zug(); ok(k.hand.any(func(c: Dictionary) -> bool: return c.nr == 77), "Roter Schal bleibt")
 
 func _relikte() -> void:
-	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [80, 12, 6], "Zahl der Relikte"); var je := {}
+	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [82, 12, 6], "Zahl der Relikte"); var je := {}
 	for r: String in Relikte.D: je[Relikte.D[r].ader] = je.get(Relikte.D[r].ader, 0) + 1; ok(Relikte.D[r].has("haken") or Relikte.D[r].has("mod") or Relikte.D[r].has("lauf"), r + " tut etwas")
-	gleich([je.risse, je.stuetzen, je.staub, je[""]], [8, 8, 8, 56], "Relikte je Ader")
+	gleich([je.risse, je.stuetzen, je.staub, je[""]], [8, 8, 8, 58], "Relikte je Ader")
 	var deck := []; for i in 12: deck.append(Blatt.neu("ducken", i))
 	var k := kampf({"relikte": ["meissel"]}); gleich(k.gegner[1].risse, 3, "Meissel")
 	k = lage({"relikte": ["stimmgabel"]}); karte(k, "durchbruch"); gleich(k.h.deckung, 6, "Stimmgabel")
@@ -222,7 +252,7 @@ func _live() -> void:
 
 ## Kein Zug darf endlos sein: kleine Decks voller Zieh- und Holkarten, mit Licht im Ueberfluss. Gespieltes ruht bis zum Zugende.
 func _ketten() -> void:
-	var gut := ["horchen", "erinnern", "spiegelstollen", "zwilling", "losglueck", "asche_zu_glut", "grubenplan", "stollen_echo", "flammenwahl", "wegducken", "haarriss", "aufwirbeln", "auskehren", "tief_einatmen", "schichtwechsel", "griff_tasche", "aderlass", "staubsichtung", "einspannen", "sollbruch", "kohlenstoss", "lampe", "umsetzen"]; var w := RandomNumberGenerator.new(); w.seed = 5; var hoch := 0; var b := Bot.new(); b.art = "zufall"
+	var gut := ["horchen", "erinnern", "spiegelstollen", "zwilling", "losglueck", "asche_zu_glut", "grubenplan", "stollen_echo", "flammenwahl", "wegducken", "haarriss", "aufwirbeln", "auskehren", "tief_einatmen", "schichtwechsel", "griff_tasche", "aderlass", "staubsichtung", "einspannen", "sollbruch", "kohlenstoss", "lampe", "umsetzen", "noch_eine_sohle"]; var w := RandomNumberGenerator.new(); w.seed = 5; var hoch := 0; var b := Bot.new(); b.art = "zufall"
 	var k := lage(); k.hand = []; k.ablage = []; k.zieh = [Blatt.neu("horchen", 1), Blatt.neu("horchen", 2)]; k.ziehe(1); k.spiele(0, 0); k.spiele(0, 0); gleich([k.hand.size(), k.ablage.size(), k.gespielt], [0, 2, 2], "Zwei Horchen drehen sich nicht im Kreis"); k.beende_zug(); gleich(k.hand.size(), 2, "im naechsten Zug sind sie wieder da")
 	for s in 1500:
 		var deck := []; for i in w.randi_range(5, 8): deck.append(Blatt.neu(gut[w.randi_range(0, gut.size() - 1)], i, w.randf() < 0.5))

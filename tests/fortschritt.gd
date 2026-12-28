@@ -3,7 +3,7 @@ extends Pruefer
 func _init() -> void: _daten(); _geaeder(); _patina(); _praegung(); _faehrten(); _wirkungen(); _kreislauf(); _kaue(); _live(); fertig("fortschritt")
 func _daten() -> void:
 	var f := Fortschritt.new(); f.faehrten.assign(Faehrten.D.keys())
-	for was: Array in [["karten", Blatt.pool()], ["relikte", Relikte.D.keys()], ["traenke", Traenke.D.keys()], ["funde", Funde.D.keys()], ["schluss", Relikte.SCHLUSSSTEINE.keys()], ["aspekte", Helden.ASPEKTE.keys()]]:
+	for was: Array in [["karten", Blatt.pool()], ["relikte", Relikte.D.keys()], ["traenke", Traenke.D.keys().filter(func(t: String) -> bool: return not Traenke.D[t].get("nur_relikt", false))], ["funde", Funde.D.keys()], ["schluss", Relikte.SCHLUSSSTEINE.keys()], ["aspekte", Helden.ASPEKTE.keys()]]:
 		var l: Array = f.frei(was[0]).duplicate(); var alle: Array = was[1].duplicate(); l.sort(); alle.sort(); gleich(l, alle, "Alle Faehrten zusammen geben jede und jedes einmal: " + was[0])
 	gleich(f.plaetze(), 4, "Am Ende 4 Plaetze"); gleich(Geaeder.D.size(), 25, "25 Knoten"); gleich(Schichtbuch.D.size(), 60, "60 Seiten")
 	for r: String in Relikte.D: ok(Patina.EINS.has(r) and Patina.ZWEI[r].size() == 2 and Patina.EIGEN.has(Patina.ZWEI[r][0]) and Patina.EIGEN.has(Patina.ZWEI[r][1]), "Patina fuer " + r)

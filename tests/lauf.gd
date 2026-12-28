@@ -36,6 +36,7 @@ func _spiele(saat: int, sprung := -1, start := {}) -> Array:
 					if not k.wahl.is_empty(): var q: Dictionary = k.wahl[0]; k.loese_wahl(range(q.karten.size()).slice(0, w.randi_range(q.min, q.max)))
 					if k.ausgang != "": break
 					schritt += 1; if schritt == sprung: k = Kampf.laden(bytes_to_var(var_to_bytes(k.sichern()))); l = Lauf.laden(bytes_to_var(var_to_bytes(l.sichern())))
+					if w.randf() < 0.05: k.hebe_arm(k.lebende()[0])
 					if not k.traenke.is_empty() and w.randf() < 0.1: k.trinke(0, k.lebende()[0]); if k.ausgang != "": break
 					var o := []; for i in k.hand.size(): if k.kann(i): o.append(i)
 					if o.is_empty() or w.randf() < 0.08: k.beende_zug()
@@ -50,6 +51,7 @@ func _spiele(saat: int, sprung := -1, start := {}) -> Array:
 			"schrein": var o := ["verdoppeln", "fluch", ""] + (["opfern"] if l.angebot.opfer != "" else []); l.nimm_schrein(o[w.randi_range(0, o.size() - 1)])
 			"rast": if w.randf() < 0.2 and l.kann_saeubern(): l.saeubere()
 			elif w.randf() < 0.2: l.staehle()
+			elif w.randf() < 0.3 and l.kann_abschlagen(): l.schlage_ab()
 			elif w.randf() < 0.5: l.schaerfe(w.randi_range(0, l.deck.size() - 1))
 			elif l.kann_rasten(): l.raste()
 			else: l.geh_weiter()
@@ -58,7 +60,7 @@ func _spiele(saat: int, sprung := -1, start := {}) -> Array:
 			"auswahl": var o := l.waehlbar(l.angebot.tun); l.waehle_karte(o[w.randi_range(0, o.size() - 1)])
 			"wende": l.tiefer()
 			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[0])
-		spur.append(hash([l.leben, l.lohn, l.erz, l.sohle, l.etage, l.phase, l.deck, l.relikte, l.traenke, l.zone, l.angebot]))
+		spur.append(hash([l.stein, l.leben, l.lohn, l.erz, l.sohle, l.etage, l.phase, l.deck, l.relikte, l.traenke, l.zone, l.angebot]))
 	return [l.sohle, l.etage, l.ausgang, hash(spur), spur.size()]
 func _gleichlauf() -> void:
 	var tief := 0

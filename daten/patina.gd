@@ -85,6 +85,8 @@ const EINS := {
 	"aschenbecher": {"text": "Ziehst du einen Fluch oder Schutt: 1 Wucht und 2 Deckung.", "haken": [["last_gezogen", [["wucht", 1], ["deckung", 2]]]]},
 	"schwarze_kohle": {"text": "Flüche lassen sich für 1 Licht spielen: 8 Deckung, dann sind sie für diesen Kampf verbraucht. Im ersten Zug: 4 Deckung.", "haken": [["erster_zug", [["deckung", 4]]]]},
 	"schlagwetter_zeiger": {"text": "Der erste Brocken jeder Sohle hat ein Viertel weniger Leben.", "lauf": {"erster_brocken": 25}},
+	"streichholz": {"text": "Beim Fund: Es steckt an deinem Gürtel und beendet einen Kampf. Nur gegen Wächter hilft es nicht. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
+	"loch_tasche": {"text": "Vor jedem Kampf auf dem Plan liegt ein Trank darin. Nach jedem Kampf: 3 Lohn weniger.", "lauf": {"trank_vor_kampf": 1, "lohn_nach_kampf": -3}},
 }
 ## Eigenheiten: N steht fuer den Wert, auf Stufe 3 verdoppelt er sich
 const EIGEN := {
@@ -115,7 +117,7 @@ const ZWEI := {
 	"murmel": ["klingend", "zaeh"], "laternenglas": ["warm", "zaeh"], "waermflasche": ["warm", "lebendig"], "besen": ["warm", "schwer"], "steckbrief": ["schwer", "scharf"], "kompass": ["klingend", "schwer"],
 	"wanderstab": ["lebendig", "warm"], "blechschwein": ["klingend", "schwer"], "visitenkarte": ["klingend", "durstig"], "feile": ["scharf", "schwer"], "goldzahn": ["klingend", "hungrig"], "schwarzbrot": ["lebendig", "hungrig"],
 	"gluecksgroschen": ["klingend", "lebendig"], "guertel": ["durstig", "zaeh"], "destille": ["durstig", "schwer"], "messbecher": ["durstig", "scharf"], "korkenzieher": ["durstig", "klingend"], "feldflasche": ["durstig", "lebendig"],
-	"fernrohr": ["warm", "spitz"], "sieb": ["scharf", "klingend"], "grubenbuch": ["warm", "schwer"], "kesselstein": ["zaeh", "warm"], "talisman": ["lebendig", "zaeh"], "aschenbecher": ["scharf", "hungrig"], "schwarze_kohle": ["zaeh", "russig"], "schlagwetter_zeiger": ["schwer", "scharf"],
+	"fernrohr": ["warm", "spitz"], "sieb": ["scharf", "klingend"], "grubenbuch": ["warm", "schwer"], "kesselstein": ["zaeh", "warm"], "talisman": ["lebendig", "zaeh"], "aschenbecher": ["scharf", "hungrig"], "schwarze_kohle": ["zaeh", "russig"], "schlagwetter_zeiger": ["schwer", "scharf"], "streichholz": ["warm", "scharf"], "loch_tasche": ["durstig", "schwer"],
 }
 static func stufe(n: int) -> int:
 	var s := 0

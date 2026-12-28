@@ -101,6 +101,11 @@ const KARTEN := {
 	"felsfaust": {"name": "Felsfaust", "art": "angriff", "kosten": 2, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 15}, "plus": {"s": 20}, "tun": [["felsfaust", "s"]], "text": "{s} Schaden. Wucht zählt hier dreifach."},
 	"roter_schal": {"name": "Roter Schal", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "bleibt": true, "w": {"d": 9}, "plus": {"d": 13}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
 	"drei_kurz": {"name": "Drei kurz, einmal lang", "art": "angriff", "kosten": 2, "ader": [], "rang": "k", "ziel": "einer", "w": {"s": 4, "l": 14}, "plus": {"s": 5, "l": 19}, "tun": [["drei_kurz", "s"], ["schaden", "l"]], "text": "3-mal {s} Schaden, dann {l}."},
+	# --- vom Felsarm ---
+	"berg_nein": {"name": "Der Berg sagt nein", "art": "handgriff", "kosten": 2, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["nein", "n"]], "text": "Der nächste Hieb trifft den, der ihn führt."},
+	"kopf_wand": {"name": "Mit dem Kopf durch die Wand", "art": "angriff", "kosten": 2, "ader": [], "rang": "s", "ziel": "einer", "w": {"s": 14, "j": 3}, "plus": {"s": 19, "j": 4}, "tun": [["kopf", "s", "j"]], "text": "{s} Schaden, +{j} je Stein in deinem Arm. Deckung zählt nicht."},
+	"noch_eine_sohle": {"name": "Noch eine Sohle", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 5, "t": 1}, "plus": {"n": 7}, "tun": [["neue_hand", "n"], ["licht_voll"], ["stein", "t"]], "text": "Lege die Hand ab. Ziehe {n} Karten. Dein Licht ist wieder voll. {t} Stein in den Arm."},
+	"schicht_schacht": {"name": "Schicht im Schacht", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {"n": 15}, "plus": {"n": 25}, "tun": [["feierabend", "n"]], "text": "Hat kein Gegner mehr als {n} Leben, ist der Kampf vorbei."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Zimmerung wirkt direkt beim Splittern.

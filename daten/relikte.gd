@@ -79,6 +79,8 @@ const D := {
 	"messbecher": {"name": "Messbecher", "ader": "", "text": "Tränke wirken um die Hälfte stärker.", "mod": {"trank_mehr": 50}},
 	"korkenzieher": {"name": "Korkenzieher", "ader": "", "text": "Trinkst du einen Trank: 5 Deckung, ziehe 1 Karte.", "haken": [["trank", [["deckung", 5], ["ziehen", 1]]]]},
 	"feldflasche": {"name": "Feldflasche", "ader": "", "text": "Trinkst du einen Trank: heile 4 Leben.", "haken": [["trank", [["heilen", 4]]]]},
+	"streichholz": {"name": "Ein Streichholz", "ader": "", "text": "Beim Fund: Es steckt an deinem Gürtel und beendet einen Kampf. Nur gegen Wächter hilft es nicht.", "lauf": {"trank_fest": "streichholz"}},
+	"loch_tasche": {"name": "Loch in der Tasche", "ader": "", "text": "Vor jedem Kampf auf dem Plan liegt ein Trank darin. Nach jedem Kampf: 5 Lohn weniger.", "lauf": {"trank_vor_kampf": 1, "lohn_nach_kampf": -5}},
 	# --- Vorausschau, Entdecken, Flueche ---
 	"fernrohr": {"name": "Fernrohr", "ader": "", "text": "Zu Beginn deines Zuges: Vorausschau 2.", "haken": [["zugstart", [["vorausschau", 2]]]]},
 	"sieb": {"name": "Erzsieb", "ader": "", "text": "Für jede Karte, die du bei der Vorausschau ablegst: 3 Schaden an alle.", "haken": [["aussortiert", [["je_staub_schaden", 3]]]]},

@@ -5,15 +5,19 @@ extends RefCounted
 ## Aufbau: ader.gd (Bausteine) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
 
 const HAND_MAX := 10
+const KLOPFEN := 3           # so oft muss man an die Haustuer klopfen
 const RISSE_JE := 3          # so viele Risse geben allem Schaden der Heldin +1, nur dem Bruch selbst nicht
 const STUETZEN_MAX := 4
 const SPLITTERN := 2
+const STEIN_MAX := 5          # so viel Stein traegt der Arm, dann faengt er nichts mehr
+const STEIN_HEIL := 10       # Prozent, um die jeder Stein jede Heilung schmaelert
 const STAUB := {"id": "staub", "plus": false, "nr": -1}
 const SCHUTT := {"id": "schutt", "plus": false, "nr": -1}      # legen Gegner ins Deck, trifft jede Figur gleich
 
 ## Alles flach, damit eine Kopie fuer die Vorausschau der Bots billig bleibt
 var h := {"leben": 72, "max": 72, "deckung": 0, "licht": 3, "lichtmax": 3, "wucht": 0, "blendung": 0, "muerbe": 0, "klamm": 0, "dunkel": 0, "beute": 0,
-	"zehrung": 0, "frost": 0, "rost": 0, "echo": 0, "wucht_zug": 0, "morgen_licht": 0, "morgen_karten": 0, "geist": 0}
+	"zehrung": 0, "frost": 0, "rost": 0, "echo": 0, "wucht_zug": 0, "morgen_licht": 0, "morgen_karten": 0, "geist": 0,
+	"stein": 0, "arm": -1, "arm_weg": 0, "nein": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt
 var stuetzen: Array[int] = []            # Staerke je Stuetze, vorn steht Platz 0
 var gegner: Array[Dictionary] = []
 var zieh: Array = []                     # oberste Karte liegt am Ende
@@ -45,7 +49,7 @@ func e(art: String, d := {}) -> void:
 	if not stumm: d["art"] = art; d["bild"] = schnappschuss(); ereignisse.append(d)
 ## Alles Sichtbare in diesem Augenblick. Die Anzeige spielt die Ereignisse nacheinander ab und stimmt so nach jedem einzelnen.
 func schnappschuss() -> Dictionary:
-	return {"h": h.duplicate(), "stuetzen": stuetzen.duplicate(), "gegner": gegner.duplicate(true), "hand": hand.duplicate(), "zieh": zieh.size(), "ablage": ablage.size(), "raus": raus.size(), "traenke": traenke.duplicate(), "schichten": schichten.duplicate(), "zug": zug, "gespielt": gespielt, "zug_schaden": zug_schaden}
+	return {"h": h.duplicate(), "stuetzen": stuetzen.duplicate(), "gegner": gegner.duplicate(true), "hand": hand.duplicate(), "zieh": zieh.size(), "ablage": ablage.size(), "raus": raus.size(), "traenke": traenke.duplicate(), "schichten": schichten.duplicate(), "zug": zug, "gespielt": gespielt, "zug_schaden": zug_schaden, "letzte": letzte}
 func m(n: String, sonst: Variant = 0) -> Variant: return mod.get(n, sonst)
 ## Eigenheit eines Gegners, die immer gilt (siehe gegner.gd)
 func eigen(i: int, n: String) -> int: return int(Gegner.D[gegner[i].id].get("eigen", {}).get(n, 0))
@@ -71,22 +75,26 @@ func haenge_an(bei: String, tun: Array, schicht := "", von := "") -> void:
 # --- Schaden an Gegnern ---
 ## So viel macht ein Treffer durch eine Angriffskarte gerade, vor der Deckung des Ziels. Risse und Wucht zaehlen mit. Ohne Ziel (-1) zaehlt nur, was an der Heldin liegt.
 func trefferwert(i: int, n: int) -> int:
-	n += h.wucht + h.wucht_zug + (riss_plus(i) if lebt(i) else 0)
+	n += h.wucht + h.wucht_zug + h.stein + (riss_plus(i) if lebt(i) else 0)
 	if h.blendung > 0: n = n / 2
 	return n * 3 / 2 if lebt(i) and gegner[i].muerbe > 0 else n
-func treffe(i: int, n: int) -> int:
+## durch = Deckung des Ziels zaehlt nicht
+func treffe(i: int, n: int, durch := false) -> int:
 	if not lebt(i) or ausgang != "": return 0
 	var g := gegner[i]; n = trefferwert(i, n)
 	if h.blendung > 0: h.blendung -= 1
 	if g.muerbe > 0: g.muerbe -= 1
-	var weg := schade(i, n); var d := eigen(i, "dornen"); if d > 0 and ausgang == "": e("dornen", {"ziel": i}); getroffen(i, roundi(d * f_schaden))
+	var weg := schade(i, n, durch); var d := eigen(i, "dornen"); if d > 0 and ausgang == "": e("dornen", {"ziel": i}); getroffen(i, roundi(d * f_schaden))
 	return weg
 ## Schaden ohne Zuschlaege, Deckung hilft trotzdem
-func schade(i: int, n: int) -> int:
+func schade(i: int, n: int, durch := false) -> int:
 	if not lebt(i) or n <= 0: return 0
 	var g := gegner[i]; var hart := eigen(i, "schuppen"); if hart > 0: n = maxi(n - roundi(hart * f_schaden), 1)
 	if eigen(i, "nebel") > 0 and lebende().size() > 1: n = ceili(n / 2.0)
-	var ab := mini(g.deckung, n); g.deckung -= ab; n -= ab; var weg := mini(n, g.leben); var grenze := eigen(i, "hoechstens")
+	if eigen(i, "klopfen") > 0:      # die Haustuer: Jeder Treffer klopft, beim dritten geht sie bis zum Zugende auf
+		if not g.offen: g.klopf += 1; if g.klopf >= KLOPFEN: g.offen = true; e("tuer_auf", {"ziel": i})
+		n = n * 2 if g.offen else mini(n, roundi(eigen(i, "klopfen") * f_leben))
+	var ab := 0 if durch else mini(g.deckung, n); g.deckung -= ab; n -= ab; var weg := mini(n, g.leben); var grenze := eigen(i, "hoechstens")
 	if grenze > 0: weg = mini(weg, maxi(roundi(grenze * f_leben) - int(g.heute), 0)); g.heute += weg
 	g.leben -= weg; zug_schaden += weg; zaehl.schlag_hoch = maxi(zaehl.schlag_hoch, weg)
 	e("treffer", {"ziel": i, "schaden": weg, "geblockt": ab})
@@ -98,6 +106,7 @@ func schade_alle(n: int) -> void:
 func _stirbt(i: int) -> void:
 	var g := gegner[i]; var wieder := eigen(i, "kehrt_wieder")
 	if wieder > 0 and not g.wieder: g.wieder = true; g.leben = maxi(g.max * wieder / 100, 1); e("kehrt_wieder", {"ziel": i}); return
+	if h.arm == i: h.arm = -1
 	zaehl.tot += 1; e("tot", {"ziel": i}); if not g.karten.is_empty(): ablage.append_array(g.karten); g.karten = []; e("karten_zurueck")
 	if m("risse_erben", false) and g.risse > 0:
 		var n := zufallsziel(); if n >= 0: risse(n, g.risse)
@@ -106,6 +115,8 @@ func _stirbt(i: int) -> void:
 	for k in lebende(): var tr := eigen(k, "trauer"); if tr > 0: gegner[k].wucht += tr; e("staerker", {"ziel": k, "n": tr})
 	if lebende().is_empty(): ausgang = "sieg"; e("sieg")
 	else: loese("gegner_tot", i)
+## Was Gegner i jetzt taete, fertig aufgeloest
+func tun_von(i: int) -> Array: return Gegner.zug(gegner[i]).tun
 func _handle(_i: int, _g: Dictionary, _t: Array) -> void: pass      # was Gegner tun, steht in kampf.gd
 
 # --- Risse ---
@@ -202,7 +213,9 @@ func verliere(n: int) -> void:
 	if h.leben == 0 and "lebenswasser" in traenke: traenke.erase("lebenswasser"); zaehl.traenke += 1; h.leben = maxi(h.max * 3 / 10, 1); e("funke", {"n": h.leben})
 	if h.leben == 0 and m("funke") > 0 and int(h.get("funke", 0)) == 0: h.leben = int(m("funke")); h["funke"] = 1; e("funke", {"n": h.leben})
 	if h.leben == 0 and ausgang == "": ausgang = "tod"; e("tod")
-func heile(n: int) -> void: var v: int = mini(n, h.max - h.leben); if v > 0: h.leben += v; e("leben", {"n": v})
+## Was von einer Heilung uebrig bleibt, wenn so viel Stein im Arm sitzt
+static func heilwert(n: int, stein: int) -> int: return n - n * stein * STEIN_HEIL / 100
+func heile(n: int) -> void: var v: int = mini(heilwert(n, h.stein), h.max - h.leben); if v > 0: h.leben += v; e("leben", {"n": v})
 ## Ein Treffer durch Gegner i: erst Deckung, dann die Stuetzen von vorn, dann das Leben
 func getroffen(i: int, n: int) -> void:
 	if ausgang != "": return

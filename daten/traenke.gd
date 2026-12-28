@@ -1,7 +1,7 @@
 class_name Traenke
-## 28 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
+## 29 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
 ## ziel wie bei Karten. waechst = diese Werte nehmen mit der Sohle zu, damit ein Trank auch weit unten noch etwas ausrichtet.
-## ader = nur fuer Decks mit dieser Ader. von_selbst = wirkt ohne Zutun. tun verweist wie bei Karten mit Namen auf w.
+## ader = nur fuer Decks mit dieser Ader. von_selbst = wirkt ohne Zutun. nur_relikt = kommt nie zufaellig. tun verweist wie bei Karten mit Namen auf w.
 const PLAETZE := 3
 const JE_SOHLE := 0.35
 const D := {
@@ -24,6 +24,7 @@ const D := {
 	"goldrausch": {"name": "Goldrausch", "ziel": "selbst", "w": {"n": 45}, "waechst": ["n"], "tun": [["beute", "n"]], "text": "Nach dem Kampf {n} Lohn mehr."},
 	"erinnerungstropfen": {"name": "Erinnerungstropfen", "ziel": "selbst", "w": {"n": 3}, "tun": [["erinnere", "n"]], "text": "Nimm {n} Karten von der Ablage zurück auf die Hand, die oberste zuerst."},
 	"lebenswasser": {"name": "Lebenswasser", "ziel": "selbst", "von_selbst": true, "w": {}, "tun": [], "text": "Wirkt von selbst: Fällst du, stehst du mit einem Drittel deines Lebens wieder auf."},
+	"streichholz": {"name": "Ein Streichholz", "nur_relikt": true, "ziel": "selbst", "w": {}, "tun": [["streichholz"]], "text": "Der Kampf ist vorbei. Nur ein Wächter pustet es aus."},
 	# --- Risse ---
 	"scheidewasser": {"name": "Scheidewasser", "ader": "risse", "ziel": "einer", "w": {"r": 9}, "waechst": ["r"], "tun": [["risse", "r"]], "text": "{r} Risse."},
 	"rissige_flasche": {"name": "Rissige Flasche", "ader": "risse", "ziel": "alle", "w": {"r": 5}, "waechst": ["r"], "tun": [["risse_alle", "r"]], "text": "{r} Risse auf alle Gegner."},

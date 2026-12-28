@@ -15,8 +15,8 @@ static func daten(id: String) -> Dictionary: return D[id]
 ## Staub, Schutt und Flueche liegen im Weg: Sie lassen sich weder behalten noch schaerfen, kopieren oder stehlen
 static func hindernis(id: String) -> bool: return D[id].art in ["staub", "fluch", "verdeckt"]
 static func fluch(id: String) -> bool: return D[id].art == "fluch"
-## Karten, die Karten erschaffen oder zurueckholen. Sie lassen sich selbst nicht erschaffen oder zurueckholen, sonst entstuenden endlose Ketten.
-const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut"]
+## Karten, die Karten erschaffen, zurueckholen oder das Licht ganz auffuellen. Sie lassen sich selbst nicht erschaffen oder zurueckholen, sonst entstuenden endlose Ketten.
+const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut", "noch_eine_sohle"]
 static func schafft(id: String) -> bool: return id in SCHAFFT
 static func werte(k: Dictionary) -> Dictionary:
 	var pr: int = k.get("praeg", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr)

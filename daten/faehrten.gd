@@ -5,9 +5,9 @@ const ANFANG := {
 	"karten": ["anreissen", "haarriss", "durchbruch", "kurze_schlaege", "abklopfen", "keil", "nachsetzen", "absplittern", "klueftung", "bergschlag", "strebe", "nachkeilen", "rauben", "schulterstoss", "verzug", "tuerstock", "gewoelbe", "einsturz", "grundpfeiler", "gebirgsdruck", "setzriss", "lampe", "schichtwechsel", "henkelmann",
 		"spaltkeil", "horchen", "feine_spalten", "teilbruch", "schwerer_stempel", "balkenwurf", "felsfaust", "kerbschlag",
 		"steinwurf", "rundschlag", "ausholen", "schienbein", "sand", "wegducken", "schulterpolster", "wachsam", "griff_tasche", "vorarbeit", "atempause", "doppelhieb", "ausnutzen", "hinterhalt", "brotzeit", "knauf", "kaltes_wasser", "echo", "kalte_wut", "kettenhemd", "lehrgeld", "einigeln",
-		"gesteinsprobe", "richtschnur", "wuenschelblick", "ausmisten"],
+		"gesteinsprobe", "richtschnur", "wuenschelblick", "ausmisten", "berg_nein", "kopf_wand", "noch_eine_sohle", "schicht_schacht"],
 	"relikte": ["meissel", "lupe", "fichte", "eisenschuh", "korb", "zweitlampe", "sohlen", "lohnbeutel", "pfeife", "hering", "taschenuhr", "schleifstein",
-		"wuenschelrute", "harztopf", "grubenfahne", "hufeisen", "wecker", "taschenmesser", "fingerhut", "kohlestift", "schutzbrief", "wanderstab", "blechschwein", "goldzahn", "schwarzbrot", "guertel"],
+		"wuenschelrute", "harztopf", "grubenfahne", "hufeisen", "wecker", "taschenmesser", "fingerhut", "kohlestift", "schutzbrief", "wanderstab", "blechschwein", "goldzahn", "schwarzbrot", "guertel", "streichholz", "loch_tasche"],
 	"traenke": ["feuerwasser", "schlagpatrone", "eisenbier", "kraeuterbitter", "lampenoel", "kaffee", "kraftbruehe", "nebel", "quecksilber", "goldrausch", "stilles_wasser", "scheidewasser", "baumharz", "fichtennadelsud", "zuendpulver"],
 	"funde": Funde.START, "schluss": ["risse", "stuetzen"], "aspekte": ["hauerin"],
 }

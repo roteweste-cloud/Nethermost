@@ -126,7 +126,7 @@ func w_wucht_zug(t: Array, w: Dictionary, _i: int) -> void: h.wucht_zug += _v(t,
 func w_echo(t: Array, w: Dictionary, _i: int) -> void: h.echo += _v(t, 1, w, 1); e("echo")
 func w_wachsam(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) + (_v(t, 2, w) if greift_an() else 0))
 func greift_an() -> bool:
-	for k in lebende(): if gegner[k].starr == 0 and gegner[k].absicht != "" and (Gegner.zug(gegner[k]).tun as Array).any(func(t: Array) -> bool: return t[0] in Gegner.HIEBE): return true
+	for k in lebende(): if gegner[k].starr == 0 and gegner[k].absicht != "" and tun_von(k).any(func(t: Array) -> bool: return t[0] in Gegner.HIEBE): return true
 	return false
 func w_morgen(t: Array, w: Dictionary, _i: int) -> void: h.morgen_licht += _v(t, 1, w); h.morgen_karten += _v(t, 2, w)
 func w_ausnutzen(t: Array, w: Dictionary, i: int) -> void:
@@ -225,4 +225,18 @@ func w_sprengkammer(_t: Array, _w: Dictionary, _i: int) -> void:
 func w_zuendriss(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w)); risse(i, _v(t, 2, w) * staub_in(hand))
 func w_felsfaust(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + 2 * (h.wucht + h.wucht_zug))
 func w_drei_kurz(t: Array, w: Dictionary, i: int) -> void: for q in 3: treffe(i, _v(t, 1, w))
+# --- Felsarm ---
+func w_stein(t: Array, w: Dictionary, _i: int) -> void: h.stein = clampi(h.stein + _v(t, 1, w), 0, STEIN_MAX); e("stein", {"n": _v(t, 1, w)})
+func w_licht_voll(_t: Array, _w: Dictionary, _i: int) -> void: var n: int = maxi(h.lichtmax - h.licht, 0); h.licht += n; e("licht", {"n": n})
+func w_nein(t: Array, w: Dictionary, _i: int) -> void: h.nein += _v(t, 1, w, 1); e("nein_bereit")
+## Mit dem Kopf durch die Wand: Deckung zaehlt nicht
+func w_kopf(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * int(h.stein), true)
+func w_feierabend(t: Array, w: Dictionary, _i: int) -> void:
+	for k in lebende(): if gegner[k].leben > _v(t, 1, w): return
+	schluss_machen()
+## Der Kampf ist vorbei, egal wie viel Leben noch da ist
+func schluss_machen() -> void:
+	for k in lebende(): gegner[k].leben = 0; zaehl.tot += 1; e("tot", {"ziel": k})
+	ausgang = "sieg"; e("sieg")
+func w_streichholz(_t: Array, _w: Dictionary, _i: int) -> void: if not m("waechter", false): schluss_machen()
 func w_koenigswasser(t: Array, w: Dictionary, i: int) -> void: if lebt(i): var n: int = gegner[i].risse; bruch(i, _v(t, 1, w)); risse(i, n)
