@@ -163,7 +163,10 @@ func _ort(o: String) -> void:
 	await _druecke(o); if not await _steht(o): return
 	_gesehen[o] = true; _erreichbar(s.schirm); var b: Node = s.schirm
 	if o == "geaeder":
-		for id: String in Geaeder.D: if s.st.fort.kaufbar(id): var e: int = s.st.fort.erz; await _druecke(id); ok(s.st.fort.erz != e and s.st.fort.hat(id), "Kauf im Geäder ohne Wirkung"); break
+		for id: String in Geaeder.D:
+			var wer := Helden.ader_von(Geaeder.D[id].ast); if not s.st.fort.kaufbar(id) or (wer != "" and not wer in s.st.fort.figuren()): continue
+			if wer != "" and s.st.fort.held != wer: await _druecke("h_" + wer); ok(s.st.fort.held == wer, "Figur wechselt im Geäder nicht")
+			var e: int = s.st.fort.erz; await _druecke(id); ok(s.st.fort.erz != e and s.st.fort.hat(id), "Kauf im Geäder ohne Wirkung"); break
 		for id: String in Fortschritt.KAUE: if not id in s.st.fort.kaue and s.st.fort.erz >= int(Fortschritt.KAUE[id].preis): await _druecke("kaue_" + id); ok(id in s.st.fort.kaue, "Ausbau ohne Wirkung"); break
 	elif o == "sammlung":
 		if b._figur_da(): var h: String = s.st.fort.held; await _druecke("figur"); ok(s.st.fort.held != h, "Figur wechselt nicht"); await _druecke("figur")
