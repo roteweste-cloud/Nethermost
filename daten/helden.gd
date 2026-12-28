@@ -6,7 +6,7 @@ class_name Helden
 ## Eine weitere Figur braucht: einen Eintrag hier, ihre Karten (daten/<name>.gd, eingehaengt in blatt.gd), ihre Regeln und ihre Bilder.
 const D := {
 	"marthe": {"name": "Marthe", "voll": "Marthe Kolk", "beruf": "Hauerin", "kopf": [0.28, 0.0, 0.40], "schrift": "ff9a78", "wer": "sie", "anspruch": 1, "kraft": "arm", "adern": ["risse", "stuetzen", "staub"], "aspekte": ["hauerin", "sprengmeisterin", "zimmerfrau", "wettergaengerin"]},
-	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "kopf": [0.30, 0.0, 0.40], "schrift": "ffc070", "wer": "er", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
+	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "kopf": [0.60, 0.21, 0.24], "schrift": "ffc070", "wer": "er", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
 }
 const ASPEKTE := {
 	"hauerin": {"name": "Hauerin", "held": "marthe", "ader": "", "leben": Marthe.LEBEN, "deck": Marthe.START, "relikte": [], "text": "Von allem ein wenig. Marthe, wie sie immer hinabsteigt."},

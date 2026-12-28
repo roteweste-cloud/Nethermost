@@ -46,7 +46,7 @@ func zeige(ev: Dictionary) -> bool:
 			for i in platzzahl(): fx.splitter(ort(i) - Vector2(0, 30), Color("4e5a2c"), 6, 300, 24); fx.funken(ort(i) - Vector2(0, 40), 6, 380)
 			a.wackle(5.0); await a.warte(0.12)
 		"geopfert":
-			a._blitz_rand(Color("ff7a1c"), 0.9); fx.ring(Vector2(640, 215), Color("ffb03c"), 360, 0.5, 30); fx.funken(Vector2(640, 215), 46, 820); fx.wolke(Vector2(640, 215), 12, Color("4a4458"), 80, 100, 80); fx.zahl(Vector2(640, 150), Blatt.name(ev.karte) + " ist für immer weg", Color("ffd9a0"), 28, "ding/schuerhaken"); a.wackle(9.0); a._wucht(2, Vector2(640, 215)); await a.warte(0.4 + a._halt)
+			a._blitz_rand(Color("ff7a1c"), 0.9); fx.ring(Vector2(640, 215), Color("ffb03c"), 360, 0.5, 30); fx.funken(Vector2(640, 215), 46, 820); fx.wolke(Vector2(640, 215), 12, Color("4a4458"), 80, 100, 80); fx.zahl(Vector2(640, 150), Blatt.name(ev.karte) + " ist für immer weg", Color("ffd9a0"), 28, "ding/schuerhaken"); a.wackle(9.0); a._wucht(2, Vector2(640, 215)); a.sage(h, (Sprueche.FEUER_VOLL if a.b.h.brand >= Glut.BRAND_MAX else Sprueche.FEUER).pick_random(), 0.5); await a.warte(0.4 + a._halt)
 		"brandmal": h.leuchte(Color("ff8a3c"), 0.7); fx.zahl(h.kopf() + Vector2(-40, 40), "%+d" % n, Color("ffb48a"), 34, "zeichen/brandmal"); await a.warte(0.14)
 		"zu_asche":
 			var f := a._fig(ev.get("ziel", -1)); if f: fx.wolke(f.mitte(), 14, Color("8a8298"), 90, 110, 60)

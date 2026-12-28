@@ -1,6 +1,6 @@
 class_name Gespraeche
 ## Was Odilie Brand, die Kauenwaerterin, zwischen den Abstiegen sagt. Das erste passende, noch nicht gefuehrte Gespraech gewinnt, die hinteren wiederholen sich.
-## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, siege_unter, wert ([Zaehler, Zahl]). zeilen beginnen mit O: (Odilie) oder M: (Marthe).
+## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, siege_unter, wert ([Zaehler, Zahl]). zeilen beginnen mit O: (Odilie), M: (Marthe) oder J: (Jost). held = wer es fuehrt, sonst Marthe.
 const D := {
 	"willkommen": {"wenn": {"runs": 0}, "zeilen": ["O: Du bist früh dran. Alle anderen Körbe hängen schon oben.", "M: Dann bin ich wohl spät dran.", "O: Das ist hier unten dasselbe. Nimm deine Marke. Und bring Erz mit, wenn du kannst. Der Berg gibt es ungern her, aber dir vielleicht."]},
 	"erster_fall": {"wenn": {"runs": 1, "aufgefahren": false}, "zeilen": ["O: Setz dich. Suppe steht auf dem Ofen.", "M: Ich bin gefallen. Ich weiß es genau.", "O: Ja. Und jetzt sitzt du hier. Iss, solange sie heiß ist, dann erkläre ich dir, was du mit dem Erz machen kannst."]},
@@ -60,6 +60,28 @@ const D := {
 	"immer_5": {"wenn": {"runs": 8}, "zeilen": ["M: Was gibt es heute?", "O: Suppe.", "M: Und gestern?", "O: Gestern war heute noch nicht."], "oft": true},
 	"immer_6": {"wenn": {"runs": 12}, "zeilen": ["O: Krummholz war hier und wollte dir etwas verkaufen.", "M: Was denn?", "O: Deine Handschuhe. Ich habe sie behalten, sie hingen ja noch am Haken."], "oft": true},
 	"immer_7": {"wenn": {"runs": 15}, "zeilen": ["O: Heute Nacht hat es dreimal geklopft, und keiner stand vor der Tür.", "M: Dreimal kurz?", "O: Zieh dich warm an."], "oft": true},
+	"j_willkommen": {"held": "jost", "wenn": {}, "zeilen": ["O: Du hast Rauch hereingebracht.", "J: Der gehört zu mir.", "O: Dann häng ihn dazu. Haken neun, der ist schon eine Weile frei.", "J: Wie lange?", "O: Er ist ja noch warm."]},
+	"j_erster_fall": {"held": "jost", "wenn": {"wert": ["runs_jost", 1], "aufgefahren": false}, "zeilen": ["J: Ich bin gefallen.", "O: Ja. Suppe?", "J: Ist sie heiß?", "O: Sie steht schon lange.", "J: Dann ist sie richtig."]},
+	"j_ausfahrt": {"held": "jost", "wenn": {"wert": ["runs_jost", 1], "aufgefahren": true}, "zeilen": ["O: Mit eigenen Beinen herauf. Und kaum angekohlt.", "J: Ich hatte es nicht eilig.", "O: Das ist hier unten das Seltenste, was einer mitbringt."]},
+	"j_meiler": {"held": "jost", "wenn": {"wert": ["meiler_fertig", 3]}, "zeilen": ["O: Was machst du da unten eigentlich mit dem Holz?", "J: Zudecken. Warten. Aufmachen.", "O: Und wenn man zu früh aufmacht?", "J: Dann brennt es. Dann war es nie Kohle."]},
+	"j_wald": {"held": "jost", "wenn": {"wert": ["runs_jost", 2]}, "zeilen": ["O: Du kommst aus dem Wald über Hollern.", "J: Da steht mein Meiler. Einer muss dabeibleiben.", "O: Und wer ist jetzt dabei?", "J: … Er zieht gut. Ich sehe es am Rauch."]},
+	"j_feuer": {"held": "jost", "wenn": {"wert": ["runs_jost", 3]}, "zeilen": ["O: Du hast wieder etwas ins Feuer geworfen.", "J: Es hat noch einmal schön gebrannt.", "O: Weißt du noch, was es war?", "J: Nein. Das ist ja der Preis."]},
+	"j_marthe": {"held": "jost", "wenn": {"wert": ["runs_jost", 4]}, "zeilen": ["J: Auf der Bank lag ein roter Schal. Wem gehört der?", "O: Einer Hauerin. Ihr verpasst euch immer.", "J: Sie hat mir den Ofen angelassen.", "O: Sie sagt dasselbe von dir."]},
+	"j_alter_mann": {"held": "jost", "wenn": {"gegner": "alter_mann"}, "zeilen": ["J: Der Alte da unten hat mich Aschenbrenner genannt.", "O: So heißt du ja.", "J: Oben hat das lange keiner mehr gesagt."]},
+	"j_foerdermaschine": {"held": "jost", "wenn": {"gegner": "foerdermaschine"}, "zeilen": ["J: Wer heizt die Maschine?", "O: Seit vierzig Jahren niemand.", "J: Dann heizt sie jemand, den du nicht aufgeschrieben hast.", "O: … Ich sehe nach."]},
+	"j_zweite": {"held": "jost", "wenn": {"wert": ["sohle_jost_hoch", 2]}, "zeilen": ["O: Hast du das Klopfen gehört?", "J: Einer hackt Holz. Kurze Schläge, dann Pause.", "O: Unten wächst kein Holz.", "J: Ich kenne die Pause. So lange stopfe ich eine Pfeife."]},
+	"j_rauch": {"held": "jost", "wenn": {"wert": ["rauch_hoch", 12]}, "zeilen": ["O: In der Kaue sieht man die Hand vor Augen nicht.", "J: Mich sieht dann auch keiner.", "O: Ist dir das lieber?", "J: Ich bin es gewohnt."]},
+	"j_fuenf": {"held": "jost", "wenn": {"wert": ["runs_jost", 6]}, "zeilen": ["J: Früher hat mir sonntags jemand Brot in den Wald gebracht.", "O: Wer?", "J: Es war gutes Brot.", "O: Iss, Jost. Es ist Sonntag."]},
+	"j_dritte": {"held": "jost", "wenn": {"wert": ["sohle_jost_hoch", 3]}, "zeilen": ["J: Auf der dritten stand ein Meiler. Fertig gebrannt, sauber abgedeckt.", "O: Von wem?", "J: So legt nur einer die Grasnarbe. Mit der linken Hand.", "O: Und welche Hand nimmst du?", "J: Ich habe ihn zugelassen."]},
+	"j_brief": {"held": "jost", "wenn": {"merk": "brief_gelesen"}, "zeilen": ["J: Ich habe Post bekommen. Drei Zeilen und ein Brandloch.", "O: Und was stand im Brandloch?", "J: Das Wichtige, nehme ich an."]},
+	"j_zehn": {"held": "jost", "wenn": {"wert": ["runs_jost", 10]}, "zeilen": ["O: Zehnmal jetzt. Und jedes Mal riecht es noch einen Tag nach dir.", "J: Stört es?", "O: Der Tag danach stört."]},
+	"j_zwanzig": {"held": "jost", "wenn": {"wert": ["runs_jost", 20]}, "zeilen": ["J: Vom Schachtrand sieht man meinen Wald. Da steigt Rauch auf.", "O: Schön.", "J: Ich bin aber hier.", "O: Ja, Jost. Geduld."]},
+	"j_glatt": {"held": "jost", "wenn": {"siege_unter": 4}, "zeilen": ["O: Schon wieder da?", "J: Zu früh aufgemacht."], "oft": true},
+	"j_immer_1": {"held": "jost", "wenn": {}, "zeilen": ["O: Dein Mantel tropft nicht, er rieselt.", "J: Das ist gute Asche. Heb sie auf."], "oft": true},
+	"j_immer_2": {"held": "jost", "wenn": {}, "zeilen": ["J: Der Ofen zieht schlecht.", "O: Der Ofen ist aus.", "J: Dann zieht er gut."], "oft": true},
+	"j_immer_3": {"held": "jost", "wenn": {"wert": ["runs_jost", 3]}, "zeilen": ["O: Willst du dich nicht setzen?", "J: Doch. Bald.", "O: Das hast du im Herbst auch gesagt."], "oft": true},
+	"j_immer_4": {"held": "jost", "wenn": {"wert": ["runs_jost", 5]}, "zeilen": ["J: Ist jemand vor mir gegangen?", "O: Du bist der Einzige, der danach fragt und dann stehen bleibt."], "oft": true},
+	"j_immer_5": {"held": "jost", "wenn": {"wert": ["runs_jost", 8]}, "zeilen": ["O: Krummholz fragt, was dein Bart kostet.", "J: Er soll warten, bis er fertig ist."], "oft": true},
 }
 static func passt(w: Dictionary, f: Fortschritt) -> bool:
 	var l := f.letzter
@@ -75,5 +97,6 @@ static func passt(w: Dictionary, f: Fortschritt) -> bool:
 	return true
 ## Waehlt das naechste Gespraech. Einmalige zuerst, danach wechseln sich die wiederholbaren ab.
 static func naechstes(f: Fortschritt) -> String:
-	for id: String in D: if not D[id].get("oft", false) and not id in f.gesagt and passt(D[id].wenn, f): return id
-	var o := D.keys().filter(func(i: String) -> bool: return D[i].get("oft", false) and passt(D[i].wenn, f)); return o[f.wert("runs") % o.size()]
+	var l := D.keys().filter(func(i: String) -> bool: return D[i].get("held", "marthe") == f.held)
+	for id: String in l: if not D[id].get("oft", false) and not id in f.gesagt and passt(D[id].wenn, f): return id
+	var o := l.filter(func(i: String) -> bool: return D[i].get("oft", false) and passt(D[i].wenn, f)); return o[f.wert("runs") % o.size()]

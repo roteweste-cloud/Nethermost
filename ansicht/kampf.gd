@@ -47,7 +47,8 @@ var _buehne := Node2D.new()
 var _figuren := Node2D.new()
 var _grund := Sprite2D.new()
 var _schimmer := Sprite2D.new()
-var _armlicht := Sprite2D.new()       # Schein des Felsarms
+var _armlicht := Sprite2D.new()       # Schein des Felsarms oder der Ofentuer
+var _schein := 1.0
 var _dunkel := 0.0                    # 0 = volles Licht, 1 = Nacht
 var _reden: Array[Dictionary] = []    # Sprechblasen: p = Spitze, s = Satz, ab = beginnt in, zeit = steht so lange, r = nach rechts
 var _gesagt := {}                     # was in diesem Kampf schon gesagt wurde
@@ -100,7 +101,7 @@ func _ready() -> void:
 	for n: Node in [_buehne, Leinwand.neu(_male_schleier), Leinwand.neu(_male_pult), hand]: add_child(n)
 	var oben := Leinwand.neu(_male_oben); oben.z_index = 80; add_child(oben)
 	var rand := Leinwand.neu(_male_rand); rand.z_index = 70; add_child(rand); _brennt = k.m("brennt", "")
-	held = Figur.neu(k.held); held.ort = HELD; _figuren.add_child(held); var li_: Array = Figur.D[k.held].get("licht", [-86, -246]); _armlicht.position = HELD + Vector2(li_[0], li_[1]); Jostbild.laenger = -1; if k.held == "jost": jost = Jostbild.new(self); Jostbild.laenger = int(k.m("glut_laenger"))
+	held = Figur.neu(k.held); held.ort = HELD; _figuren.add_child(held); var li_: Array = Figur.D[k.held].get("licht", [-86, -246]); _armlicht.position = HELD + Vector2(li_[0], li_[1]); _schein = Figur.D[k.held].get("schein", 1.0); Jostbild.laenger = -1; if k.held == "jost": jost = Jostbild.new(self); Jostbild.laenger = int(k.m("glut_laenger"))
 	get_viewport().size_changed.connect(_richte_ein); _richte_ein(); hand.tempo = tempo
 	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; _setze_stufe(); _setze_fort(); for i in b.gegner.size(): if b.gegner[i].wut: _wuetend[i] = true
 	_spiele_ab()
@@ -684,7 +685,7 @@ func _bewege(d: float) -> void:
 	if _hell <= 0.0: nacht = 1.0; an = 0.0
 	_dunkel = lerpf(_dunkel, nacht, 1.0 - exp(-(9.0 if nacht < _dunkel else 2.6) * d)); held.feuer = an; held.dunkel = _dunkel * 0.7; for f in figuren: if f != null: f.dunkel = _dunkel
 	_grund.modulate = Color.WHITE.lerp(Color(0.13, 0.17, 0.27), _dunkel) * Color(0.98 + 0.015 * fl, 1.0, 1.0); var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, (0.20 + 0.05 * fl) * (1.0 - 0.75 * _dunkel))
-	var al := lerpf(_armlicht.modulate.a, an * (0.40 + 0.07 * fl) + _lampe * 0.35, 1.0 - exp(-7.0 * d)) if _hell > 0.0 else 0.0; _armlicht.modulate.a = al; _armlicht.scale = Vector2.ONE * (3.2 + 2.0 * an + 0.12 * fl)
+	var al := lerpf(_armlicht.modulate.a / _schein, an * (0.40 + 0.07 * fl) + _lampe * 0.35, 1.0 - exp(-7.0 * d)) if _hell > 0.0 else 0.0; _armlicht.modulate.a = al * _schein; _armlicht.scale = Vector2.ONE * (3.2 + 2.0 * an + 0.12 * fl)
 	for q in _reden: q.ab -= d; if q.ab <= 0.0: q.zeit -= d
 	_reden = _reden.filter(func(q: Dictionary) -> bool: return q.zeit > 0.0)
 	for q in _motten:

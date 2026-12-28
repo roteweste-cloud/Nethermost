@@ -269,7 +269,11 @@ const D := {
 }
 ## Einige Funde verschenken Marthes Karten. Andere Figuren finden dort etwas Eigenes
 const ERSATZ := {"jost": {"verzug": "holzstoss", "schwerer_stempel": "stammholz", "schraemen": "aschehaufen", "drei_kurz": "haken_ruck", "kleine_flamme": "schmieden", "junge_triebe": "kienholz"}}
+## Was im Text nur auf Marthe passt
+const ANDERS := {"jost": {"Dein Felsarm zischt.": "Es ist kaum heißer als du.", "Marthe Kolk, unterwegs": "Jost Aschenbrenner, unterwegs", "Kolk, M.": "Aschenbrenner, J.", "trägt den Schal andersherum": "raucht aus dem falschen Rohr", "Den Schal richten": "Das Rohr richten", "Bei einer von euch": "Bei einem von euch",
+	"Er riecht nach Marthe, sieben Jahre alt": "Er riecht nach Rauch und Kernseife", "Den Schal mitwaschen": "Den Mantel mitwaschen", "ruft nach Marthe": "ruft nach Jost", "noch eine Frau mit rotem Schal, von hinten": "noch einen Mann, dem der Rücken raucht", "Frau Kolk": "Herr Aschenbrenner", "deinen Schal tragen": "deinen Bart tragen", "Die letzte Herr": "Der letzte Herr", "„Kolk?": "„Aschenbrenner?", "für die andere.": "für den anderen."}}
 static func karte(id: String, held: String) -> String: return ERSATZ.get(held, {}).get(id, id)
 static func folge(text: String, held: String) -> String:
 	for id: String in ERSATZ.get(held, {}): text = text.replace("„%s“" % Blatt.D[id].name, "„%s“" % Blatt.D[karte(id, held)].name)
+	for a: String in ANDERS.get(held, {}): text = text.replace(a, ANDERS[held][a])
 	return text

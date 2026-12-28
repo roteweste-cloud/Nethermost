@@ -9,13 +9,13 @@ func _los() -> void:
 	for id: String in Jost.START + ["husten", "verheizen"] if held == "jost" else Marthe.START + ["schlagwetter", "rauben", "keil", "gewoelbe"]: deck.append(Blatt.neu(id, nr)); nr += 1
 	for i in range(l.size() - 1, -1, -1): deck.append(Blatt.neu((l[i] as String).trim_suffix("+"), nr, (l[i] as String).ends_with("+"))); nr += 1
 	var rel: Array = _q.relikte.split(",") if _q.has("relikte") else []
-	var k := Kampf.beginne({"held": held, "leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7)), "brennt": _q.get("brennt", ""), "schluss": _q.get("schluss", ""), "stein": int(_q.get("stein", 0)), "art": _q.get("art", "kampf")})
+	var k := Kampf.beginne({"held": held, "brand": int(_q.get("brand", 0)), "leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7)), "brennt": _q.get("brennt", ""), "schluss": _q.get("schluss", ""), "stein": int(_q.get("stein", 0)), "art": _q.get("art", "kampf")})
 	if not l.is_empty(): # Wunschhand: die gezogene Hand gegen die gewuenschte tauschen
 		k.zieh.append_array(k.hand); k.hand = []
 		for i in l.size(): for c: Dictionary in k.zieh + k.ablage: if c.nr >= deck.size() - l.size() and c.id == (l[i] as String).trim_suffix("+") and not c in k.hand: k.hand.append(c); k.zieh.erase(c); k.ablage.erase(c); break
 	for i in mini(heiss.size(), k.hand.size()): if heiss[i] > 0: k.hand[i]["glut"] = heiss[i]
 	for s: String in _q.get("meiler", "").split(",", false): nr += 1; k.meiler.append({"karte": Blatt.neu(s.get_slice(":", 0), nr), "zuege": int(s.get_slice(":", 1))})
-	k.h.rauch = int(_q.get("rauch", 0)); k.h.brand = int(_q.get("brand", 0))
+	k.h.rauch = int(_q.get("rauch", 0))
 	for s: String in _q.get("stuetzen", "").split(",", false): k.stuetzen.append(int(s))
 	var r: PackedStringArray = _q.get("risse", "").split(",", false); for i in r.size(): k.gegner[i].risse = int(r[i])
 	for i in int(_q.get("staub", 0)): k.hand.append(Ader.STAUB)

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Spielt ganze Kaempfe ueber die Oberflaeche, mit echten Ereignissen von Controller oder Maus, und vergleicht nach jeder Handlung Anzeige und Regeln.
-## Aufruf: tests/ablauf.gd -- pad|maus <erste Saat> <Kaempfe>
+## Aufruf: tests/ablauf.gd -- pad|maus <erste Saat> <Kaempfe> [Figur]
 var _n := 0
 var _bad := 0
 var _pad := true
@@ -20,25 +20,28 @@ func _ruhe() -> void:
 	await process_frame
 func _los() -> void:
 	root.size = Vector2i(1280, 800); await process_frame; var a := OS.get_cmdline_user_args(); _pad = a[0] == "pad"; var ein := root.get_node("Eingabe"); ein.pad = _pad; ein.maus = not _pad; var bot := Bot.new(); bot.art = "gierig"; var zuege := 0
-	var gruppen := []; var karten := Blatt.pool(); var rel: Array = Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys(); var tr: Array = Traenke.D.keys()
+	var held := a[3] if a.size() > 3 else "marthe"; var gruppen := []; var karten := Blatt.pool("", held); var rel: Array = Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys(); var tr: Array = Traenke.D.keys()
 	for z: String in Zonen.LISTE: for q: String in ["leicht", "schwer", "brocken", "waechter"]: gruppen.append_array(Zonen.gruppen(z, q))
 	for n in int(a[2]):
 		var saat := int(a[1]) + n; seed(saat); var deck := []; for i in 16: deck.append(Blatt.neu(karten[randi() % karten.size()], i, randf() < 0.3))
-		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [rel[saat * 5 % rel.size()], rel[(saat * 7 + 3) % rel.size()]], "traenke": [tr[saat * 3 % tr.size()], tr[(saat * 11 + 1) % tr.size()]], "gegner": gruppen[saat * 37 % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe(); await _antworte(bot)
+		k = Kampf.beginne({"held": held, "leben": 72, "max": 72, "deck": deck, "relikte": [rel[saat * 5 % rel.size()], rel[(saat * 7 + 3) % rel.size()]], "traenke": [tr[saat * 3 % tr.size()], tr[(saat * 11 + 1) % tr.size()]], "gegner": gruppen[saat * 37 % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe(); await _antworte(bot)
 		while k.ausgang == "" and k.zug < 14 and _bad < 30:
 			if n % 2 == 0 and k.zug == 1 and k.gespielt == 0 and k.h.arm < 0 and k.kann_arm(): await _arm(k.lebende()[-1]); await _ruhe()
 			var weg: Array = bot._suche(k); var schritt: Array = weg[0] if not weg.is_empty() else []; var i := -1
 			for j in k.hand.size(): if not schritt.is_empty() and bot._kenn(k.hand[j]) == str(schritt[1]) and k.kann(j): i = j
-			if not schritt.is_empty() and schritt[0].begins_with("!"): await _trink(k.traenke.find(schritt[0].substr(1)), schritt[2])
+			if held == "jost" and n % 3 == 0 and k.zug == 2 and k.h.feuer_weg == 0 and range(k.hand.size()).any(func(q: int) -> bool: return k.kann_feuer(q)): await _feuer()
+			elif not schritt.is_empty() and schritt[0].begins_with("!"): await _trink(k.traenke.find(schritt[0].substr(1)), schritt[2])
+			elif not schritt.is_empty() and schritt[0] == "feuer": await _feuer()
 			elif not schritt.is_empty() and schritt[0] == "arm": await _arm(schritt[2])
 			elif i < 0: await _ende(); zuege += 1
 			else: await _spiele(i, schritt[2])
-			if k.ausgang == "": await _ruhe(); await _antworte(bot); _vergleiche()
+			if k.ausgang == "": await _ruhe(); await _antworte(bot); if k.ausgang == "": _vergleiche()
 		var q := 0; while k.ausgang != "" and not k.ereignisse.is_empty() and q < 400: await process_frame; q += 1
 		if k.ausgang != "": ok(s.figuren.filter(func(f: Variant) -> bool: return f != null and is_instance_valid(f)).size() == k.lebende().size(), "Saat %d: gefallene Gegner stehen noch" % saat)
 		s.queue_free(); await process_frame
-	print("TESTS ablauf_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege, Auswahlen: %s, Arm %d-mal)" % [a[0], _n, _bad, int(a[2]), zuege, ", ".join(_arten.keys()), _arme]); quit(1 if _bad else 0)
+	print("TESTS ablauf_%s_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege, Auswahlen: %s, Arm %d-mal)" % [a[0], held, _n, _bad, int(a[2]), zuege, ", ".join(_arten.keys()), _arme]); quit(1 if _bad else 0)
 var _arten := {}
+var _letzte := ""
 ## Beantwortet offene Auswahlen ueber die Oberflaeche
 func _antworte(bot: Bot) -> void:
 	while k.ausgang == "" and not k.wahl.is_empty():
@@ -96,7 +99,25 @@ func _arm(ziel: int) -> void:
 		else: await _maus(s._armort(), MOUSE_BUTTON_LEFT); await _maus(s._armort(), MOUSE_BUTTON_LEFT, false)
 		ok(k.h.arm == -1, "Arm laesst sich nicht senken"); await _ruhe(); k.hebe_arm(ziel); s._spiele_ab()
 var _arme := 0
+## Josts Eigenkraft: Haken nehmen, einmal weglegen, wieder nehmen, Karte aufnehmen, werfen. Danach ist sie aus dem Deck
+func _feuer() -> void:
+	var i := -1; for j in k.hand.size(): if k.kann_feuer(j): i = j
+	var c: Dictionary = k.hand[i]; var einer: bool = Blatt.daten(c.id).ziel == "einer"; var ziel: int = k.lebende()[-1]; var mal: int = k.h.brand
+	for an: bool in [true, false, true]:
+		if _pad: await _knopf(JOY_BUTTON_Y)
+		else: await _maus(s._armort(), MOUSE_BUTTON_LEFT); await _maus(s._armort(), MOUSE_BUTTON_LEFT, false)
+		ok(s.feuer == an, "Haken: %s statt %s" % [s.feuer, an])
+	if _pad:
+		var t := 0; while s.hand.wahl != i and t < 14: await _knopf(JOY_BUTTON_DPAD_RIGHT if s.hand.wahl < i else JOY_BUTTON_DPAD_LEFT); t += 1
+		await _knopf(JOY_BUTTON_A); ok(s.modus == 1 and k.h.feuer_weg == 0, "Karte %s nicht aufgenommen" % c.id); t = 0
+		while einer and s.ziel != ziel and t < 6: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		await _knopf(JOY_BUTTON_A)
+	else:
+		var p: Vector2 = s.hand.platz(i) + Vector2(0, -20); var hin: Vector2 = s.figuren[ziel].mitte() if einer else Vector2(640, 300)
+		await _maus(p); await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(c.nr in k.geopfert and k.h.brand == mal + 1 and not s.feuer, "%s ging nicht ins Feuer" % c.id); _arme += 1
 func _spiele(i: int, ziel: int) -> void:
+	_letzte = k.hand[i].id
 	var c: Dictionary = k.hand[i]; var vorher := k.gespielt; var z := k.zug; var einer: bool = Blatt.daten(c.id).ziel == "einer"
 	if _pad:
 		var t := 0; while s.hand.wahl != i and t < 14: await _knopf(JOY_BUTTON_DPAD_RIGHT if s.hand.wahl < i else JOY_BUTTON_DPAD_LEFT); t += 1
@@ -110,7 +131,7 @@ func _spiele(i: int, ziel: int) -> void:
 		else: await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
 	ok(k.gespielt == vorher + 1 or k.zug != z or k.ausgang != "", "Karte %s wurde nicht gespielt (Zug %d, Ziel %d, Saat %d)" % [c.id, k.zug, ziel, k.z.seed])
 func _vergleiche() -> void:
-	ok(str(s.hand.karten.map(func(c: Kartenbild) -> String: return c.karte.id)) == str(k.hand.map(func(c: Dictionary) -> String: return c.id)), "Hand stimmt nicht: %s statt %s" % [s.hand.karten.map(func(c: Kartenbild) -> String: return c.karte.id), k.hand.map(func(c: Dictionary) -> String: return c.id)])
-	ok(s._pf.size() == k.stuetzen.size(), "Stuetzen: %d statt %d" % [s._pf.size(), k.stuetzen.size()]); ok(s.figuren.filter(func(f: Variant) -> bool: return f != null).size() == k.lebende().size(), "Figuren stimmen nicht")
+	ok(str(s.hand.karten.map(func(c: Node2D) -> String: return c.karte.id)) == str(k.hand.map(func(c: Dictionary) -> String: return c.id)), "Hand stimmt nicht: %s statt %s" % [s.hand.karten.map(func(c: Node2D) -> String: return c.karte.id), k.hand.map(func(c: Dictionary) -> String: return c.id)])
+	ok(s.b.meiler == k.meiler, "Meiler stimmt nicht"); ok(s._pf.size() == k.stuetzen.size(), "Stuetzen: %d statt %d" % [s._pf.size(), k.stuetzen.size()]); ok(s.figuren.filter(func(f: Variant) -> bool: return f != null).size() == k.lebende().size(), "Figuren stimmen nicht: Saat %d Zug %d, offen %s, letzte %s" % [k.z.seed, k.zug, k.ereignisse.map(func(e: Dictionary) -> String: return e.art), _letzte])
 	ok(s.b.h == k.h and s.b.gegner == k.gegner and s.b.zieh == k.zieh.size(), "Anzeigestand stimmt nicht")
 	ok(s.droht >= 0, "Drohung")

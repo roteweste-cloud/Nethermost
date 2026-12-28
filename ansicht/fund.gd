@@ -19,10 +19,10 @@ func _waehle(i: int) -> void:
 var _folge := ""
 func _male(ci: CanvasItem) -> void:
 	var t := Stil.bild("fund/" + _id); var r := Rect2(40, 168, 560, 560.0 * t.get_height() / t.get_width()); r.position.y = 400 - r.size.y * 0.5; ci.draw_texture_rect(Effekt.weich(), r.grow(90), false, Color(0, 0, 0, 0.75)); ci.draw_texture_rect(t, r, false); ci.draw_polyline(_zu(Stil.achteck(r.grow(5), 9)), Color("b98a3c"), 3.0, true)
-	Stil.zeile(ci, Vector2(640, 146), _d.name, 46, Stil.GOLD, "titel", -1, 9); var h := Stil.prosa(ci, Rect2(640, 172, 600, 0), _d.text if _dann == "" else _dann, 23)
+	Stil.zeile(ci, Vector2(640, 146), Funde.folge(_d.name, st.lauf.held()), 46, Stil.GOLD, "titel", -1, 9); var h := Stil.prosa(ci, Rect2(640, 172, 600, 0), Funde.folge(_d.text if _dann == "" else _dann, st.lauf.held()), 23)
 	if _dann != "": Stil.zeile(ci, Vector2(640, 172 + h + 44), _folge, 26, Color("ffd98a"), "zahl", -1, 6); knopf(ci, felder[0], "Weiter"); return
 	for i in felder.size():
 		var f := felder[i]; var w: Dictionary = _d.wahl[i]; var q: Rect2 = f.r; var an := ist(f); q.position += _versatz(f) + Vector2(8 if an else 0, 0)
 		if an: ci.draw_texture_rect(Effekt.weich(), q.grow_individual(60, 34, 60, 34), false, Color(1.0, 0.6, 0.25, 0.32))
 		Stil.tafel(ci, q, Stil.GOLD if an else Color(0.6, 0.48, 0.28, 0.5), Color(0.08, 0.13, 0.16, 0.96) if an else Color(0.05, 0.08, 0.10, 0.92)); var mitte: bool = w.folge == ""; var fa := Stil.BEIN if f.an else Color(Stil.MATT, 0.6)
-		Stil.zeile(ci, q.position + Vector2(20, 47 if mitte else 32), w.text, 24, Color("ffe3ae") if an and f.an else fa, "titel"); if not mitte: Stil.satz(ci, Rect2(q.position.x + 20, q.position.y + 42, q.size.x - 40, 0), Funde.folge(w.folge, st.lauf.held()), 18, fa)
+		Stil.zeile(ci, q.position + Vector2(20, 47 if mitte else 32), Funde.folge(w.text, st.lauf.held()), 24, Color("ffe3ae") if an and f.an else fa, "titel"); if not mitte: Stil.satz(ci, Rect2(q.position.x + 20, q.position.y + 42, q.size.x - 40, 0), Funde.folge(w.folge, st.lauf.held()), 18, fa)
