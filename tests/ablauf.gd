@@ -20,14 +20,16 @@ func _ruhe() -> void:
 	await process_frame
 func _los() -> void:
 	root.size = Vector2i(1280, 800); await process_frame; var a := OS.get_cmdline_user_args(); _pad = a[0] == "pad"; var ein := root.get_node("Eingabe"); ein.pad = _pad; ein.maus = not _pad; var bot := Bot.new(); bot.art = "gierig"; var zuege := 0
-	var gruppen: Array = AlterMann.LEICHT + AlterMann.SCHWER + AlterMann.BROCKEN + AlterMann.WAECHTER; var karten: Array = Marthe.KARTEN.keys()
+	var gruppen := []; var karten := Blatt.pool(); var rel: Array = Relikte.D.keys() + Relikte.HERZ.keys(); var tr: Array = Traenke.D.keys()
+	for z: String in Zonen.LISTE: for q: String in ["leicht", "schwer", "brocken", "waechter"]: gruppen.append_array(Zonen.gruppen(z, q))
 	for n in int(a[2]):
 		var saat := int(a[1]) + n; seed(saat); var deck := []; for i in 16: deck.append(Blatt.neu(karten[randi() % karten.size()], i, randf() < 0.3))
-		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [Relikte.D.keys()[saat % 24], Relikte.D.keys()[(saat * 7 + 3) % 24]], "gegner": gruppen[saat % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe()
+		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [rel[saat * 5 % rel.size()], rel[(saat * 7 + 3) % rel.size()]], "traenke": [tr[saat * 3 % tr.size()], tr[(saat * 11 + 1) % tr.size()]], "gegner": gruppen[saat * 37 % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe()
 		while k.ausgang == "" and k.zug < 14 and _bad < 30:
 			var weg: Array = bot._suche(k); var schritt: Array = weg[0] if not weg.is_empty() else []; var i := -1
 			for j in k.hand.size(): if not schritt.is_empty() and k.hand[j].id == schritt[0] and k.hand[j].plus == schritt[1] and k.kann(j): i = j
-			if i < 0: await _ende(); zuege += 1
+			if not schritt.is_empty() and schritt[0].begins_with("!"): await _trink(k.traenke.find(schritt[0].substr(1)), schritt[2])
+			elif i < 0: await _ende(); zuege += 1
 			else: await _spiele(i, schritt[2])
 			if k.ausgang == "": await _ruhe(); _vergleiche()
 		var q := 0; while k.ausgang != "" and not k.ereignisse.is_empty() and q < 400: await process_frame; q += 1
@@ -43,6 +45,17 @@ func _ende() -> void:
 			await process_frame
 	else: await _maus(s._knopffeld().get_center(), MOUSE_BUTTON_LEFT); await _maus(s._knopffeld().get_center(), MOUSE_BUTTON_LEFT, false)
 	ok(k.zug > z or k.ausgang != "", "Zug liess sich nicht beenden")
+func _trink(i: int, ziel: int) -> void:
+	var n := k.traenke.size(); var id: String = k.traenke[i]; var einer: bool = Traenke.D[id].ziel == "einer"
+	if _pad:
+		for w in [1.0, 0.0]: var e := InputEventJoypadMotion.new(); e.axis = JOY_AXIS_TRIGGER_LEFT; e.axis_value = w; Input.parse_input_event(e); await process_frame; await process_frame
+		ok(s.modus == s.GURT, "Guertel nicht offen"); var t := 0; while s.gurt != i and t < 9: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		await _knopf(JOY_BUTTON_A); t = 0; while einer and s.ziel != ziel and t < 6: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		if einer: await _knopf(JOY_BUTTON_A)
+	else:
+		var p: Vector2 = s._gurt_feld(i).get_center(); await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false); if s.modus == s.GURT: await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false)
+		if einer: var hin: Vector2 = s.figuren[ziel].mitte(); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(k.traenke.size() == n - 1 or k.ausgang != "", "Trank %s wurde nicht getrunken (Modus %d)" % [id, s.modus])
 func _spiele(i: int, ziel: int) -> void:
 	var c: Dictionary = k.hand[i]; var vorher := k.gespielt; var z := k.zug; var einer: bool = Blatt.daten(c.id).ziel == "einer"
 	if _pad:

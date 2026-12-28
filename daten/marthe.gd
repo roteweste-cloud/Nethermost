@@ -1,5 +1,5 @@
 class_name Marthe
-## Marthe Kolk, Hauerin: 3 Grundkarten, je Ader 11, 6 Bruecken, 3 allgemeine.
+## Marthe Kolk, Hauerin: 75 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 6 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## rang: g Grundkarte, h haeufig, s selten, k kostbar. ziel: einer, alle, selbst.
 ## w = Werte, plus = was sich beim Schaerfen aendert. tun verweist mit Namen auf w.
 const LEBEN := 72
@@ -23,6 +23,13 @@ const KARTEN := {
 	"absplittern": {"name": "Absplittern", "art": "angriff", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "einer", "w": {"j": 3}, "plus": {"j": 4}, "tun": [["absplittern", "j"]], "text": "Bruch: {j} Schaden und 1 Deckung je Riss."},
 	"sollbruch": {"name": "Sollbruchstelle", "art": "schicht", "kosten": 2, "ader": ["risse"], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "sollbruch", "n"]], "text": "Nach jedem Bruch: {n} Licht, ziehe {n} Karte."},
 	"bergschlag": {"name": "Bergschlag", "art": "angriff", "kosten": 3, "ader": ["risse"], "rang": "k", "ziel": "einer", "w": {"j": 5, "ab": 15}, "plus": {"j": 7}, "tun": [["bergschlag", "j", "ab"]], "text": "Bruch: {j} Schaden je Riss. Ab {ab} Rissen trifft er alle Gegner."},
+	"spaltkeil": {"name": "Spaltkeil", "art": "angriff", "kosten": 2, "ader": ["risse"], "rang": "h", "ziel": "einer", "w": {"s": 10, "r": 5}, "plus": {"s": 13, "r": 7}, "tun": [["schaden", "s"], ["risse", "r"]], "text": "{s} Schaden. {r} Risse."},
+	"horchen": {"name": "Horchen", "art": "handgriff", "kosten": 0, "ader": ["risse"], "rang": "h", "ziel": "einer", "w": {"r": 2, "n": 1}, "plus": {"r": 4}, "tun": [["risse", "r"], ["ziehen", "n"]], "text": "{r} Risse. Ziehe {n} Karte."},
+	"feine_spalten": {"name": "Feine Spalten", "art": "angriff", "kosten": 1, "ader": ["risse"], "rang": "h", "ziel": "alle", "w": {"s": 4, "r": 2}, "plus": {"s": 6, "r": 3}, "tun": [["treffer_alle", "s"], ["risse_alle", "r"]], "text": "{s} Schaden und {r} Risse für alle Gegner."},
+	"teilbruch": {"name": "Teilbruch", "art": "angriff", "kosten": 1, "ader": ["risse"], "rang": "h", "ziel": "einer", "w": {"j": 5}, "plus": {"j": 7}, "tun": [["teilbruch", "j"]], "text": "Bruch, aber nur mit der Hälfte der Risse: {j} Schaden je Riss."},
+	"ausbreiten": {"name": "Ausbreiten", "art": "handgriff", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "einer", "w": {"r": 4}, "plus": {"r": 7}, "tun": [["risse", "r"], ["ausbreiten"]], "text": "{r} Risse. Alle anderen Gegner bekommen dann so viele Risse, wie dieser hat."},
+	"nachbeben": {"name": "Nachbeben", "art": "schicht", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 0}, "tun": [["schicht", "nachbeben", "n"]], "text": "Am Zugende nimmt der Gegner mit den meisten Rissen halb so viel Schaden, wie er Risse hat."},
+	"ins_mark": {"name": "Bis ins Mark", "art": "angriff", "kosten": 2, "ader": ["risse"], "rang": "k", "ziel": "einer", "w": {"j": 2}, "plus": {"j": 3}, "tun": [["kernriss", "j"]], "text": "{j} Schaden je Riss. Die Risse bleiben."},
 
 	# --- Stuetzen ---
 	"strebe": {"name": "Strebe", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"n": 7}, "plus": {"n": 10}, "tun": [["stuetze", "n"]], "text": "Stütze mit {n}."},
@@ -36,6 +43,13 @@ const KARTEN := {
 	"einsturz": {"name": "Einsturz", "art": "angriff", "kosten": 2, "ader": ["stuetzen"], "rang": "s", "ziel": "alle", "w": {"f": 2}, "plus": {"kosten": 1}, "tun": [["einsturz", "f"]], "text": "Reißt alle Stützen ein: ihre Stärke mal {f} als Schaden an alle."},
 	"grundpfeiler": {"name": "Grundpfeiler", "art": "schicht", "kosten": 2, "ader": ["stuetzen"], "rang": "k", "ziel": "selbst", "w": {"n": 4}, "plus": {"n": 6}, "tun": [["schicht", "grundpfeiler", "n"]], "text": "Zu Beginn deines Zuges: Stütze mit {n}."},
 	"widerlager": {"name": "Widerlager", "art": "schicht", "kosten": 2, "ader": ["stuetzen"], "rang": "k", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "widerlager", "n"]], "text": "Am Zugende: {n} Schaden an alle je Stütze."},
+	"schwerer_stempel": {"name": "Schwerer Stempel", "art": "handgriff", "kosten": 2, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"n": 16}, "plus": {"n": 21}, "tun": [["stuetze", "n"]], "text": "Stütze mit {n}."},
+	"balkenwurf": {"name": "Balkenwurf", "art": "angriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "einer", "w": {"s": 5}, "plus": {"s": 9}, "tun": [["balkenwurf", "s"]], "text": "{s} Schaden und noch einmal so viel, wie deine stärkste Stütze stark ist."},
+	"umsetzen": {"name": "Umsetzen", "art": "handgriff", "kosten": 0, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"b": 2}, "plus": {"b": 6}, "tun": [["umlegen", "b"]], "text": "Nimmt deine schwächste Stütze weg: Deckung in ihrer Stärke +{b}, ziehe 1 Karte."},
+	"flechtwerk": {"name": "Flechtwerk", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 2}, "plus": {"n": 3}, "tun": [["flechtwerk", "n"]], "text": "Jede Stütze wird je Stütze um {n} stärker."},
+	"junge_triebe": {"name": "Junge Triebe", "art": "schicht", "kosten": 1, "ader": ["stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 4}, "plus": {"n": 6}, "tun": [["schicht", "junge_triebe", "n"]], "text": "Am Zugende: deine schwächste Stütze +{n}."},
+	"ramme": {"name": "Stützenramme", "art": "angriff", "kosten": 2, "ader": ["stuetzen"], "rang": "s", "ziel": "einer", "w": {"p": 60}, "plus": {"p": 85}, "tun": [["ramme", "p"]], "text": "Trifft einmal je Stütze mit {p} % ihrer Stärke. Die Stützen bleiben stehen."},
+	"bollwerk": {"name": "Bollwerk", "art": "handgriff", "kosten": 2, "ader": ["stuetzen"], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 1}, "tun": [["bollwerk"]], "text": "Verdoppelt alle Stützen."},
 
 	# --- Staub ---
 	"schraemen": {"name": "Schrämen", "art": "angriff", "kosten": 1, "ader": ["staub"], "rang": "h", "ziel": "einer", "w": {"s": 13, "a": 2}, "plus": {"s": 17}, "tun": [["schaden", "s"], ["staub_ablage", "a"]], "text": "{s} Schaden. {a} Staub in die Ablage."},
@@ -49,19 +63,35 @@ const KARTEN := {
 	"russlunge": {"name": "Rußige Lunge", "art": "schicht", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "russlunge", "n"]], "text": "Immer wenn du Staub ziehst: {n} Schaden an alle."},
 	"kettenzuendung": {"name": "Kettenzündung", "art": "angriff", "kosten": 3, "ader": ["staub"], "rang": "k", "ziel": "alle", "w": {"f": 2}, "plus": {"kosten": 2}, "tun": [["kette", "f"]], "text": "Aller Staub auf Hand und Ablage verpufft: {f} × Staub × Staub Schaden an alle."},
 	"zweiter_atem": {"name": "Zweiter Atem", "art": "schicht", "kosten": 2, "ader": ["staub"], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "zweiter_atem", "n"]], "text": "Zu Beginn deines Zuges: {n} Licht und {n} Staub auf die Hand."},
+	"kleine_flamme": {"name": "Kleine Flamme", "art": "angriff", "kosten": 1, "ader": ["staub"], "rang": "h", "ziel": "einer", "w": {"s": 7, "z": 9}, "plus": {"s": 9, "z": 12}, "tun": [["flamme", "s", "z"]], "text": "{s} Schaden. Lässt 1 Staub auf der Hand verpuffen: noch {z} Schaden."},
+	"kohlensack": {"name": "Kohlensack", "art": "handgriff", "kosten": 1, "ader": ["staub"], "rang": "h", "ziel": "selbst", "w": {"d": 10, "a": 1}, "plus": {"d": 13}, "tun": [["deckung", "d"], ["staub_ablage", "a"]], "text": "{d} Deckung. {a} Staub in die Ablage."},
+	"schwarze_faust": {"name": "Schwarze Faust", "art": "angriff", "kosten": 2, "ader": ["staub"], "rang": "h", "ziel": "einer", "w": {"s": 13, "j": 6}, "plus": {"s": 16, "j": 8}, "tun": [["faust", "s", "j"]], "text": "{s} Schaden, +{j} je Staub auf der Hand."},
+	"tief_einatmen": {"name": "Tief einatmen", "art": "handgriff", "kosten": 0, "ader": ["staub"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["einatmen"], ["ziehen", "n"]], "text": "Nimm allen Staub aus der Ablage auf die Hand. Ziehe {n}."},
+	"russwolke": {"name": "Rußwolke", "art": "handgriff", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "alle", "w": {"n": 2, "a": 1}, "plus": {"n": 3}, "tun": [["g_blendung", "n"], ["staub_hand", "a"]], "text": "Blendet alle Gegner {n}-mal. {a} Staub auf die Hand."},
+	"staubteufel": {"name": "Staubteufel", "art": "schicht", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "staubteufel", "n"]], "text": "Am Zugende: {n} Schaden an alle je Staub auf deiner Hand."},
+	"grubenbrand": {"name": "Grubenbrand", "art": "schicht", "kosten": 2, "ader": ["staub"], "rang": "k", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "grubenbrand", "n"]], "text": "Verpufft Staub: {n} Schaden an alle je Staub. Die Hälfte davon rieselt in die Ablage zurück."},
 
 	# --- Bruecken ---
 	"gebirgsdruck": {"name": "Gebirgsdruck", "art": "schicht", "kosten": 1, "ader": ["risse", "stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "gebirgsdruck", "n"]], "text": "Wer eine deiner Stützen trifft, bekommt {n} Risse."},
 	"setzriss": {"name": "Setzriss", "art": "handgriff", "kosten": 1, "ader": ["risse", "stuetzen"], "rang": "s", "ziel": "alle", "w": {"b": 3, "n": 2}, "plus": {"b": 5, "n": 3}, "tun": [["stuetze", "b"], ["setzriss", "n"]], "text": "Stütze mit {b}. Je Stütze {n} Risse auf alle Gegner."},
-	"verdaemmen": {"name": "Verdämmen", "art": "handgriff", "kosten": 1, "ader": ["stuetzen", "staub"], "rang": "s", "ziel": "selbst", "w": {"n": 5}, "plus": {"n": 7}, "tun": [["verdaemmen", "n"]], "text": "Aller Staub auf der Hand verpufft: je Staub alle Stützen +{n} und {n} Schaden an alle. Ohne Stütze entsteht eine."},
+	"verdaemmen": {"name": "Verdämmen", "art": "handgriff", "kosten": 1, "ader": ["stuetzen", "staub"], "rang": "s", "ziel": "selbst", "w": {"n": 6}, "plus": {"n": 9}, "tun": [["verdaemmen", "n"]], "text": "Aller Staub auf der Hand verpufft: je Staub alle Stützen +{n} und {n} Schaden an alle. Ohne Stütze entsteht eine."},
 	"kohlenstoss": {"name": "Kohlenstoß", "art": "schicht", "kosten": 0, "ader": ["stuetzen", "staub"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["schicht", "kohlenstoss", "n"]], "text": "Verschwindet eine Stütze: {n} Staub auf die Hand, ziehe {n}."},
 	"bohrmehl": {"name": "Bohrmehl", "art": "schicht", "kosten": 1, "ader": ["risse", "staub"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 0}, "tun": [["schicht", "bohrmehl", "n"]], "text": "Nach einem Bruch: 1 Deckung je Riss und {n} Staub auf die Hand je 3 Risse."},
 	"sprengloch": {"name": "Sprengloch", "art": "angriff", "kosten": 1, "ader": ["risse", "staub"], "rang": "s", "ziel": "einer", "w": {"r": 6, "j": 3}, "plus": {"j": 4}, "tun": [["sprengloch", "r", "j"]], "text": "Aller Staub auf der Hand verpufft: {r} Risse je Staub. Dann Bruch: {j} Schaden je Riss."},
+	"felsanker": {"name": "Felsanker", "art": "handgriff", "kosten": 1, "ader": ["risse", "stuetzen"], "rang": "s", "ziel": "einer", "w": {"m": 13}, "plus": {"m": 20}, "tun": [["felsanker", "m"]], "text": "Eine Stütze, so stark wie die Risse des Ziels, höchstens {m}."},
+	"kerbschlag": {"name": "Kerbschlag", "art": "angriff", "kosten": 1, "ader": ["risse", "stuetzen"], "rang": "s", "ziel": "einer", "w": {"s": 7, "r": 2}, "plus": {"s": 9, "r": 3}, "tun": [["kerbschlag", "s", "r"]], "text": "{s} Schaden. Je Stütze {r} Risse."},
+	"russbalken": {"name": "Rußbalken", "art": "handgriff", "kosten": 1, "ader": ["stuetzen", "staub"], "rang": "s", "ziel": "selbst", "w": {"n": 6, "j": 4}, "plus": {"n": 8, "j": 5}, "tun": [["russbalken", "n", "j"]], "text": "Stütze mit {n}, +{j} je Staub auf der Hand."},
+	"sprengkammer": {"name": "Sprengkammer", "art": "angriff", "kosten": 2, "ader": ["stuetzen", "staub"], "rang": "k", "ziel": "alle", "w": {}, "plus": {"kosten": 1}, "tun": [["sprengkammer"]], "text": "Reißt deine stärkste Stütze ein, aller Staub auf der Hand verpufft: Stärke × (1 + Staub) Schaden an alle."},
+	"glutader": {"name": "Glutader", "art": "schicht", "kosten": 1, "ader": ["risse", "staub"], "rang": "s", "ziel": "selbst", "w": {"n": 4}, "plus": {"n": 6}, "tun": [["schicht", "glutader", "n"]], "text": "Verpufft Staub: {n} Risse auf alle Gegner."},
+	"zuendriss": {"name": "Zündriss", "art": "angriff", "kosten": 1, "ader": ["risse", "staub"], "rang": "s", "ziel": "einer", "w": {"s": 7, "r": 3}, "plus": {"s": 9, "r": 4}, "tun": [["zuendriss", "s", "r"]], "text": "{s} Schaden. Je Staub auf der Hand {r} Risse."},
 
 	# --- Allgemein ---
 	"lampe": {"name": "Lampe hochdrehen", "art": "handgriff", "kosten": 0, "ader": [], "rang": "h", "ziel": "selbst", "einmalig": true, "w": {"n": 2}, "plus": {"n": 3}, "tun": [["licht", "n"]], "text": "{n} Licht."},
 	"schichtwechsel": {"name": "Schichtwechsel", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 5}, "plus": {"n": 7}, "tun": [["neue_hand", "n"]], "text": "Lege die Hand ab. Ziehe {n} Karten."},
 	"henkelmann": {"name": "Henkelmann", "art": "handgriff", "kosten": 1, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 7}, "plus": {"n": 10}, "tun": [["heilen", "n"]], "text": "Heile {n} Leben."},
+	"felsfaust": {"name": "Felsfaust", "art": "angriff", "kosten": 2, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 15}, "plus": {"s": 20}, "tun": [["felsfaust", "s"]], "text": "{s} Schaden. Wucht zählt hier dreifach."},
+	"roter_schal": {"name": "Roter Schal", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "bleibt": true, "w": {"d": 9}, "plus": {"d": 13}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"drei_kurz": {"name": "Drei kurz, einmal lang", "art": "angriff", "kosten": 2, "ader": [], "rang": "k", "ziel": "einer", "w": {"s": 4, "l": 14}, "plus": {"s": 5, "l": 19}, "tun": [["drei_kurz", "s"], ["schaden", "l"]], "text": "3-mal {s} Schaden, dann {l}."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Zimmerung wirkt direkt beim Splittern.
@@ -76,4 +106,9 @@ const SCHICHTEN := {
 	"gebirgsdruck": {"haken": [["stuetze_getroffen", [["risse", "x"]]]]},
 	"kohlenstoss": {"haken": [["stuetze_weg", [["staub_hand", "x"], ["ziehen", "x"]]]]},
 	"bohrmehl": {"haken": [["bruch", [["bohrmehl"]]]]},
+	"nachbeben": {"haken": [["zugende", [["nachgeben"]]]]},
+	"junge_triebe": {"haken": [["zugende", [["staerke_schwaechste", "x"]]]]},
+	"staubteufel": {"haken": [["zugende", [["staubteufel", "x"]]]]},
+	"grubenbrand": {"haken": [["verpufft", [["je_staub_schaden", "x"], ["grubenbrand"]]]]},
+	"glutader": {"haken": [["verpufft", [["risse_alle", "x"]]]]},
 }

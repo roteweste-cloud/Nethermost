@@ -1,6 +1,7 @@
 extends SceneTree
 ## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus|taste saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
 ## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b), z. B. kaue:a
+## Mit @gebiet geht es dorthin, z. B. weg:4@meer. beute:v = voller Guertel
 var _q := {"geraet": "pad", "saat": "5", "runs": "6", "bilder": "titel"}
 var s: Node
 var _z := ""
@@ -22,23 +23,27 @@ func _los() -> void:
 	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
-		var w := t.split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau()); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
+		var zone := t.get_slice("@", 1) if "@" in t else "alter_mann"; var w := t.get_slice("@", 0).split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau()); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
 		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss", "neuigkeiten"]:
 			for r: String in ["bernstein", "korb", "lupe", "pfeife"]: l.nimm_relikt(r)
+			l.zone = zone; l.sohle = Zonen.LISTE.find(zone) + 1; l.traenke.assign(["kaffee", "scheidewasser"] + (["leim"] if tasten == "v" else []))
 			l.lohn = 187; l.erz = 34; l.schluss = "risse"; l.leben = 41
 			match was:
 				"weg":
 					if tasten.is_valid_int(): for i in int(tasten): l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "weg"
 					if tasten.is_valid_int(): tasten = ""
 				"fund": l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "fund"; l.angebot = {"id": tasten.get_slice(",", 0)}; tasten = tasten.get_slice(",", 1) if "," in tasten else ""
-				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "stimmgabel" if tasten == "" else ""}; l.wuehlen = 1
-				"waechter": l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": AlterMann.WAECHTER[0]}; was = "kampf"
+				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "stimmgabel" if tasten != "k" else "", "trank": "mondmilch" if Traenke.D.has("mondmilch") else "eisenbier"}; l.wuehlen = 1
+				"waechter": l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": Zonen.gruppen(zone, "waechter")[nr % Zonen.gruppen(zone, "waechter").size()]}; was = "kampf"
 				"handel": l.gehe(l.moeglich()[0]); l.phase = "handel"; l._lade_laden()
 				"schlussstein": l.phase = was; l.angebot = {"wahl": ["risse", "stuetzen", "staub"]}
 				"truhe": l.gehe(l.moeglich()[0]); l.phase = was; l.angebot = {"relikt": "taschenuhr"}
 				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"
 				"wende": l.phase = was
-				"verwerfung": l.phase = was; l.angebot = {"wahl": ["nasses_holz", "alte_rechnung"]}; l.sohle = 2
+				"herzstueck": l.phase = was; l.angebot = {"wahl": ["herz_gold", "herz_feuer", "herz_hohl"]}
+				"gepaeck": was = "weg"; tasten = "g" + tasten; for r: String in Relikte.D.keys().slice(20, 44): l.nimm_relikt(r)
+				"gepaeck2": was = "weg"; tasten = "g" + tasten; l.verwerfungen.assign(Tiefe.VERWERFUNGEN.keys().slice(0, 5))
+				"verwerfung": l.phase = was; l.angebot = {"wahl": ["loser_schutt", "undichter_guertel"]}
 				"entfernen", "auswahl": l.phase = was; l.angebot = {"tun": "verdoppeln", "entfernen": 60}
 		elif was == "abschluss": l.leben = 0; l.erz = 63; l.kaempfe = 9; l.gespielt = {"keil": 200}; l.reife = {"korb": 25}; l.relikte.assign(["korb"]); l.stat = {"kaempfe": 9, "sohle_hoch": 3, "bruch_hoch": 60}; l.letzter = "steiger"; l.ausgang = "gefallen" if tasten == "" else "aufgefahren"; s._ende_lauf = l; s._ende_neu = s.st.fort.verbuche(l)
 		else: s.st.lauf = null

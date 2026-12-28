@@ -1,0 +1,30 @@
+class_name Himmel
+## Vierte Zone: der untere Himmel. Unter dem Meer faellt man nach oben. Wolken, Sterne und Wetter, das niemand bestellt hat.
+const GEGNER := {
+	"fallstern": {"name": "Fallstern", "leben": [23, 27], "zuege": {"gluehen": {"tun": [["laedt"], ["hieb", 4]]}, "stuerzen": {"tun": [["laedt"], ["hieb", 5]]}, "einschlag": {"tun": [["platzt", 18]]}}, "folge": ["gluehen", "stuerzen", "einschlag"]},
+	"wolkenschaf": {"name": "Wolkenschaf", "eigen": {"nebel": 1}, "leben": [23, 27], "zuege": {"bloeken": {"tun": [["heilen_alle", 4], ["hieb", 2]]}, "rammen": {"tun": [["hieb", 7]]}, "regen": {"tun": [["klamm", 1], ["hieb", 4]]}}, "wahl": {"bloeken": 25, "rammen": 45, "regen": 30}},
+	"papierdrachen": {"name": "Papierdrachen", "leben": [23, 27], "zuege": {"schnur": {"tun": [["klamm", 1], ["hieb", 4]]}, "sturzflug": {"tun": [["hieb", 8]]}, "aufwind": {"tun": [["panzer", 6], ["wucht", 1]]}}, "wahl": {"schnur": 30, "sturzflug": 45, "aufwind": 25}},
+	"wetterhahn": {"name": "Wetterhahn", "leben": [35, 40], "zuege": {"nord": {"tun": [["frost", 1], ["hieb", 6]]}, "ost": {"tun": [["hieb", 4, 2]]}, "sued": {"tun": [["zehrung", 3], ["hieb", 4]]}, "west": {"tun": [["hieb", 12]]}}, "folge": ["nord", "ost", "sued", "west"]},
+	"mondmotte": {"name": "Mondmotte", "leben": [17, 21], "zuege": {"mondstaub": {"tun": [["hieb", 3], ["muerbe", 1]]}, "flattern": {"tun": [["hieb", 2, 3]]}, "trinken": {"tun": [["dunkel", 1], ["heilen", 3], ["hieb", 1]]}}, "wahl": {"mondstaub": 30, "flattern": 50, "trinken": 20}},
+	"regenmacher": {"name": "Regenmacher", "leben": [37, 42], "zuege": {"giessen": {"tun": [["rost", 2], ["hieb", 5]]}, "hagel": {"tun": [["hieb", 3, 3]]}, "pfuetze": {"tun": [["schutt", 2], ["panzer", 6], ["hieb", 3]]}}, "folge": ["giessen", "hagel", "pfuetze", "hagel"]},
+	"kraehe": {"name": "Krähe aus Nacht", "leben": [27, 31], "zuege": {"stehlen": {"tun": [["nimmt"], ["hieb", 3]]}, "hacken": {"tun": [["hieb", 9]]}, "kraechzen": {"tun": [["blendung", 1], ["hieb", 3], ["wucht", 1]]}}, "wahl": {"stehlen": 25, "hacken": 50, "kraechzen": 25}, "start": "stehlen"},
+	"blitzgaenger": {"name": "Blitzgänger", "takt": [6, [["hieb", 4]]], "leben": [34, 39], "zuege": {"funken": {"tun": [["hieb", 4, 2]]}, "laden": {"tun": [["laedt"], ["panzer", 6]]}, "blitz": {"tun": [["hieb", 16]]}}, "folge": ["funken", "laden", "blitz"]},
+	"himmelstraeger": {"name": "Himmelsträger", "eigen": {"waechst": 1}, "leben": [51, 56], "zuege": {"stampfen": {"tun": [["hieb", 8]]}, "stemmen": {"tun": [["panzer", 7], ["hieb", 3]]}, "loslassen": {"tun": [["hieb", 14]]}}, "folge": ["stampfen", "stemmen", "loslassen"]},
+	"windsbraut": {"name": "Windsbraut", "leben": [35, 40], "zuege": {"wirbel": {"tun": [["hieb", 2, 4]]}, "schleier": {"tun": [["blendung", 1], ["frost", 1], ["hieb", 5]]}, "tanz": {"tun": [["wucht", 1], ["panzer", 5]]}}, "folge": ["schleier", "wirbel", "tanz", "wirbel"]},
+	"reifkind": {"name": "Rauhreifkind", "leben": [19, 23], "zuege": {"hauch": {"tun": [["frost", 1], ["hieb", 2]]}, "schneeball": {"tun": [["hieb", 6]]}, "zapfen": {"tun": [["hieb", 3, 2]]}}, "wahl": {"hauch": 25, "schneeball": 45, "zapfen": 30}},
+	# --- Brocken ---
+	"gewitter": {"name": "Das Gewitter", "takt": [6, [["hieb", 4]]], "leben": [80, 86], "zuege": {"grollen": {"tun": [["panzer", 8], ["hieb", 5], ["wucht", 1]]}, "schauer": {"tun": [["hieb", 3, 4]]}, "donner": {"tun": [["hieb", 16], ["blendung", 1]]}}, "folge": ["schauer", "grollen", "donner"]},
+	"halbmond": {"name": "Der halbe Mond", "eigen": {"dornen": 2}, "leben": [76, 82], "zuege": {"sichel": {"tun": [["hieb", 7, 2]]}, "verdunkeln": {"tun": [["dunkel", 1], ["hieb", 7], ["muerbe", 1]]}, "zunehmen": {"tun": [["heilen", 7], ["hieb", 5], ["wucht", 1]]}}, "folge": ["verdunkeln", "sichel", "zunehmen", "sichel"]},
+	"vogelscheuche": {"name": "Die Vogelscheuche", "leben": [64, 70], "zuege": {"rufen": {"tun": [["ruf", "kraehe"], ["hieb", 3]]}, "schrecken": {"tun": [["frost", 1], ["hieb", 7], ["muerbe", 1]]}, "sense": {"tun": [["hieb", 15]]}, "stroh": {"tun": [["panzer", 10], ["hieb", 5]]}}, "folge": ["rufen", "schrecken", "sense", "stroh", "sense"]},
+	# --- Waechter ---
+	"sonne": {"name": "Die erloschene Sonne", "eigen": {"kehrt_wieder": 25}, "leben": [120, 120], "zuege": {"glimmen": {"tun": [["zehrung", 4], ["panzer", 8], ["hieb", 4]]}, "kern": {"tun": [["hieb", 7, 2]]}, "schatten": {"tun": [["dunkel", 1], ["hieb", 11]]}, "ausbruch": {"tun": [["hieb", 23]]}},
+		"folge": ["schatten", "kern", "glimmen", "ausbruch"], "wut": ["kern", "ausbruch", "schatten", "glimmen"]},
+	"himmelsschmied": {"name": "Der Himmelsschmied", "eigen": {"schuppen": 2}, "leben": [146, 146], "zuege": {"schmieden": {"tun": [["panzer", 12], ["hieb", 4], ["wucht", 1]]}, "hammer": {"tun": [["hieb", 19]]}, "funkenregen": {"tun": [["hieb", 3, 4], ["schutt", 1]]}, "loeschen": {"tun": [["frost", 1], ["rost", 1], ["hieb", 8]]}},
+		"folge": ["funkenregen", "loeschen", "schmieden", "hammer"], "wut": ["hammer", "funkenregen", "loeschen", "hammer", "schmieden"]},
+	"klopferin": {"name": "Die Klopferin", "leben": [166, 166], "zuege": {"kurz1": {"tun": [["hieb", 6], ["panzer", 6]]}, "kurz2": {"tun": [["hieb", 8], ["klamm", 1]]}, "kurz3": {"tun": [["hieb", 8], ["muerbe", 1]]}, "lang": {"tun": [["hieb", 24]]}, "alle": {"tun": [["hieb", 6, 3]]}, "horchen": {"tun": [["laedt"], ["panzer", 12], ["wucht", 1]]}},
+		"folge": ["kurz1", "kurz2", "kurz3", "lang"], "wut": ["horchen", "alle", "lang"]},
+}
+const LEICHT := [["fallstern", "mondmotte"], ["wetterhahn"], ["papierdrachen", "reifkind"], ["kraehe"], ["mondmotte", "mondmotte"], ["windsbraut"], ["blitzgaenger"], ["reifkind", "reifkind"]]
+const SCHWER := [["wolkenschaf", "wetterhahn"], ["fallstern", "fallstern"], ["regenmacher", "mondmotte"], ["himmelstraeger"], ["kraehe", "papierdrachen"], ["blitzgaenger", "reifkind"], ["windsbraut", "mondmotte"], ["wolkenschaf", "kraehe"], ["reifkind", "reifkind", "reifkind"], ["regenmacher", "wolkenschaf"], ["wetterhahn", "reifkind"], ["fallstern", "papierdrachen", "mondmotte"]]
+const BROCKEN := [["gewitter"], ["halbmond"], ["vogelscheuche"]]
+const WAECHTER := [["sonne"], ["himmelsschmied"], ["klopferin"]]

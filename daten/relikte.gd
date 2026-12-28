@@ -1,5 +1,5 @@
 class_name Relikte
-## 24 Relikte (4 je Ader, 12 allgemeine) und Marthes drei Schlusssteine.
+## 72 Relikte (8 je Ader, 48 fuer alle), 12 Herzstuecke der Waechter und Marthes sechs Schlusssteine.
 ## haken = [Ausloeser, Wirkungen], mod = Dauerwerte, beide liest kampf.gd. lauf = Wirkung ausserhalb des Kampfes, liest lauf.gd.
 const D := {
 	# --- Risse ---
@@ -7,16 +7,28 @@ const D := {
 	"stimmgabel": {"name": "Stimmgabel", "ader": "risse", "text": "Nach jedem Bruch: 6 Deckung.", "haken": [["bruch", [["deckung", 6]]]]},
 	"lupe": {"name": "Angelaufene Lupe", "ader": "risse", "text": "Schon je 2 Risse geben deinen Treffern +1 Schaden.", "mod": {"risse_je": 2}},
 	"bernstein": {"name": "Bernsteinsplitter", "ader": "risse", "text": "Fällt ein Gegner, springen seine Risse auf einen anderen über.", "mod": {"risse_erben": true}},
+	"echolot": {"name": "Echolot", "ader": "risse", "text": "Nach jedem Bruch: 2 Risse auf alle Gegner.", "haken": [["bruch", [["risse_alle", 2]]]]},
+	"diamantspitze": {"name": "Diamantspitze", "ader": "risse", "text": "Jeder Bruch macht 1 Schaden je Riss mehr.", "mod": {"bruch_je": 1}},
+	"wuenschelrute": {"name": "Wünschelrute", "ader": "risse", "text": "In jedem dritten Zug: 5 Risse auf alle Gegner.", "haken": [["zugstart", [["zug_je", 3, ["risse_alle", 5]]]]]},
+	"kittmesser": {"name": "Kittmesser", "ader": "risse", "text": "Löst ein Bruch mindestens 9 Risse aus: 1 Licht.", "haken": [["bruch", [["ab", 9, ["licht", 1]]]]]},
 	# --- Stuetzen ---
 	"fichte": {"name": "Harzige Fichte", "ader": "stuetzen", "text": "Zu Kampfbeginn: Stütze mit 7.", "haken": [["kampfstart", [["stuetze", 7]]]]},
 	"eisenschuh": {"name": "Eiserner Schuh", "ader": "stuetzen", "text": "Neue Stützen sind um 2 stärker.", "mod": {"stuetze_plus": 2}},
 	"zollstock": {"name": "Zollstock", "ader": "stuetzen", "text": "Platz für 6 Stützen statt 4.", "mod": {"stuetzen_max": 6}},
 	"diele": {"name": "Knarrende Diele", "ader": "stuetzen", "text": "Verschwindet eine Stütze: 5 Schaden an alle.", "haken": [["stuetze_weg", [["schaden_alle", 5]]]]},
+	"wasserwaage": {"name": "Wasserwaage", "ader": "stuetzen", "text": "Stehen am Zugende 3 Stützen: 5 Deckung.", "haken": [["zugende", [["wenn", "drei_stuetzen", ["deckung", 5]]]]]},
+	"harztopf": {"name": "Harztopf", "ader": "stuetzen", "text": "In jedem dritten Zug: alle Stützen +5.", "haken": [["zugstart", [["zug_je", 3, ["staerke", 5]]]]]},
+	"bleistift": {"name": "Zimmermannsbleistift", "ader": "stuetzen", "text": "Zu Beginn deines Zuges: deine schwächste Stütze +2.", "haken": [["zugstart", [["staerke_schwaechste", 2]]]]},
+	"nagelbrett": {"name": "Nagelbrett", "ader": "stuetzen", "text": "Wer eine deiner Stützen trifft, nimmt 5 Schaden.", "haken": [["stuetze_getroffen", [["schade", 5]]]]},
 	# --- Staub ---
 	"halstuch": {"name": "Nasses Halstuch", "ader": "staub", "text": "Beim ersten Staub, den du im Zug ziehst: ziehe 1 Karte.", "haken": [["staub_gezogen", [["halstuch"]]]]},
 	"feuerstein": {"name": "Feuerstein", "ader": "staub", "text": "Verpufft Staub, zählt 1 mehr.", "mod": {"staub_plus": 1}},
 	"kanarienfeder": {"name": "Kanarienfeder", "ader": "staub", "text": "Beginnst du den Zug mit 2 oder mehr Staub auf der Hand: 1 Licht.", "haken": [["gezogen", [["kanarie", 1]]]]},
 	"schaufel": {"name": "Kohlenschaufel", "ader": "staub", "text": "Zu Kampfbeginn: 1 Wucht, 2 Staub in den Ziehstapel.", "haken": [["kampfstart", [["wucht", 1], ["staub_zieh", 2]]]]},
+	"blasrohr": {"name": "Blasrohr", "ader": "staub", "text": "Immer wenn du Staub ziehst: 3 Schaden an einem zufälligen Gegner.", "haken": [["staub_gezogen", [["spaene", 3]]]]},
+	"russbrille": {"name": "Rußbrille", "ader": "staub", "text": "Verpuffen mindestens 3 Staub auf einmal: ziehe 2 Karten.", "haken": [["verpufft", [["ab", 3, ["ziehen", 2]]]]]},
+	"goldsieb": {"name": "Goldsieb", "ader": "staub", "text": "Je verpufftem Staub: 2 Deckung.", "haken": [["verpufft", [["filter", 2]]]]},
+	"zunderdose": {"name": "Zunderdose", "ader": "staub", "text": "In jedem dritten Zug: 2 Staub auf die Hand und 1 Licht.", "haken": [["zugstart", [["zug_je", 3, ["staub_hand", 2]], ["zug_je", 3, ["licht", 1]]]]]},
 	# --- Allgemein ---
 	"korb": {"name": "Henkelkorb", "ader": "", "text": "Heile nach jedem Kampf 4 Leben.", "lauf": {"heil_nach_kampf": 4}},
 	"zweitlampe": {"name": "Zweite Lampe", "ader": "", "text": "Im ersten Zug: 1 Licht.", "haken": [["erster_zug", [["licht", 1]]]]},
@@ -30,17 +42,74 @@ const D := {
 	"taschenuhr": {"name": "Rostige Taschenuhr", "ader": "", "text": "In jedem dritten Zug: 1 Licht.", "haken": [["zugstart", [["jeder_dritte", 1]]]]},
 	"oelkanne": {"name": "Ölkännchen", "ader": "", "text": "Jede Karte, die 0 kostet, gibt 3 Deckung.", "haken": [["gratis", [["deckung", 3]]]]},
 	"handschuh": {"name": "Fremder Handschuh", "ader": "", "text": "Die Brusttasche fasst eine Karte mehr.", "mod": {"taschen": 1}},
+	"grubenfahne": {"name": "Grubenfahne", "ader": "", "text": "Gegen Brocken und Wächter: 2 Wucht.", "haken": [["kampfstart", [["wenn", "gross", ["wucht", 2]]]]]},
+	"hufeisen": {"name": "Verkehrtes Hufeisen", "ader": "", "text": "Zu Kampfbeginn: Alle Gegner sind 2-mal mürbe.", "haken": [["kampfstart", [["g_muerbe", 2]]]]},
+	"spiegel": {"name": "Blinder Spiegel", "ader": "", "text": "Zu Kampfbeginn: Alle Gegner sind einmal geblendet.", "haken": [["kampfstart", [["g_blendung", 1]]]]},
+	"wecker": {"name": "Lauter Wecker", "ader": "", "text": "Im zweiten Zug: 1 Licht, ziehe 1 Karte mehr.", "haken": [["zugstart", [["zug_genau", 2, ["licht", 1]], ["zug_genau", 2, ["ziehen", 1]]]]]},
+	"sanduhr": {"name": "Sanduhr ohne Sand", "ader": "", "text": "Im fünften Zug: 3 Wucht.", "haken": [["zugstart", [["zug_genau", 5, ["wucht", 3]]]]]},
+	"taschenmesser": {"name": "Taschenmesser", "ader": "", "text": "Dein erster Angriff in jedem Zug: 3 Schaden extra.", "haken": [["angriff", [["wenn", "angriff1", ["schade", 3]]]]]},
+	"spieluhr": {"name": "Spieluhr", "ader": "", "text": "Jede neunte Karte eines Kampfes gibt 1 Licht.", "haken": [["karte", [["je", 9, ["licht", 1]]]]]},
+	"schnuersenkel": {"name": "Rote Schnürsenkel", "ader": "", "text": "Nach der fünften Karte eines Zuges: ziehe 1 Karte.", "haken": [["karte_zug", [["genau", 5, ["ziehen", 1]]]]]},
+	"fingerhut": {"name": "Fingerhut", "ader": "", "text": "Jeder vierte Handgriff eines Kampfes: 6 Deckung.", "haken": [["handgriff", [["je", 4, ["deckung", 6]]]]]},
+	"glocke": {"name": "Kleine Glocke", "ader": "", "text": "Nach jedem achten Angriff eines Kampfes wirkt der nächste zweimal.", "haken": [["angriff", [["je", 8, ["echo", 1]]]]]},
+	"kohlestift": {"name": "Kohlestift", "ader": "", "text": "Jede Karte, die 2 oder mehr kostet, gibt 4 Deckung.", "haken": [["teuer", [["deckung", 4]]]]},
+	"notizbuch": {"name": "Notizbuch", "ader": "", "text": "Spielst du eine Schicht: ziehe 1 Karte.", "haken": [["schicht_gespielt", [["ziehen", 1]]]]},
+	"zigarrenkiste": {"name": "Zigarrenkiste", "ader": "", "text": "Verbraucht sich eine einmalige Karte: 5 Deckung.", "haken": [["verbraucht", [["deckung", 5]]]]},
+	"kartenspiel": {"name": "Speckiges Kartenspiel", "ader": "", "text": "Mischst du die Ablage neu: 6 Deckung.", "haken": [["gemischt", [["deckung", 6]]]]},
+	"schutzbrief": {"name": "Schutzbrief", "ader": "", "text": "Kostet dich ein Hieb Leben: 4 Deckung.", "haken": [["verletzt", [["deckung", 4]]]]},
+	"stacheldraht": {"name": "Stacheldraht", "ader": "", "text": "Wer dich angreift, nimmt je Hieb 2 Schaden.", "haken": [["angegriffen", [["schade", 2]]]]},
+	"stoffpuppe": {"name": "Stoffpuppe", "ader": "", "text": "Fällt ein Gegner: 1 Licht, ziehe 1 Karte.", "haken": [["gegner_tot", [["licht", 1], ["ziehen", 1]]]]},
+	"steppdecke": {"name": "Steppdecke", "ader": "", "text": "Beginnst du den Zug mit höchstens halbem Leben: 5 Deckung.", "haken": [["zugstart", [["wenn", "halb", ["deckung", 5]]]]]},
+	"murmel": {"name": "Glasmurmel", "ader": "", "text": "Endet dein Zug mit leerer Hand: Ziehe im nächsten 1 Karte mehr.", "haken": [["zugende", [["wenn", "leere_hand", ["morgen", 0, 1]]]]]},
+	"laternenglas": {"name": "Laternenglas", "ader": "", "text": "Bleibt am Zugende Licht übrig: 5 Deckung.", "haken": [["zugende", [["wenn", "licht_uebrig", ["deckung", 5]]]]]},
+	"waermflasche": {"name": "Wärmflasche", "ader": "", "text": "Klamme Finger und Frost machen dir nichts aus.", "mod": {"warm": true}},
+	"besen": {"name": "Reisigbesen", "ader": "", "text": "Ziehst du Schutt, verschwindet er, und du ziehst eine Karte nach.", "mod": {"schutt_weg": true}},
+	"steckbrief": {"name": "Zerknitterter Steckbrief", "ader": "", "text": "Brocken haben ein Sechstel weniger Leben.", "mod": {"brocken_leben": -16}},
+	"kompass": {"name": "Kompass ohne Norden", "ader": "", "text": "Jede unbeleuchtete Strecke: 20 Lohn.", "lauf": {"dunkel_lohn": 20}},
+	"wanderstab": {"name": "Wanderstab", "ader": "", "text": "Am Füllort heilst du 10 Leben mehr.", "lauf": {"rast_plus": 10}},
+	"blechschwein": {"name": "Blechschwein", "ader": "", "text": "Beim Fund: 130 Lohn.", "lauf": {"lohn_jetzt": 130}},
+	"visitenkarte": {"name": "Krummholz’ Visitenkarte", "ader": "", "text": "Beim Trödler ist alles ein Fünftel billiger.", "lauf": {"preis_p": -20}},
+	"feile": {"name": "Feine Feile", "ader": "", "text": "Beim Fund: Schärfe 3 zufällige Karten.", "lauf": {"schaerfe_jetzt": 3}},
+	"goldzahn": {"name": "Goldzahn", "ader": "", "text": "Nach jedem Kampf: 7 Lohn mehr.", "lauf": {"lohn_nach_kampf": 7}},
+	"schwarzbrot": {"name": "Schwarzbrot", "ader": "", "text": "Beim Fund: 6 höchstes Leben mehr, und du heilst 20.", "lauf": {"max": 6, "heile_jetzt": 20}},
+	"gluecksgroschen": {"name": "Glücksgroschen", "ader": "", "text": "Bei jedem Fund am Weg: 15 Lohn, und du heilst 3 Leben.", "lauf": {"fund_lohn": 15, "fund_heil": 3}},
+	# --- Traenke ---
+	"guertel": {"name": "Breiter Gürtel", "ader": "", "text": "Am Gürtel ist Platz für 2 Tränke mehr. Beim Fund: 1 Trank.", "lauf": {"guertel": 2, "trank_jetzt": 1}},
+	"destille": {"name": "Kleine Destille", "ader": "", "text": "Nach Kämpfen findest du viel öfter einen Trank.", "lauf": {"trank_p": 30}},
+	"messbecher": {"name": "Messbecher", "ader": "", "text": "Tränke wirken um die Hälfte stärker.", "mod": {"trank_mehr": 50}},
+	"korkenzieher": {"name": "Korkenzieher", "ader": "", "text": "Trinkst du einen Trank: 5 Deckung, ziehe 1 Karte.", "haken": [["trank", [["deckung", 5], ["ziehen", 1]]]]},
+	"feldflasche": {"name": "Feldflasche", "ader": "", "text": "Trinkst du einen Trank: heile 4 Leben.", "haken": [["trank", [["heilen", 4]]]]},
+}
+## Was die Waechter in der Brust tragen: sehr stark, aber jedes hat seinen Preis. Man bekommt sie nur beim Tiefergehen, sie reifen nicht.
+const HERZ := {
+	"herz_maschine": {"name": "Maschinenherz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 1 Wucht.", "mod": {"licht": 1, "gegner_wucht": 1}},
+	"herz_ruhlos": {"name": "Ruheloses Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du kannst am Füllort nicht mehr rasten.", "mod": {"licht": 1}, "lauf": {"keine_rast": 1}},
+	"herz_gold": {"name": "Goldenes Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Nach Kämpfen gibt es keinen Lohn mehr.", "mod": {"licht": 1}, "lauf": {"lohn_p": -1000}},
+	"herz_blind": {"name": "Blindes Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du siehst nicht mehr, was Gegner vorhaben.", "mod": {"licht": 1, "blind": true}},
+	"herz_flink": {"name": "Flatterndes Herz", "ader": "", "text": "In jedem Zug 2 Karten mehr. Dünne Luft beginnt schon nach 9 Karten.", "mod": {"ziehen_mehr": 2, "duenne_luft": 9}},
+	"herz_stein": {"name": "Steinernes Herz", "ader": "", "text": "30 höchstes Leben mehr. Am Füllort heilst du nur noch halb so viel.", "lauf": {"max": 30, "rast_p": -50}},
+	"herz_wut": {"name": "Kochendes Herz", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht, aber auch du bist 2-mal mürbe.", "haken": [["kampfstart", [["wucht", 3], ["zustand", "muerbe", 2]]]]},
+	"herz_hohl": {"name": "Hohles Herz", "ader": "", "text": "Beim Fund: 3 Relikte. Dafür 14 höchstes Leben weniger.", "lauf": {"relikte_jetzt": 3, "max": -14}},
+	"herz_warm": {"name": "Warmes Herz", "ader": "", "text": "Heile nach jedem Kampf 9 Leben. Der Trödler verlangt die Hälfte mehr.", "lauf": {"heil_nach_kampf": 9, "preis_p": 50}},
+	"herz_feuer": {"name": "Brennendes Herz", "ader": "", "text": "Zu Beginn deines Zuges: 6 Schaden an alle. Zu Kampfbeginn: 4 Zehrung.", "haken": [["zugstart", [["schaden_alle", 6]]], ["kampfstart", [["zustand", "zehrung", 4]]]]},
+	"herz_glatt": {"name": "Geschliffenes Herz", "ader": "", "text": "Beim Fund: Schärfe alle Karten. Zu Kampfbeginn: 3 Schutt in den Ziehstapel.", "haken": [["kampfstart", [["schutt_zieh", 3]]]], "lauf": {"schaerfe_jetzt": 99}},
+	"herz_trunken": {"name": "Trunkenes Herz", "ader": "", "text": "Am Gürtel ist Platz für 3 Tränke mehr, und nach jedem Kampf findest du einen. Eine Karte weniger zur Wahl.", "lauf": {"guertel": 3, "trank_p": 100, "auswahl": -1}},
 }
 const SCHLUSSSTEINE := {
-	"risse": {"name": "Alter Bruch", "text": "Ein Bruch verbraucht nur die Hälfte der Risse.", "mod": {"bruch_halb": true}},
-	"stuetzen": {"name": "Kernholz", "text": "Deine Stützen splittern nicht mehr.", "mod": {"splittert_nie": true}},
-	"staub": {"name": "Schwarze Schicht", "text": "Staub bleibt am Zugende auf der Hand.", "mod": {"staub_bleibt": true}},
+	"risse": {"name": "Alter Bruch", "ader": "risse", "text": "Ein Bruch verbraucht nur die Hälfte der Risse.", "mod": {"bruch_halb": true}},
+	"stuetzen": {"name": "Kernholz", "ader": "stuetzen", "text": "Deine Stützen splittern nicht mehr.", "mod": {"splittert_nie": true}},
+	"staub": {"name": "Schwarze Schicht", "ader": "staub", "text": "Staub bleibt am Zugende auf der Hand.", "mod": {"staub_bleibt": true}},
+	"risse2": {"name": "Feines Gehör", "ader": "risse", "text": "Dein erster Angriff in jedem Zug: 4 Risse auf das Ziel.", "haken": [["angriff", [["wenn", "angriff1", ["risse", 4]]]]]},
+	"stuetzen2": {"name": "Lebendes Holz", "ader": "stuetzen", "text": "Was deine Stützen abfangen, trifft auch den Angreifer.", "mod": {"stuetze_schlaegt": true}},
+	"staub2": {"name": "Tiefer Atem", "ader": "staub", "text": "Immer wenn du Staub ziehst: ziehe 1 Karte.", "haken": [["staub_gezogen", [["ziehen", 1]]]]},
 }
 
 ## Relikt samt Patina. p = [Stufe 0 bis 3, gewaehlte Eigenheit 0 oder 1, -1 = noch keine]
 static var _mit := {}
+static func daten(id: String) -> Dictionary: return HERZ[id] if HERZ.has(id) else D[id]
+static func gibt_es(id: String) -> bool: return D.has(id) or HERZ.has(id)
 static func mit(id: String, p: Array) -> Dictionary:
-	if int(p[0]) <= 0: return D[id]
+	if int(p[0]) <= 0 or HERZ.has(id): return daten(id)
 	var kn := "%s%d%d" % [id, p[0], p[1]]
 	if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1])
 	return _mit[kn]

@@ -32,3 +32,15 @@ Rechter Arm aus lebendem petrolfarbenem Fels mit glühenden Rissen, schwerer Kri
 ## Nachtrag zu Etappe 5
 - **Wächterhalle** (`ort/waechter`, 1920 × 1200): gewölbte Halle, Gerüste links und rechts, in der Mitte leuchtet die Ader rot durch den Fels. Boden frei, weil dort die Figuren stehen.
 - **App-Zeichen** (`kunst/app.png`, `kunst/app.ico`): Marthes Felsfaust hält die Grubenlampe, dahinter der Schacht als Ringe. Zuschnitt und Ecken macht `app.py`.
+
+## Nachtrag zu 0.2.0
+| Wofür | Farbe |
+|---|---|
+| Zone „Unterhollern“ | Schieferblau und Flieder, warmes Fensterlicht, Ziegelrot |
+| Zone „Das Meer ohne Ufer“ | Flaschengrün und Türkis, Korallenrosa, Messing |
+| Zone „Der untere Himmel“ | Indigo und Pflaume, Ziegelorange, goldene Sterne |
+
+- **Bögen:** Relikte, Tränke, Zeichen, Funde und Gegner kommen als Bogen mit 4 bis 12 Motiven auf einfarbigem Grund und werden von `welt.py` und `gegner.py` zerschnitten. Hintergründe entstehen einzeln.
+- **Laternen und Glut** brauchen beim Freistellen einen eigenen Ausschnitt, sonst bleibt ein heller Hof stehen.
+- **Gegner** stehen für sich, nie als Gegenstück zu einer Figur. Vorgabe des Nutzers vom 27.12.2026: Kein Gegner hat eine Fähigkeit, die nur gegen eine Figur gerichtet ist. `tests/gegner.gd` prüft das.
+- **Einlesen:** JPG-Bilder (Funde, Karten, Orte) stehen in den `.import`-Dateien auf `compress/mode=1` mit Güte 0,9, sonst werden sie im Paket viermal so groß. Freigestellte PNG-Bilder bleiben verlustfrei.

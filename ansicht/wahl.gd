@@ -1,7 +1,7 @@
 class_name Wahlschirm
 extends Schirm
 ## Ein Ort mit zwei bis vier grossen Wahltafeln: Schlussstein, Truhe, Fuellort, Schacht, Verwerfung.
-## w = {titel, unter, ort, dunkel, b, h, y, wahl: [{id, titel, text, farbe, bild, fuss, an}], knopf: Text eines schmalen Knopfs darunter (id "nein")}
+## Auch Herzstuecke. w = {titel, unter, ort, dunkel, b, h, y, wahl: [{id, titel, text, farbe, bild, fuss, an}], knopf: Text eines schmalen Knopfs darunter (id "nein")}
 var w := {}
 static func neu(st_: Stand, w_: Dictionary) -> Wahlschirm: var s := Wahlschirm.new(); s.st = st_; s.w = w_; s.kopf = st_.lauf != null; return s
 func _ready() -> void: grund(w.ort, w.get("dunkel", 0.35)); super()

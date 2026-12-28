@@ -84,7 +84,7 @@ func ende(was: Variant = null) -> void: if not gesperrt: gesperrt = true; fertig
 
 # --- Ueberlagerungen ---
 func lege_auf(n: Node2D, sig: Signal) -> void: _ueber = n; n.z_index = 200; add_child(n); sig.connect(func(_x: Variant = null) -> void: schliesse(), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-func schliesse() -> void: if _ueber != null: _ueber.queue_free(); _ueber = null; zeit = 0.0
+func schliesse() -> void: if _ueber != null: _ueber.queue_free(); _ueber = null; zeit = 0.0; baue()
 func zeige_deck() -> void: var s := Stapelbild.neu("Dein Deck", "", st.lauf.deck); lege_auf(s, s.zu); Klang.spiele("karte")
 func zeige_gepaeck() -> void: var g := Gepaeck.new(); g.st = st; lege_auf(g, g.fertig); Klang.spiele("karte")
 
@@ -98,14 +98,19 @@ func _male_kopf(ci: CanvasItem) -> void:
 	Stil.zeile(ci, Vector2(x, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
 	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(l.lohn), 21, Color("ffd98a"), "zahl", -1, 5); Stil.symbol(ci, "weg/erz", Vector2(li + 306, y - 8), 26); Stil.zeile(ci, Vector2(li + 322, y), str(l.erz), 21, Color("ffc35a"), "zahl", -1, 5)
 	Stil.zeile(ci, Vector2(li + 372, y), "Sohle %d%s" % [l.sohle, "" if l.etage < 0 else " · Wächter" if l.etage >= Weg.ETAGEN else " · Etage %d" % (l.etage + 1)], 18, Stil.MATT, "fett", -1, 4)
-	var alle := ([] if l.schluss == "" else ["ss_" + l.schluss]) + l.relikte; var platz := re - 280.0 - (li + 540.0); var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
+	var alle := ([] if l.schluss == "" else ["ss_" + l.schluss]) + l.relikte; var gu := maxi(l.guertel(), l.traenke.size()); var x0 := li + 566.0 + gu * 31.0; var platz := re - 296.0 - x0; var trank := -1; var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
+	for i in gu:
+		var c := Vector2(li + 552 + i * 31, y - 8); if Eingabe.maus and Rect2(c - Vector2(15, 20), Vector2(30, 40)).has_point(Eingabe.maus_in(self)) and i < l.traenke.size(): trank = i
+		if i < l.traenke.size(): Stil.symbol(ci, "trank/" + l.traenke[i], c, 42.0 if trank == i else 33.0)
+		else: Stil.symbol(ci, "trank/leer", c, 30.0, Color(1, 1, 1, 0.55))
 	for i in alle.size():
-		var c := Vector2(li + 556 + i * je, y - 8); if Eingabe.maus and absf(Eingabe.maus_in(self).x - c.x) < je * 0.5 and absf(Eingabe.maus_in(self).y - c.y) < 20.0: zeig = i
+		var c := Vector2(x0 + i * je, y - 8); if Eingabe.maus and absf(Eingabe.maus_in(self).x - c.x) < je * 0.5 and absf(Eingabe.maus_in(self).y - c.y) < 20.0: zeig = i
 		Stil.symbol(ci, "relikt/" + alle[i], c, 44.0 if zeig == i else 34.0)
 	for q: Array in _kopfknoepfe():
 		var r: Rect2 = q[0]; if q[1] == "menue": taste_oder(ci, r, "menue", "☰")
 		else: taste_oder(ci, r, "zieh" if q[1].begins_with("Deck") else "ablage", q[1])
-	if zeig >= 0: var t := relikttext(alle[zeig], l); Kampfbild.tafeln(ci, Vector2(clampf(li + 556 + zeig * je - 130, li + 8, re - 270), ob + 56), 260, [[t[0], t[1], Stil.GOLD, ""]])
+	if zeig >= 0: var t := relikttext(alle[zeig], l); Kampfbild.tafeln(ci, Vector2(clampf(x0 + zeig * je - 130, li + 8, re - 270), ob + 56), 260, [[t[0], t[1], Stil.GOLD, ""]])
+	if trank >= 0: var t := tranktext(l.traenke[trank], l); Kampfbild.tafeln(ci, Vector2(clampf(li + 422 + trank * 31, li + 8, re - 270), ob + 56), 260, [[t[0], t[1], Stil.GOLD, ""]])
 ## Kleiner Knopf der Kopfleiste. Mit Controller zeigt er seine Taste
 func taste_oder(ci: CanvasItem, r: Rect2, a: String, s: String) -> void:
 	var an := Eingabe.maus and r.has_point(Eingabe.maus_in(self)); ci.draw_colored_polygon(Stil.achteck(r, 6), Color(0.10, 0.17, 0.21, 0.95) if not an else Color(0.2, 0.33, 0.38, 0.98)); var c := r.get_center()
@@ -115,6 +120,7 @@ func taste_oder(ci: CanvasItem, r: Rect2, a: String, s: String) -> void:
 static func relikttext(id: String, l: Lauf) -> Array:
 	if id.begins_with("ss_"): var s: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")]; return [s.name, s.text]
 	var d := Relikte.mit(id, l.patina(id) if l else [0, -1]); return [d.name, d.text]
+static func tranktext(id: String, l: Lauf) -> Array: return [Traenke.D[id].name, Traenke.text(id, l.sohle if l else 1, l.trank_mehr() if l else 0)]
 static func verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
 static func tastenbreite(a: String) -> float: return maxf(Stil.breite(Eingabe.name_von(a), 15, "fett") + 12.0, 24.0)
 ## Beschriftung einer Taste, gibt die Breite zurueck

@@ -7,7 +7,7 @@ var _zeilen: Array = []
 var _roll := 0.0
 static func neu(st_: Stand, l: Lauf, neu_: Dictionary) -> Abschlussbild: var a := Abschlussbild.new(); a.st = st_; a._l = l; a._neu = neu_; return a
 func _ready() -> void:
-	grund("ort/wende" if _l.ausgang == "aufgefahren" else "ort/alter_mann", 0.45 if _l.ausgang == "aufgefahren" else 0.72)
+	grund("ort/wende" if _l.ausgang == "aufgefahren" else "ort/" + _l.zone, 0.45 if _l.ausgang == "aufgefahren" else 0.72)
 	for f: String in _neu.faehrten: _zeilen.append(["weg/faehrten", "Fährte: " + Faehrten.D[f].name, Brettbild.lohn(f), Stil.GOLD])
 	for r: String in _neu.reif: var s := Patina.stufe(st.fort.reife[r]); _zeilen.append(["relikt/" + r, "%s ist jetzt %s" % [Relikte.D[r].name, Patina.STUFENNAME[s]], "Wähle in der Sammlung eine Eigenheit." if s == 2 else Patina.EINS[r].text if s == 1 else "Die Eigenheit wirkt doppelt.", Color("ffbe7a")])
 	for k: String in _neu.gepraegt: _zeilen.append(["ding/kosten", "„%s“ ist %s" % [Blatt.D[k].name, Fortschritt.PRAEGNAME[st.fort.praegstufe(k)].to_lower()], "Die Prägung wirkt schon." if k in st.fort.aktiv else "Setze die Prägung in der Sammlung ein.", Color("9fd6e0")])

@@ -68,6 +68,8 @@ static func satz(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN, mittig
 			if kern != wort: ci.draw_string(t, Vector2(x + w[0] + breite(kern, gr, "fett" if w[2] else "text"), y), wort.substr(kern.length()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 		y += zh
 	return l.size() * zh
+## Erzaehlter Text: ohne hervorgehobene Stichworte
+static func prosa(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN) -> float: var t := schrift("text"); ci.draw_multiline_string(t, Vector2(r.position.x, r.position.y + gr * 0.86), s, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, gr, -1, f); return t.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, gr).y
 
 # --- Flaechen ---
 ## Tafel mit abgeschnittenen Ecken: dunkle Flaeche, duenne Messingkante, eine Farbfacette
@@ -96,11 +98,24 @@ const STICHWORT := {
 	"blendung": ["Blendung", "Der nächste Angriff macht nur halben Schaden."],
 	"klamm": ["Klamm", "Im nächsten Zug so viele Karten weniger."],
 	"dunkel": ["Dunkel", "Im nächsten Zug so viel Licht weniger."],
+	"zehrung": ["Zehrung", "Kostet dich am Ende deines Zuges so viel Leben und lässt danach um ein Drittel nach."],
+	"frost": ["Frost", "So viele Karten deiner nächsten Hand sind eingefroren und einen Zug lang nicht spielbar."],
+	"rost": ["Rost", "So oft bekommst du nur die Hälfte an Deckung."],
+	"schutt": ["Schutt", "Nicht spielbar. Liegt im Weg, bis der Kampf vorbei ist."],
+	"echo": ["Echo", "Dein nächster Angriff wirkt zweimal."],
+	"starr": ["Starr", "Setzt so viele Züge aus und bleibt bei seinem Vorhaben."],
+	"geist": ["Geistesgegenwart", "Bis zu deinem nächsten Zug macht jeder Hieb höchstens 1 Schaden."],
+	"wucht_zug": ["Anlauf", "So viel mehr Schaden macht jeder Angriff in diesem Zug."],
+	"morgen_licht": ["Vorarbeit", "So viel Licht mehr hast du im nächsten Zug."],
+	"morgen_karten": ["Atempause", "So viele Karten mehr ziehst du im nächsten Zug."],
+	"eis": ["Eingefroren", "In diesem Zug nicht spielbar. Taut am Zugende auf."],
+	"frei": ["Geschenkt", "Kostet in diesem Kampf nichts."],
+	"alles": ["Alles Licht", "Kostet so viel Licht, wie du noch hast, und wirkt je Licht einmal."],
 }
 static func stichworte(k: Dictionary) -> Array:
 	var d := Blatt.daten(k.id); var t := Blatt.text(k); var o := []
 	if d.art == "schicht": o.append("schicht")
-	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Einmalig", "einmalig"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	if k.has("eis"): o.append("eis")
+	if d.get("alles", false): o.append("alles")
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Einmalig", "einmalig"]]: if q[0] in t and not q[1] in o: o.append(q[1])
 	return o
-## Was ein Gegner vorhat, als Bild und Satz
-const ABSICHT := {"hieb": ["hieb", "Greift an"], "nagen": ["nagen", "Nagt: trifft Stützen doppelt"], "panzer": ["panzer", "Gibt sich Deckung"], "wucht": ["wucht", "Wird stärker"], "kitten": ["kitten", "Kittet seine Risse"], "heilen": ["heilen", "Heilt sich"], "staub": ["staub", "Wirft dir Staub in die Ablage"], "frisst": ["frisst", "Frisst den Staub in deiner Ablage und wird stärker"], "muerbe": ["muerbe", "Macht dich mürbe"], "blendung": ["blendung", "Blendet dich"], "klamm": ["klamm", "Macht dich klamm"], "dunkel": ["dunkel", "Nimmt dir Licht"], "ruf": ["ruf", "Ruft Verstärkung"], "flieht": ["flieht", "Will fliehen"], "stiehlt": ["stiehlt", "Will deinen Lohn"]}

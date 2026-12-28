@@ -1,24 +1,35 @@
-"""Bereitet die gemalten Orte, Funde und Wegzeichen auf: python tools/bilder/welt.py orte|funde|zeichen|odilie ..."""
+"""Bereitet die gemalten Orte, Funde und Wegzeichen auf: python tools/bilder/welt.py orte [Name ...] | funde [Buchstabe ...] | zeichen | odilie"""
 import sys
 import cv2
 import numpy as np
 import bogen
 from freistellen import W, lies, frei, los
 G = W / "art_raw/gemini/welt"
-ORTE = {"plan": 1500, "kaue": 1920, "troedler": 1920, "rast": 1920, "geaeder": 1600, "buch": 1920, "wende": 1920, "waechter": 1920}
-FUNDE = {"a": "schmiede spieltisch singendes_loch waage", "b": "wasser vogel briefkasten kind", "c": "markentafel tausch draisine schlafender"}
+ORTE = {"plan": 1500, "kaue": 1920, "troedler": 1920, "rast": 1920, "geaeder": 1600, "buch": 1920, "wende": 1920, "waechter": 1920, "unterhollern": 1920, "unterhollern_waechter": 1920, "meer": 1920, "meer_waechter": 1920, "himmel": 1920, "himmel_waechter": 1920}
+FUNDE = {"a": "schmiede spieltisch singendes_loch waage", "b": "wasser vogel briefkasten kind", "c": "markentafel tausch draisine schlafender",
+    "d": "klopfzeichen lohntuete apotheke wanderhaendler spiegelwand wegweiser", "e": "suppenkueche hoehenmesser kinderzeichnung holzlager sprengkiste fahrkorb", "f": "stammtisch schulzimmer fundbuero fenster waschhaus zeitungsjunge",
+    "g": "pfandhaus standesamt musikpavillon friedhof bruecke baeckerei", "h": "strassenbahn ruderboot leuchtfeuer muschel flaschen taucherglocke", "i": "fischmarkt wrack gezeiten insel walbauch nebelhorn",
+    "j": "perlentaucherin sternwarte wolkenbank drachenschnur regenfass postflieger", "k": "mondfaehre treppe uhrwerk vogelschwarm schneekugel gewitterkoch", "l": "letzte_laterne"}
 WEG = "kampf brocken fuellort truhe troedler fund waechter dunkel abstieg geaeder buch faehrten sammlung erz reden zahnrad".split()
 def jpg(p, im, q=88): p.parent.mkdir(parents=True, exist_ok=True); cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, q])[1].tofile(str(p))
-def orte():
+def orte(*nur):
     for n, b in ORTE.items():
         f = G / f"{n}.jpeg"
-        if f.exists(): im = lies(f); jpg(W / f"kunst/ort/{n}.jpg", cv2.resize(im, (b, round(im.shape[0] * b / im.shape[1])), interpolation=cv2.INTER_AREA))
-def funde():
+        if f.exists() and (not nur or n in nur): im = lies(f); jpg(W / f"kunst/ort/{n}.jpg", cv2.resize(im, (b, round(im.shape[0] * b / im.shape[1])), interpolation=cv2.INTER_AREA))
+def funde(*nur):
+    """Boegen mit vier (2 x 2) oder sechs (3 x 2) Bildern, die weissen Stege trennen sie"""
     for b, namen in FUNDE.items():
-        im = lies(G / f"funde_{b}.jpeg"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(int); weiss = ((lab[..., 0] > 225) & (abs(lab[..., 1] - 128) < 7) & (abs(lab[..., 2] - 128) < 9)).astype(np.uint8)
-        n, _, st, mi = cv2.connectedComponentsWithStats(cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((41, 41), np.uint8))); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .1]; assert len(f) == 4, f"Bogen {b}: {len(f)} statt 4"
+        if (nur and b not in nur) or not (G / f"funde_{b}.jpeg").exists(): continue
+        im = lies(G / f"funde_{b}.jpeg")
+        if " " not in namen: jpg(W / f"kunst/fund/{namen}.jpg", cv2.resize(im, (1000, round(1000 * im.shape[0] / im.shape[1])), interpolation=cv2.INTER_AREA), 90); continue
+        lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(int); weiss = ((lab[..., 0] > 225) & (abs(lab[..., 1] - 128) < 7) & (abs(lab[..., 2] - 128) < 9)).astype(np.uint8); zahl = len(namen.split())
+        n, _, st, mi = cv2.connectedComponentsWithStats(cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((41, 41), np.uint8))); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .06]; assert len(f) == zahl, f"Bogen {b}: {len(f)} statt {zahl}"
         f.sort(key=lambda i: (mi[i][1] > im.shape[0] / 2, mi[i][0]))
-        for k, i in zip(namen.split(), f): x, y, w, h, _ = st[i]; jpg(W / f"kunst/fund/{k}.jpg", cv2.resize(im[y + 8:y + h - 8, x + 8:x + w - 8], (1000, round(1000 * (h - 16) / (w - 16))), interpolation=cv2.INTER_AREA), 90)
+        for k, i in zip(namen.split(), f):
+            x, y, w, h, _ = st[i]; z = im[y + 8:y + h - 8, x + 8:x + w - 8]; q = 1.6; h, w = z.shape[:2]     # alle auf dasselbe Seitenverhaeltnis
+            if w / h > q: d = round((w - h * q) / 2); z = z[:, d:w - d]
+            elif w / h < 1.3: d = round((h - w / 1.3) / 2); z = z[d:h - d]
+            jpg(W / f"kunst/fund/{k}.jpg", cv2.resize(z, (1000, round(1000 * z.shape[0] / z.shape[1])), interpolation=cv2.INTER_AREA if z.shape[1] > 1000 else cv2.INTER_CUBIC), 90)
 def zeichen():
     bogen.zelle(G / "zeichen_weg.jpeg", WEG, 4, "weg", 176)
 def odilie():
@@ -27,4 +38,4 @@ def odilie():
     m = ((lab[..., 0] > 205) & (farb < 24) & (x > b * .62) & (y > h * .22) & (y < h * .62)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); im[m > 0] = np.median(im[:40].reshape(-1, 3), axis=0)
     t = G / "odilie_ohne_hof.png"; cv2.imencode(".png", im)[1].tofile(str(t)); los(f"{t}=odilie:900"); t.unlink()
 if __name__ == "__main__":
-    for a in sys.argv[1:]: {"orte": orte, "funde": funde, "zeichen": zeichen, "odilie": odilie}[a]()
+    {"orte": orte, "funde": funde, "zeichen": zeichen, "odilie": odilie}[sys.argv[1]](*sys.argv[2:])

@@ -17,9 +17,11 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 
 ## Was drin ist
 - Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
+- Vier Gebiete mit 70 Gegnern und Wächtern
 - Eine Figur mit drei Adern, die ineinandergreifen: Risse, Stützen und Staub
-- Ein Grubenplan mit Kämpfen, Funden, Truhen, Füllorten und einem Trödler
-- Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Karten, Relikte und Funde freischalten
+- 112 Karten, 72 Relikte, 28 Tränke und 61 Funde
+- Ein Grubenplan mit Kämpfen, Truhen, Füllorten und einem Trödler
+- Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Neues freischalten
 - Ein Schichtbuch, das die Geschichte der Zeche in Stücken erzählt
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
 

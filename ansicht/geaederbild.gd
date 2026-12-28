@@ -30,12 +30,12 @@ func _hinweise() -> Array: var id := gewaehlt(); var f := st.fort; return [["nei
 func _male(ci: CanvasItem) -> void:
 	var f := st.fort; Stil.zeile(ci, Vector2(640, ob + 52), "Geäder", 50, Stil.GOLD, "titel", 0, 10); Stil.symbol(ci, "weg/erz", Vector2(re - 170, ob + 36), 42); Stil.zeile(ci, Vector2(re - 142, ob + 46), str(f.erz), 30, Color("ffd98a"), "zahl", -1, 7)
 	Stil.zeile(ci, Vector2(640, ob + 80), "Erz legt Adern frei, für immer. Aber nur wenige glühen zugleich, und nur die wirken.", 19, Stil.BEIN, "kursiv", 0, 6)
-	for i in 3:
+	for i in Geaeder.GLUT.size():
 		var c := Vector2(li + 40 + i * 40, ob + 40); var an := i < f.glut.size()
 		if an: ci.draw_texture_rect(Effekt.weich(), Rect2(c - Vector2(34, 34), Vector2(68, 68)), false, Color(1.0, 0.55, 0.2, 0.9))
 		ci.draw_circle(c, 13, Color("ffb24a") if an else Color(0.12, 0.15, 0.18, 0.9), true, -1.0, true)
 		ci.draw_arc(Vector2(li + 40 + i * 40, ob + 40), 15, 0, TAU, 24, Stil.GOLD if i < f.glut_max() else Color(0.4, 0.42, 0.45, 0.6), 2.0, true)
-	Stil.zeile(ci, Vector2(li + 24, ob + 82), "Glut %d von %d" % [f.glut.size(), f.glut_max()] + ("" if f.glut_max() >= 3 else ", mehr ab %d Adern" % Geaeder.GLUT[f.glut_max()]), 17, Stil.BEIN, "text", -1, 5)
+	Stil.zeile(ci, Vector2(li + 24, ob + 82), "Glut %d von %d" % [f.glut.size(), f.glut_max()] + ("" if f.glut_max() >= Geaeder.GLUT.size() else ", mehr ab %d Adern" % Geaeder.GLUT[f.glut_max()]), 17, Stil.BEIN, "text", -1, 5)
 	for id: String in Geaeder.D:
 		var d: Dictionary = Geaeder.D[id]; if d.stufe == 0: continue
 		var ziele := [Geaeder.davor(id)] if not d.stufe - 1 in [2, 4] else [Geaeder.davor(id) + "a", Geaeder.davor(id) + "b"]; for v: String in ziele: _ader(ci, _platz(v), _platz(id), farbe(d.ast), f.hat(id), f.aktiver(id), f.offen(id))

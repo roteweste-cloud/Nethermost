@@ -49,7 +49,7 @@ func aktiver(id: String) -> bool: return hat(id) and (Geaeder.D[id].stufe == 0 o
 # --- Patina und Praegung ---
 func patina(r: String) -> Array: return [Patina.stufe(int(reife.get(r, 0))), int(eigen.get(r, -1))]
 func praegstufe(k: String) -> int:
-	var s := 0; if Marthe.KARTEN.get(k, {"rang": "g"}).rang == "g": return 0      # Grundkarten nehmen keine Praegung an
+	var s := 0; if not Blatt.D.has(k) or not Blatt.D[k].rang in ["h", "s", "k"]: return 0      # Grundkarten nehmen keine Praegung an
 	for g: int in PRAEG: if int(gespielt.get(k, 0)) >= g: s += 1
 	return s
 func plaetze() -> int: return mini(PLAETZE + _gaben("plaetze"), PLAETZE_MAX)
@@ -74,7 +74,7 @@ func ausbau() -> Dictionary:
 		if d.has("haken") or d.has("mod") or d.has("lauf"): q.append({"haken": d.get("haken", []), "mod": d.get("mod", {}), "lauf": d.get("lauf", {})})
 	var pa := {}; for r: String in reife: if Patina.stufe(int(reife[r])) > 0: pa[r] = patina(r)
 	var pr := {}; for k in aktiv.slice(0, plaetze()): if praegstufe(k) > 0: pr[k] = praegstufe(k)
-	return {"quellen": q, "scharf": scharf, "tausch": tausch, "patina": pa, "praegung": pr, "karten": frei("karten"), "relikte": frei("relikte"), "funde": frei("funde"), "schluss": frei("schluss"), "merk": merk.duplicate()}
+	return {"quellen": q, "scharf": scharf, "tausch": tausch, "patina": pa, "praegung": pr, "karten": frei("karten"), "relikte": frei("relikte"), "funde": frei("funde"), "traenke": frei("traenke"), "schluss": frei("schluss"), "merk": merk.duplicate()}
 
 ## Traegt einen beendeten Abstieg ein. Gibt zurueck, was neu ist: erz, faehrten, seiten, reif (Relikte), gepraegt (Karten)
 func verbuche(l: Lauf) -> Dictionary:
@@ -82,6 +82,7 @@ func verbuche(l: Lauf) -> Dictionary:
 	erz += l.erz; l.zaehle("runs"); l.zaehle("erz", l.erz)
 	for n: String in l.stat: gesamt[n] = maxi(wert(n), l.stat[n]) if n.ends_with("_hoch") else wert(n) + int(l.stat[n])
 	for r: String in l.relikte:
+		if not Relikte.D.has(r): continue      # Herzstuecke reifen nicht
 		var vor := Patina.stufe(int(reife.get(r, 0))); reife[r] = int(reife.get(r, 0)) + int(l.reife.get(r, 0))
 		if Patina.stufe(reife[r]) > vor: neu.reif.append(r)
 	for k: String in l.gespielt:

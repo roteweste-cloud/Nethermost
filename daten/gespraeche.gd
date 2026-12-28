@@ -1,6 +1,6 @@
 class_name Gespraeche
 ## Was Odilie Brand, die Kauenwaerterin, zwischen den Abstiegen sagt. Das erste passende, noch nicht gefuehrte Gespraech gewinnt, die hinteren wiederholen sich.
-## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, seite, siege_unter. zeilen beginnen mit O: (Odilie) oder M: (Marthe).
+## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, siege_unter, wert ([Zaehler, Zahl]). zeilen beginnen mit O: (Odilie) oder M: (Marthe).
 const D := {
 	"willkommen": {"wenn": {"runs": 0}, "zeilen": ["O: Du bist früh dran. Alle anderen Körbe hängen schon oben.", "M: Dann bin ich wohl spät dran.", "O: Das ist hier unten dasselbe. Nimm deine Marke. Und bring Erz mit, wenn du kannst. Der Berg gibt es ungern her, aber dir vielleicht."]},
 	"erster_fall": {"wenn": {"runs": 1, "aufgefahren": false}, "zeilen": ["O: Setz dich. Suppe steht auf dem Ofen.", "M: Ich bin gefallen. Ich weiß es genau.", "O: Ja. Und jetzt sitzt du hier. Iss, solange sie heiß ist, dann erkläre ich dir, was du mit dem Erz machen kannst."]},
@@ -9,10 +9,10 @@ const D := {
 	"arm": {"wenn": {"runs": 2}, "zeilen": ["O: Zeig mal den Arm. Wird es mehr?", "M: Es zieht, wenn ich oben bin. Unten ist er still.", "O: Dann weiß er wohl, wo er wohnt."]},
 	"foerdermaschine": {"wenn": {"gegner": "foerdermaschine"}, "zeilen": ["O: Die Fördermaschine also. Ich habe sie noch gekannt, da hat sie Leute heraufgeholt.", "M: Jetzt behält sie sie.", "O: Vor dem großen Schlag holt sie Luft. Dann stellst du dich hinter alles, was du hast."]},
 	"alter_mann": {"wenn": {"gegner": "alter_mann"}, "zeilen": ["M: Er hat meinen Namen gewusst.", "O: Er weiß alle. Das ist ja sein Elend.", "O: Er ruft sich Hilfe, wenn du ihm Zeit lässt. Also lass ihm keine."]},
-	"steiger": {"wenn": {"gegner": "steiger"}, "zeilen": ["O: Der Steiger kittet jeden Riss, den du ihm schlägst. Das hat er früher bei den Leuten auch so gemacht.", "M: Dann muss es schnell gehen.", "O: Oder auf einmal."]},
+	"steiger": {"wenn": {"gegner": "steiger"}, "zeilen": ["O: Am Steiger prallen die kleinen Schläge ab. Das war früher schon so, wenn einer etwas von ihm wollte.", "M: Dann brauche ich einen großen.", "O: Oder du fragst sehr laut."]},
 	"foerdermann": {"wenn": {"gegner": "foerdermann"}, "zeilen": ["O: Der trägt seit neunzig Jahren denselben Korb. Frag dich lieber nicht, was unter den Steinen liegt.", "M: Ich habe hineingesehen.", "O: Und?", "M: Marken."]},
-	"nager": {"wenn": {"gegner": "stuetzennager"}, "zeilen": ["M: Das Vieh hat mir die halbe Zimmerung weggefressen.", "O: Stützennager mögen altes Holz am liebsten. Stell ihm keins hin, solange er Hunger hat, sonst fütterst du ihn nur."]},
-	"russkind": {"wenn": {"gegner": "russkind"}, "zeilen": ["O: Lass den Kleinen nicht an deinen Staub. Er wird groß davon.", "M: Es hat gelacht.", "O: Natürlich hat es gelacht. Es ist ein Kind."]},
+	"nager": {"wenn": {"gegner": "stuetzennager"}, "zeilen": ["M: Das Vieh hat mir den halben Kittel vom Leib gefressen.", "O: Grubennager. Was sie anknabbern, das hält nicht mehr viel aus. Lass dir danach Zeit mit dem Ducken, bis der Rost ab ist."]},
+	"russkind": {"wenn": {"gegner": "russkind"}, "zeilen": ["O: Der Kleine will nur dein Geld. Erwischst du ihn, gibt er es wieder her.", "M: Es hat gelacht.", "O: Natürlich hat es gelacht. Es ist ein Kind."]},
 	"zweite_sohle": {"wenn": {"sohle": 2}, "zeilen": ["O: Zweite Sohle. Hast du das Klopfen gehört?", "M: Ich dachte, das wäre ich.", "O: Ja. Das denken viele."]},
 	"dritte_sohle": {"wenn": {"sohle": 3}, "zeilen": ["O: Von der dritten bringen sie Dinge mit. Schlüssel. Kinderschuhe. Einmal ein ganzes Fenster.", "M: Wem gehört das alles?", "O: Uns. Wir haben es nur nicht vermisst."]},
 	"vierte_sohle": {"wenn": {"sohle": 4}, "zeilen": ["O: So tief war lange keiner. Reuß war dort, glaube ich. Der Obersteiger. Weißt du noch, wer das war?", "M: Nein.", "O: Siehst du. Sag ihn trotzdem einmal laut."]},
@@ -26,11 +26,40 @@ const D := {
 	"fuenf": {"wenn": {"runs": 5}, "zeilen": ["O: Fünfmal jetzt. Andere hören nach dem ersten Mal auf.", "M: Ich weiß nicht, ob ich es aussuche.", "O: Du könntest hierbleiben. Der Ofen ist warm.", "M: Es klopft."]},
 	"zehn": {"wenn": {"runs": 10}, "zeilen": ["O: Ich habe dir einen Haken weiter vorn freigemacht. Du bist ja jetzt fast jeden Tag da.", "M: Seit wann arbeitest du eigentlich hier, Odilie?", "O: Seit ich hier angekommen bin."]},
 	"zwanzig": {"wenn": {"runs": 20}, "zeilen": ["M: Du sagst jeden Abend Namen auf. Ich habe dich gehört.", "O: Einer muss es tun.", "M: Meiner war dabei.", "O: Deiner ist immer dabei."]},
+	"mundloch": {"wenn": {"gegner": "mundloch"}, "zeilen": ["M: Es hatte einen Türsturz. Mit Jahreszahl.", "O: 1788. Da bin ich als Kind durchgelaufen.", "M: Durch dieses?", "O: Es war damals freundlicher. Wenn es Luft holt, nimm die Beine in die Hand."]},
+	"turmuhr": {"wenn": {"gegner": "turmuhr"}, "zeilen": ["O: Sie schlägt eins, zwei, drei, vier. Und die Vier ist die, die wehtut.", "M: Ich habe mitgezählt.", "O: Sie zählt auch mit. Je mehr du herumfuchtelst, desto eher schlägt sie dazwischen."]},
+	"buergermeister": {"wenn": {"gegner": "buergermeister"}, "zeilen": ["M: Er hatte kein Gesicht, aber einen sehr guten Anzug.", "O: Den haben sie ihm gelassen. Gewählt haben sie ihn auch, sie wissen es nur nicht mehr."]},
+	"letzte_bahn": {"wenn": {"gegner": "letzte_bahn"}, "zeilen": ["O: Wenn sie klingelt, fährt sie an. Dann stehst du besser nicht auf den Schienen.", "M: Sie ist die Schiene.", "O: Dann stehst du hinter etwas Dickem."]},
+	"krake": {"wenn": {"gegner": "krake"}, "zeilen": ["M: Zu viele Arme.", "O: Du hast doch auch einen, der nicht ganz deiner ist.", "M: Das ist etwas anderes.", "O: Das sagt er auch."]},
+	"heimkehr": {"wenn": {"gegner": "heimkehr"}, "zeilen": ["M: Ich hatte das Schiff versenkt. Es ist wieder aufgetaucht.", "O: Es heißt Heimkehr. Was hast du denn erwartet?"]},
+	"wal": {"wenn": {"gegner": "wal"}, "zeilen": ["O: Der nimmt nicht jeden Schlag an. Zu viel auf einmal, und er merkt es gar nicht.", "M: Da drin hat jemand gesungen.", "O: Dienstags ist Chor."]},
+	"sonne": {"wenn": {"gegner": "sonne"}, "zeilen": ["M: Sie war schon aus. Dann ging sie wieder an.", "O: Sonnen haben das so an sich. Heb dir etwas auf für den zweiten Morgen."]},
+	"himmelsschmied": {"wenn": {"gegner": "himmelsschmied"}, "zeilen": ["O: Hat er etwas gesagt?", "M: „Halt mal“, hat er gesagt. Und dann hat er zugeschlagen.", "O: Früher hatte er einen Lehrling dafür. Der ist aufgestiegen."]},
+	"klopferin": {"wenn": {"gegner": "klopferin"}, "zeilen": ["M: Da unten klopft jemand. Drei kurz, einmal lang. Vor dem langen muss man sich ducken.", "O: Hast du ihr Gesicht gesehen?", "M: Es war dunkel.", "O: … Iss deine Suppe, Marthe."]},
+	"nachtwaechter": {"wenn": {"gegner": "nachtwaechter"}, "zeilen": ["M: „Hört, ihr Leut“, hat er gesungen. Es war niemand da.", "O: Du warst da. Das hat ihm schon gereicht."]},
+	"leuchtturm": {"wenn": {"gegner": "leuchtturm"}, "zeilen": ["M: Der Leuchtturm ist mir nachgelaufen.", "O: Er will nur, dass niemand auf Grund läuft. Dass er selbst der Grund ist, hat ihm keiner gesagt."]},
+	"unterhollern": {"wenn": {"wert": ["ort_unterhollern", 5]}, "zeilen": ["M: Da unten steht mein Elternhaus. Mit Licht im Fenster.", "O: Bist du hineingegangen?", "M: Die Tür war ein Gegner.", "O: Ja, die klemmte schon immer."]},
+	"meer": {"wenn": {"wert": ["ort_meer", 5]}, "zeilen": ["M: Unter Unterhollern ist ein Meer.", "O: Nimm einen dicken Pullover mit. Und erzähl es nicht den Anglern, sonst habe ich die ganze Stadt in der Kaue."]},
+	"himmel": {"wenn": {"wert": ["ort_himmel", 5]}, "zeilen": ["M: Ich bin so tief gefallen, dass ich in den Himmel gekommen bin.", "O: Und?", "M: Zugig."]},
+	"trank": {"wenn": {"wert": ["traenke", 3]}, "zeilen": ["O: Du trinkst das Zeug vom Krummholz?", "M: Es hilft.", "O: Das ist ja das Schlimme. Lies wenigstens den Zettel. Und dann das, was unter dem Zettel steht."]},
+	"herz": {"wenn": {"wert": ["herzen", 1]}, "zeilen": ["O: Was hast du da in der Brusttasche?", "M: Es hat dem Wächter gehört. Es wollte mit.", "O: Sie wollen immer mit. Pass auf, dass es nicht anfängt, für dich zu entscheiden."]},
+	"geklopft": {"wenn": {"merk": "geklopft"}, "zeilen": ["M: Ich habe zurückgeklopft.", "O: Reuß hat das verboten.", "M: Und du?", "O: Ich habe mir nie etwas verbieten lassen, das mit Klopfen zu tun hat."]},
+	"schule": {"wenn": {"merk": "schule"}, "zeilen": ["M: In dem Schulzimmer unten war ein Platz frei.", "O: Vorletzte Reihe, am Fenster?", "M: Woher weißt du das?", "O: Da hat es immer gezogen."]},
+	"gewinkt": {"wenn": {"merk": "gewinkt"}, "zeilen": ["M: Vom Himmel aus sieht man Hollern. Auf einem Dach stand jemand mit einem Fernrohr.", "O: Hat er gewunken?", "M: Sie. Ja.", "O: Na also. Höflich seid ihr ja."]},
+	"lampe": {"wenn": {"merk": "lampe_getauscht"}, "zeilen": ["O: Das ist nicht die Lampe, mit der du losgegangen bist.", "M: Sie sieht genauso aus.", "O: Eben."]},
+	"flasche": {"wenn": {"merk": "flasche"}, "zeilen": ["M: Ich habe eine Flaschenpost geschrieben.", "O: An wen denn?", "M: Ich weiß es nicht. Meine Hand wusste es."]},
+	"dreissig": {"wenn": {"runs": 30}, "zeilen": ["M: Odilie. Wenn ich nicht wiederkomme …", "O: Du kommst wieder.", "M: Woher weißt du das?", "O: Weil du es noch jedes Mal gesagt hast."]},
+	"fuenfzig": {"wenn": {"runs": 50}, "zeilen": ["O: Fünfzig. Ich habe Kuchen gebacken.", "M: Fünfzigmal erst? Es fühlt sich an wie mehr.", "O: Ich habe nur die gezählt, die du mitgezählt hast. Nimm ein großes Stück."]},
+	"achte_sohle": {"wenn": {"sohle": 8}, "zeilen": ["O: Was ist dort unten, Marthe? Ganz unten?", "M: Es fängt wieder von vorn an.", "O: Ja. Das habe ich befürchtet. Und gehofft."]},
 	"glatt": {"wenn": {"siege_unter": 4}, "zeilen": ["O: Das war ein kurzer Besuch da unten.", "M: Sag nichts.", "O: Ich sage nur: Suppe."], "oft": true},
 	"immer_auf": {"wenn": {"aufgefahren": true, "runs": 3}, "zeilen": ["O: Wieder mit allem Erz herauf. Du wirst vernünftig.", "M: Oder feige.", "O: Von den Feigen lebe ich gern. Die bringen den Löffel zurück."], "oft": true},
 	"immer_1": {"wenn": {}, "zeilen": ["O: Der Ofen zieht heute gut. Das heißt, unten ist Wind.", "M: Woher kommt unten der Wind?", "O: Von jemandem, der eine Tür offen gelassen hat."], "oft": true},
 	"immer_2": {"wenn": {}, "zeilen": ["O: Deine Stiefel stehen links. Die anderen stehen auch links, aber deine sind die nassen."], "oft": true},
 	"immer_3": {"wenn": {}, "zeilen": ["M: Ist jemand vor mir gegangen?", "O: Nur du.", "M: Ich meine, heute.", "O: Ja."], "oft": true},
+	"immer_4": {"wenn": {"runs": 6}, "zeilen": ["O: Ich habe deinen Schal geflickt.", "M: Er war gar nicht kaputt.", "O: Dann war es ein anderer."], "oft": true},
+	"immer_5": {"wenn": {"runs": 8}, "zeilen": ["M: Was gibt es heute?", "O: Suppe.", "M: Und gestern?", "O: Gestern war heute noch nicht."], "oft": true},
+	"immer_6": {"wenn": {"runs": 12}, "zeilen": ["O: Krummholz war hier und wollte dir etwas verkaufen.", "M: Was denn?", "O: Deine Handschuhe. Ich habe sie behalten, sie hingen ja noch am Haken."], "oft": true},
+	"immer_7": {"wenn": {"runs": 15}, "zeilen": ["O: Heute Nacht hat es dreimal geklopft, und keiner stand vor der Tür.", "M: Dreimal kurz?", "O: Zieh dich warm an."], "oft": true},
 }
 static func passt(w: Dictionary, f: Fortschritt) -> bool:
 	var l := f.letzter
@@ -41,6 +70,7 @@ static func passt(w: Dictionary, f: Fortschritt) -> bool:
 			"sohle": if int(l.get("sohle", 0)) < int(w[n]): return false
 			"gegner", "schluss": if l.get(n, "") != w[n]: return false
 			"merk": if not f.merk.has(w[n]): return false
+			"wert": if f.wert(w[n][0]) < int(w[n][1]): return false
 			"siege_unter": if l.is_empty() or l.ausgang != "gefallen" or int(l.siege) >= int(w[n]): return false
 	return true
 ## Waehlt das naechste Gespraech. Einmalige zuerst, danach wechseln sich die wiederholbaren ab.

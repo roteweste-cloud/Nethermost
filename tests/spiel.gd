@@ -2,6 +2,7 @@ extends SceneTree
 ## Spielt ganze Abstiege vom Titel bis in die Kaue durch das echte Spiel: jeder Bildschirm, mit echten Tasten- oder Mausereignissen.
 ## Prueft dabei, dass jedes Feld mit dem Steuerkreuz erreichbar ist, dass der Spielstand nach jedem Schritt derselbe ist und dass man mitten im Abstieg neu starten kann.
 ## Aufruf: tests/spiel.gd -- pad|maus <erste Saat> <Abstiege> [Runs Vorlauf]
+## Oder:   tests/spiel.gd -- pad|maus <Saat> alt <Ordner> <Anfang der Namen>: oeffnet Spielstaende einer frueheren Fassung (<Ordner>/*/stand.dat) und spielt jeden ein paar Schritte weiter
 var _n := 0
 var _bad := 0
 var _pad := true
@@ -53,7 +54,10 @@ func _kampf() -> void:
 		if schutz == mitte: ok(str(s.st.lade().kampf) == str(k.sichern()), "Kampf nicht gespeichert"); await _neustart(); bild = s.schirm; k = bild.k; continue
 		var weg: Array = _bot._suche(k); var i := -1
 		for j in k.hand.size(): if not weg.is_empty() and k.hand[j].id == weg[0][0] and k.hand[j].plus == weg[0][1] and k.kann(j): i = j
-		if i < 0: bild.beende_zug()
+		if not weg.is_empty() and weg[0][0].begins_with("!"):
+			var vor := k.traenke.size(); bild.greife(k.traenke.find(weg[0][0].substr(1))); if bild.modus == bild.WURF: bild.ziel = weg[0][2]; bild.trinke()
+			ok(k.traenke.size() == vor - 1 or k.ausgang != "", "Trank %s nicht getrunken" % weg[0][0]); _gesehen["trank"] = true
+		elif i < 0: bild.beende_zug()
 		elif bild.nimm(i):
 			if weg[0][2] >= 0: bild.ziel = weg[0][2]
 			bild.spiele()
@@ -62,6 +66,7 @@ func _kampf() -> void:
 func _los() -> void:
 	root.size = Vector2i(1280, 800); var a := OS.get_cmdline_user_args(); _pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%s_%s/" % [a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
+	if a[2] == "alt": await _alte(a[3], a[4].split(",")); return
 	var st := Stand.new(); st.opt.vollbild = false; for r in int(a[3]) if a.size() > 3 else 0: st.fort.verbuche(_bot.run(900 + r, 2, st.fort.ausbau(), r % 2 == 0))
 	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); var tief := 0; var schritte := 0
 	for n in int(a[2]):
@@ -78,6 +83,25 @@ func _los() -> void:
 		else: await _klick(s.schirm, Vector2(640, 780), MOUSE_BUTTON_RIGHT)
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
 	DirAccess.remove_absolute(Stand.ordner); print("TESTS spiel_%s: %d, Fehler %d   (%d Abstiege, tiefste Sohle %d, %d Schritte, gesehen: %s)" % [a[0], _n, _bad, int(a[2]), tief, schritte, ", ".join(_gesehen.keys())]); quit(1 if _bad else 0)
+func _alte(ordner: String, namen: PackedStringArray) -> void:
+	var anzahl := 0; var eigener := Stand.ordner
+	for d: String in DirAccess.get_directories_at(ordner):
+		if not Array(namen).any(func(q: String) -> bool: return d.begins_with(q)): continue
+		Stand.ordner = "%s/%s/" % [ordner, d]; var st := Stand.lade(); ok(not st.kaputt, d + ": nicht lesbar"); st.opt.vollbild = false; Stand.ordner = eigener; st.sichere(); anzahl += 1; var vor := _bad
+		await _starte(); if not await _steht("titel"): break
+		if st.lauf == null: await _druecke("kaue"); await _steht("kaue"); _erreichbar(s.schirm); for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
+		else:
+			var phase := st.lauf.phase; await _druecke("weiter")
+			for i in 5:
+				if s.st.lauf == null: await _steht("abschluss"); await _druecke("weiter"); await _steht("kaue"); _gesehen["abschluss"] = true; break
+				if not await _steht(s.st.lauf.phase): break
+				_gesehen[s.wo] = true; _gespeichert(); if s.wo != "kampf": _erreichbar(s.schirm)
+				if i == 1 and s.wo != "kampf": await _nebenbei()
+				await _schritt(s.st.lauf)
+			if _bad > vor: print("   ", d, " (", phase, ")")
+		s.queue_free(); await process_frame; await process_frame
+	for n in DirAccess.get_files_at(eigener): DirAccess.remove_absolute(eigener + n)
+	DirAccess.remove_absolute(eigener); print("TESTS altstand: %d, Fehler %d   (%d Staende, gesehen: %s)" % [_n, _bad, anzahl, ", ".join(_gesehen.keys())]); quit(1 if _bad else 0)
 func _bis(c: Callable) -> void:
 	var t := Time.get_ticks_msec(); while not c.call() and Time.get_ticks_msec() - t < 2500: await process_frame
 	await process_frame
@@ -87,21 +111,27 @@ func _schritt(l: Lauf) -> void:
 		"kampf": await _kampf(); await _bis(func() -> bool: return s.st.lauf == null or s.st.lauf.phase != "kampf"); return
 		"weg": await _druecke("k%d" % l.moeglich()[randi() % l.moeglich().size()])
 		"handel":
-			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.ware.preis <= l.lohn and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
+			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.an and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
 			if l.angebot.entfernen <= l.lohn: var d := l.deck.size(); await _druecke("entfernen"); if await _steht("entfernen"): await _druecke(s.schirm.felder[0].id); await _steht("handel"); ok(l.deck.size() == d - 1, "Karte nicht entfernt")
 			await _druecke("weiter")
-		"rast": await _druecke("raste" if randi() % 2 == 0 or l.waehlbar("schaerfen").is_empty() else "schaerfe"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
+		"rast": await _druecke("schaerfe" if randi() % 2 == 0 and not l.waehlbar("schaerfen").is_empty() else "raste" if l.kann_rasten() else "nein"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
 		"fund":
 			var frei: Array = range(l.fund().wahl.size()).filter(func(i: int) -> bool: return l.fund_geht(i)); ok(not frei.is_empty(), "Fund ohne Ausweg: " + str(l.angebot)); await _druecke("f%d" % frei[randi() % frei.size()]); await create_timer(0.14).timeout; await _druecke("weiter")
 		"wende": await _druecke("tiefer" if l.sohle < 3 else "auf")
+		"beute":
+			if b._voll and randi() % 2 == 0:
+				var neu: String = l.angebot.trank; await _druecke("trank"); _erreichbar(b); await _druecke("g%d" % (randi() % l.traenke.size())); ok(neu in l.traenke and l.angebot.trank == "", "Tausch am Guertel"); _gesehen["tausch"] = true; vor = str(l.sichern())
+			else: ok(b._voll or l.angebot.get("trank", "") == "", "Trank nicht eingesteckt")
+			var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.id != "trank"); await _druecke(felder[randi() % felder.size()].id)
 		_: var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.an); await _druecke(felder[randi() % felder.size()].id)
 	await _bis(func() -> bool: return s.st.lauf != l or str(l.sichern()) != vor); ok(s.st.lauf == null or l.phase == "beute" or str(l.sichern()) != vor, "Schritt ohne Wirkung in " + s.wo)
 ## Kaue: Ort betreten, etwas druecken, zurueck
 func _ort(o: String) -> void:
 	await _druecke(o); if not await _steht(o): return
 	_gesehen[o] = true; _erreichbar(s.schirm); var b: Node = s.schirm
-	if o == "geaeder": for id: String in Geaeder.D: if s.st.fort.kaufbar(id): var e: int = s.st.fort.erz; await _druecke(id); ok(s.st.fort.erz != e and s.st.fort.hat(id), "Kauf im Geäder ohne Wirkung"); break
-	elif o == "sammlung": await _druecke("t_relikte"); ok(b.teil == "relikte", "Reiter wechselt nicht"); await _druecke("t_karten")
+	if o == "geaeder":
+		for id: String in Geaeder.D: if s.st.fort.kaufbar(id): var e: int = s.st.fort.erz; await _druecke(id); ok(s.st.fort.erz != e and s.st.fort.hat(id), "Kauf im Geäder ohne Wirkung"); break
+	elif o == "sammlung": for t: String in ["relikte", "traenke", "karten"]: await _druecke("t_" + t); ok(b.teil == t, "Reiter wechselt nicht"); _erreichbar(b)
 	if _pad: await _knopf(JOY_BUTTON_B)
 	else: await _klick(b, Vector2(1240, 780), MOUSE_BUTTON_RIGHT)
 	await _steht("kaue")

@@ -1,0 +1,58 @@
+class_name Fuer_alle
+## 40 Karten, die jede Figur finden kann. Sie gehoeren zu keiner Ader und passen zu jedem Deck ein wenig.
+## alles = verbraucht alles Licht, bleibt = liegt am Zugende nicht in der Ablage, sondern bleibt auf der Hand. Uebriges wie in marthe.gd.
+const KARTEN := {
+	# --- haeufig ---
+	"steinwurf": {"name": "Steinwurf", "art": "angriff", "kosten": 0, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 4}, "plus": {"s": 7}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"rundschlag": {"name": "Rundschlag", "art": "angriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "alle", "w": {"s": 7}, "plus": {"s": 10}, "tun": [["treffer_alle", "s"]], "text": "{s} Schaden an alle Gegner."},
+	"ausholen": {"name": "Weit ausholen", "art": "angriff", "kosten": 2, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 17}, "plus": {"s": 23}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"schienbein": {"name": "Gegen das Schienbein", "art": "angriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 5, "n": 2}, "plus": {"s": 7, "n": 3}, "tun": [["schaden", "s"], ["g_muerbe", "n"]], "text": "{s} Schaden. Macht das Ziel {n}-mal mürbe."},
+	"sand": {"name": "Sand in die Augen", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "einer", "w": {"d": 5, "n": 1}, "plus": {"d": 7, "n": 2}, "tun": [["deckung", "d"], ["g_blendung", "n"]], "text": "{d} Deckung. Blendet das Ziel {n}-mal."},
+	"wegducken": {"name": "Wegducken", "art": "handgriff", "kosten": 0, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 4}, "plus": {"d": 6}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"schulterpolster": {"name": "Schulterpolster", "art": "handgriff", "kosten": 2, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 15}, "plus": {"d": 20}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"wachsam": {"name": "Ein Auge offen", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 5, "b": 5}, "plus": {"d": 7, "b": 6}, "tun": [["wachsam", "d", "b"]], "text": "{d} Deckung, +{b}, wenn ein Gegner angreifen will."},
+	"griff_tasche": {"name": "Griff in die Tasche", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"n": 2}, "plus": {"n": 3}, "tun": [["ziehen", "n"]], "text": "Ziehe {n} Karten."},
+	"vorarbeit": {"name": "Vorarbeit", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 6, "l": 1, "k": 0}, "plus": {"d": 9}, "tun": [["deckung", "d"], ["morgen", "l", "k"]], "text": "{d} Deckung. Im nächsten Zug {l} Licht mehr."},
+	"atempause": {"name": "Atempause", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 6, "l": 0, "k": 2}, "plus": {"d": 9}, "tun": [["deckung", "d"], ["morgen", "l", "k"]], "text": "{d} Deckung. Im nächsten Zug {k} Karten mehr."},
+	"doppelhieb": {"name": "Doppelhieb", "art": "angriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 4, "m": 2}, "plus": {"s": 6}, "tun": [["schaden", "s", "m"]], "text": "{m}-mal {s} Schaden."},
+	"ausnutzen": {"name": "Lücke nutzen", "art": "angriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 7}, "plus": {"s": 10}, "tun": [["ausnutzen", "s"]], "text": "{s} Schaden. Ist das Ziel mürbe oder geblendet: 1 Licht, ziehe 1 Karte."},
+	"hinterhalt": {"name": "Hinterhalt", "art": "angriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 7}, "plus": {"s": 9}, "tun": [["hinterhalt", "s"]], "text": "{s} Schaden. Als erste Karte des Zuges doppelt."},
+	"brotzeit": {"name": "Brotzeit", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "einmalig": true, "w": {"n": 4, "k": 1}, "plus": {"n": 6}, "tun": [["heilen", "n"], ["ziehen", "k"]], "text": "Heile {n} Leben. Ziehe {k} Karte."},
+	"knauf": {"name": "Knaufstoß", "art": "angriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 6, "n": 1}, "plus": {"s": 9}, "tun": [["schaden", "s"], ["ziehen", "n"]], "text": "{s} Schaden. Ziehe {n} Karte."},
+	"kaltes_wasser": {"name": "Kaltes Wasser", "art": "handgriff", "kosten": 0, "ader": [], "rang": "h", "ziel": "selbst", "einmalig": true, "w": {"d": 5}, "plus": {"d": 9}, "tun": [["reinige"], ["deckung", "d"]], "text": "Nimmt alles Schlechte von dir. {d} Deckung."},
+	# --- selten ---
+	"echo": {"name": "Echo im Schacht", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {}, "plus": {"kosten": 0}, "tun": [["echo"]], "text": "Dein nächster Angriff in diesem Kampf wirkt zweimal."},
+	"kalte_wut": {"name": "Kalte Wut", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {"n": 2}, "plus": {"n": 3}, "tun": [["wucht", "n"]], "text": "{n} Wucht."},
+	"anlauf": {"name": "Anlauf", "art": "handgriff", "kosten": 0, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["wucht_zug", "n"]], "text": "{n} Wucht, aber nur in diesem Zug."},
+	"alles_geben": {"name": "Alles geben", "art": "angriff", "kosten": 0, "alles": true, "ader": [], "rang": "s", "ziel": "einer", "w": {"s": 9}, "plus": {"s": 12}, "tun": [["alles_schaden", "s"]], "text": "Verbraucht alles Licht: je Licht {s} Schaden."},
+	"einigeln": {"name": "Einigeln", "art": "handgriff", "kosten": 0, "alles": true, "ader": [], "rang": "s", "ziel": "selbst", "w": {"d": 8}, "plus": {"d": 11}, "tun": [["alles_deckung", "d"]], "text": "Verbraucht alles Licht: je Licht {d} Deckung."},
+	"schlussakkord": {"name": "Schlussakkord", "art": "angriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "einer", "w": {"s": 5, "j": 3}, "plus": {"s": 6, "j": 4}, "tun": [["schlussakkord", "s", "j"]], "text": "{s} Schaden, +{j} je Karte, die du in diesem Zug schon gespielt hast."},
+	"lehrgeld": {"name": "Lehrgeld", "art": "angriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "einer", "einmalig": true, "w": {"s": 11, "b": 15}, "plus": {"s": 15, "b": 22}, "tun": [["lehrgeld", "s", "b"]], "text": "{s} Schaden. Fällt das Ziel: {b} Lohn."},
+	"aderlass": {"name": "Aderlass", "art": "handgriff", "kosten": 0, "ader": [], "rang": "s", "ziel": "selbst", "w": {"v": 3, "l": 1, "n": 1}, "plus": {"n": 2}, "tun": [["aderlass", "v"], ["licht", "l"], ["ziehen", "n"]], "text": "Verliere {v} Leben. {l} Licht, ziehe {n}."},
+	"zwilling": {"name": "Zwilling", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 0}, "tun": [["zwilling"]], "text": "Nimm eine Kopie der zuletzt gespielten Karte auf die Hand. Sie kostet nichts."},
+	"losglueck": {"name": "Blinder Griff", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {"n": 2}, "plus": {"n": 3}, "tun": [["losglueck", "n"]], "text": "Nimm {n} zufällige Karten auf die Hand. Sie kosten in diesem Kampf nichts."},
+	"feinschliff": {"name": "Feinschliff", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 0}, "tun": [["schaerfe_hand"]], "text": "Schärft alle Karten auf deiner Hand für diesen Kampf."},
+	"erinnern": {"name": "Sich erinnern", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["erinnere", "n"]], "text": "Nimm {n} von der Ablage zurück auf die Hand, die oberste zuerst."},
+	"kopfnuss": {"name": "Kopfnuss", "art": "angriff", "kosten": 2, "ader": [], "rang": "s", "ziel": "einer", "einmalig": true, "w": {"s": 9, "n": 1}, "plus": {"s": 15}, "tun": [["schaden", "s"], ["g_starr", "n"]], "text": "{s} Schaden. Das Ziel setzt {n} Zug aus."},
+	"kettenhemd": {"name": "Kettenhemd", "art": "schicht", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "kettenhemd", "n"]], "text": "Am Zugende: {n} Deckung."},
+	"ruecklage": {"name": "Rücklage", "art": "schicht", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 0}, "tun": [["schicht", "ruecklage", "n"]], "text": "Bleibt am Zugende Licht übrig, hast du im nächsten Zug {n} Licht mehr."},
+	"gegenwehr": {"name": "Gegenwehr", "art": "schicht", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "gegenwehr", "n"]], "text": "Wer dich angreift, bekommt je Hieb {n} Schaden."},
+	"vorrat": {"name": "Tiefe Taschen", "art": "schicht", "kosten": 0, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["schicht", "vorrat", "n"]], "text": "Die Brusttasche fasst {n} mehr."},
+	# --- kostbar ---
+	"festung": {"name": "Alter Harnisch", "art": "schicht", "kosten": 2, "ader": [], "rang": "k", "ziel": "selbst", "w": {"n": 14}, "plus": {"n": 22}, "tun": [["schicht", "festung", "n"]], "text": "Bis zu {n} Deckung bleiben dir in den nächsten Zug erhalten."},
+	"geistesgegenwart": {"name": "Geistesgegenwart", "art": "handgriff", "kosten": 2, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 1}, "tun": [["geist"]], "text": "Bis zu deinem nächsten Zug macht jeder Hieb höchstens 1 Schaden."},
+	"tiefe_luft": {"name": "Tiefe Luft", "art": "schicht", "kosten": 2, "ader": [], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "tiefe_luft", "n"], ["tiefe_luft"]], "text": "Zu Beginn deines Zuges: ziehe {n} Karte mehr. Dünne Luft schadet dir nicht."},
+	"grubenlicht": {"name": "Ewiges Licht", "art": "schicht", "kosten": 3, "ader": [], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 2}, "tun": [["schicht", "grubenlicht", "n"]], "text": "Zu Beginn deines Zuges: {n} Licht."},
+	"zorn": {"name": "Zorn der Tiefe", "art": "schicht", "kosten": 2, "ader": [], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["schicht", "zorn", "n"]], "text": "Zu Beginn deines Zuges: {n} Wucht."},
+	"eine_karte": {"name": "Alles auf eine Karte", "art": "angriff", "kosten": 3, "ader": [], "rang": "k", "ziel": "einer", "w": {"s": 34}, "plus": {"s": 45}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+}
+const SCHICHTEN := {
+	"kettenhemd": {"haken": [["zugende", [["deckung", "x"]]]]},
+	"ruecklage": {"haken": [["zugende", [["spare_licht", "x"]]]]},
+	"gegenwehr": {"haken": [["angegriffen", [["schade", "x"]]]]},
+	"vorrat": {},
+	"festung": {},
+	"tiefe_luft": {"haken": [["zugstart", [["ziehen", "x"]]]]},
+	"grubenlicht": {"haken": [["zugstart", [["licht", "x"]]]]},
+	"zorn": {"haken": [["zugstart", [["wucht", "x"]]]]},
+}

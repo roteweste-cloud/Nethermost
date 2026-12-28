@@ -10,14 +10,15 @@ for f in Path(sys.argv[1]).glob("lauf_*.json"):
             for i in range(4): geg[n][i] += v[i]
             geg[n][4] = v[4]
 tiefe = lambda r: r["sohle"] - 1 + min(r["etage"], 14) / 15
-print(f"{'Vorliebe':16} {'Runs':>5} {'S1 %':>6} {'S2 %':>6} {'S3 %':>6} {'Tiefe':>6} {'Deck':>5}")
+print(f"{'Vorliebe':16} {'Runs':>5} {'S1 %':>6} {'S2 %':>6} {'S3 %':>6} {'S4 %':>6} {'Tiefe':>6} {'Deck':>5}")
 for v, l in sorted(g.items(), key=lambda x: -sum(map(tiefe, x[1])) / len(x[1])):
-    n = len(l); q = [100 * sum(r["sohle"] > s for r in l) / n for s in (1, 2, 3)]
-    print(f"{v:16} {n:5} {q[0]:6.1f} {q[1]:6.1f} {q[2]:6.1f} {sum(map(tiefe, l)) / n:6.2f} {sum(r['deck'] for r in l) / n:5.1f}", end="   ")
+    n = len(l); q = [100 * sum(r["sohle"] > s for r in l) / n for s in (1, 2, 3, 4)]
+    print(f"{v:16} {n:5} {q[0]:6.1f} {q[1]:6.1f} {q[2]:6.1f} {q[3]:6.1f} {sum(map(tiefe, l)) / n:6.2f} {sum(r['deck'] for r in l) / n:5.1f}", end="   ")
     s = defaultdict(list); [s[r["schluss"]].append(tiefe(r)) for r in l if r["schluss"]]; print("  ".join(f"{k} {sum(x) / len(x):.2f}" for k, x in sorted(s.items())))
+print("Traenke je Abstieg: %.1f" % (sum(r.get("traenke", 0) for l in g.values() for r in l) / max(sum(map(len, g.values())), 1)))
 print("\nGegner (nur gezielte Decks): Kaempfe, Lebensverlust, Tode %, Zuege")
 for n, v in sorted(geg.items(), key=lambda x: (x[0][0], x[1][4], -x[1][2] / x[1][0])):
-    if v[0] >= 20 and n[0] in "123": print(f"  {n:44} {v[4]:9} {v[0]:5} {v[1] / v[0]:6.1f} {100 * v[2] / v[0]:6.1f} {v[3] / v[0]:5.1f}")
+    if v[0] >= 12 and n[0] in "1234": print(f"  {n:44} {v[4]:9} {v[0]:5} {v[1] / v[0]:6.1f} {100 * v[2] / v[0]:6.1f} {v[3] / v[0]:5.1f}")
 print("\nKarten: Tiefe der gezielten Decks mit der Karte minus ohne (gleiche Vorliebe, ab Etage 6)")
 wirkung = {}
 for v, l in g.items():

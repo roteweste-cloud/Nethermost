@@ -1,7 +1,8 @@
-"""Die Stuecke von Nethermost: python tools/klang/musik.py [kaue|abstieg|kampf|waechter ...]. Alle teilen ein Motiv (E G F# D, dann abwaerts), jedes hat eigenen Takt und eigene Harmonie."""
+"""Die Stuecke von Nethermost: python tools/klang/musik.py [Name ...]. Alle teilen ein Motiv (E G F# D, dann abwaerts), jedes hat eigenen Takt und eigene Harmonie."""
 import sys
 from bausteine import *
-AK = {"Em": ("E2", "E3 B3 G4"), "C": ("C2", "G3 C4 E4"), "G": ("G2", "G3 B3 D4"), "D": ("D2", "F#3 A3 D4"), "Am": ("A1", "A3 C4 E4"), "B": ("B1", "F#3 B3 D#4"), "F": ("F1", "F3 A3 C4"), "Bm": ("B1", "F#3 B3 D4"), "A": ("A1", "E3 A3 C#4"), "F#o": ("F#1", "F#3 A3 C4")}
+AK = {"Em": ("E2", "E3 B3 G4"), "C": ("C2", "G3 C4 E4"), "G": ("G2", "G3 B3 D4"), "D": ("D2", "F#3 A3 D4"), "Am": ("A1", "A3 C4 E4"), "B": ("B1", "F#3 B3 D#4"), "F": ("F1", "F3 A3 C4"), "Bm": ("B1", "F#3 B3 D4"), "A": ("A1", "E3 A3 C#4"), "F#o": ("F#1", "F#3 A3 C4"),
+      "Dm": ("D2", "F3 A3 D4"), "E": ("E2", "E3 G#3 B3"), "Bb": ("Bb1", "F3 Bb3 D4"), "Gm": ("G2", "G3 Bb3 D4"), "Cj": ("C2", "G3 B3 E4"), "Fl": ("F2", "A3 B3 E4"), "F#m": ("F#1", "F#3 A3 C#4")}
 def flaeche(s, folge, teile, laut, an=.9, ab=1.3, bass=.9, hoch=1.0, stimmen=3):
     T = s.takt * s.beat
     for b, a in enumerate(folge):
@@ -63,5 +64,81 @@ def waechter():
             for i in range(8): s.rein(pauke(s.r, 66 + 6 * i, .5, 1.5), b, 2 + i * .25, .22 + .05 * i, .2)
     l = ["E4 - - G4 - - F#4 D4", "F4 - - - - - . .", "E4 - - B4 - - A4 G4", "F4 - - A4 - - G4 F4", "E4 - - G4 - - B4 E5", "F5 - - E5 - - C5 A4", "G4 - - E4 - - C4 E4", "D#4 - - - F#4 - - -"]; m = ["E5 - - D5 - - C5 B4", "D5 - - A4 - - F#4 A4", "B4 - - G4 - - E4 G4", "B4 - - - E5 - - -", "E5 - - C5 - - G4 C5", "C5 - - A4 - - E4 A4", "C5 - - A4 - - F4 A4", "B4 - - - D#5 - - -"]
     lied(s, l, lambda h, d: ton(s, h, d + .2, blech, .04, .2, .004, 4), .26, 8, .1, .45, .5); lied(s, m, lambda h, d: ton(s, h, d + .3, chor("a"), .08, .25, .006, 4), .34, 16, 0, .6, .5); lied(s, m, lambda h, d: ton(s, h * .5, d + .2, blech, .04, .2, .004, 3), .18, 16, .2, .4, .5); s.fertig("waechter", -20, 2.4, 2800)
+def _becken(s, b, i, laut, links=.4): s.rein(filt(s.r.standard_normal(2400), 5200, 10500) * np.exp(-np.arange(2400) / 420), b, i, laut, links, .15)
+def unterhollern():
+    """Schiefer Walzer auf einer Spieluhr, darunter tickt es"""
+    s = Spur(21, 104, 3, 32); f = "Am E Am Dm Am F B E Am E Am Dm F Dm E Am C G C F Dm Am B E Am Dm Am Bb F Dm E Am".split(); flaeche(s, f, harmonium, .085, .35, .8, .55)
+    for b, a in enumerate(f):
+        g, ak = AK[a]; ak = ak.split(); s.rein(zupf(s, hz(g) * 2, 1.8, .6), b, 0, .40, -.2, .3)
+        for i in (1, 2): [s.rein(zupf(s, hz(q) * (1 if b % 2 else 1.004), .9, .8), b, i + .02 * k, .15, .35, .4) for k, q in enumerate(ak)]
+        for i in range(3): s.rein(rahmen(s.r, 2300 if i % 2 else 1800), b, i, .045, -.6, .3)
+        if b % 8 == 7: s.rein(glocke(s, hz("A3"), 4.0, .6), b, 2, .10, .5, .9)
+    l = ["E5 - C5", "B4 - D5", "C5 - A4", "A4 - F5", "E5 - A4", "C5 - A4", "D#5 - F#4", "G#4 - -", "E5 - C5", "B4 - D5", "C5 - A4", "F5 - D5", "C5 - A4", "D5 - F4", "G#4 - B4", "A4 - -", "G5 - E5", "D5 - B4", "E5 - C5", "A4 - C5", "F5 - D5", "C5 - E5", "F#5 - D#5", "E5 - -", "A5 - E5", "F5 - D5", "E5 - C5", "D5 - Bb4", "C5 - A4", "D5 - F5", "E5 - G#4", "A4 - -"]
+    lied(s, l, lambda h, d: glocke(s, h * 2, 1.6, .5) + .0, .17, links=.15, hall=.8); lied(s, l[16:], lambda h, d: ton(s, h * .5, d + .4, floete, .08, .3, .006, 2), .20, 16, -.3, .7); s.fertig("unterhollern", -23, 2.8, 3000)
+def kampf_unterhollern():
+    """Derselbe Walzer, nur rennt er jetzt"""
+    s = Spur(22, 186, 3, 48); f = "Am Am E E Am Am Dm E F F Dm Dm B B E E Am Am E E Am Am Dm E C C G G F Dm E Am F F C C Dm Dm Am Am Bb Bb F F B B E E".split(); flaeche(s, f, streicher(900), .06, .08, .2, 0)
+    for b, a in enumerate(f):
+        g, ak = AK[a]; ak = ak.split(); s.rein(pauke(s.r, 60), b, 0, .55, 0, .2); s.rein(ton(s, hz(g) * (2 if hz(g) < 75 else 1), .42, streicher(1300), .01, .12, 0, 2, .005), b, 0, .42, -.25, .2)
+        for i in (1, 2): [s.rein(ton(s, hz(q), .16, streicher(1700), .008, .08, 0, 2, .005), b, i, .12, .3 - .2 * k, .25) for k, q in enumerate(ak)]; s.rein(rahmen(s.r, 1700), b, i, .22, .35, .15)
+        for i in range(6): s.rein(rahmen(s.r, 2300), b, i / 2, .06, -.4, .1)
+        if b % 4 == 3: s.rein(rahmen(s.r, 1500), b, 2.5, .24, .2, .2); s.rein(amboss(s.r, 620, .8, .7), b, 2, .10, .5, .4)
+        if b % 8 == 0: _becken(s, b, 0, .35); s.rein(glocke(s, hz("A3"), 3, .7), b, 0, .14, -.4, .7)
+    l = ["E5 C5 A4", "E5 - -", "D5 B4 G#4", "D5 - -", "C5 A4 E4", "C5 - E5", "F5 - D5", "E5 - B4", "A5 F5 C5", "A5 - -", "F5 D5 A4", "F5 - -", "F#5 D#5 B4", "F#5 - A5", "G#5 - E5", "B4 - -"]
+    m = ["G5 - E5", "C5 - G5", "D5 - B4", "G4 - B4", "C5 - A4", "D5 - F5", "E5 - G#5", "A5 - -", "C6 - A5", "F5 - A5", "G5 - E5", "C5 - E5", "F5 - D5", "A4 - D5", "E5 - C5", "A4 - E5", "F5 - D5", "Bb4 - D5", "C5 - A4", "F4 - A4", "D#5 - B4", "F#4 - B4", "G#4 - B4", "E5 - -"]
+    lied(s, l, lambda h, d: ton(s, h, d + .1, streicher(2200), .015, .1, .005, 4), .24, 0, .1, .4); lied(s, l[:8], lambda h, d: glocke(s, h * 2, .8, .4), .07, 16, .4, .6); lied(s, l[:8], lambda h, d: ton(s, h * .5, d + .12, blech, .02, .1, .003, 3), .22, 16, -.1, .4); lied(s, m, lambda h, d: ton(s, h * .5, d + .14, blech, .02, .12, .004, 3), .24, 24, .15, .4); lied(s, m[8:], lambda h, d: ton(s, h, d + .1, streicher(2200), .02, .1, .006, 4), .16, 32, -.2, .5); s.fertig("kampf_unterhollern", -20.5, 1.5, 3000)
+def _wellen(s, laut, jede):
+    n = int(s.beat * s.takt * jede * SR); t = np.arange(n) / n
+    for b in range(0, s.takte, jede): x = filt(s.r.standard_normal(n), 180, 1500) * np.sin(np.pi * t) ** 2.2; s.rein(x, b, 0, laut, -.45, .3); s.rein(np.roll(x[::-1], n // 9) * .8, b, .6, laut, .45, .3)
+def meer():
+    """Langsames Lied der Ruderer, die Wellen atmen mit"""
+    s = Spur(23, 132, 6, 20); f = "Dm Dm C Dm F C Dm Am Bb F C Dm Gm Dm Am Dm F C Bb Am".split(); flaeche(s, f, chor("u"), .22, 1.0, 1.4, .8, 1, 4); flaeche(s, f, harmonium, .05, .6, .9, 0); _wellen(s, .075, 2)
+    for b, a in enumerate(f):
+        ak = AK[a][1].split()
+        for i, k in enumerate([0, 1, 2, 2, 1, 0]): s.rein(zupf(s, hz(ak[k]), 2.6, .55), b, i, .24 if i in (0, 3) else .13, [-.45, .1, .45][k], .6)
+        s.rein(pauke(s.r, 44, 1.5, .2), b, 0, .26, 0, .6)
+        if b % 4 == 1: s.rein(glocke(s, hz("A2"), 6, .4), b, 3, .07, .7, 1.0)
+        if b % 5 == 4: s.rein(ton(s, hz("D3"), 2.6, lambda q, k: .7 / k ** 1.6, .7, 1.4, .001, 2), b, 2, .07, -.7, 1.2)
+    l = ["D4 - F4 A4 - G4", "F4 - D4 - - .", "E4 - G4 C5 - G4", "A4 - - - - .", "C5 - A4 F4 - A4", "G4 - E4 C4 - E4", "F4 - E4 D4 - F4", "E4 - - - - .", "D5 - Bb4 F4 - Bb4", "A4 - C5 A4 - F4", "G4 - E4 C4 - G4", "F4 - D4 - - .", "Bb4 - A4 G4 - D4", "F4 - A4 D5 - A4", "C5 - A4 E4 - G4", "D4 - - - - ."]
+    lied(s, l, lambda h, d: ton(s, h, d + .6, floete, .10, .4, .007, 2), .25, links=.2, hall=.9); lied(s, l[8:], lambda h, d: ton(s, h * .5, d + .8, chor("o"), .2, .6, .005, 4), .26, 8, -.2, .9); s.fertig("meer", -23.5, 4.2, 2400)
+def kampf_meer():
+    """Alle Mann an Deck: stampfender Sechsachtel"""
+    s = Spur(24, 264, 6, 32); f = "Dm Dm Dm C Dm Dm Bb C F F C C Bb Gm Am Am Dm Dm C C Bb Bb F C Gm Gm Dm Dm Bb C Am Am".split(); flaeche(s, f, streicher(800), .06, .12, .25, 0); flaeche(s, f, chor("o"), .09, .15, .4, 0, .5, 4)
+    for b, a in enumerate(f):
+        g = hz(AK[a][0]) * (2 if hz(AK[a][0]) < 72 else 1)
+        for i, l in ((0, 1.1), (3, .8), (5, .45)): s.rein(pauke(s.r, 52), b, i, .56 * l, 0, .2)
+        for i, m in enumerate((1, 1, 1.5, 1, 1.5, 2)): s.rein(ton(s, g * m, .24, streicher(1200), .01, .09, 0, 2, .005), b, i, .36 if i in (0, 3) else .22, -.25, .2)
+        for i in range(6): s.rein(rahmen(s.r, 1900), b, i, .20 if i == 3 else .09, .35 if i % 2 else -.35, .15)
+        if b % 2: s.rein(amboss(s.r, 430, 1.1, .6), b, 3, .12, .5, .5)
+        if b % 8 == 0: s.rein(glocke(s, hz("D3"), 4, .6), b, 0, .18, -.4, .7); _becken(s, b, 0, .4)
+        if b % 8 == 7:
+            for i in range(6): s.rein(pauke(s.r, 72 + 6 * i, .5, 1.4), b, i, .20 + .05 * i, .2)
+    l = ["D4 - F4 A4 - A4", "A4 - G4 F4 - E4", "D4 - F4 A4 - D5", "C5 - - G4 - -", "D4 - F4 A4 - A4", "A4 - Bb4 A4 - F4", "D5 - Bb4 F4 - D4", "E4 - - G4 - -", "A4 - C5 F5 - C5", "A4 - F4 A4 - C5", "G4 - C5 E5 - C5", "G4 - E4 G4 - C5", "Bb4 - D5 F5 - D5", "G4 - Bb4 D5 - Bb4", "C5 - A4 E4 - A4", "A4 - - - - ."]
+    lied(s, l, lambda h, d: ton(s, h, d + .12, blech, .025, .12, .003, 3), .25, 0, .1, .4); lied(s, l[8:], lambda h, d: ton(s, h * 2, d + .1, floete, .02, .1, .006, 2), .10, 8, .4, .6); lied(s, l[:8], lambda h, d: ton(s, h, d + .2, chor("a"), .04, .16, .004, 4), .30, 16, -.1, .5); lied(s, l[:8], lambda h, d: ton(s, h, d + .12, streicher(2100), .025, .12, .005, 4), .16, 16, .25, .4)
+    m = ["D5 - Bb4 G4 - Bb4", "D5 - G5 F5 - D5", "A4 - D5 F5 - D5", "A4 - F4 D4 - F4", "Bb4 - D5 F5 - D5", "E5 - C5 G4 - C5", "E5 - C5 A4 - C5", "E5 - - C#5 - -"]; lied(s, m, lambda h, d: ton(s, h, d + .12, blech, .025, .12, .003, 3), .24, 24, .1, .4); lied(s, m, lambda h, d: ton(s, h * .5, d + .2, chor("a"), .04, .16, .004, 4), .30, 24, -.2, .5); s.fertig("kampf_meer", -20.5, 1.7, 2900)
+def himmel():
+    """Glas und Weite. Fast nichts bewegt sich"""
+    s = Spur(25, 66, 4, 16); f = "Cj Cj D D Em Em Bm Bm Cj Cj Fl Fl Am Bm Cj D".split(); flaeche(s, f, chor("o"), .17, 1.6, 2.2, .5, 1, 5); flaeche(s, f, streicher(1500), .045, 1.8, 2.2, .5, 2); wind(s, .020, 620)
+    for b, a in enumerate(f):
+        ak = AK[a][1].split()
+        for i in range(8): s.rein(glocke(s, hz(ak[[0, 1, 2, 1, 2, 0, 1, 2][i]]) * (4 if i % 3 == 2 else 2), 2.6, .3), b, i * .5, .085 if i % 2 == 0 else .05, [-.6, .2, .6, -.1, .4, -.4, .1, .7][i], 1.0)
+        if b % 2 == 0: s.rein(pauke(s.r, 38, 2.0, .15), b, 0, .30, 0, .7)
+        for i in s.r.choice(16, 3, replace=False): s.rein(glocke(s, hz(ak[int(s.r.integers(3))]) * 8, 1.4, .15), b, i * .25, s.r.uniform(.012, .03), s.r.uniform(-.9, .9), 1.1)
+    l = ["E5 - - G5 - - F#5 D5", "E5 - - - - - . .", "F#5 - - A5 - - G5 E5", "D5 - - - - - . .", "E5 - - B4 - - G4 B4", "E5 - - - - - . .", "D5 - - F#5 - - E5 C#5", "B4 - - - - - . .", "G5 - - E5 - - B4 E5", "C5 - - - - - . .", "E5 - - B4 - - A4 B4", "E5 - - - - - . .", "C5 - - E5 - - A5 G5", "F#5 - - D5 - - B4 -", "E5 - - G5 - - F#5 D5", "D5 - - - - - . ."]
+    lied(s, l, lambda h, d: ton(s, h, d + 1.0, floete, .22, .7, .006, 2), .16, 0, .25, 1.0, .5); lied(s, l[8:], lambda h, d: ton(s, h * .5, d + 1.0, streicher(1800), .25, .7, .006, 4), .13, 8, -.3, .9, .5); s.fertig("himmel", -24, 5.2, 3400)
+def kampf_himmel():
+    """Sturm in Drei-drei-zwei, die Glocken laufen mit"""
+    s = Spur(26, 138, 4, 28); f = "Em Em Cj Cj Em Em Bm D Em Em Cj Cj Am Bm Cj D G G D D Am Am Em Bm Cj Cj Fl B".split(); _trommeln(s, ((0, 1.05), (1.5, .8), (3, .7)), .11, 54); _lauf(s, f, .33, [1, 1.5, 2, 1, 1.5, 2, 1, 1.5]); flaeche(s, f, chor("a"), .11, .12, .5, 0, 1, 4); flaeche(s, f, streicher(1000), .05, .1, .3, 0)
+    for b, a in enumerate(f):
+        ak = AK[a][1].split()
+        for i in range(16): s.rein(glocke(s, hz(ak[[0, 1, 2, 0, 1, 2, 1, 2][i % 8]]) * (4 if i % 8 in (2, 5, 7) else 2), .7, .4), b, i * .25, .075 if i in (0, 6, 12) else .040, .6 * np.sin(i * .8), .5)
+        for i in (1, 3): _becken(s, b, i, .24, .5)
+        if b % 4 == 0: s.rein(glocke(s, hz("E3"), 4, .7), b, 0, .20, -.3, .7)
+        if b % 8 == 7 or b == 27:
+            for i in range(8): s.rein(pauke(s.r, 68 + 6 * i, .5, 1.5), b, 2 + i * .25, .20 + .05 * i, .2)
+    l = ["E5 - - G5 - - F#5 D5", "E5 - - - B4 - - -", "G5 - - E5 - - B4 C5", "E5 - - - - - . .", "E5 - - G5 - - B5 A5", "G5 - - F#5 - - E5 -", "D5 - - F#5 - - B4 D5", "F#5 - - A5 - - - -"]
+    m = ["B5 - - G5 - - D5 G5", "B5 - - A5 - - G5 -", "A5 - - F#5 - - D5 F#5", "A5 - - - - - . .", "C6 - - A5 - - E5 A5", "C6 - - B5 - - A5 -", "G5 - - E5 - - B4 E5", "F#5 - - D5 - - F#5 -", "E5 - - G5 - - B5 -", "C6 - - B5 - - G5 E5", "A5 - - E5 - - B4 E5", "D#5 - - F#5 - - B5 -"]
+    lied(s, l, lambda h, d: ton(s, h, d + .2, streicher(2300), .03, .16, .006, 4), .24, 4, .1, .5, .5); lied(s, l[:4], lambda h, d: ton(s, h * .5, d + .2, blech, .03, .14, .003, 3), .24, 12, -.1, .4, .5); lied(s, m, lambda h, d: ton(s, h * .5, d + .2, blech, .03, .14, .004, 3), .24, 16, .1, .4, .5); lied(s, m, lambda h, d: ton(s, h, d + .25, chor("a"), .05, .2, .006, 4), .22, 16, -.2, .6, .5); s.fertig("kampf_himmel", -20.5, 2.2, 3200)
+STUECKE = "kaue abstieg kampf waechter unterhollern kampf_unterhollern meer kampf_meer himmel kampf_himmel".split()
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ["kaue", "abstieg", "kampf", "waechter"]: globals()[n]()
+    for n in sys.argv[1:] or STUECKE: globals()[n]()

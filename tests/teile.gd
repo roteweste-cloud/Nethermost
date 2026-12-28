@@ -24,6 +24,6 @@ func _schreibe(p: String, d: Dictionary) -> void: var q := FileAccess.open(p, Fi
 func _praeg(st: int, nur: int) -> Dictionary:
 	var q := {}
 	for k: String in Blatt.pool():
-		var ad: Array = Marthe.KARTEN[k].ader
+		var ad: Array = Blatt.daten(k).ader
 		if not "staub" in ad and not ad.is_empty() and q.size() < nur: q[k] = st
 	return q

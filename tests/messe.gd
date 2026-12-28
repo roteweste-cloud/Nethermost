@@ -6,5 +6,5 @@ func _init() -> void:
 	if a.size() > 7: var q := FileAccess.open(a[7], FileAccess.READ); ausbau = q.get_var()   # Fortschritt aus kampagne.gd
 	var t := Time.get_ticks_msec()
 	for s in range(int(a[2]), int(a[2]) + int(a[3])):
-		var l := b.run(s, int(a[8]) if a.size() > 8 else 12, ausbau); runs.append({"sohle": l.sohle, "etage": l.etage, "deck": l.deck.size(), "schluss": l.schluss, "relikte": l.relikte, "karten": l.deck.map(func(k: Dictionary) -> String: return k.id), "erz": l.erz})
+		var l := b.run(s, int(a[8]) if a.size() > 8 else 12, ausbau); runs.append({"sohle": l.sohle, "etage": l.etage, "deck": l.deck.size(), "schluss": l.schluss, "relikte": l.relikte, "karten": l.deck.map(func(k: Dictionary) -> String: return k.id), "erz": l.erz, "traenke": l.stat.get("traenke", 0), "ende": l.letzter})
 	var f := FileAccess.open(a[4], FileAccess.WRITE); f.store_string(JSON.stringify({"art": a[0], "adern": a[1], "ms": Time.get_ticks_msec() - t, "runs": runs, "protokoll": b.protokoll})); f.close(); quit()

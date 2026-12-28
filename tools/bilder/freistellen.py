@@ -1,5 +1,5 @@
 """Stellt gemalte Figuren frei und legt sie verkleinert nach kunst/figur/: python tools/bilder/freistellen.py <bild>=<name>[:<hoehe>] ...
-Ein ~ hinter dem Namen entfernt zusaetzlich einen gemalten hellen Lichthof im unteren rechten Viertel. Zu jeder Figur entsteht eine Glutkarte (name_glut.png): dort leuchtet spaeter pulsierend, was im Bild glueht."""
+Ein ~ hinter dem Namen entfernt zusaetzlich einen gemalten hellen Lichthof im unteren rechten Viertel, sonst steht hof fuer den Ausschnitt (links, oben, rechts, unten als Anteil), in dem einer liegt. Zu jeder Figur entsteht eine Glutkarte (name_glut.png): dort leuchtet spaeter pulsierend, was im Bild glueht."""
 import sys
 from pathlib import Path
 import cv2
@@ -19,7 +19,8 @@ def maske(im, hof=False):
         grund[..., i] = f
     d = np.linalg.norm((cv2.GaussianBlur(lab, (0, 0), 1.0) - grund) * np.array([.8, 1.3, 1.3], np.float32), axis=2)
     frei = d < 7.5
-    if hof: frei |= (lab[..., 0] > grund[..., 0] - 9) & (np.hypot(lab[..., 1], lab[..., 2]) < 38) & (y > .2) & (x > -.05)
+    if hof is True: hof = (.45, .7, 1, 1)
+    if hof: frei |= (lab[..., 0] > grund[..., 0] - 9) & (np.hypot(lab[..., 1], lab[..., 2]) < 38) & (x + .5 > hof[0]) & (y + .5 > hof[1]) & (x + .5 < hof[2]) & (y + .5 < hof[3])
     frei = frei.astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(frei, connectivity=4); rand = set(np.unique(np.concatenate([l[0], l[-1], l[:, 0], l[:, -1]])))
     weg = np.zeros((h, b), np.uint8)
     for i in range(1, n):
@@ -40,7 +41,9 @@ def glut(im):
     kern = ((s > .74) & (v > .88) & (t > 11) & (t < 32)).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(kern, connectivity=8); gut = st[:, 4] > 45; gut[0] = False; kern = gut[l].astype(np.uint8)
     nah = cv2.dilate(kern, np.ones((31, 31), np.uint8)); g = np.maximum(kern, nah * ((s > .62) & (v > .68) & (t < 34))).astype(np.float32); return np.clip(cv2.GaussianBlur(g, (0, 0), 2.0) * .8 + cv2.GaussianBlur(g, (0, 0), 14) * .7, 0, 1)
 def los(q):
-    datei, n = q.rsplit("=", 1); n, _, hoch = n.partition(":"); hoch = int(hoch or 900); im = lies(datei); hof = n.endswith("~"); n = n.rstrip("~"); c, a = frei(im, hof); g = glut(im) * a
+    datei, n = q.rsplit("=", 1); n, _, hoch = n.partition(":"); bild(lies(datei), n.rstrip("~"), int(hoch or 900), n.endswith("~"))
+def bild(im, n, hoch=900, hof=False):
+    c, a = frei(im, hof); g = glut(im) * a
     ys, xs = np.where(a > .1); p = 12; y0, y1, x0, x1 = max(ys.min() - p, 0), ys.max() + p, max(xs.min() - p, 0), xs.max() + p; c, a, g = c[y0:y1, x0:x1], a[y0:y1, x0:x1], g[y0:y1, x0:x1]
     s = hoch / c.shape[0]; gr = (round(c.shape[1] * s), hoch); pm = cv2.resize(np.dstack([c * a[..., None], a * 255]), gr, interpolation=cv2.INTER_AREA); al = np.maximum(pm[..., 3:] / 255, 1e-3)
     schreib(Z / f"{n}.png", np.clip(np.dstack([pm[..., :3] / al, pm[..., 3:]]), 0, 255).astype(np.uint8)); schreib(Z / f"{n}_glut.png", np.clip(cv2.resize(g, (gr[0] // 2, gr[1] // 2), interpolation=cv2.INTER_AREA) * 255, 0, 255).astype(np.uint8)); print(n, gr, f"Glut {g.mean():.3f}")

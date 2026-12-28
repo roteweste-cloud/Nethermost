@@ -3,7 +3,7 @@ extends Schirm
 ## Der Grubenplan: 14 Etagen im Querschnitt des Bergs, ganz unten der Waechter. Man waehlt immer nur den naechsten Knoten.
 const ART := {
 	"kampf": ["Kampf", "Gegner im Weg. Danach Lohn und eine von drei Karten."], "brocken": ["Brocken", "Ein harter Gegner. Dafür Erz, viel Lohn und ein Relikt."],
-	"fund": ["Fund", "Etwas, das hier nicht hingehört. Es lässt dir die Wahl."], "troedler": ["Trödler Krummholz", "Karten, Relikte und eine Karte loswerden, alles gegen Lohn."],
+	"fund": ["Fund", "Etwas, das hier nicht hingehört. Es lässt dir die Wahl."], "troedler": ["Trödler Krummholz", "Karten, Relikte und Tränke gegen Lohn. Er nimmt dir auch eine Karte ab."],
 	"fuellort": ["Füllort", "Rasten oder eine Karte schärfen."], "truhe": ["Truhe", "Ein Relikt, ganz umsonst."], "waechter": ["Der Wächter der Sohle", "Wer hier vorbei will, muss durch ihn. Danach entscheidest du: auffahren oder tiefer."],
 	"dunkel": ["Unbeleuchtete Strecke", "Erst aus der Nähe erkennst du, was dort wartet. Dafür gibt es dort mehr zu holen."],
 }
@@ -17,9 +17,11 @@ var _hoehe := 1707.0
 var _geht := -1                      # Spalte, zu der Marthe gerade unterwegs ist
 var _weg := 0.0
 var _plan: Array[Dictionary]
+var _ton := Color(0.70, 0.72, 0.78)      # Farbe des Gebiets
 static func neu(st_: Stand) -> Planbild: var p := Planbild.new(); p.st = st_; p.kopf = true; return p
 func _ready() -> void:
-	_plan = st.lauf.plan; super(); var l := st.lauf; _ziel = _rollziel(); _roll = _ziel
+	_plan = st.lauf.plan; if st.lauf.zone != Zonen.LISTE[0]: var q := Color(Zonen.D[st.lauf.zone].ton as String); _ton = Color.from_hsv(q.h, q.s * 0.62, 0.92)
+	super(); var l := st.lauf; _ziel = _rollziel(); _roll = _ziel
 	if l.etage < 0: _roll = _hoehe - 800.0; zeit = -0.9 if tempo < 30.0 else 0.0      # neue Sohle: erst einmal ganz hinuntersehen
 func _richte_ein() -> void:
 	super(); _hoehe = (re - li) / 1500.0 * 2000.0
@@ -52,9 +54,9 @@ func _takt(d: float) -> void:
 	_roll = lerpf(_roll, _ziel, 1.0 - exp(-7.0 * d)) if tempo < 30.0 else _ziel; for i in felder.size(): var p := _b(_ort(st.lauf.etage + 1, st.lauf.moeglich()[i])); felder[i].r.position = p - felder[i].r.size * 0.5
 func _sieht(e: int, s: int) -> bool: return not _plan[e][s].dunkel or e <= st.lauf.etage or (e == st.lauf.etage + 1 and s in st.lauf.moeglich())
 func _male_hinten(ci: CanvasItem) -> void:
-	var t := Stil.bild("ort/plan"); ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color("1a0f26")); ci.draw_texture_rect(t, Rect2(li, ob - _roll, re - li, _hoehe), false, Color(0.70, 0.72, 0.78))
-	# Tiefere Sohlen werden kuehler und dunkler
-	if st.lauf.sohle > 1: ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color(Color.from_hsv(fposmod(0.72 + st.lauf.sohle * 0.09, 1.0), 0.6, 0.28), minf(0.12 + 0.05 * st.lauf.sohle, 0.36)))
+	var t := Stil.bild("ort/plan"); ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color("1a0f26")); ci.draw_texture_rect(t, Rect2(li, ob - _roll, re - li, _hoehe), false, _ton)
+	# Weiter unten wird es dunkler
+	if st.lauf.sohle > 1: ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color(0.02, 0.03, 0.07, minf(0.05 * st.lauf.sohle, 0.3)))
 	var l := st.lauf; var m := l.moeglich()
 	for e in range(-1, Weg.ETAGEN):
 		var von: Array = [0] if e < 0 else _plan[e].keys()
@@ -82,7 +84,7 @@ func _male(ci: CanvasItem) -> void:
 		var an := l.etage == Weg.ETAGEN - 1; ci.draw_texture_rect(Effekt.weich(), Rect2(w - Vector2(130, 130), Vector2(260, 260)), false, Color(1.0, 0.25, 0.12, 0.45 + 0.15 * sin(zeit * 2.2))); Stil.symbol(ci, "weg/waechter", w, 128.0 if an else 116.0); if an: an_p = w; an_k = {"art": "waechter", "dunkel": false}
 	var hier := _ort(l.etage, l.spalte); if _geht >= 0: hier = hier.lerp(_ort(l.etage + 1, _geht), _weg)
 	var h := _b(hier); var t := Stil.bild("figur/marthe"); var g := t.get_size() * 74.0 / t.get_height(); ci.draw_texture_rect(Effekt.weich(), Rect2(h.x - 50, h.y - 70, 100, 100), false, Color(1.0, 0.7, 0.3, 0.5)); ci.draw_texture_rect(t, Rect2(h.x - g.x * 0.47, h.y - g.y + 10.0 - absf(sin(_weg * PI * 4.0)) * 5.0, g.x, g.y), false)
-	if l.etage < 0 and _geht < 0: Stil.zeile(ci, _b(Vector2(640, OBEN - 168)), "Sohle %d" % l.sohle, 50, Stil.GOLD, "titel", 0, 12)
+	if l.etage < 0 and _geht < 0: Stil.zeile(ci, _b(Vector2(640, OBEN - 180)), Zonen.D[l.zone].name, 52, Stil.GOLD, "titel", 0, 12); Stil.zeile(ci, _b(Vector2(640, OBEN - 152)), "Sohle %d. %s" % [l.sohle, Zonen.D[l.zone].satz], 21, Stil.BEIN, "kursiv", 0, 7)
 	if not an_k.is_empty() and _geht < 0: _tafel(ci, an_p, an_k)
 	_legende(ci)
 func _knoten(ci: CanvasItem, p: Vector2, art: String, offen: bool, an: bool, war: bool, vorbei: bool, licht_aus: bool) -> void:

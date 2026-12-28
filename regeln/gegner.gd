@@ -1,11 +1,14 @@
 class_name Gegner
 ## Verhalten der Gegner. Was sie koennen, steht in daten/, hier wird nur gewaehlt.
 ## folge = feste Reihenfolge, wahl = Gewichte (nie dreimal dasselbe), wut = eigene Folge unter der Haelfte des Lebens
-static var D: Dictionary = AlterMann.GEGNER
+## eigen = was immer gilt: dornen, schuppen, kruste, waechst, trauer, nebel, hoechstens, kehrt_wieder. tod = was beim Fallen geschieht.
+## takt = [so viele Karten, Handlungen]. Regel fuer alles hier: Es muss jede Figur treffen koennen, nie nur eine einzelne Ader.
+static var D: Dictionary = Zonen.alle_gegner()
+const HIEBE := ["hieb", "saugt", "platzt"]     # alles, was als Schaden angezeigt wird
 
 static func neu(id: String, z: RandomNumberGenerator, f: float) -> Dictionary:
 	var d: Dictionary = D[id]; var l := roundi(z.randi_range(d.leben[0], d.leben[1]) * f)
-	return {"id": id, "leben": l, "max": l, "deckung": 0, "risse": 0, "wucht": 0, "blendung": 0, "muerbe": 0, "absicht": "", "gleich": 0, "schritt": 0, "wut": false}
+	return {"id": id, "leben": l, "max": l, "deckung": 0, "risse": 0, "starr": 0, "takt": 0, "heute": 0, "wieder": false, "karten": [], "wucht": 0, "blendung": 0, "muerbe": 0, "absicht": "", "gleich": 0, "schritt": 0, "wut": false}
 static func zug(g: Dictionary) -> Dictionary: return D[g.id].zuege[g.absicht]
 ## Legt fest, was der Gegner als Naechstes tut
 static func plane(g: Dictionary, z: RandomNumberGenerator) -> void:

@@ -1,24 +1,46 @@
 class_name Gepaeck
 extends Schirm
-## Uebersicht waehrend des Abstiegs: Relikte, Schlussstein, Verwerfungen
+## Uebersicht waehrend des Abstiegs: Traenke am Guertel, Relikte, Schlussstein, Verwerfungen. Einen Trank kann man hier weggiessen.
+const B := 730.0                     # Breite des Felds links
+var _weg := -1                       # dieser Trank wird beim naechsten Druecken weggegossen
 func _ready() -> void: super(); _dunkel = 0.0
+func _alle() -> Array: return ([] if st.lauf.schluss == "" else ["ss_" + st.lauf.schluss]) + st.lauf.relikte
+func _vh() -> float: return 0.0 if st.lauf.verwerfungen.is_empty() else 40.0 + ceilf(st.lauf.verwerfungen.size() / 3.0) * 44.0
+## Die Relikte werden kleiner, bis alle zwischen Guertel und Verwerfungen passen
+func _g() -> float:
+	var g := 92.0; var n := _alle().size(); while g > 36.0 and ceilf(n / floorf(B / g)) * g > 440.0 - _vh(): g -= 2.0
+	return g
 func _baue() -> void:
-	var l := st.lauf; var alle := ([] if l.schluss == "" else ["ss_" + l.schluss]) + l.relikte
-	for i in alle.size(): feld(alle[i], Rect2(150 + (i % 8) * 92, 190 + i / 8 * 92, 84, 84), ende)
-	for i in l.verwerfungen.size(): feld("v_" + l.verwerfungen[i], Rect2(150 + (i % 3) * 246, 540 + i / 3 * 56, 236, 48), ende)
+	var l := st.lauf; var alle := _alle(); var g := _g(); var je := int(B / g)
+	for i in l.traenke.size(): feld("t%d" % i, Rect2(150 + i * 80, 168, 72, 72), _giesse.bind(i))
+	for i in alle.size(): feld(alle[i], Rect2(150 + (i % je) * g, 300 + i / je * g, g - 8, g - 8), ende)
+	for i in l.verwerfungen.size(): feld("v_" + l.verwerfungen[i], Rect2(150 + (i % 3) * 244, 780 - _vh() + i / 3 * 44, 236, 38), ende)
 	if felder.is_empty(): feld("leer", Rect2(540, 360, 200, 60), ende)
+func _giesse(i: int) -> void:
+	if _weg != i: _weg = i; return
+	_weg = -1; st.lauf.giesse_weg(i); st.sichere(); Klang.spiele("trinken", 0.8); baue()
 func _zurueck() -> void: ende()
-func _takt(_d: float) -> void: if zeit > 0.2 and Eingabe.gedrueckt("ablage"): ende()
-func _hinweise() -> Array: return [["nein", "Zurück"]]
+func _takt(_d: float) -> void:
+	if _weg >= 0 and gewaehlt() != "t%d" % _weg: _weg = -1
+	if zeit > 0.2 and Eingabe.gedrueckt("ablage"): ende()
+func _hinweise() -> Array: return [["nein", "Zurück"]] + ([["ja", "Weggießen" if _weg < 0 else "Wirklich weggießen"]] if _ist_trank(gewaehlt()) else [])
+func _ist_trank(id: String) -> bool: return id.length() == 2 and id[0] == "t" and id.substr(1).is_valid_int()
 func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.02, 0.035, 0.05, 0.97))
 func _male(ci: CanvasItem) -> void:
-	var l := st.lauf; ueberschrift(ci, "Gepäck", "", 100); Stil.zeile(ci, Vector2(150, 168), "Relikte", 24, Stil.BEIN, "titel"); if l.relikte.is_empty() and l.schluss == "": Stil.zeile(ci, Vector2(150, 230), "Noch nichts gefunden. Truhen, Brocken und Funde ändern das.", 19, Stil.MATT, "kursiv")
-	if not l.verwerfungen.is_empty(): Stil.zeile(ci, Vector2(150, 522), "Verwerfungen", 24, Color("ff9a86"), "titel")
+	var l := st.lauf; ueberschrift(ci, "Gepäck", "", 96); Stil.zeile(ci, Vector2(150, 156), "Gürtel, %d von %d Plätzen" % [l.traenke.size(), l.guertel()], 24, Stil.BEIN, "titel")
+	for i in range(l.traenke.size(), l.guertel()): var r := Rect2(150 + i * 80, 168, 72, 72); Stil.tafel(ci, r, Color(0.4, 0.45, 0.45, 0.3)); Stil.symbol(ci, "trank/leer", r.get_center(), 56, Color(1, 1, 1, 0.4))
+	Stil.zeile(ci, Vector2(150, 286), "Relikte", 24, Stil.BEIN, "titel"); if _alle().is_empty(): Stil.zeile(ci, Vector2(150, 336), "Noch nichts gefunden. Truhen, Brocken und Funde ändern das.", 19, Stil.MATT, "kursiv")
+	if not l.verwerfungen.is_empty(): Stil.zeile(ci, Vector2(150, 768 - _vh()), "Verwerfungen", 24, Color("ff9a86"), "titel")
 	for f in felder:
 		if f.id == "leer": continue
 		var r: Rect2 = f.r; var an := ist(f)
 		if f.id.begins_with("v_"): Stil.tafel(ci, r, Color("ff7a5c") if an else Color(0.6, 0.3, 0.25, 0.7)); Stil.zeile(ci, r.get_center() + Vector2(0, 7), Tiefe.VERWERFUNGEN[f.id.substr(2)].name, 19, Stil.BEIN, "titel", 0)
-		else: Stil.tafel(ci, r, Stil.GOLD if an else Color(0.4, 0.45, 0.45, 0.5)); Stil.symbol(ci, "relikt/" + f.id, r.get_center(), 76.0 if an else 66.0)
+		elif _ist_trank(f.id): var i := int(f.id.substr(1)); Stil.tafel(ci, r, Color("ff7a5c") if _weg == i else Stil.GOLD if an else Color(0.4, 0.45, 0.45, 0.5)); Stil.symbol(ci, "trank/" + l.traenke[i], r.get_center(), 72.0 if an else 64.0)
+		else: Stil.tafel(ci, r, Stil.GOLD if an else Color(0.4, 0.45, 0.45, 0.5)); Stil.symbol(ci, "relikt/" + f.id, r.get_center(), r.size.x * (0.92 if an else 0.8))
 	var id := gewaehlt(); if id in ["", "leer"]: return
-	var t: Array = [Tiefe.VERWERFUNGEN[id.substr(2)].name, Tiefe.VERWERFUNGEN[id.substr(2)].text] if id.begins_with("v_") else relikttext(id, l); var r := Rect2(910, 190, 270, 330); Stil.tafel(ci, r); if not id.begins_with("v_"): Stil.symbol(ci, "relikt/" + id, Vector2(1045, 262), 118)
-	Stil.zeile(ci, Vector2(1045, 354), t[0], 23, Stil.GOLD, "titel", 0); Stil.satz(ci, Rect2(928, 366, 234, 0), t[1], 18, Stil.BEIN, true)
+	var trank := _ist_trank(id); var bild := "trank/" + l.traenke[int(id.substr(1))] if trank else "" if id.begins_with("v_") else "relikt/" + id
+	var t: Array = [Tiefe.VERWERFUNGEN[id.substr(2)].name, Tiefe.VERWERFUNGEN[id.substr(2)].text] if id.begins_with("v_") else tranktext(l.traenke[int(id.substr(1))], l) if trank else relikttext(id, l)
+	var r := Rect2(920, 190, 270, 350); Stil.tafel(ci, r); if bild != "": Stil.symbol(ci, bild, Vector2(1055, 262), 118)
+	var gr := 23; while gr > 16 and Stil.breite(t[0], gr, "titel") > 250: gr -= 1
+	Stil.zeile(ci, Vector2(1055, 354), t[0], gr, Stil.GOLD, "titel", 0); Stil.satz(ci, Rect2(938, 366, 234, 0), t[1], 18, Stil.BEIN, true)
+	if trank: Stil.satz(ci, Rect2(938, 486, 234, 44), "Noch einmal, und er ist weg." if _weg >= 0 else "Trinken kannst du ihn im Kampf." + (" Anklicken: weggießen." if Eingabe.maus else ""), 16, Color("ff9a86") if _weg >= 0 else Stil.MATT, true, true)

@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/hauen.jpg-7ebfecdb094c738a8e8d986d7d81c425.ct
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

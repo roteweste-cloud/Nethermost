@@ -14,7 +14,7 @@ static func neu(titel: String, unter: String, l: Array) -> Stapelbild:
 	o.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rang(a) < _rang(b))
 	for k: Dictionary in o: var c := Kartenbild.neu(k); s._karten.append(c); s.add_child(c)
 	return s
-static func _rang(k: Dictionary) -> String: var d := Blatt.daten(k.id); return "%s|%s|%s|%d" % ["9" if k.id == "staub" else str((d.ader as Array).size()), "".join(d.ader), d.name, 0 if k.plus else 1]
+static func _rang(k: Dictionary) -> String: var d := Blatt.daten(k.id); return "%s|%s|%s|%d" % ["9" if d.art == "staub" else str((d.ader as Array).size()), "".join(d.ader), d.name, 0 if k.plus else 1]
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; for i in _karten.size(): _karten[i].setze(_ort(i), 0.0, 1.0)
 	var kopf := Leinwand.neu(_male_kopf); kopf.z_index = 60; add_child(kopf)
@@ -25,7 +25,8 @@ func _process(d: float) -> void:
 	if Eingabe.schritt("rechts"): _wahl = posmod(_wahl + 1, n)
 	if Eingabe.schritt("hoch"): _wahl = maxi(_wahl - JE, _wahl % JE)
 	if Eingabe.schritt("runter"): _wahl = mini(_wahl + JE, n - 1)
-	if Eingabe.maus: for i in n: if _karten[i].trifft(Eingabe.ort): _wahl = i
+	if Eingabe.maus:
+		for i in n: if _karten[i].trifft(Eingabe.ort): _wahl = i
 	else: _roll = lerpf(_roll, maxf((_wahl / JE - 1) * SCHRITT.y, 0.0), 1.0 - exp(-12.0 * d))
 	for i in n: var c := _karten[i]; c.ziel_ort = _ort(i); c.ziel_mass = 1.18 if i == _wahl else 1.0; c.z_index = 20 if i == _wahl else 0; c.schein = 0.9 if i == _wahl else 0.0
 func _unhandled_input(e: InputEvent) -> void:

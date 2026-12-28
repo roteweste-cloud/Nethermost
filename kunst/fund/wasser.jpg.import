@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/wasser.jpg-a2eae3487dd9f78dc3e1132e456d9885.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

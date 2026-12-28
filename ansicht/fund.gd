@@ -19,7 +19,7 @@ func _waehle(i: int) -> void:
 var _folge := ""
 func _male(ci: CanvasItem) -> void:
 	var t := Stil.bild("fund/" + _id); var r := Rect2(40, 168, 560, 560.0 * t.get_height() / t.get_width()); r.position.y = 400 - r.size.y * 0.5; ci.draw_texture_rect(Effekt.weich(), r.grow(90), false, Color(0, 0, 0, 0.75)); ci.draw_texture_rect(t, r, false); ci.draw_polyline(_zu(Stil.achteck(r.grow(5), 9)), Color("b98a3c"), 3.0, true)
-	Stil.zeile(ci, Vector2(640, 146), _d.name, 46, Stil.GOLD, "titel", -1, 9); var h := Stil.satz(ci, Rect2(640, 172, 600, 0), _d.text if _dann == "" else _dann, 23, Stil.BEIN)
+	Stil.zeile(ci, Vector2(640, 146), _d.name, 46, Stil.GOLD, "titel", -1, 9); var h := Stil.prosa(ci, Rect2(640, 172, 600, 0), _d.text if _dann == "" else _dann, 23)
 	if _dann != "": Stil.zeile(ci, Vector2(640, 172 + h + 44), _folge, 26, Color("ffd98a"), "zahl", -1, 6); knopf(ci, felder[0], "Weiter"); return
 	for i in felder.size():
 		var f := felder[i]; var w: Dictionary = _d.wahl[i]; var q: Rect2 = f.r; var an := ist(f); q.position += _versatz(f) + Vector2(8 if an else 0, 0)

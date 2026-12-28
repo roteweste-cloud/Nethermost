@@ -43,7 +43,7 @@ func w_rauben(t: Array, w: Dictionary, _i: int) -> void:
 	var k := staerkste(); var n := (stuetzen[k] + _v(t, 1, w)) * stuetzen.size(); entferne_stuetze(k, "geraubt"); schade_alle(n)
 func w_einsturz(t: Array, w: Dictionary, _i: int) -> void:
 	var n := summe_stuetzen() * _v(t, 1, w)
-	for k in range(stuetzen.size() - 1, -1, -1): entferne_stuetze(k, "geraubt")
+	while not stuetzen.is_empty(): entferne_stuetze(stuetzen.size() - 1, "geraubt")      # dabei kann ein Gegner fallen und im Sterben noch zuschlagen
 	schade_alle(n)
 func w_schulterstoss(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * stuetzen.size())
 func w_gewoelbe(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 2, w) if stuetzen.size() >= 3 else _v(t, 1, w))
@@ -94,3 +94,127 @@ func w_nase(t: Array, w: Dictionary, _i: int) -> void: if zaehl.staub_kampf == 1
 func w_filter(t: Array, w: Dictionary, _i: int) -> void: decke(int(w.menge) * _v(t, 1, w))
 func w_russmantel(t: Array, w: Dictionary, _i: int) -> void: decke(staub_in(hand) * _v(t, 1, w))
 func w_nackt(t: Array, w: Dictionary, _i: int) -> void: if h.deckung == 0: decke(_v(t, 1, w))
+
+# --- Bedingte Wirkungen: ["je", 3, Wirkung] bei jedem dritten Mal, ["ab", 3, Wirkung] ab 3, ["genau", 3, Wirkung] beim dritten Mal ---
+func _tu(t: Array, w: Dictionary, i: int) -> void: call("w_" + t[0], t, w, i)
+func w_je(t: Array, w: Dictionary, i: int) -> void: if int(w.menge) > 0 and int(w.menge) % int(t[1]) == 0: _tu(t[2], w, i)
+func w_ab(t: Array, w: Dictionary, i: int) -> void: if int(w.menge) >= int(t[1]): _tu(t[2], w, i)
+func w_genau(t: Array, w: Dictionary, i: int) -> void: if int(w.menge) == int(t[1]): _tu(t[2], w, i)
+func w_zug_je(t: Array, w: Dictionary, i: int) -> void: if zug % int(t[1]) == 0: _tu(t[2], w, i)
+func w_zug_genau(t: Array, w: Dictionary, i: int) -> void: if zug == int(t[1]): _tu(t[2], w, i)
+func w_zug_bis(t: Array, w: Dictionary, i: int) -> void: if zug <= int(t[1]): _tu(t[2], w, i)
+func w_wenn(t: Array, w: Dictionary, i: int) -> void: if gilt(t[1]): _tu(t[2], w, i)
+func gilt(was: String) -> bool:
+	match was:
+		"halb": return h.leben * 2 <= h.max
+		"leere_hand": return hand.is_empty()
+		"angriff1": return zaehl.angriffe_zug == 1
+		"drei_stuetzen": return stuetzen.size() >= 3
+		"gross": return m("gross", false)
+		"licht_uebrig": return h.licht > 0
+	push_error("Unbekannte Bedingung " + was); return false
+
+# --- Fuer alle Figuren: Zustaende, Tempo, Vorrat ---
+func w_treffer_alle(t: Array, w: Dictionary, _i: int) -> void: for q in _v(t, 2, w, 1): for k in lebende(): treffe(k, _v(t, 1, w))
+func w_schade(t: Array, w: Dictionary, i: int) -> void: schade(i, _v(t, 1, w))
+func _auf(i: int, was: String, n: int) -> void:
+	for k in ([i] if i >= 0 else lebende()): if lebt(k): gegner[k][was] += n; e("gegner_zustand", {"ziel": k, "was": was, "n": n})
+func w_g_muerbe(t: Array, w: Dictionary, i: int) -> void: _auf(i, "muerbe", _v(t, 1, w))
+func w_g_blendung(t: Array, w: Dictionary, i: int) -> void: _auf(i, "blendung", _v(t, 1, w))
+func w_g_starr(t: Array, w: Dictionary, i: int) -> void: _auf(i, "starr", _v(t, 1, w))
+func w_wucht_zug(t: Array, w: Dictionary, _i: int) -> void: h.wucht_zug += _v(t, 1, w); e("wucht", {"n": _v(t, 1, w)})
+func w_echo(t: Array, w: Dictionary, _i: int) -> void: h.echo += _v(t, 1, w, 1); e("echo")
+func w_wachsam(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) + (_v(t, 2, w) if greift_an() else 0))
+func greift_an() -> bool:
+	for k in lebende(): if gegner[k].starr == 0 and gegner[k].absicht != "" and (Gegner.zug(gegner[k]).tun as Array).any(func(t: Array) -> bool: return t[0] in Gegner.HIEBE): return true
+	return false
+func w_morgen(t: Array, w: Dictionary, _i: int) -> void: h.morgen_licht += _v(t, 1, w); h.morgen_karten += _v(t, 2, w)
+func w_ausnutzen(t: Array, w: Dictionary, i: int) -> void:
+	if not lebt(i): return
+	var gut: bool = gegner[i].muerbe > 0 or gegner[i].blendung > 0; treffe(i, _v(t, 1, w)); if gut and ausgang == "": w_licht(["licht", 1], w, -1); ziehe(1)
+func w_alles_schaden(t: Array, w: Dictionary, i: int) -> void: var n: int = h.licht; h.licht = 0; for k in n: treffe(i, _v(t, 1, w))
+func w_alles_deckung(t: Array, w: Dictionary, _i: int) -> void: var n: int = h.licht; h.licht = 0; decke(n * _v(t, 1, w))
+func w_hinterhalt(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) * (2 if gespielt == 1 else 1))
+func w_schlussakkord(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * maxi(gespielt - 1, 0))
+func w_lehrgeld(t: Array, w: Dictionary, i: int) -> void:
+	if not lebt(i): return
+	treffe(i, _v(t, 1, w)); if not lebt(i): w_beute(["beute", _v(t, 2, w)], w, i)
+func w_beute(t: Array, w: Dictionary, _i: int) -> void: h.beute += _v(t, 1, w); e("beute", {"n": _v(t, 1, w)})
+## Eigenes Blut kostet nie das letzte Leben
+func w_aderlass(t: Array, w: Dictionary, _i: int) -> void: verliere(mini(_v(t, 1, w), h.leben - 1))
+func _neue_nr() -> int: frische_nr += 1; return frische_nr
+func gib_karte(k: Dictionary) -> void: (hand if hand.size() < HAND_MAX else ablage).append(k); e("bekommen", {"karte": k})
+func w_zwilling(_t: Array, _w: Dictionary, _i: int) -> void:
+	if letzte.is_empty(): return
+	var k := letzte.duplicate(); k.nr = _neue_nr(); k["frei"] = true; k["praeg"] = 0; gib_karte(k)
+func w_losglueck(t: Array, w: Dictionary, _i: int) -> void:
+	var l := Blatt.pool(); for q in _v(t, 1, w): var k := Blatt.neu(l[z.randi_range(0, l.size() - 1)], _neue_nr()); k["frei"] = true; gib_karte(k)
+func w_schaerfe_hand(_t: Array, _w: Dictionary, _i: int) -> void:
+	for n in hand.size(): if Blatt.daten(hand[n].id).art != "staub": hand[n] = hand[n].duplicate(); hand[n].plus = true
+	e("hand_neu")
+func w_hand_frei(_t: Array, _w: Dictionary, _i: int) -> void:
+	var l := []; for n in hand.size(): if Blatt.kosten(hand[n]) > 0: l.append(n)
+	if not l.is_empty(): var n: int = l[z.randi_range(0, l.size() - 1)]; hand[n] = hand[n].duplicate(); hand[n]["frei"] = true; e("hand_neu")
+## Holt die obersten Karten der Ablage zurueck, Hindernisse bleiben liegen
+func w_erinnere(t: Array, w: Dictionary, _i: int) -> void:
+	var n := _v(t, 1, w); var k := ablage.size() - 1
+	while k >= 0 and n > 0 and hand.size() < HAND_MAX:
+		if Blatt.daten(ablage[k].id).art != "staub": hand.append(ablage[k]); ablage.remove_at(k); n -= 1
+		k -= 1
+	e("hand_neu")
+func w_max(t: Array, w: Dictionary, _i: int) -> void: h.max += _v(t, 1, w); heile(_v(t, 1, w))
+func w_heile_p(t: Array, w: Dictionary, _i: int) -> void: heile(h.max * _v(t, 1, w) / 100)
+func w_geist(_t: Array, _w: Dictionary, _i: int) -> void: h.geist = 1; e("geist")
+func w_reinige(_t: Array, _w: Dictionary, _i: int) -> void:
+	for n: String in ["muerbe", "blendung", "klamm", "dunkel", "zehrung", "frost", "rost"]: h[n] = 0
+	e("gereinigt")
+func _setze_mod(n: String, v: Variant) -> void: mod = mod.duplicate(); mod[n] = v
+func w_tiefe_luft(_t: Array, _w: Dictionary, _i: int) -> void: _setze_mod("duenne_luft", 999); e("licht", {"n": 0})
+func w_schutt_zieh(t: Array, w: Dictionary, _i: int) -> void: for q in _v(t, 1, w): zieh.insert(z.randi_range(0, zieh.size()), SCHUTT)
+func w_zustand(t: Array, w: Dictionary, _i: int) -> void: h[t[1]] += _v(t, 2, w); e("zustand", {"was": t[1], "n": _v(t, 2, w)})
+func w_spare_licht(t: Array, w: Dictionary, _i: int) -> void: if h.licht > 0: h.morgen_licht += _v(t, 1, w)
+
+# --- Weitere Risse, Stuetzen, Staub ---
+func w_teilbruch(t: Array, w: Dictionary, i: int) -> void: bruch(i, _v(t, 1, w), 50)
+func w_kernriss(t: Array, w: Dictionary, i: int) -> void: if lebt(i): schade(i, _v(t, 1, w) * int(gegner[i].risse))
+func w_ausbreiten(_t: Array, _w: Dictionary, i: int) -> void:
+	if lebt(i): var n: int = gegner[i].risse; for k in lebende(): if k != i: risse(k, n)
+## Der Gegner mit den meisten Rissen nimmt halb so viel Schaden, wie er Risse hat
+func w_nachgeben(_t: Array, w: Dictionary, _i: int) -> void:
+	var b := -1; for k in lebende(): if b < 0 or gegner[k].risse > gegner[b].risse: b = k
+	if b >= 0: schade(b, int(gegner[b].risse) * int(w.x) / 2)
+func w_balkenwurf(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + (0 if stuetzen.is_empty() else stuetzen[staerkste()]))
+func w_umlegen(t: Array, w: Dictionary, _i: int) -> void:
+	if stuetzen.is_empty(): return
+	var k := schwaechste(); var n := stuetzen[k]; entferne_stuetze(k, "geraubt"); decke(n + _v(t, 1, w)); ziehe(1)
+func w_flechtwerk(t: Array, w: Dictionary, _i: int) -> void: staerke_stuetzen(_v(t, 1, w) * stuetzen.size())
+func w_bollwerk(_t: Array, _w: Dictionary, _i: int) -> void:
+	for k in stuetzen.size(): stuetzen[k] *= 2
+	if not stuetzen.is_empty(): e("stuetzen_staerker", {"n": summe_stuetzen() / 2})
+func w_ramme(t: Array, w: Dictionary, i: int) -> void: for n: int in stuetzen.duplicate(): treffe(i, maxi(n * _v(t, 1, w) / 100, 1))
+func w_staerke_schwaechste(t: Array, w: Dictionary, _i: int) -> void:
+	if not stuetzen.is_empty(): var k := schwaechste(); stuetzen[k] += _v(t, 1, w); e("stuetze_staerker", {"platz": k, "n": _v(t, 1, w)})
+func w_leim(t: Array, w: Dictionary, _i: int) -> void: _setze_mod("splittert_nie", true); staerke_stuetzen(_v(t, 1, w))
+func w_harz(t: Array, w: Dictionary, _i: int) -> void:
+	if stuetzen.is_empty(): stuetze(2 * _v(t, 1, w))
+	else: staerke_stuetzen(_v(t, 1, w))
+func w_flamme(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w)); if ausgang == "" and verpuffe(1) > 0: treffe(i, _v(t, 2, w))
+func _hole_staub(l: Array) -> int:
+	var n := mini(staub_in(l), HAND_MAX - hand.size()); for q in n: l.remove_at(l.rfind(STAUB)); hand.append(STAUB)
+	return n
+func w_einatmen(_t: Array, _w: Dictionary, _i: int) -> void: var n := _hole_staub(ablage); if n > 0: e("staub", {"n": n, "ort": "hand"})
+func w_blasebalg(_t: Array, _w: Dictionary, _i: int) -> void: var n := _hole_staub(ablage) + _hole_staub(zieh); if n > 0: e("staub", {"n": n, "ort": "hand"})
+func w_faust(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * staub_in(hand))
+func w_staubteufel(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) * staub_in(hand))
+func w_grubenbrand(_t: Array, w: Dictionary, _i: int) -> void: staub_ablage(int(w.menge) / 2)
+func w_je_staub_schaden(t: Array, w: Dictionary, _i: int) -> void: schade_alle(int(w.menge) * _v(t, 1, w))
+func w_felsanker(t: Array, w: Dictionary, i: int) -> void: if lebt(i) and gegner[i].risse > 0: stuetze(mini(int(gegner[i].risse), _v(t, 1, w)))
+func w_kerbschlag(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w)); risse(i, _v(t, 2, w) * stuetzen.size())
+func w_russbalken(t: Array, w: Dictionary, _i: int) -> void: stuetze(_v(t, 1, w) + _v(t, 2, w) * staub_in(hand))
+func w_sprengkammer(_t: Array, _w: Dictionary, _i: int) -> void:
+	if stuetzen.is_empty(): return
+	var k := staerkste(); var n := stuetzen[k]; entferne_stuetze(k, "geraubt"); schade_alle(n * (1 + verpuffe()))
+func w_zuendriss(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w)); risse(i, _v(t, 2, w) * staub_in(hand))
+func w_felsfaust(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + 2 * (h.wucht + h.wucht_zug))
+func w_drei_kurz(t: Array, w: Dictionary, i: int) -> void: for q in 3: treffe(i, _v(t, 1, w))
+func w_koenigswasser(t: Array, w: Dictionary, i: int) -> void: if lebt(i): var n: int = gegner[i].risse; bruch(i, _v(t, 1, w)); risse(i, n)

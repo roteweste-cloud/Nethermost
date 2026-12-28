@@ -1,4 +1,4 @@
-extends Pruefer
+extends Kampfpruefer
 ## Jede Karte, jede Schicht, jedes Relikt, jeder Schlussstein, jede Gegneraktion. Sollwerte von Hand aus den Kartentexten gerechnet.
 
 ## Ausgangslage: Gegner 0 hat 9 Risse, Stuetzen 7/4/5, 3 Staub auf der Hand, 2 Staub in der Ablage, 3 Licht, 50 von 72 Leben.
@@ -21,30 +21,32 @@ const KARTEN := {
 	"staubtuch": [{"d": 15}, {"d": 22}], "funkenschlag": [{"s0": 36}, {"s0": 44}], "auskehren": [{"hs": 0, "hk": 3}, {"hs": 0, "hk": 3, "l": 3}],
 	"russlunge": [{"raus": 1}, {"raus": 1}], "kettenzuendung": [{"s0": 53, "s1": 50, "hs": 0, "as": 0, "l": 0}, {"s0": 53, "s1": 50, "hs": 0, "as": 0, "l": 1}],
 	"zweiter_atem": [{"raus": 1, "l": 1}, {"raus": 1}], "gebirgsdruck": [{"raus": 1}, {"raus": 1}], "setzriss": [{"st": [7, 4, 5, 3], "r0": 17, "r1": 8}, {"st": [7, 4, 5, 5], "r0": 21, "r1": 12}],
-	"verdaemmen": [{"hs": 0, "st": [22, 19, 20], "s0": 18, "s1": 15}, {"hs": 0, "st": [28, 25, 26], "s0": 24, "s1": 21}], "kohlenstoss": [{"raus": 1, "l": 3}, {"raus": 1, "l": 3}], "bohrmehl": [{"raus": 1}, {"raus": 1, "l": 3}],
+	"verdaemmen": [{"hs": 0, "st": [25, 22, 23], "s0": 21, "s1": 18}, {"hs": 0, "st": [34, 31, 32], "s0": 30, "s1": 27}], "kohlenstoss": [{"raus": 1, "l": 3}, {"raus": 1, "l": 3}], "bohrmehl": [{"raus": 1}, {"raus": 1, "l": 3}],
 	"sprengloch": [{"s0": 81, "r0": 0, "hs": 0}, {"s0": 108, "r0": 0, "hs": 0}],
 	"lampe": [{"l": 5, "raus": 1}, {"l": 6, "raus": 1}], "schichtwechsel": [{"hs": 0, "as": 5, "hk": 5}, {"hs": 0, "as": 5, "hk": 7}], "henkelmann": [{"hp": 57, "raus": 1}, {"hp": 60, "raus": 1}],
+	"spaltkeil": [{"s0": 13, "r0": 14, "l": 1}, {"s0": 16, "r0": 16, "l": 1}], "horchen": [{"r0": 11, "hk": 1, "l": 3}, {"r0": 13, "hk": 1, "l": 3}], "feine_spalten": [{"s0": 7, "s1": 4, "r0": 11, "r1": 2}, {"s0": 9, "s1": 6, "r0": 12, "r1": 3}],
+	"teilbruch": [{"s0": 25, "r0": 4}, {"s0": 35, "r0": 4}], "ausbreiten": [{"r0": 13, "r1": 13}, {"r0": 16, "r1": 16}], "nachbeben": [{"raus": 1}, {"raus": 1, "l": 3}], "ins_mark": [{"s0": 18, "l": 1}, {"s0": 27, "l": 1}],
+	"schwerer_stempel": [{"st": [7, 4, 5, 16], "l": 1}, {"st": [7, 4, 5, 21], "l": 1}], "balkenwurf": [{"s0": 15}, {"s0": 19}], "umsetzen": [{"d": 6, "st": [7, 5], "hk": 1, "l": 3}, {"d": 10, "st": [7, 5], "hk": 1, "l": 3}],
+	"flechtwerk": [{"st": [13, 10, 11]}, {"st": [16, 13, 14]}], "junge_triebe": [{"raus": 1}, {"raus": 1}], "ramme": [{"s0": 18, "l": 1}, {"s0": 21, "l": 1}], "bollwerk": [{"st": [14, 8, 10], "raus": 1, "l": 1}, {"st": [14, 8, 10], "raus": 1}],
+	"kleine_flamme": [{"s0": 22, "hs": 2}, {"s0": 27, "hs": 2}], "kohlensack": [{"d": 10, "as": 3}, {"d": 13, "as": 3}], "schwarze_faust": [{"s0": 34, "l": 1}, {"s0": 43, "l": 1}], "tief_einatmen": [{"hs": 5, "as": 0, "hk": 1, "l": 3}, {"hs": 5, "as": 0, "hk": 2, "l": 3}],
+	"russwolke": [{"hs": 4}, {"hs": 4}], "staubteufel": [{"raus": 1}, {"raus": 1}], "grubenbrand": [{"raus": 1, "l": 1}, {"raus": 1, "l": 1}],
+	"felsanker": [{"st": [7, 4, 5, 9]}, {"st": [7, 4, 5, 9]}], "kerbschlag": [{"s0": 10, "r0": 15}, {"s0": 12, "r0": 18}], "russbalken": [{"st": [7, 4, 5, 18]}, {"st": [7, 4, 5, 23]}], "sprengkammer": [{"s0": 31, "s1": 28, "st": [4, 5], "hs": 0, "l": 1}, {"s0": 31, "s1": 28, "st": [4, 5], "hs": 0}],
+	"glutader": [{"raus": 1}, {"raus": 1}], "zuendriss": [{"s0": 10, "r0": 18}, {"s0": 12, "r0": 21}], "felsfaust": [{"s0": 18, "l": 1}, {"s0": 23, "l": 1}], "roter_schal": [{"d": 9}, {"d": 13}], "drei_kurz": [{"s0": 38, "l": 1}, {"s0": 46, "l": 1}],
+	# --- fuer alle ---
+	"steinwurf": [{"s0": 7, "l": 3}, {"s0": 10, "l": 3}], "rundschlag": [{"s0": 10, "s1": 7}, {"s0": 13, "s1": 10}], "ausholen": [{"s0": 20, "l": 1}, {"s0": 26, "l": 1}], "schienbein": [{"s0": 8}, {"s0": 10}], "sand": [{"d": 5}, {"d": 7}], "wegducken": [{"d": 4, "l": 3}, {"d": 6, "l": 3}],
+	"schulterpolster": [{"d": 15, "l": 1}, {"d": 20, "l": 1}], "wachsam": [{"d": 5}, {"d": 7}], "griff_tasche": [{"hk": 2}, {"hk": 3}], "vorarbeit": [{"d": 6}, {"d": 9}], "atempause": [{"d": 6}, {"d": 9}], "doppelhieb": [{"s0": 14}, {"s0": 18}], "ausnutzen": [{"s0": 10}, {"s0": 13}],
+	"hinterhalt": [{"s0": 17}, {"s0": 21}], "brotzeit": [{"hp": 54, "hk": 1, "raus": 1}, {"hp": 56, "hk": 1, "raus": 1}], "knauf": [{"s0": 9, "hk": 1}, {"s0": 12, "hk": 1}], "kaltes_wasser": [{"d": 5, "raus": 1, "l": 3}, {"d": 9, "raus": 1, "l": 3}],
+	"echo": [{}, {"l": 3}], "kalte_wut": [{"raus": 1}, {"raus": 1}], "anlauf": [{"l": 3}, {"l": 3}], "alles_geben": [{"s0": 36, "l": 0}, {"s0": 45, "l": 0}], "einigeln": [{"d": 24, "l": 0}, {"d": 33, "l": 0}], "schlussakkord": [{"s0": 8}, {"s0": 9}], "lehrgeld": [{"s0": 14, "raus": 1}, {"s0": 18, "raus": 1}],
+	"aderlass": [{"hp": 47, "l": 4, "hk": 1}, {"hp": 47, "l": 4, "hk": 2}], "zwilling": [{"raus": 1}, {"raus": 1, "l": 3}], "losglueck": [{"raus": 1, "hk": 2}, {"raus": 1, "hk": 3}], "feinschliff": [{"raus": 1}, {"raus": 1, "l": 3}], "erinnern": [{}, {}], "kopfnuss": [{"s0": 12, "raus": 1, "l": 1}, {"s0": 18, "raus": 1, "l": 1}],
+	"kettenhemd": [{"raus": 1}, {"raus": 1}], "ruecklage": [{"raus": 1}, {"raus": 1, "l": 3}], "gegenwehr": [{"raus": 1}, {"raus": 1}], "vorrat": [{"raus": 1, "l": 3}, {"raus": 1, "l": 3}], "festung": [{"raus": 1, "l": 1}, {"raus": 1, "l": 1}],
+	"geistesgegenwart": [{"raus": 1, "l": 1}, {"raus": 1}], "tiefe_luft": [{"raus": 1, "l": 1}, {"raus": 1}], "grubenlicht": [{"raus": 1, "l": 0}, {"raus": 1, "l": 1}], "zorn": [{"raus": 1, "l": 1}, {"raus": 1, "l": 1}], "eine_karte": [{"s0": 37, "l": 0}, {"s0": 48, "l": 0}],
 }
-func kampf(o := {}) -> Kampf:
-	return Kampf.beginne({"leben": 50, "max": 72, "deck": o.get("deck", []), "relikte": o.get("relikte", []), "schluss": o.get("schluss", ""), "verwerfungen": o.get("verwerfungen", []), "gegner": o.get("gegner", ["puppe", "puppe"]), "sohle": o.get("sohle", 1), "saat": 7})
-func lage(o := {}) -> Kampf:
-	var k := kampf(o); k.gegner[0].risse = 9; k.stuetzen.assign([7, 4, 5]); k.h.licht = 3; k.h.deckung = 0
-	k.hand = [Ader.STAUB, Ader.STAUB, Ader.STAUB]; k.ablage = [Ader.STAUB, Ader.STAUB]; k.zieh = []; k.raus = []
-	for i in 12: k.zieh.append(Blatt.neu("ducken", 100 + i))
-	return k
-func karte(k: Kampf, id: String, plus := false, ziel := 0) -> bool:
-	k.hand.append(Blatt.neu(id, 1, plus)); return k.spiele(k.hand.size() - 1, ziel)
-func mess(k: Kampf) -> Dictionary:
-	var hs := Ader.staub_in(k.hand)
-	return {"s0": 200 - k.gegner[0].leben, "s1": 200 - k.gegner[1].leben, "r0": k.gegner[0].risse, "r1": k.gegner[1].risse, "st": k.stuetzen, "d": k.h.deckung, "l": k.h.licht, "hs": hs, "as": Ader.staub_in(k.ablage), "hk": k.hand.size() - hs, "raus": k.raus.size(), "hp": k.h.leben}
-
 func _init() -> void:
-	Gegner.D = AlterMann.GEGNER.merged({"puppe": {"name": "Puppe", "leben": [200, 200], "zuege": {"nix": {"tun": []}}, "folge": ["nix"]}})
-	_karten(); _schichten(); _relikte(); _schluss(); _gegner(); _grenzen(); _texte(); fertig("regeln")
+	puppen(); _karten(); _schichten(); _relikte(); _schluss(); _grenzen(); _texte(); fertig("regeln")
 
 func _karten() -> void:
-	gleich(Marthe.KARTEN.size(), 45, "Zahl der Karten")
-	for id: String in Marthe.KARTEN:
+	gleich([Marthe.KARTEN.size(), Fuer_alle.KARTEN.size()], [75, 40], "Zahl der Karten"); var alle: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN)
+	for id: String in alle:
 		ok(KARTEN.has(id), "Karte ohne Test: " + id)
 		for p in 2:
 			var k := lage(); ok(karte(k, id, p == 1), id + " laesst sich spielen")
@@ -52,9 +54,22 @@ func _karten() -> void:
 	var k := lage(); k.gegner[0].risse = 15; karte(k, "bergschlag"); gleich([200 - k.gegner[0].leben, 200 - k.gegner[1].leben], [75, 75], "Bergschlag ab 15 Rissen")
 	k = lage(); k.stuetzen.assign([5, 5]); karte(k, "gewoelbe"); gleich(k.h.deckung, 6, "Gewoelbe mit 2 Stuetzen")
 	k = lage(); k.gegner[0].risse = 7; karte(k, "nachsetzen"); gleich(200 - k.gegner[0].leben, 10, "Nachsetzen unter 8 Rissen")
-	k = lage(); k.stuetzen.clear(); karte(k, "verdaemmen"); gleich(k.stuetzen, [15], "Verdaemmen ohne Stuetze")
+	k = lage(); k.stuetzen.clear(); karte(k, "verdaemmen"); gleich(k.stuetzen, [18], "Verdaemmen ohne Stuetze")
 	k = lage(); k.zieh.append(Ader.STAUB); karte(k, "wetterzug"); gleich([Ader.staub_in(k.hand), k.hand.size()], [4, 6], "Wetterzug zieht fuer Staub nach")
 	k = lage(); k.stuetzen.clear(); karte(k, "rauben"); gleich(k.gegner[0].leben, 200, "Rauben ohne Stuetze")
+	k = lage({"relikte": ["diele"], "gegner": ["gasmann", "puppe"]}); k.gegner[0].leben = 5; karte(k, "einsturz"); gleich([k.stuetzen, k.h.leben], [[], 50], "Gegner platzt mitten im Einsturz")
+	k = lage(); k.stuetzen.clear(); for id in ["balkenwurf", "umsetzen", "flechtwerk", "ramme", "sprengkammer", "bollwerk"]: k.h.licht = 3; ok(karte(k, id), id + " ohne Stuetze")
+	gleich([k.stuetzen, 200 - k.gegner[0].leben], [[], 8], "ohne Stuetzen trifft nur der Balkenwurf")
+	k = lage(); k.h.wucht = 2; karte(k, "felsfaust"); gleich(200 - k.gegner[0].leben, 24, "Felsfaust: 15 + 3 Risse + dreimal 2 Wucht")
+	k = lage(); k.gegner[0].risse = 30; karte(k, "felsanker"); gleich(k.stuetzen, [7, 4, 5, 13], "Felsanker hoechstens 13")
+	k = lage(); k.hand.clear(); karte(k, "kleine_flamme"); gleich(200 - k.gegner[0].leben, 10, "Kleine Flamme ohne Staub")
+	k = lage(); karte(k, "steinwurf"); karte(k, "schlussakkord"); gleich(200 - k.gegner[0].leben, 7 + 11, "Schlussakkord als zweite Karte"); k = lage(); karte(k, "steinwurf"); karte(k, "hinterhalt"); gleich(200 - k.gegner[0].leben, 17, "Hinterhalt als zweite Karte")
+	k = lage(); k.gegner[0].blendung = 1; karte(k, "ausnutzen"); gleich([k.h.licht, k.hand.size()], [3, 4], "Luecke genutzt"); k = lage({"gegner": ["schlaeger"]}); karte(k, "wachsam"); gleich(k.h.deckung, 10, "Ein Auge offen gegen Angreifer")
+	k = lage(); k.gegner[0].leben = 5; karte(k, "lehrgeld"); gleich(k.h.beute, 15, "Lehrgeld"); k = lage(); k.h.leben = 2; karte(k, "aderlass"); gleich(k.h.leben, 1, "Aderlass toetet nie")
+	k = lage(); karte(k, "hauen"); karte(k, "zwilling"); var kopie: Dictionary = k.hand[-1]; gleich([kopie.id, Blatt.kosten(kopie)], ["hauen", 0], "Zwilling"); ok(k.spiele(k.hand.size() - 1, 0) and k.h.licht == 1, "Zwilling kostet nichts")
+	k = lage(); k.ablage = [Blatt.neu("hauen", 50), Blatt.neu("keil", 51), Ader.STAUB]; karte(k, "erinnern"); gleich([k.hand[-1].id, k.ablage.size()], ["keil", 3], "Sich erinnern ueberspringt Staub")
+	k = lage(); k.hand.append(Blatt.neu("hauen", 60)); karte(k, "feinschliff"); ok(k.hand[-1].plus, "Feinschliff"); k = lage(); karte(k, "echo"); karte(k, "durchbruch"); gleich([200 - k.gegner[0].leben, k.h.echo], [45, 0], "Echo: Der zweite Bruch findet nichts mehr")
+	k = lage(); karte(k, "echo"); karte(k, "hauen"); karte(k, "hauen"); gleich(200 - k.gegner[0].leben, 30, "Echo gilt einmal")
 
 func _schichten() -> void:
 	var k := lage(); karte(k, "klueftung"); k.beende_zug(); gleich([k.gegner[0].risse, k.gegner[1].risse], [12, 3], "Klueftung")
@@ -70,11 +85,22 @@ func _schichten() -> void:
 	k = lage(); karte(k, "gebirgsdruck"); k.getroffen(1, 3); gleich([k.gegner[1].risse, k.stuetzen], [3, [4, 4, 5]], "Gebirgsdruck")
 	k = lage(); karte(k, "kohlenstoss"); k.getroffen(1, 7); gleich([k.hand.size(), Ader.staub_in(k.hand), k.stuetzen], [5, 4, [4, 5]], "Kohlenstoss")
 	k = lage(); karte(k, "bohrmehl"); karte(k, "durchbruch"); gleich([Ader.staub_in(k.hand), k.h.deckung], [6, 9], "Bohrmehl bei 9 Rissen")
+	k = lage(); karte(k, "nachbeben"); k.beende_zug(); gleich(200 - k.gegner[0].leben, 4, "Nachbeben: halbe Risse")
+	k = lage(); karte(k, "junge_triebe"); k.beende_zug(); gleich(k.stuetzen, [5, 6, 3], "Junge Triebe, dann splittern")
+	k = lage(); karte(k, "staubteufel"); k.beende_zug(); gleich(200 - k.gegner[1].leben, 9, "Staubteufel mit 3 Staub")
+	k = lage(); karte(k, "grubenbrand"); k.h.licht = 3; karte(k, "auskehren"); gleich([200 - k.gegner[1].leben, Ader.staub_in(k.ablage)], [9, 3], "Grubenbrand")
+	k = lage(); karte(k, "glutader"); karte(k, "auskehren"); gleich([k.gegner[0].risse, k.gegner[1].risse], [13, 4], "Glutader")
+	k = lage(); karte(k, "kettenhemd"); k.beende_zug(); ok(k.ereignisse.any(func(x: Dictionary) -> bool: return x.art == "deckung" and x.n == 3), "Kettenhemd"); k = lage(); karte(k, "ruecklage"); k.beende_zug(); gleich(k.h.licht, 4, "Ruecklage"); k = lage(); karte(k, "ruecklage"); k.h.licht = 0; k.beende_zug(); gleich(k.h.licht, 3, "Ruecklage ohne Rest")
+	k = lage({"gegner": ["schlaeger"]}); karte(k, "gegenwehr"); k.beende_zug(); gleich(200 - k.gegner[0].leben, 3, "Gegenwehr"); k = lage(); karte(k, "vorrat"); gleich(k.taschen(), 2, "Tiefe Taschen")
+	k = lage(); karte(k, "festung"); k.h.deckung = 20; k.beende_zug(); gleich(k.h.deckung, 14, "Harnisch behaelt 14"); k = lage({"gegner": ["schlaeger"]}); k.stuetzen.clear(); karte(k, "geistesgegenwart"); k.beende_zug(); gleich([k.h.leben, k.h.geist], [49, 0], "Geistesgegenwart")
+	k = lage(); karte(k, "tiefe_luft"); k.gespielt = 30; k.h.licht = 3; karte(k, "ducken"); gleich(k.h.leben, 50, "Tiefe Luft"); k.beende_zug(); gleich(k.hand.size(), 6, "Tiefe Luft zieht"); k = lage(); karte(k, "grubenlicht"); k.beende_zug(); gleich(k.h.licht, 4, "Ewiges Licht"); k = lage(); karte(k, "zorn"); k.beende_zug(); k.beende_zug(); gleich(k.h.wucht, 2, "Zorn")
+	k = lage(); karte(k, "vorarbeit"); k.beende_zug(); gleich(k.h.licht, 4, "Vorarbeit"); k = lage(); karte(k, "atempause"); k.beende_zug(); gleich(k.hand.size(), 7, "Atempause"); k.beende_zug(); gleich([k.hand.size(), k.h.licht], [5, 3], "nur einen Zug lang")
+	k = lage(); karte(k, "anlauf"); karte(k, "hauen", false, 1); gleich(200 - k.gegner[1].leben, 10, "Anlauf"); k.beende_zug(); gleich(k.h.wucht_zug, 0, "Anlauf vergeht"); k = lage(); k.hand.append(Blatt.neu("roter_schal", 77)); k.beende_zug(); ok(k.hand.any(func(c: Dictionary) -> bool: return c.nr == 77), "Roter Schal bleibt")
 
 func _relikte() -> void:
-	gleich(Relikte.D.size(), 24, "Zahl der Relikte"); var je := {}
+	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [72, 12, 6], "Zahl der Relikte"); var je := {}
 	for r: String in Relikte.D: je[Relikte.D[r].ader] = je.get(Relikte.D[r].ader, 0) + 1; ok(Relikte.D[r].has("haken") or Relikte.D[r].has("mod") or Relikte.D[r].has("lauf"), r + " tut etwas")
-	gleich([je.risse, je.stuetzen, je.staub, je[""]], [4, 4, 4, 12], "Relikte je Ader")
+	gleich([je.risse, je.stuetzen, je.staub, je[""]], [8, 8, 8, 48], "Relikte je Ader")
 	var deck := []; for i in 12: deck.append(Blatt.neu("ducken", i))
 	var k := kampf({"relikte": ["meissel"]}); gleich(k.gegner[1].risse, 3, "Meissel")
 	k = lage({"relikte": ["stimmgabel"]}); karte(k, "durchbruch"); gleich(k.h.deckung, 6, "Stimmgabel")
@@ -104,36 +130,13 @@ func _schluss() -> void:
 	var k := lage({"schluss": "risse"}); karte(k, "durchbruch"); gleich([200 - k.gegner[0].leben, k.gegner[0].risse], [45, 4], "Alter Bruch")
 	k = lage({"schluss": "stuetzen"}); karte(k, "verzug"); k.beende_zug(); gleich([k.h.deckung, k.stuetzen], [0, [7, 4, 5, 4]], "Kernholz")
 	k = lage({"schluss": "staub"}); k.beende_zug(); gleich(Ader.staub_in(k.hand), 3, "Schwarze Schicht")
-	var pr := {"harter_berg": func(x: Kampf) -> bool: return x.gegner[0].deckung == 8, "matte_wetter": func(x: Kampf) -> bool: return x.m("duenne_luft") == 8, "unruhiger_berg": func(x: Kampf) -> bool: return x.m("unruhe") == 7,
-		"staubige_strecke": func(x: Kampf) -> bool: return Ader.staub_in(x.hand) + Ader.staub_in(x.zieh) == 2, "sinterwasser": func(x: Kampf) -> bool: x.gegner[0].risse = 5; x.beende_zug(); return x.gegner[0].risse == 4,
-		"nasses_holz": func(x: Kampf) -> bool: x.stuetzen.assign([9]); x.beende_zug(); return x.stuetzen == [6]}
+	k = lage({"schluss": "risse2"}); karte(k, "hauen"); karte(k, "hauen"); gleich(k.gegner[0].risse, 13, "Feines Gehoer nur beim ersten Angriff"); k = lage({"schluss": "stuetzen2", "gegner": ["schlaeger"]}); k.beende_zug(); gleich(200 - k.gegner[0].leben, 10, "Lebendes Holz")
+	k = lage({"schluss": "staub2"}); k.zieh.append(Ader.STAUB); k.ziehe(1); gleich(k.hand.size(), 5, "Tiefer Atem")
+	var pr := {"harter_berg": func(x: Kampf) -> bool: return x.gegner[0].deckung == 8, "wilder_berg": func(x: Kampf) -> bool: return x.gegner[1].wucht == 1, "matte_wetter": func(x: Kampf) -> bool: return x.m("duenne_luft") == 8, "unruhiger_berg": func(x: Kampf) -> bool: return x.m("unruhe") == 7,
+		"loser_schutt": func(x: Kampf) -> bool: return (x.hand + x.zieh).count(Ader.SCHUTT) == 2, "giftige_wetter": func(x: Kampf) -> bool: x.beende_zug(); return x.h.leben == 47 and x.h.zehrung == 2, "kalte_sohle": func(x: Kampf) -> bool: return x.h.frost == 0, "rostige_nieten": func(x: Kampf) -> bool: x.decke(10); return x.h.deckung == 5 and x.h.rost == 1,
+		"enge_taschen": func(x: Kampf) -> bool: return x.taschen() == 0, "schwere_brocken": func(x: Kampf) -> bool: return x.m("brocken_leben") == 25}
 	for v: String in Tiefe.VERWERFUNGEN: ok(pr[v].call(kampf({"verwerfungen": [v]})) if pr.has(v) else Tiefe.VERWERFUNGEN[v].has("lauf"), "Verwerfung " + v)
-
-## Jede Aktion jedes Gegners einzeln, der Schaden muss zur gezeigten Absicht passen
-func _gegner() -> void:
-	gleich([AlterMann.GEGNER.size(), AlterMann.BROCKEN.size(), AlterMann.WAECHTER.size()], [14, 3, 2], "Zahl der Gegner"); var prueft := {}
-	for id: String in AlterMann.GEGNER:
-		var d: Dictionary = AlterMann.GEGNER[id]; prueft[d.get("prueft", "")] = prueft.get(d.get("prueft", ""), 0) + 1
-		var folge: Array = d.get("folge", []) + d.get("wut", []) + (d.wahl.keys() if d.has("wahl") else []); if d.has("start"): folge.append(d.start)
-		for a: String in d.zuege: ok(a in folge, "%s nutzt %s" % [id, a])
-		for a: String in folge:
-			ok(d.zuege.has(a), "%s kennt %s" % [id, a]); var k := lage({"gegner": [id]}); k.stuetzen.clear(); k.gegner[0].absicht = a; var droht := 0
-			for x: Array in k.absicht(0).hiebe: droht += x[0] * x[1]
-			gleich(k.drohender_schaden(), droht, id + " Drohung"); k.h.leben = 1000; k.h.max = 1000; var vor: int = k.gegner[0].leben; k.ereignisse.clear(); k.beende_zug()
-			var hiebe := 0; for x: Dictionary in k.ereignisse: if x.art == "hieb": hiebe += x.schaden
-			gleich(hiebe, droht, "%s/%s trifft wie angezeigt" % [id, a]); ok(not k.ereignisse.is_empty() and vor > 0, id)
-	for a in ["risse", "stuetzen", "staub"]: ok(prueft.get(a, 0) >= 2, "zwei Gegner pruefen " + a)
-	for g: Array in AlterMann.LEICHT + AlterMann.SCHWER + AlterMann.BROCKEN + AlterMann.WAECHTER: for id: String in g: ok(AlterMann.GEGNER.has(id), "Gruppe kennt " + id)
-	var k := lage({"gegner": ["stuetzennager"]}); k.stuetzen.assign([20]); k.gegner[0].absicht = "nagen"; k.beende_zug(); gleich(k.stuetzen, [4], "Nagen doppelt gegen Stuetzen (20-14-2)")
-	k = lage({"gegner": ["stuetzennager"]}); k.stuetzen.assign([6]); k.getroffen(0, 8, true); gleich([k.stuetzen, k.h.leben], [[], 45], "Nagen frisst durch: 8-3")
-	k = lage({"gegner": ["sinterkriecher"]}); k.gegner[0].absicht = "kruste"; k.beende_zug(); gleich(k.gegner[0].risse, 4, "Kitten 3 und 2")
-	k = lage({"gegner": ["balgtier"]}); k.gegner[0].absicht = "saugen"; k.beende_zug(); gleich([k.gegner[0].wucht, k.h.leben], [5, 50 - 0], "Balgtier frisst 5 Staub, Stuetzen halten 11")
-	k = lage({"gegner": ["russkind", "puppe"]}); k.gegner[0].absicht = "greifen"; k.beende_zug(); k.gegner[0].absicht = "weg"; k.beende_zug(); gleich([k.h.beute, k.lebt(0)], [-12, false], "Russkind flieht mit Lohn")
-	k = lage({"gegner": ["russkind"]}); k.gegner[0].absicht = "greifen"; k.beende_zug(); k.schade(0, 99); gleich([k.h.beute, k.ausgang], [0, "sieg"], "Erschlagenes Russkind gibt den Lohn zurueck")
-	k = lage({"gegner": ["mottenlampe"]}); k.beende_zug(); gleich(k.gegner.size(), 2, "Mutterlampe ruft")
-	k = lage({"gegner": ["alter_mann"]}); k.schade(0, 70); k.beende_zug(); gleich([k.gegner[0].wut, k.gegner[0].absicht], [true, "erinnern"], "Wut unter der Haelfte")
-	k = lage({"sohle": 2, "gegner": ["foerdermaschine"]}); gleich(k.gegner[0].leben, roundi(154 * 1.5), "Leben auf Sohle 2"); gleich(k.hieb(k.gegner[0], 20), 24, "Schaden auf Sohle 2")
-	gleich([snappedf(Tiefe.leben(10), 0.1), snappedf(Tiefe.schaden(10), 0.1)], [23.2, 7.2], "Sohle 10")
+	gleich(kampf({"verwerfungen": ["schwere_brocken"], "art": "brocken"}).gegner[0].leben, 250, "Schwere Brocken")
 
 func _grenzen() -> void:
 	var k := lage(); k.gespielt = 14; k.hand = []; karte(k, "ducken"); gleich(k.h.leben, 49, "Duenne Luft ab der 15. Karte"); k = lage(); k.gespielt = 13; karte(k, "ducken"); gleich(k.h.leben, 50, "14. Karte frei")
@@ -144,8 +147,10 @@ func _grenzen() -> void:
 	karte(k, "schlagwetter"); gleich([k.ausgang, k.lebende().size()], ["sieg", 0], "Sieg"); k = lage(); k.h.licht = 0; gleich(karte(k, "hauen"), false, "Ohne Licht nichts"); gleich(k.spiele(0), false, "Staub ist nicht spielbar")
 	k = lage(); k.gegner[0].leben = 0; gleich(karte(k, "hauen"), false, "Tote sind kein Ziel"); k = lage(); for i in 9: k.ziehe(1)
 	gleich(k.hand.size(), 10, "Handlimit"); k = lage(); k.hand.append(Blatt.neu("hauen", 5)); k.beende_zug([5]); gleich(k.hand.size(), 6, "Brusttasche"); k = lage(); k.h.klamm = 2; k.h.dunkel = 1; k.beende_zug(); gleich([k.hand.size(), k.h.licht], [3, 2], "Klamm und Dunkel")
+	gleich([snappedf(Tiefe.leben(10), 0.1), snappedf(Tiefe.schaden(10), 0.1)], [23.2, 7.2], "Sohle 10")
 
 func _texte() -> void:
-	for id: String in Marthe.KARTEN:
+	var alle: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN)
+	for id: String in alle:
 		for p in [false, true]: var t := Blatt.text(Blatt.neu(id, 0, p)); ok(not "{" in t and t.length() > 5, "Text " + id); ok(t.length() < 125, "Text zu lang: " + id)
-		var d: Dictionary = Marthe.KARTEN[id]; ok(d.art in ["angriff", "handgriff", "schicht"] and d.ziel in ["einer", "alle", "selbst"], id + " Art und Ziel"); ok(not d.plus.is_empty(), id + " laesst sich schaerfen")
+		var d: Dictionary = alle[id]; ok(d.art in ["angriff", "handgriff", "schicht"] and d.ziel in ["einer", "alle", "selbst"], id + " Art und Ziel"); ok(not d.plus.is_empty(), id + " laesst sich schaerfen")

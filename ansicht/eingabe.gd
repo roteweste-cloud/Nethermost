@@ -3,10 +3,10 @@ extends Node
 const AKTION := {
 	"links": [KEY_LEFT, KEY_A, JOY_BUTTON_DPAD_LEFT, "LX-"], "rechts": [KEY_RIGHT, KEY_D, JOY_BUTTON_DPAD_RIGHT, "LX+"], "hoch": [KEY_UP, KEY_W, JOY_BUTTON_DPAD_UP, "LY-"], "runter": [KEY_DOWN, KEY_S, JOY_BUTTON_DPAD_DOWN, "LY+"],
 	"ja": [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER, JOY_BUTTON_A], "nein": [KEY_ESCAPE, KEY_BACKSPACE, JOY_BUTTON_B], "behalten": [KEY_X, JOY_BUTTON_X], "ende": [KEY_E, "RT"],
-	"zieh": [KEY_Q, JOY_BUTTON_LEFT_SHOULDER], "ablage": [KEY_R, JOY_BUTTON_RIGHT_SHOULDER], "menue": [KEY_F1, JOY_BUTTON_START],
+	"zieh": [KEY_Q, JOY_BUTTON_LEFT_SHOULDER], "ablage": [KEY_R, JOY_BUTTON_RIGHT_SHOULDER], "menue": [KEY_F1, JOY_BUTTON_START], "trank": [KEY_T, "LT"],
 }
-const PAD := {"ja": "A", "nein": "B", "behalten": "X", "ende": "R2", "zieh": "L1", "ablage": "R1", "menue": "☰"}
-const TASTE := {"ja": "Eingabe", "nein": "Esc", "behalten": "X", "ende": "E", "zieh": "Q", "ablage": "R", "menue": "F1"}
+const PAD := {"ja": "A", "nein": "B", "behalten": "X", "ende": "R2", "zieh": "L1", "ablage": "R1", "menue": "☰", "trank": "L2"}
+const TASTE := {"ja": "Eingabe", "nein": "Esc", "behalten": "X", "ende": "E", "zieh": "Q", "ablage": "R", "menue": "F1", "trank": "T"}
 signal geraet_gewechselt
 var pad := false             # zuletzt Controller benutzt
 var maus := true             # zuletzt Maus oder Finger benutzt

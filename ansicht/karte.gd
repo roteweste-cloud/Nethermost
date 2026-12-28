@@ -25,8 +25,8 @@ var tempo := 16.0
 
 static func neu(k: Dictionary) -> Kartenbild: var b := Kartenbild.new(); b.karte = k; b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; return b
 static func rahmen(k: Dictionary) -> String:
-	if k.id == "staub": return "karte/rahmen_muell_h"
-	var d := Blatt.daten(k.id); var a: Array = d.ader; return "karte/rahmen_%s_%s" % ["allgemein" if a.is_empty() else "_".join(a), "s" if d.rang == "s" else "k" if d.rang == "k" else "h"]
+	var d := Blatt.daten(k.id); if d.art == "staub": return "karte/rahmen_muell_h"
+	var a: Array = d.ader; return "karte/rahmen_%s_%s" % ["allgemein" if a.is_empty() else "_".join(a), "s" if d.rang == "s" else "k" if d.rang == "k" else "h"]
 static func farbe(k: Dictionary) -> Color: var a: Array = Blatt.daten(k.id).ader; return Stil.ADER["" if a.is_empty() else a[0]]
 func _process(d: float) -> void:
 	if frei: return
@@ -50,6 +50,7 @@ func _draw() -> void:
 	Stil.zeile(self, (Vector2(78, 28.6 + gr * 0.27) - G * 0.5) * m, n, roundi(gr * m), Color("1a1410") if not karte.plus else Color("0d3a1e"), "titel", 0)
 	# Kosten als leuchtende Lampen
 	var c := Blatt.kosten(karte); var l := Stil.bild("ding/kosten"); var kg := 21.0
+	if d.has("alles") and c >= 0: draw_texture_rect(l, _r(Rect2(4, -3, kg, kg)), false, Color(1.12, 1.1, 1.0)); Stil.zeile(self, (Vector2(37, 14) - G * 0.5) * m, "alles", roundi(14 * m), Color("ffe3ae"), "fett", 0, roundi(4 * m)); c = -1
 	for i in maxi(c, 1 if c == 0 else 0): draw_texture_rect(l, _r(Rect2(4 + i * 19.0, -3, kg, kg)), false, (Color(1.12, 1.1, 1.0) if spielbar else Color(0.75, 0.5, 0.45)) if c > 0 else Color(0.30, 0.36, 0.44))
 	# Text
 	var s := Blatt.text(karte); var f := _r(TEXTFELD); var tg := 15.0
@@ -58,6 +59,7 @@ func _draw() -> void:
 	# Praegung: ein, zwei oder drei Niete in Bronze, Silber, Gold
 	var pr: int = karte.get("praeg", 0)
 	for i in pr: var p := (Vector2(78 + (i - (pr - 1) * 0.5) * 13.0, 133.5) - G * 0.5) * m; var h: Color = [Color("e09a5c"), Color("dbe6ee"), Color("ffd667")][pr - 1]; for z: Array in [[6.6, Color("20150c")], [5.2, h.darkened(0.25)], [3.0, h.lightened(0.35)]]: var w: float = z[0] * m; draw_colored_polygon(PackedVector2Array([p + Vector2(0, -w), p + Vector2(w, 0), p + Vector2(0, w), p + Vector2(-w, 0)]), z[1])
+	if karte.has("eis"): draw_colored_polygon(Stil.achteck(_r(Rect2(3, 3, 150, 212)), 9 * m), Color(0.45, 0.78, 0.95, 0.42)); Stil.symbol(self, "zeichen/frost", (Vector2(78, 86) - G * 0.5) * m, 74 * m, Color(1, 1, 1, 0.92))
 	if behalten: Stil.symbol(self, "ding/tasche", (Vector2(139, 8) - G * 0.5) * m, 30 * m)
 func _rueckseite() -> void:
 	draw_texture_rect(Stil.bild("karte/rahmen_allgemein_s"), _r(Rect2(Vector2.ZERO, G)), false); var t := Stil.bild("karte/ruecken"); var g := t.get_size(); var b := g.y * 137.0 / 170.0

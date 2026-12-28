@@ -26,6 +26,7 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 | B | Esc | Rechtsklick | Zurücklegen, zurück |
 | X | X | Rechtsklick auf die Karte | Karte in die Brusttasche stecken |
 | R2 halten | E | Knopf „Zug beenden“ | Zug beenden |
+| L2 | T | Trank anklicken | Im Kampf einen Trank trinken oder werfen |
 | Hoch | Hoch | zeigen | Im Kampf umsehen: Gegner, Relikte, Marthe |
 | L1 / R1 | Q / R | Stapel anklicken | Ziehstapel und Ablage, unterwegs Deck und Gepäck |
 | ☰ | F1 | Knopf oben rechts | Pause und Einstellungen |
@@ -33,9 +34,11 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 ## So läuft es
 - **Kampf:** Karten kosten Licht. Über jedem Gegner steht, was er als Nächstes tut. Deckung hält bis zu deinem nächsten Zug.
 - **Adern:** Marthe hat drei. *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, *Stützen* fangen Schaden ab und splittern langsam, *Staub* ist im Weg, bis du ihn verpuffen lässt. Viele Karten verbinden zwei davon.
+- **Tränke** hängen am Gürtel, drei Plätze hast du am Anfang. Sie kosten kein Licht und wirken sofort, jeder nur einmal. Ist der Gürtel voll, darfst du tauschen. Im Gepäck kannst du einen Trank weggießen.
+- **Herzstücke:** Gehst du nach einem Wächter tiefer, darfst du eines von dreien mitnehmen. Jedes gibt viel und nimmt etwas, du kannst sie auch liegen lassen.
 - **Der Schacht:** Nach jedem Wächter fährst du auf und behältst alles Erz, oder du gehst tiefer. Wer fällt, behält 60 %.
 - **Kaue:** Mit Erz öffnest du das Geäder. Oft gespielte Karten bekommen eine Prägung, oft getragene Relikte eine Patina. Beides hilft, aber sanft.
-- **Fährten** sind kleine Ziele. Sie schalten Karten, Relikte und Funde frei.
+- **Fährten** sind kleine Ziele. Sie schalten Karten, Relikte, Tränke und Funde frei.
 - **Gespeichert** wird von selbst nach jedem Schritt, auch mitten im Kampf.
 
 ## Spielstand
