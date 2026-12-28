@@ -7,7 +7,7 @@ func _daten() -> void:
 		var l: Array = f.frei(was[0]).duplicate(); var alle: Array = was[1].duplicate(); l.sort(); alle.sort(); gleich(l, alle, "Alle Faehrten zusammen geben jede und jedes einmal: " + was[0])
 	gleich(f.plaetze(), 4, "Am Ende 4 Plaetze"); gleich(Geaeder.D.size(), 43, "43 Knoten"); gleich(Schichtbuch.D.size(), 60, "60 Seiten")
 	for r: String in Relikte.D: ok(Patina.EINS.has(r) and Patina.ZWEI[r].size() == 2 and Patina.EIGEN.has(Patina.ZWEI[r][0]) and Patina.EIGEN.has(Patina.ZWEI[r][1]), "Patina fuer " + r)
-	for id: String in Gespraeche.D: for z: String in Gespraeche.D[id].zeilen: ok(z.begins_with("O: ") or z.begins_with("M: "), "Sprecher in " + id)
+	for id: String in Gespraeche.D: for z: String in Gespraeche.D[id].zeilen: ok(z.begins_with("O: ") or z.begins_with("J: " if Gespraeche.D[id].get("held", "marthe") == "jost" else "M: "), "Sprecher in " + id)
 	var zaehler := {"runs": 1, "erz": 1, "geaeder": 1, "weiss_gespielt": 1, "meiler_fertig": 1, "meiler_hoch": 1, "verbrannt": 1, "rauch_hoch": 1}; for h: String in Helden.D: zaehler["runs_" + h] = 1; zaehler["sohle_%s_hoch" % h] = 1
 	for n: String in Ader.new().zaehl: zaehler[n] = 1
 	for n: String in ["kaempfe", "sohle_hoch", "sieg_kampf", "sieg_brocken", "sieg_waechter", "aufgefahren", "funde", "dunkel", "entfernt", "unversehrt", "relikte_hoch", "traenke_gefunden", "herzen", "sieg_brennend", "sieg_fluch", "tiefendruck_hoch"]: zaehler[n] = 1

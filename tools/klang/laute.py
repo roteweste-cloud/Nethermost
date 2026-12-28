@@ -69,6 +69,13 @@ L["tuer"] = [(raum(misch((zug(.5, 420, 980, 5), 0, 1.1), (zug(.32, 700, 1300, 6)
 L["stempel"] = [(misch((pauke(R, 92, .22, 1.2), 0, 1.1), (holz(210, .12), 0, .8), (rausch(.05, 500, 3200, 70), 0, .7)), -19)]
 # Das Zeichen von unten: dreimal kurz, einmal lang. Titel, Abstieg, Auftritt des Waechters
 L["klopfzeichen"] = [(raum(misch(*[(misch((holz(96, .3), 0, 1.1), (pauke(R, 54, .5, .7), 0, .9)), o, .85) for o in (0, .26, .52)], (misch((holz(84, .5), 0, 1.0), (pauke(R, 42, 1.6, 1.0), 0, 1.3)), .98, 1.15)), 1.8, .34), -20)]
+# Jost. Neues immer ans Ende, sonst klingen durch den gemeinsamen Zufall alle Geraeusche danach anders
+def knistern(d, n): return misch(*[(rausch(.018, 2200, 8500, 260), o, l) for o, l in zip(np.sort(R.uniform(0, d, n)), R.uniform(.25, 1, n))])
+L["glut"] = [(misch((zug(.26, 260 * q, 760), 0, .7), (knistern(.26, 7), .02, .8)), -33) for q in (1, 1.15, .9)]
+L["meiler"] = [(misch((holz(130 * q, .2), 0, .9), (pauke(R, 64, .3, .7), .01, .8), (zug(.3, 900, 320), .07, .9), (schutt(.22, 9, 350, 2200), .08, .5)), -23) for q in (1, 1.1)]
+L["aufbruch"] = [(raum(misch((schutt(.3, 14, 300, 2600), 0, .7), (pauke(R, 58, .6, .8), .03, .9), (zug(.6, 240, 1500), .05, 1.1), (knistern(.6, 18), .08, .6), (zup(hz("E3")), .12, .5), (zup(hz("G4")), .2, .5)), .8, .2), -22)]
+L["qualm"] = [(raum(zug(.55, 520 * q, 190, 1.2), .5, .16), -28) for q in (1, 1.12)]
+L["insfeuer"] = [(raum(misch((amboss(R, 300, .7, .4), 0, .7), (pauke(R, 40, 1.4, 1.2), .04, 1.3), (zug(1.3, 160, 1250, 1.1), .02, 1.7), (knistern(1.2, 46), .1, .8), (rausch(.9, 90, 900, 4, .05), .05, .8)), 1.1, .24), -17)]
 def main():
     for n, l in L.items():
         for i, (x, db) in enumerate(l):

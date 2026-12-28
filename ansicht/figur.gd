@@ -7,7 +7,7 @@ extends Node2D
 ## bunt = leuchtet in den Farben des Bilds statt orange (Glutkarten aus tools/bilder/leuchten.py)
 const D := {
 	"marthe": {"hoch": 350, "fuss": 0.476, "farbe": "5a7f86", "weh1": [0.24, 0.10, 0.22, 0.14], "weh2": [0.10, 0.62, 0.24, 0.18], "kraft": [7, 5], "schlag": ["marthe_schlag", 0.489], "abwehr": ["marthe_abwehr", 0.476]},
-	"jost": {"hoch": 429, "fuss": 0.43, "farbe": "4a5a34", "schlag": ["jost_schlag", 0.416], "abwehr": ["jost_abwehr", 0.46], "licht": [87, -177], "schein": 0.4},
+	"jost": {"hoch": 429, "fuss": 0.43, "farbe": "4a5a34", "schlag": ["jost_schlag", 0.416], "abwehr": ["jost_abwehr", 0.46], "wehrt": true, "licht": [87, -177], "schein": 0.4},
 	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},
@@ -188,6 +188,13 @@ func schlage(weit := 95.0) -> float:
 	t.tween_property(self, "lehnen", 0.10 * r, 0.06); t.tween_interval(0.2)
 	if d.has("schlag"): t.tween_callback(_stelle)
 	t.tween_property(self, "versatz", Vector2.ZERO, 0.22).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC); t.parallel().tween_property(self, "lehnen", 0.0, 0.22); t.parallel().tween_property(self, "stauchen", 0.0, 0.22); return 0.18
+## Deckung nehmen oder einen Hieb abwettern: kurz in die Abwehrhaltung. Nur fuer Figuren, deren Abwehrbild nicht schon der Eigenkraft gehoert
+func wehre(stoss := 0.0) -> void:
+	if not D[id].get("wehrt", false): return
+	var t := _neu(); zeige(D[id].abwehr[0], D[id].abwehr[1])
+	t.tween_property(self, "versatz", Vector2(-10 - stoss, 0), 0.06); t.parallel().tween_property(self, "stauchen", 0.04, 0.06)
+	t.tween_property(self, "versatz", Vector2(4, 0), 0.20).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); t.parallel().tween_property(self, "stauchen", 0.0, 0.18)
+	t.tween_interval(0.28); t.tween_callback(_stelle); t.tween_property(self, "versatz", Vector2.ZERO, 0.16); t.parallel().tween_property(self, "lehnen", 0.0, 0.16)
 ## Der Fang: Arm hoch, der Hieb zerschellt daran. Danach senkt sie ihn wieder
 func fange() -> void:
 	var t := _neu(); zeige(D[id].abwehr[0], D[id].abwehr[1]); _haltung = ["", 0.0]; gluehen = 4.0

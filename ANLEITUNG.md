@@ -27,18 +27,23 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 | X | X | Rechtsklick auf die Karte | Karte in die Brusttasche stecken |
 | | 1 bis 0 | | Die erste bis zehnte Karte aufnehmen |
 | R2 halten | E | Knopf „Zug beenden“ | Zug beenden |
-| Y | F | Faust neben der Lampe | Den Felsarm heben oder wieder senken |
+| Y | F | Zeichen neben der Lampe | Die eigene Kraft: Marthes Felsarm heben oder senken, Josts Schürhaken nehmen oder weglegen |
 | L2 | T | Trank anklicken | Im Kampf einen Trank trinken oder werfen |
-| Hoch | Hoch | zeigen | Im Kampf umsehen: Gegner, Relikte, Marthe |
+| Hoch | Hoch | zeigen | Im Kampf umsehen: Gegner, Relikte, deine Figur |
 | L1 / R1 | Q / R | Stapel anklicken | Ziehstapel und Ablage, unterwegs Deck und Gepäck |
 | ☰ | F1 | Knopf oben rechts | Pause und Einstellungen |
 
 ## So läuft es
 - **Kampf:** Karten kosten Licht. Über jedem Gegner steht, was er als Nächstes tut. Deckung hält bis zu deinem nächsten Zug.
-- **Der Felsarm:** Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Bis zum Zugende kannst du es dir anders überlegen. Danach sitzt ein *Stein* mehr im Arm, höchstens fünf, und er bleibt für den ganzen Abstieg: je Stein 1 Schaden mehr bei jedem Angriff und 15 % weniger Heilung. Mit fünf Steinen fängt der Arm nichts mehr. Am Füllort kannst du einen abschlagen.
-- **Licht:** Die Glut in Marthes Arm ist dein Licht. Je weniger übrig ist, desto dunkler wird die Bühne. Zahlen und Karten bleiben hell, und unter Einstellungen → *Bühnenlicht* lässt es sich abschalten.
+- **Die Figuren:** Marthe und Jost sind beide für den Anfang gedacht, spielen sich aber ganz verschieden. Jost kommt dazu, sobald du den ersten Wächter besiegt hast. In der Probeschicht kannst du ihn gleich nehmen. Am Schacht und im Geäder wechselst du mit L1 und R1. Erz, Relikte und die Kaue teilen sich beide.
+- **Marthes Felsarm:** Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Bis zum Zugende kannst du es dir anders überlegen. Danach sitzt ein *Stein* mehr im Arm, höchstens fünf, und er bleibt für den ganzen Abstieg: je Stein 1 Schaden mehr bei jedem Angriff und 15 % weniger Heilung. Mit fünf Steinen fängt der Arm nichts mehr. Am Füllort kannst du einen abschlagen.
+- **Jost hat Geduld:** Er legt seine Hand am Zugende nicht ab und zieht dafür nur 3 Karten. Was er liegen lässt, wird heißer: Es *glimmt*, *glüht*, ist *weißglühend*. Jede Stufe macht die Karte um 30 % stärker. Wer eine weißglühende Karte noch einen Zug liegen lässt, verbrennt sie für diesen Kampf. Die Karte warnt vorher.
+- **Meiler:** Drei Plätze auf der Bühne. Was Jost hineinlegt, kommt nach zwei Zügen weißglühend und kostenlos zurück.
+- **Rauch:** Verbranntes wird zu Rauch, und jeder Rauch nimmt jedem Hieb 1 Schaden. Nach dem Gegnerzug ist nur noch die Hälfte da. Ab 8 Rauch siehst du nicht mehr, was die Gegner vorhaben.
+- **Ins Feuer:** Einmal je Kampf wirft Jost eine Handkarte ins Feuer. Sie wirkt sofort, kostenlos, weißglühend und zweimal, danach ist sie für den ganzen Abstieg weg. Jedes *Brandmal* lässt eine Karte der ersten Hand schon glühen und kostet 3 höchstes Leben, höchstens fünf. Am Füllort kannst du eines ausheilen.
+- **Licht:** Die Glut deiner Figur ist dein Licht. Je weniger übrig ist, desto dunkler wird die Bühne. Zahlen und Karten bleiben hell, und unter Einstellungen → *Bühnenlicht* lässt es sich abschalten.
 - **Probeschicht:** Ein kurzer Abstieg über zwei Sohlen, zu finden am Schacht. Dort triffst du sicher auf alle sechs Gegner mit eigener Regel.
-- **Adern:** Marthe hat drei. *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, *Stützen* fangen Schaden ab und splittern langsam, *Staub* ist im Weg, bis du ihn verpuffen lässt. Viele Karten verbinden zwei davon.
+- **Adern:** Jede Figur hat drei. Marthes *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, ihre *Stützen* fangen Schaden ab und splittern langsam, ihr *Staub* ist im Weg, bis du ihn verpuffen lässt. Josts Adern heißen *Glut*, *Meiler* und *Rauch*. Viele Karten verbinden zwei davon.
 - **Auswahl:** Manche Karten lassen dich mitten im Kampf wählen. Mit L1 (Tastatur: Q) siehst du dabei auf die Bühne. Was du in einem Zug gespielt hast, kommt frühestens im nächsten Zug zurück.
 - **Flüche** bleiben im Deck, bis du sie beim Trödler, am Füllort oder am Schrein loswirst.
 - **Tränke** hängen am Gürtel, drei Plätze hast du am Anfang. Sie kosten kein Licht und wirken sofort, jeder nur einmal. Ist der Gürtel voll, darfst du tauschen. Im Gepäck kannst du einen Trank weggießen.

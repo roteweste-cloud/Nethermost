@@ -34,6 +34,16 @@ Neun Bilder: Stand, Schlag und Abwehr, je mit wenig, mittlerem und viel Stein (`
 
 Rechter Arm aus lebendem petrolfarbenem Fels mit glühenden Rissen, schwerer Kriegshammer mit glühendem Kopf, wehender zinnoberroter Schal, silberner Zopf, Stahlharnisch, zerfetzter Petrolrock. Vorlage: `kunst/figur/marthe.png`. Jost, Hedwig und Pirmin bekommen denselben Anspruch.
 
+### Nie statisch
+Vorgabe des Nutzers vom 28.12.2026 („wieder weniger statisch gezeichnet“): Figuren stehen nie frontal da, auch nicht im Entwurf. Immer mitten in der Bewegung: tiefer Ausfallschritt, Oberkörper weit über dem vorderen Knie, Stoff, Haar und Rauch wehen nach hinten, eine klare Diagonale von unten links nach oben rechts.
+
+### Jost = Entwurf 2 „Ofenritter“ (vom Nutzer gewählt am 28.12.2026)
+Neun Bilder wie bei Marthe (`jost[_schlag|_abwehr][_2|_3].png`), geschnitten von `helden.py`, damit er beim Wechsel der Haltung nicht wächst oder schrumpft.
+- **Der Waffenarm ist sein rechter Arm und immer vorn**, im Bild links an der nahen Schulter mit dem grünen Kachelpanzer. Der freie Arm kommt hinter der Brust hervor.
+- Gusseiserner Ofen als Brustpanzer mit offener Tür, grüne Ofenkacheln auf den Schultern, zwei krumme Ofenrohre mit blaulila Rauch, Bart aus glimmenden Kohlen, wehendes weißes Haar, angesengter Mantel, Schürstange als Hellebarde.
+- Die Stufen sind Hitze: 1 der Ofen brennt, 2 glimmende Risse in Handschuhen und Eisen, 3 Bart und Haar brennen, Klinge weißglühend. Das Gesicht bleibt immer erkennbar.
+- Reihenfolge, die gut ging: erst das Standbild fertig malen, dann im selben Chat Schlag und Abwehr, dann je Haltung „genau dieses Bild, nur heißer“.
+
 ## Nachtrag zu Etappe 5
 - **Wächterhalle** (`ort/waechter`, 1920 × 1200): gewölbte Halle, Gerüste links und rechts, in der Mitte leuchtet die Ader rot durch den Fels. Boden frei, weil dort die Figuren stehen.
 - **App-Zeichen** (`kunst/app.png`, `kunst/app.ico`): Marthes Felsfaust hält die Grubenlampe, dahinter der Schacht als Ringe. Zuschnitt und Ecken macht `app.py`.

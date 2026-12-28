@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import freistellen as f
 D = {"jost": {"stand": "", "stand_2": "_2", "stand_3": ("_3", {"hof": (.02, .5, .2, .8)}), "schlag": "_schlag", "schlag_2": "_schlag_2", "schlag_3": ("_schlag_3", {"hof": (.76, .3, 1, .64)}),
-    "abwehr_1b": ("_abwehr", {"loch": True}), "abwehr_2": ("_abwehr_2", {"loch": True}), "abwehr_3": ("_abwehr_3", {"loch": True})}}
+    "abwehr_1b": ("_abwehr", {"loch": True}), "abwehr_2": ("_abwehr_2", {"loch": True}), "abwehr_3": ("_abwehr_3", {"loch": True, "hof": (.84, .05, 1, .3)})}}
 HOCH = 1000
 def loecher(fg, d, h, b):
     g = cv2.morphologyEx(((d < 5.5) & (fg > 0)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats(g)

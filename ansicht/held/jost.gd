@@ -34,7 +34,9 @@ func zeige(ev: Dictionary) -> bool:
 			for c in hand.karten:
 				if c.karte.nr == ev.karte.nr: fx.funken(c.position - Vector2(0, 60), 18, 420); fx.wolke(c.position - Vector2(0, 80), 7, Color("5a5468"), 40, 70, 70); break
 			fx.glanz(Vector2(640, 660), Color(1.0, 0.5, 0.15), 260, 0.35); hand.gleiche_ab(a.b.hand, hand.stapel, "staub"); fx.zahl(Vector2(640, 566), Blatt.name(ev.karte) + " verbrennt", Color("ffb48a"), 25, "zeichen/glut"); await a.warte(0.16)
-		"rauch": fx.wolke(h.mitte() + Vector2(60, 60), 5 + mini(n, 8), QUALM, 120, 80, 40); fx.zahl(h.kopf() + Vector2(40, 60), "+%d" % n, QUALM, 32, "zeichen/rauch"); await a.warte(0.10)
+		"rauch":
+			fx.wolke(h.mitte() + Vector2(60, 60), 5 + mini(n, 8), QUALM, 120, 80, 40); fx.zahl(h.kopf() + Vector2(40, 60), "+%d" % n, QUALM, 32, "zeichen/rauch"); if a.k.blind(): a.sage(h, Sprueche.QUALM[0], 0.2, "qualm")
+			await a.warte(0.10)
 		"rauch_weg":
 			for i in a.lebend(): var f := a._fig(i); if f: fx.wolke(f.mitte(), 6 + mini(n, 10), QUALM, 80, 90, 50)
 			fx.ring(h.mitte() + Vector2(60, 0), QUALM, 420, 0.5, 22); a.wackle(3.0 + minf(n, 12.0) * 0.5); await a.warte(0.14)

@@ -15,7 +15,7 @@ const LAUT := {"zug": ["zug", 1.0], "gespielt": ["spiel", 1.0], "gezogen": ["kar
 	"stuetze": ["stuetze", 1.0], "stuetze_staerker": ["stuetze", 1.35], "stuetzen_staerker": ["stuetze", 1.35], "stuetze_weg": ["splitter", 0.8], "stuetze_getroffen": ["splitter", 1.0], "splittern": ["splitter", 1.25], "staub": ["staub", 1.0], "verpufft": ["verpufft", 1.0], "schicht": ["ader", 1.0], "gegnerzug": ["gegner", 1.0], "panzer": ["deckung", 0.8], "staerker": ["zauber", 1.0],
 	"geheilt": ["heilen", 0.8], "trank": ["trinken", 1.0], "gefroren": ["eis", 1.0], "schutt": ["splitter", 0.7], "schutt_weg": ["staub", 1.3], "zehrt": ["schmerz", 0.8], "starr": ["block", 0.7], "laedt": ["zauber", 0.7], "takt": ["zug", 1.4], "kehrt_wieder": ["zauber", 0.6], "geschnappt": ["karte", 0.7], "karten_zurueck": ["karte", 1.2], "bekommen": ["karte", 1.1],
 	"gegner_zustand": ["zauber", 1.1], "echo": ["ader", 1.4], "geist": ["deckung", 1.3], "gereinigt": ["heilen", 1.2], "hand_neu": ["karte", 1.3], "beute": ["lohn", 1.0], "funke": ["feuer", 1.0], "dornen": ["splitter", 1.5], "zustand": ["zauber", 1.2], "gestohlen": ["lohn", 1.0], "sieg": ["sieg", 1.0], "tod": ["fall", 1.0], "arm": ["deckung", 0.7], "fang": ["fang", 1.0], "nein": ["fang", 0.8], "nein_bereit": ["ader", 0.7], "stein": ["schwer", 0.7], "tuer_auf": ["tuer", 1.0], "ungueltig": ["stempel", 0.8], "dreht": ["tick", 0.7],
-	"angefacht": ["feuer", 1.5], "abgekuehlt": ["eis", 1.3], "verbrannt": ["feuer", 0.8], "rauch": ["staub", 0.8], "rauch_weg": ["verpufft", 0.8], "eingelegt": ["schwer", 1.3], "meiler_fertig": ["ader", 0.8], "meiler_leer": ["bruch", 0.8], "geopfert": ["brennend", 0.9], "brandmal": ["schmerz", 0.7], "zu_asche": ["tot", 0.8], "asche_zurueck": ["seite", 0.6],
+	"angefacht": ["glut", 1.0], "abgekuehlt": ["eis", 1.3], "verbrannt": ["feuer", 0.8], "rauch": ["qualm", 1.0], "rauch_weg": ["verpufft", 0.8], "eingelegt": ["meiler", 1.0], "meiler_fertig": ["aufbruch", 1.0], "meiler_leer": ["bruch", 0.8], "geopfert": ["insfeuer", 1.0], "brandmal": ["schmerz", 0.7], "zu_asche": ["tot", 0.8], "asche_zurueck": ["seite", 0.6],
 	"wahl": ["vorausschau", 1.0], "fluch": ["fluch", 1.0]}
 
 var k: Kampf
@@ -198,8 +198,8 @@ func _zeige(ev: Dictionary) -> void:
 				if n <= -12: _blitz_rand(Color("a01818"), 0.9); _wucht(1 if n > -25 else 2, held.mitte())
 				await warte(0.12 + _halt)
 			else: held.leuchte(Color("8fe06a"), 0.4); _fx.zahl(held.mitte() - Vector2(0, 60), "+%d" % n, Stil.GRUEN, 38); await warte(0.12)
-		"deckung": _schild(held, n); await warte(0.10)
-		"geblockt": _fx.zahl(held.mitte() + Vector2(46, -30), str(n), Stil.BLAU, 32, "zeichen/panzer"); _fx.ring(held.mitte() + Vector2(50, 0), Stil.BLAU, 110, 0.25, 9); _fx.splitter(held.mitte() + Vector2(60, 0), Color("6fc3d8"), 7, 260, 14, -0.6); wackle(3); await warte(0.08)
+		"deckung": held.wehre(); _schild(held, n); await warte(0.10)
+		"geblockt": held.wehre(12.0); _fx.zahl(held.mitte() + Vector2(46, -30), str(n), Stil.BLAU, 32, "zeichen/panzer"); _fx.ring(held.mitte() + Vector2(50, 0), Stil.BLAU, 110, 0.25, 9); _fx.splitter(held.mitte() + Vector2(60, 0), Color("6fc3d8"), 7, 260, 14, -0.6); wackle(3); await warte(0.08)
 		"treffer": await _treffer(g, ev)
 		"tot": _satz(ev.ziel, "tot"); _stirb(ev.ziel); await warte(0.16)
 		"geflohen": if g: var t := g.create_tween(); t.tween_property(g, "versatz", Vector2(700, 0), 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_callback(g.queue_free); figuren[ev.ziel] = null; _titel = "Entwischt"; _titel_zeit = 1.0; await warte(0.35)

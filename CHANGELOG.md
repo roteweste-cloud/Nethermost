@@ -1,5 +1,13 @@
 # Neuigkeiten
 
+## 0.5.0 – Probe
+Die zweite Figur. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Jost Aschenbrenner, Köhler:** Er legt seine Hand nicht ab, und was wartet, wird heißer und stärker. Wartet es zu lange, verbrennt es. Du bekommst ihn nach dem ersten besiegten Wächter, in der **Probeschicht** sofort.
+- **Drei neue Adern:** *Glut* macht heiß, *Meiler* legt Karten für später ein, *Rauch* schützt dich und nimmt dir ab 8 die Sicht.
+- **Ins Feuer:** Einmal je Kampf wirkt eine Karte kostenlos, weißglühend und doppelt und ist danach für den ganzen Abstieg weg. Taste F, Y am Pad oder der Schürhaken neben der Lampe.
+- **80 Karten, 24 Relikte, 6 Schlusssteine, 9 Tränke** und 4 Aspekte nur für ihn, dazu eigenes Geäder, eigene Fährten und eigene Gespräche mit Odilie.
+- **Am Schacht, im Geäder und in der Sammlung** wechselst du die Figur mit L1 und R1.
+
 ## 0.4.0 – Probe
 Was man sieht, das tut es. Ein erster Ausschnitt zum Ausprobieren, am Schacht unter **Probeschicht**. Dein Spielstand bleibt erhalten.
 - **Der Felsarm:** Einmal je Kampf fängt Marthe damit einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr darin. Jeder Stein macht ihre Angriffe stärker und jede Heilung schwächer, und man sieht ihn wachsen. Taste F, Y am Pad oder die Faust neben der Lampe.
