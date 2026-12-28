@@ -2,7 +2,7 @@ class_name Ader
 extends RefCounted
 ## Zustand eines Kampfes und die Grundbausteine: Schaden, Ziehen und Marthes drei Adern (Risse, Stuetzen, Staub).
 ## Kennt keine Szenen. Alles, was die Anzeige wissen muss, landet als Ereignis in `ereignisse`.
-## Aufbau: ader.gd (Bausteine) <- glut.gd (Josts Regeln) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
+## Aufbau: ader.gd (Bausteine) <- glut.gd (Josts Regeln) <- mass.gd (Hedwigs Regeln) <- wirkung.gd und lotwerk.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
 
 var held := "marthe"         # wer kaempft (siehe helden.gd)
 const HAND_MAX := 10
@@ -19,7 +19,8 @@ const SCHUTT := {"id": "schutt", "plus": false, "nr": -1}      # legen Gegner in
 var h := {"leben": 72, "max": 72, "deckung": 0, "licht": 3, "lichtmax": 3, "wucht": 0, "blendung": 0, "muerbe": 0, "klamm": 0, "dunkel": 0, "beute": 0,
 	"zehrung": 0, "frost": 0, "rost": 0, "echo": 0, "wucht_zug": 0, "morgen_licht": 0, "morgen_karten": 0, "geist": 0,
 	"stein": 0, "arm": -1, "arm_weg": 0, "nein": 0,
-	"rauch": 0, "brand": 0, "feuer_weg": 0, "eisen": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt
+	"rauch": 0, "brand": 0, "feuer_weg": 0, "eisen": 0,
+	"soll": 0, "soll_dann": 0, "morgen_soll": 0, "sicher": 0, "landungen": 0, "offene": 0, "abweichung": 0, "irrt_weg": 0, "wieder": -2, "wieder_zahl": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt. Hedwig: siehe mass.gd, wieder = Ziel der letzten Karte dieses Zuges (-2 = noch keine)
 var stuetzen: Array[int] = []            # Staerke je Stuetze, vorn steht Platz 0
 var gegner: Array[Dictionary] = []
 var zieh: Array = []                     # oberste Karte liegt am Ende
@@ -86,8 +87,11 @@ func treffe(i: int, n: int, durch := false) -> int:
 	var g := gegner[i]; n = trefferwert(i, n)
 	if h.blendung > 0: h.blendung -= 1
 	if g.muerbe > 0: g.muerbe -= 1
-	var weg := schade(i, n, durch); var d := eigen(i, "dornen"); if d > 0 and ausgang == "": e("dornen", {"ziel": i}); getroffen(i, roundi(d * f_schaden))
+	var war_fest: bool = g.fest > 0; var weg := schade(i, n, durch); if war_fest: _nachhall(true, n)
+	var d := eigen(i, "dornen"); if d > 0 and ausgang == "": e("dornen", {"ziel": i}); getroffen(i, roundi(d * f_schaden))
 	return weg
+## Hedwigs Festpunkte geben Treffer weiter (siehe mass.gd)
+func _nachhall(_war_fest: bool, _n: int) -> void: pass
 ## Schaden ohne Zuschlaege, Deckung hilft trotzdem
 func schade(i: int, n: int, durch := false) -> int:
 	if not lebt(i) or n <= 0: return 0
@@ -201,9 +205,9 @@ func ziehe(n: int) -> int:
 			var frei := ablage.filter(func(q: Dictionary) -> bool: return not q.nr in ruht); if not frei.is_empty(): ablage = ablage.filter(func(q: Dictionary) -> bool: return q.nr in ruht); zieh = frei; mische(zieh); e("gemischt"); loese("gemischt")
 			else: _kehre_asche()
 			if zieh.is_empty(): break
-		var k: Dictionary = zieh.pop_back()
+		var k: Dictionary = zieh.pop_back(); var lag_offen: bool = h.offene > 0; if lag_offen: h.offene -= 1
 		if k.id == "schutt" and m("schutt_weg", false): e("schutt_weg"); ziehe(1); continue
-		hand.append(k); e("gezogen", {"karte": k})
+		hand.append(k); e("gezogen", {"karte": k}); if lag_offen: loese("offen_gezogen")
 		if k.id == "staub": staub += 1; zaehl.staub_zug += 1; zaehl.staub_kampf += 1; loese("staub_gezogen", -1, zaehl.staub_zug)
 		elif k.id == "schutt" or Flueche.D.has(k.id):
 			for t: Array in Flueche.D.get(k.id, {}).get("beim_ziehen", []): call("w_" + t[0], t, {}, -1)

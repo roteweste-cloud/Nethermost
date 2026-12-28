@@ -2,11 +2,11 @@ class_name Blatt
 ## Spielkarten. Eine Karte im Deck ist nur {id, plus, nr}, alles Weitere steht in daten/.
 ## nr ist im ganzen Run eindeutig, damit sich gleiche Karten unterscheiden lassen.
 ## Die eigenen Karten jeder Figur
-static var EIGENE := {"marthe": Marthe.KARTEN, "jost": Jost.KARTEN}
+static var EIGENE := {"marthe": Marthe.KARTEN, "jost": Jost.KARTEN, "hedwig": Hedwig.KARTEN}
 static var D: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN).merged(Flueche.D).merged({"staub": {"name": "Staub", "art": "staub", "kosten": -1, "ader": ["staub"], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
 	"schutt": {"name": "Schutt", "art": "staub", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
-	"verdeckt": {"name": "Unbekannte Karte", "art": "verdeckt", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Noch nicht gezogen."}}).merged(Jost.KARTEN)      # Platzhalter in Vorschauen
-static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN.merged(Fuer_alle.SCHICHTEN).merged(Jost.SCHICHTEN)
+	"verdeckt": {"name": "Unbekannte Karte", "art": "verdeckt", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Noch nicht gezogen."}}).merged(Jost.KARTEN).merged(Hedwig.KARTEN)      # Platzhalter in Vorschauen
+static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN.merged(Fuer_alle.SCHICHTEN).merged(Jost.SCHICHTEN).merged(Hedwig.SCHICHTEN)
 static var _w := {}
 ## Praegung verstaerkt den Hauptwert beim ersten Ausspielen im Kampf, danach nimmt der Kampf sie von allen Karten dieses Namens (praeg = 0)
 const PRAEG := [0.0, 0.3, 0.5, 0.5]
@@ -19,7 +19,7 @@ static func daten(id: String) -> Dictionary: return D[id]
 static func hindernis(id: String) -> bool: return D[id].art in ["staub", "fluch", "verdeckt"]
 static func fluch(id: String) -> bool: return D[id].art == "fluch"
 ## Karten, die Karten erschaffen, zurueckholen oder das Licht ganz auffuellen. Sie lassen sich selbst nicht erschaffen oder zurueckholen, sonst entstuenden endlose Ketten.
-const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut", "noch_eine_sohle", "aus_der_asche", "kohlen_holen", "meisterstueck", "noch_ein_scheit"]
+const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut", "noch_eine_sohle", "aus_der_asche", "kohlen_holen", "meisterstueck", "noch_ein_scheit", "nachtpeilung", "plan_des_berges", "berg_luegt"]
 static func schafft(id: String) -> bool: return id in SCHAFFT
 static func werte(k: Dictionary) -> Dictionary:
 	var pr: int = k.get("praeg", 0); var gl: int = k.get("glut", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr) + "^".repeat(gl)
@@ -33,10 +33,12 @@ static func haupt(k: Dictionary) -> String:
 	var w: Dictionary = D[k.id].w
 	for n: String in w: if n in ["s", "d", "n", "r"] and int(w[n]) >= 4 and D[k.id].art != "schicht": return n
 	return ""
+## Hedwig rechnet in Mass: Was alle finden koennen, hat bei ihr je Licht die Zahl 4 (wer = Figur, die sie in der Hand hat).
 ## -1 = nicht spielbar. eis = in diesem Zug gefroren, frei = kostet in diesem Kampf nichts, billig = so viel weniger, bis sie gespielt ist
-static func kosten(k: Dictionary) -> int:
+static func kosten(k: Dictionary, wer := "") -> int:
+	if wer == "hedwig" and held(k.id) != "hedwig": return kosten(k) * (Mass.LICHT if kosten(k) > 0 else 1)
 	if k.has("eis"): return -1
-	if k.has("frei"): return 0
+	if k.has("frei") or k.has("geschenkt"): return 0
 	var d: Dictionary = D[k.id]; var c: int = d.plus.get("kosten", d.kosten) if k.plus else d.kosten; if c <= 0: return c
 	var ab := int(k.get("billig", 0)); if k.has("glut") and (d.get("waermer", false) or haupt(k) == ""): ab += int(k.glut)      # ohne Hauptwert macht Glut billiger
 	return maxi(c - ab, 0)

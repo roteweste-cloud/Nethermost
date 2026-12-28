@@ -1,5 +1,5 @@
 class_name Wirkung
-extends Glut
+extends Mass
 ## Alle Wirkungen, die Karten, Schichten und Relikte ausloesen. Jede heisst w_<name> und bekommt
 ## t = [Name, Werte ...], w = die Werte der Karte (ein Text in t ist ein Verweis auf w), i = Ziel.
 
@@ -12,7 +12,7 @@ func w_schaden(t: Array, w: Dictionary, i: int) -> void: for k in _v(t, 2, w, 1)
 func w_schaden_alle(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w))
 func w_deckung(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w))
 func w_ziehen(t: Array, w: Dictionary, _i: int) -> void: ziehe(_v(t, 1, w))
-func w_licht(t: Array, w: Dictionary, _i: int) -> void: h.licht += _v(t, 1, w); e("licht", {"n": _v(t, 1, w)})
+func w_licht(t: Array, w: Dictionary, _i: int) -> void: mehr_licht(_v(t, 1, w))
 func w_wucht(t: Array, w: Dictionary, _i: int) -> void: h.wucht += _v(t, 1, w); e("wucht", {"n": _v(t, 1, w)})
 func w_heilen(t: Array, w: Dictionary, _i: int) -> void: heile(_v(t, 1, w))
 func w_neue_hand(t: Array, w: Dictionary, _i: int) -> void: ablage.append_array(hand); hand = []; e("hand_weg"); ziehe(_v(t, 1, w))
@@ -135,8 +135,8 @@ func w_morgen(t: Array, w: Dictionary, _i: int) -> void: h.morgen_licht += _v(t,
 func w_ausnutzen(t: Array, w: Dictionary, i: int) -> void:
 	if not lebt(i): return
 	var gut: bool = gegner[i].muerbe > 0 or gegner[i].blendung > 0; treffe(i, _v(t, 1, w)); if gut and ausgang == "": w_licht(["licht", 1], w, -1); ziehe(1)
-func w_alles_schaden(t: Array, w: Dictionary, i: int) -> void: var n: int = h.licht; h.licht = 0; for k in n: treffe(i, _v(t, 1, w))
-func w_alles_deckung(t: Array, w: Dictionary, _i: int) -> void: var n: int = h.licht; h.licht = 0; decke(n * _v(t, 1, w))
+func w_alles_schaden(t: Array, w: Dictionary, i: int) -> void: var n: int = ceili(h.licht / float(lichtwert())); h.licht = 0; for k in n: treffe(i, _v(t, 1, w))
+func w_alles_deckung(t: Array, w: Dictionary, _i: int) -> void: var n: int = ceili(h.licht / float(lichtwert())); h.licht = 0; decke(n * _v(t, 1, w))
 func w_hinterhalt(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) * (2 if gespielt == 1 else 1))
 func w_schlussakkord(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w) + _v(t, 2, w) * maxi(gespielt - 1, 0))
 func w_lehrgeld(t: Array, w: Dictionary, i: int) -> void:

@@ -11,7 +11,7 @@ const HIEBE := ["hieb", "saugt", "platzt"]     # alles, was als Schaden angezeig
 
 static func neu(id: String, z: RandomNumberGenerator, f: float) -> Dictionary:
 	var d: Dictionary = D[id]; var l := roundi(z.randi_range(d.leben[0], d.leben[1]) * f)
-	return {"id": id, "leben": l, "max": l, "deckung": 0, "risse": 0, "starr": 0, "takt": 0, "heute": 0, "wieder": false, "karten": [], "klopf": 0, "offen": false, "gehorcht": true, "wucht": 0, "blendung": 0, "muerbe": 0, "absicht": "", "gleich": 0, "schritt": 0, "wut": false}
+	return {"id": id, "leben": l, "max": l, "deckung": 0, "risse": 0, "fest": 0, "starr": 0, "takt": 0, "heute": 0, "wieder": false, "karten": [], "klopf": 0, "offen": false, "gehorcht": true, "wucht": 0, "blendung": 0, "muerbe": 0, "absicht": "", "gleich": 0, "schritt": 0, "wut": false}
 static func zug(g: Dictionary) -> Dictionary: return D[g.id].zuege[g.absicht]
 ## Legt fest, was der Gegner als Naechstes tut
 static func plane(g: Dictionary, z: RandomNumberGenerator) -> void:

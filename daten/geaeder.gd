@@ -2,7 +2,7 @@ class_name Geaeder
 ## Der Baum des dauerhaften Fortschritts: Mitte und je Figur vier Aeste zu sechs Knoten, die Lampe teilen sich alle, bezahlt mit Erz.
 ## Auf Stufe 2 und 4 gabelt sich jeder Ast, eine Gabel kauft man als Ganzes. Was gekauft ist, bleibt fuer immer, aber nur wenige Adern
 ## gluehen zugleich. Vor jedem Abstieg waehlt man, welche. So waechst die Auswahl schnell und die Staerke sanft.
-const ASTNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "lampe": "Lampe"}
+const ASTNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "mass": "Maß", "peilung": "Peilung", "festpunkt": "Festpunkte", "lampe": "Lampe"}
 ## Die vier Aeste einer Figur, die Lampe gehoert allen
 static func aeste(held: String) -> Array: return Helden.D[held].adern + ["lampe"]
 const PREIS := {0: 15, 1: 45, 2: 140, 3: 320, 4: 600}
@@ -51,6 +51,27 @@ const D := {
 	"rauch_3": {"ast": "rauch", "stufe": 3, "name": "Feuchtes Erbe", "text": "Ein „Mantel zu“ in deinem Startdeck wird zu „Nasses Laub“.", "tausch": [["mantel_zu", "nasses_laub"]]},
 	"rauch_4a": {"ast": "rauch", "stufe": 4, "name": "Zäher Qualm", "text": "Machst du Rauch, ist es 1 mehr.", "mod": {"rauch_plus": 1}},
 	"rauch_4b": {"ast": "rauch", "stufe": 4, "name": "Alte Asche", "text": "Verbrennt deine erste Karte im Kampf: im nächsten Zug 1 Licht und 1 Karte mehr.", "haken": [["verbrannt", [["genau", 1, ["morgen", 1, 1]]]]]},
+
+	"mass_1": {"ast": "mass", "stufe": 1, "name": "Gute Schule", "text": "Im ersten Zug: Soll +3.", "haken": [["erster_zug", [["soll", 3]]]]},
+	"mass_2a": {"ast": "mass", "stufe": 2, "name": "Sauberer Strich", "text": "Punktlandung: 2 Deckung.", "haken": [["landung", [["deckung", 2]]]]},
+	"mass_2b": {"ast": "mass", "stufe": 2, "name": "Auf den Punkt", "text": "Punktlandung: 3 Schaden an einem zufälligen Gegner.", "haken": [["landung", [["spaene", 3]]]]},
+	"mass_3": {"ast": "mass", "stufe": 3, "name": "Lieblingszahl", "text": "Die Karte „Krumme Sieben“ in deinem Startdeck ist geschärft.", "scharf": ["krumme_sieben"]},
+	"mass_4a": {"ast": "mass", "stufe": 4, "name": "Großzügig gerechnet", "text": "In jedem Zug Soll +1.", "haken": [["zugstart", [["soll", 1]]]]},
+	"mass_4b": {"ast": "mass", "stufe": 4, "name": "Aus dem Stand", "text": "Deine erste Karte im Kampf ist auf jeden Fall eine Punktlandung.", "haken": [["erster_zug", [["sicher", 1]]]]},
+
+	"peilung_1": {"ast": "peilung", "stufe": 1, "name": "Erster Überblick", "text": "Vor dem ersten Zug: Peilung 4.", "haken": [["erster_zug", [["peilung", 4]]]]},
+	"peilung_2a": {"ast": "peilung", "stufe": 2, "name": "Aus sicherer Ferne", "text": "Peilst du: 2 Deckung.", "haken": [["gepeilt", [["deckung", 2]]]]},
+	"peilung_2b": {"ast": "peilung", "stufe": 2, "name": "Angepeilt", "text": "Peilst du: 3 Schaden an einem zufälligen Gegner.", "haken": [["gepeilt", [["spaene", 3]]]]},
+	"peilung_3": {"ast": "peilung", "stufe": 3, "name": "Zweimal nachgerechnet", "text": "Die Karte „Nachrechnen“ in deinem Startdeck ist geschärft.", "scharf": ["nachrechnen"]},
+	"peilung_4a": {"ast": "peilung", "stufe": 4, "name": "Fester Blick", "text": "Zu Beginn deines Zuges: Peilung 1.", "haken": [["zugstart", [["peilung", 1]]]]},
+	"peilung_4b": {"ast": "peilung", "stufe": 4, "name": "Nichts Neues", "text": "Ziehst du eine offene Karte: 1 Deckung.", "haken": [["offen_gezogen", [["deckung", 1]]]]},
+
+	"festpunkt_1": {"ast": "festpunkt", "stufe": 1, "name": "Erster Nagel", "text": "Dein erster Angriff im Kampf: 1 Festpunkt auf das Ziel.", "haken": [["angriff", [["erster_fest", 1]]]]},
+	"festpunkt_2a": {"ast": "festpunkt", "stufe": 2, "name": "Gut verankert", "text": "Bekommt ein Gegner Festpunkte: 2 Deckung.", "haken": [["festpunkt", [["deckung", 2]]]]},
+	"festpunkt_2b": {"ast": "festpunkt", "stufe": 2, "name": "Tief eingeschlagen", "text": "Bekommt ein Gegner Festpunkte: 2 Schaden an ihm.", "haken": [["festpunkt", [["schade", 2]]]]},
+	"festpunkt_3": {"ast": "festpunkt", "stufe": 3, "name": "Eigenes Werkzeug", "text": "Ein „Lotschlag“ in deinem Startdeck wird zu „Pflock einschlagen“.", "tausch": [["lotschlag", "pflock"]]},
+	"festpunkt_4a": {"ast": "festpunkt", "stufe": 4, "name": "Schon vermessen", "text": "Zu Kampfbeginn: 2 Festpunkte auf den stärksten Gegner.", "haken": [["kampfstart", [["fest_narbe", 2]]]]},
+	"festpunkt_4b": {"ast": "festpunkt", "stufe": 4, "name": "Lange Nägel", "text": "Auf jeden Gegner passen 2 Festpunkte mehr.", "mod": {"fest_mehr": 2}},
 
 	"lampe_1": {"ast": "lampe", "stufe": 1, "name": "Langer Atem", "text": "Höchstes Leben +6.", "lauf": {"max": 6}},
 	"lampe_2a": {"ast": "lampe", "stufe": 2, "name": "Dicker Docht", "text": "Im ersten Zug: 7 Deckung.", "haken": [["erster_zug", [["deckung", 7]]]]},

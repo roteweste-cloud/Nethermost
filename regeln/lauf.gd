@@ -56,6 +56,7 @@ var brocken_sohle := 0         # besiegte Brocken dieser Sohle
 var gemeldet: Array[String] = []          # Erfolge, die waehrend dieses Abstiegs schon gezeigt wurden
 var stein := 0                 # so viel Stein sitzt in ihrem Arm (siehe ader.gd)
 var brand := 0                 # Brandmale (siehe glut.gd)
+var abweichung := 0            # so oft hat sich der Berg geirrt (siehe mass.gd)
 var letzter := ""              # Kennung des Gegners, der sie zuletzt besiegt hat
 
 ## start_ leer = Hauerin ohne Segen und Druck, so wie Tests und Messungen sie brauchen
@@ -238,7 +239,7 @@ func beginne_kampf(stumm := false) -> Kampf:
 	var lf := 1.0 + lauf_wert("leben_p") / 100.0; var sf := 1.0 + lauf_wert("schaden_p") / 100.0
 	if art == "brocken": lf *= (1.0 + lauf_wert("brocken_p") / 100.0) * (1.0 - (lauf_wert("erster_brocken") / 100.0 if brocken_sohle == 0 else 0.0))
 	elif art == "waechter": lf *= 1.0 + lauf_wert("waechter_p") / 100.0; sf *= 1.0 + lauf_wert("waechter_p") / 100.0
-	return Kampf.beginne({"held": held(), "leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "schluss_mehr": schluss_mehr, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": q, "funke": funke, "stein": stein, "brand": brand, "gegner": angebot.gegner, "art": art, "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte] + ([2] if zweiter else [])), "stumm": stumm,
+	return Kampf.beginne({"held": held(), "leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "schluss_mehr": schluss_mehr, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": q, "funke": funke, "stein": stein, "brand": brand, "abweichung": abweichung, "gegner": angebot.gegner, "art": art, "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte] + ([2] if zweiter else [])), "stumm": stumm,
 		"brennt": brennt(), "leben_f": lf, "schaden_f": sf, "schwach": warm > 0})
 
 # --- Nach dem Kampf ---
@@ -248,7 +249,7 @@ func beende_kampf(k: Kampf) -> void:
 	for id: String in k.verlauf: gespielt[id] = int(gespielt.get(id, 0)) + int(k.verlauf[id])
 	var geschenkt := warm > 0; warm = maxi(warm - 1, 0); gestaehlt = false      # Kaempfe unter dem Schlafpulver zaehlen weder als unversehrt noch fuer die Patina
 	if k.ausgang == "sieg" and k.zaehl.treffer_genommen == 0 and not geschenkt: zaehle("unversehrt")
-	leben = k.h.leben; stein = int(k.h.stein); zaehle("stein_hoch", stein); leben_max = k.h.max; brand = int(k.h.brand); deck = deck.filter(func(c: Dictionary) -> bool: return not c.nr in k.geopfert); traenke.assign(k.traenke)
+	leben = k.h.leben; stein = int(k.h.stein); zaehle("stein_hoch", stein); leben_max = k.h.max; brand = int(k.h.brand); abweichung = int(k.h.abweichung); deck = deck.filter(func(c: Dictionary) -> bool: return not c.nr in k.geopfert); traenke.assign(k.traenke)
 	if k.ausgang == "tod": letzter = angebot.gegner[0]; _falle(); return
 	var kn := knoten(); var art: String = angebot.get("als", kn.art); zaehle("sieg_" + art); if art != "kampf": zaehle("sieg_" + angebot.gegner[0])
 	var feuer := brennt() != ""; if feuer: zaehle("sieg_brennend")
@@ -316,10 +317,11 @@ func nimm_truhe() -> void:
 # --- Fuellort, Troedler, Fund ---
 func rastwert() -> int: return leben_max * (45 if etage >= 0 and knoten().dunkel else 30) * maxi(100 + lauf_wert("rast_p"), 0) / 10000 + lauf_wert("rast_plus")
 func kann_rasten() -> bool: return lauf_wert("keine_rast") == 0
-## Statt zu rasten nimmt sie die Spur der Eigenkraft ein Stueck zurueck: einen Stein aus dem Arm oder ein Brandmal
-func kann_abschlagen() -> bool: return stein > 0 or brand > 0
+## Statt zu rasten nimmt sie die Spur der Eigenkraft ein Stueck zurueck: einen Stein aus dem Arm, ein Brandmal oder eine Abweichung
+func kann_abschlagen() -> bool: return stein > 0 or brand > 0 or abweichung > 0
 func schlage_ab() -> void:
 	assert(phase == "rast" and kann_abschlagen()); if stein > 0: stein -= 1
+	elif abweichung > 0: abweichung -= 1
 	else: brand -= 1; leben_max += Glut.BRAND_LEBEN; leben += Glut.BRAND_LEBEN
 	zaehle("abgeschlagen"); phase = "weg"
 func geh_weiter() -> void: assert(phase == "rast"); phase = "weg"
@@ -458,7 +460,7 @@ func _verwerfe() -> void:
 func nimm_verwerfung(id: String) -> void: verwerfungen.append(id); phase = "weg"; angebot = {}; _entzuende()
 
 # --- Speichern ---
-const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "zone", "traenke", "trank_glueck", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter", "start", "schluss_mehr", "ohne_stein", "stein", "brand", "warm", "gestaehlt", "gesaeubert", "schutz", "brocken_sohle", "gemeldet"]
+const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "zone", "traenke", "trank_glueck", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter", "start", "schluss_mehr", "ohne_stein", "stein", "brand", "abweichung", "warm", "gestaehlt", "gesaeubert", "schutz", "brocken_sohle", "gemeldet"]
 func sichern() -> Dictionary:
 	var d := {"stand": z.state, "letzte": get_meta("letzte", [])}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v

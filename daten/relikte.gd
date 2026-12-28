@@ -1,5 +1,5 @@
 class_name Relikte
-## 106 Relikte (8 je Ader, 58 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und sechs Schlusssteine je Figur.
+## 130 Relikte (8 je Ader, 58 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und sechs Schlusssteine je Figur.
 ## haken = [Ausloeser, Wirkungen], mod = Dauerwerte, beide liest kampf.gd. lauf = Wirkung ausserhalb des Kampfes, liest lauf.gd.
 const D := {
 	# --- Risse ---
@@ -56,6 +56,33 @@ const D := {
 	"fliegengitter": {"name": "Fliegengitter", "ader": "rauch", "text": "Du siehst auch durch dichten Rauch, was Gegner vorhaben. Zu Kampfbeginn: 3 Rauch.", "mod": {"klarsicht": true}, "haken": [["erster_zug", [["rauch", 3]]]]},
 	"aschekasten": {"name": "Aschekasten", "ader": "rauch", "text": "Für jede zweite verbrannte Karte: Ziehe im nächsten Zug 1 Karte mehr.", "haken": [["verbrannt", [["je", 2, ["morgen", 0, 1]]]]]},
 	"zunderschwamm": {"name": "Zunderschwamm", "ader": "rauch", "text": "Verbrennt eine deiner Karten: 4 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 4]]]]},
+	# --- Maß ---
+	"rechenschieber": {"name": "Rechenschieber", "ader": "mass", "text": "Punktlandung: 4 Deckung.", "haken": [["landung", [["deckung", 4]]]]},
+	"stechzirkel": {"name": "Alter Stechzirkel", "ader": "mass", "text": "Die erste Punktlandung jedes Kampfes: ziehe 2 Karten.", "haken": [["landung", [["genau", 1, ["ziehen", 2]]]]]},
+	"abakus": {"name": "Abakus", "ader": "mass", "text": "Jede dritte Punktlandung eines Kampfes: Im nächsten Zug 1 Karte mehr und Soll +4.", "haken": [["landung", [["je", 3, ["morgen", 1, 1]]]]]},
+	"briefwaage": {"name": "Briefwaage", "ader": "mass", "text": "Punktlandung: 6 Schaden an einem zufälligen Gegner.", "haken": [["landung", [["spaene", 6]]]]},
+	"schieblehre": {"name": "Schieblehre", "ader": "mass", "text": "In jedem Zug Soll +1.", "haken": [["zugstart", [["soll", 1]]]]},
+	"zaehlsteine": {"name": "Zählsteine", "ader": "mass", "text": "Fehlen dir am Zugende 1 oder 2 bis zum Soll: 6 Deckung.", "haken": [["zugende", [["knapp", 2, ["deckung", 6]]]]]},
+	"karoheft": {"name": "Kariertes Heft", "ader": "mass", "text": "In jedem dritten Zug: Soll +5.", "haken": [["zugstart", [["zug_je", 3, ["soll", 5]]]]]},
+	"radiergummi": {"name": "Radiergummi", "ader": "mass", "text": "Deine erste Karte im Kampf ist auf jeden Fall eine Punktlandung.", "haken": [["erster_zug", [["sicher", 1]]]]},
+	# --- Peilung ---
+	"senkblei": {"name": "Senkblei", "ader": "peilung", "text": "Vor dem ersten Zug: Peilung 5.", "haken": [["erster_zug", [["peilung", 5]]]]},
+	"leselupe": {"name": "Leselupe", "ader": "peilung", "text": "Ziehst du eine offene Karte: 1 Deckung.", "haken": [["offen_gezogen", [["deckung", 1]]]]},
+	"stativ": {"name": "Dreibein", "ader": "peilung", "text": "Zu Beginn deines Zuges: Peilung 2.", "haken": [["zugstart", [["peilung", 2]]]]},
+	"blaue_kreide": {"name": "Blaue Kreide", "ader": "peilung", "text": "Peilst du: 4 Schaden an einem zufälligen Gegner.", "haken": [["gepeilt", [["spaene", 4]]]]},
+	"brillenetui": {"name": "Brillenetui", "ader": "peilung", "text": "Peilst du: 3 Deckung.", "haken": [["gepeilt", [["deckung", 3]]]]},
+	"kartenrolle": {"name": "Kartenrolle", "ader": "peilung", "text": "Peilst du mindestens 5 weit: ziehe 1 Karte.", "haken": [["gepeilt", [["ab", 5, ["ziehen", 1]]]]]},
+	"windrose": {"name": "Windrose", "ader": "peilung", "text": "In jedem dritten Zug: Peilung 4, und du ziehst 1 Karte mehr.", "haken": [["zugstart", [["zug_je", 3, ["peilung", 4]]]], ["gezogen", [["zug_je", 3, ["ziehen", 1]]]]]},
+	"leuchtziffern": {"name": "Leuchtziffern", "ader": "peilung", "text": "Liegt am Zugende eine Karte offen auf dem Ziehstapel: 4 Deckung.", "haken": [["zugende", [["wenn_offen", ["deckung", 4]]]]]},
+	# --- Festpunkte ---
+	"hammerstiel": {"name": "Abgegriffener Hammer", "ader": "festpunkt", "text": "Zu Kampfbeginn: Jeder Gegner bekommt 1 Festpunkt.", "haken": [["kampfstart", [["fest_alle", 1]]]]},
+	"schnurrolle": {"name": "Schnurrolle", "ader": "festpunkt", "text": "Bekommt ein Gegner Festpunkte: 3 Deckung.", "haken": [["festpunkt", [["deckung", 3]]]]},
+	"eisenstifte": {"name": "Eisenstifte", "ader": "festpunkt", "text": "Auf jeden Gegner passen 2 Festpunkte mehr.", "mod": {"fest_mehr": 2}},
+	"spannschloss": {"name": "Spannschloss", "ader": "festpunkt", "text": "Jeder Festpunkt gibt 5 % mehr Schaden weiter.", "mod": {"fest_p": 5}},
+	"fluchtstab": {"name": "Rotweißer Stab", "ader": "festpunkt", "text": "Dein erster Angriff in jedem Zug: 1 Festpunkt auf das Ziel.", "haken": [["angriff", [["wenn", "angriff1", ["fest", 1]]]]]},
+	"grenzbuch": {"name": "Grenzbuch", "ader": "festpunkt", "text": "Am Zugende: 4 Schaden an jedem markierten Gegner.", "haken": [["zugende", [["marken_schaden", 4]]]]},
+	"glockendraht": {"name": "Glockendraht", "ader": "festpunkt", "text": "Bekommt ein Gegner Festpunkte: 4 Schaden an ihm.", "haken": [["festpunkt", [["schade", 4]]]]},
+	"messmarke": {"name": "Messingmarke", "ader": "festpunkt", "text": "Fällt ein Gegner: Alle anderen bekommen 2 Festpunkte.", "haken": [["gegner_tot", [["fest_alle", 2]]]]},
 	# --- Allgemein ---
 	"korb": {"name": "Henkelkorb", "ader": "", "text": "Heile nach jedem Kampf 4 Leben.", "lauf": {"heil_nach_kampf": 4}},
 	"zweitlampe": {"name": "Zweite Lampe", "ader": "", "text": "Im ersten Zug: 1 Licht.", "haken": [["erster_zug", [["licht", 1]]]]},
@@ -155,6 +182,12 @@ const SCHLUSSSTEINE := {
 	"glut2": {"name": "Offenes Feuer", "ader": "glut", "text": "Karten, die du zu Beginn deines Zuges ziehst, glimmen schon.", "mod": {"ziehen_glimmt": true}},
 	"meiler2": {"name": "Schneller Brand", "ader": "meiler", "text": "Der Meiler ist 1 Zug früher fertig.", "mod": {"meiler_schnell": 1}},
 	"rauch2": {"name": "Beißender Qualm", "ader": "rauch", "text": "Verbrennt eine Karte oder machst du Rauch: 3 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 3]]], ["rauch", [["schaden_alle", 3]]]]},
+	"mass": {"name": "Gute Toleranz", "ader": "mass", "text": "Fehlt bis zum Soll nur 1, ist auch das eine Punktlandung.", "mod": {"toleranz": 1}},
+	"peilung": {"name": "Zweites Gesicht", "ader": "peilung", "text": "Zu Beginn deines Zuges: Peilung 5.", "haken": [["zugstart", [["peilung", 5]]]]},
+	"festpunkt": {"name": "Straffe Schnur", "ader": "festpunkt", "text": "Jeder Festpunkt gibt 10 % mehr Schaden weiter.", "mod": {"fest_p": 10}},
+	"mass2": {"name": "Doppelte Buchführung", "ader": "mass", "text": "Punktlandung: Im nächsten Zug 1 Karte mehr und Soll +2.", "haken": [["landung", [["morgen", 0, 1], ["morgen_soll", 2]]]]},
+	"peilung2": {"name": "Offenes Buch", "ader": "peilung", "text": "Ziehst du eine offene Karte: 1 Schaden an alle und 1 Deckung.", "haken": [["offen_gezogen", [["schaden_alle", 1], ["deckung", 1]]]]},
+	"festpunkt2": {"name": "Erster Blick", "ader": "festpunkt", "text": "Zu Kampfbeginn: Jeder Gegner bekommt 2 Festpunkte.", "haken": [["kampfstart", [["fest_alle", 2]]]]},
 }
 
 ## Relikt samt Patina. p = [Stufe 0 bis 3, gewaehlte Eigenheit 0 oder 1, -1 = noch keine]

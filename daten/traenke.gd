@@ -1,5 +1,5 @@
 class_name Traenke
-## 38 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
+## 47 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
 ## ziel wie bei Karten. waechst = diese Werte nehmen mit der Sohle zu, damit ein Trank auch weit unten noch etwas ausrichtet.
 ## ader = nur fuer Decks mit dieser Ader. von_selbst = wirkt ohne Zutun. nur_relikt = kommt nie zufaellig. tun verweist wie bei Karten mit Namen auf w.
 const PLAETZE := 3
@@ -49,6 +49,18 @@ const D := {
 	"raeucherschnaps": {"name": "Räucherschnaps", "ader": "rauch", "ziel": "selbst", "w": {"q": 8}, "waechst": ["q"], "tun": [["rauch", "q"]], "text": "{q} Rauch."},
 	"hustensaft": {"name": "Hustensaft", "ader": "rauch", "ziel": "alle", "w": {"s": 8, "j": 3}, "waechst": ["s", "j"], "tun": [["schaden_alle", "s"], ["husten", "j"]], "text": "{s} Schaden an alle. Aller Rauch ist weg: je Rauch noch {j}."},
 	"aschenlauge": {"name": "Aschenlauge", "ader": "rauch", "ziel": "selbst", "w": {"n": 2}, "tun": [["aus_der_asche", "n"]], "text": "Hole bis zu {n} verbrannte Karten auf die Hand. Sie sind weißglühend."},
+	# --- Mass ---
+	"blaue_tinte": {"name": "Blaue Tinte", "ader": "mass", "ziel": "selbst", "w": {"m": 8}, "tun": [["soll", "m"]], "text": "Soll +{m}."},
+	"ruhige_hand": {"name": "Zitterfrei", "ader": "mass", "ziel": "selbst", "w": {"n": 2}, "tun": [["sicher", "n"]], "text": "Deine nächsten {n} Karten sind auf jeden Fall Punktlandungen."},
+	"eichwasser": {"name": "Eichwasser", "ader": "mass", "ziel": "alle", "w": {"s": 8, "j": 3}, "waechst": ["s", "j"], "tun": [["je_landung", "s", "j"]], "text": "{s} Schaden an alle, +{j} je Punktlandung in diesem Kampf."},
+	# --- Peilung ---
+	"augentropfen": {"name": "Augentropfen", "ader": "peilung", "ziel": "selbst", "w": {"n": 2, "p": 7}, "tun": [["ziehen", "n"], ["peilung", "p"]], "text": "Ziehe {n} Karten. Peilung {p}."},
+	"klarer": {"name": "Ein Klarer", "ader": "peilung", "ziel": "selbst", "w": {"p": 5, "n": 2}, "tun": [["peilung", "p"], ["vormerken", "n"]], "text": "Peilung {p}. Wähle dann {n} offene Karten und nimm sie auf die Hand."},
+	"spiritus": {"name": "Spiritus", "ader": "peilung", "ziel": "alle", "w": {"s": 7, "j": 3}, "waechst": ["s", "j"], "tun": [["offen_schaden", "s", "j"]], "text": "{s} Schaden an alle, +{j} je offene Karte."},
+	# --- Festpunkte ---
+	"signalfarbe": {"name": "Signalfarbe", "ader": "festpunkt", "ziel": "einer", "w": {"f": 4}, "tun": [["fest", "f"]], "text": "{f} Festpunkte."},
+	"kettenfett": {"name": "Kettenfett", "ader": "festpunkt", "ziel": "alle", "w": {"f": 2}, "tun": [["fest_alle", "f"]], "text": "Jeder Gegner bekommt {f} Festpunkte."},
+	"lotoel": {"name": "Lotöl", "ader": "festpunkt", "ziel": "alle", "w": {"j": 5}, "waechst": ["j"], "tun": [["dreiecksnetz", "j"]], "text": "Jeder Gegner bekommt {j} Schaden je Festpunkt, den er hat."},
 }
 static var _w := {}
 ## Werte auf dieser Sohle. mehr = Zuschlag in Prozent aus Relikten

@@ -35,10 +35,10 @@ func _traenke() -> void:
 	var soll := {"feuerwasser": {"s0": 16, "s1": 13}, "schlagpatrone": {"s0": 24}, "eisenbier": {"d": 15}, "kraeuterbitter": {"hp": 64}, "lampenoel": {"l": 5}, "kaffee": {"hk": 3}, "kraftbruehe": {}, "pressluft": {}, "zielwasser": {}, "nebel": {}, "quecksilber": {}, "stilles_wasser": {"d": 8}, "steinsalz": {"hp": 54},
 		"flaschenpost": {"hk": 2}, "schlafmohn": {}, "bernsteintropfen": {}, "goldrausch": {}, "erinnerungstropfen": {}, "scheidewasser": {"r0": 18}, "rissige_flasche": {"r0": 14, "r1": 5}, "koenigswasser": {"s0": 27}, "baumharz": {"st": [13, 10, 11]}, "fichtennadelsud": {"st": [7, 12, 5, 8]}, "leim": {"st": [10, 7, 8]},
 		"kohlenwasser": {"hs": 6, "l": 4}, "zuendpulver": {"s0": 30, "s1": 27, "hs": 0}, "blasebalg": {"hs": 5, "as": 0}}
-	gleich(Traenke.D.size(), 38, "Zahl der Traenke")
+	gleich(Traenke.D.size(), 47, "Zahl der Traenke")
 	for id: String in Traenke.D:
 		ok(not "{" in Traenke.text(id) and Traenke.text(id).length() < 125, "Text " + id)
-		if Traenke.D[id].get("von_selbst", false) or Traenke.D[id].get("ader", "") in Helden.D.jost.adern: continue      # Josts Traenke prueft jost.gd
+		if Traenke.D[id].get("von_selbst", false) or Traenke.D[id].get("ader", "") in Helden.D.jost.adern + Helden.D.hedwig.adern: continue      # Die pruefen jost.gd und hedwig.gd
 		if id == "streichholz": var s := lage({"traenke": [id]}); s.trinke(0); gleich(s.ausgang, "sieg", "Streichholz"); continue
 		ok(soll.has(id), "Trank ohne Test: " + id); gleich(mess(_trink(id)), GRUND_TRANK.merged(soll[id], true), id)
 	gleich(_trink("kraftbruehe").h.wucht, 2, "Kraftbruehe"); gleich(_trink("pressluft").h.wucht_zug, 5, "Pressluft"); gleich(_trink("zielwasser").h.echo, 1, "Zielwasser"); gleich(_trink("nebel").gegner[1].blendung, 2, "Nebel"); gleich(_trink("quecksilber").gegner[1].muerbe, 3, "Quecksilber")

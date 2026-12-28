@@ -111,6 +111,30 @@ const EINS := {
 	"fliegengitter": {"text": "Du siehst auch durch dichten Rauch, was Gegner vorhaben. Zu Kampfbeginn: 5 Rauch.", "haken": [["erster_zug", [["rauch", 5]]]]},
 	"aschekasten": {"text": "Für jede zweite verbrannte Karte: Ziehe im nächsten Zug 1 Karte mehr. Dazu 3 Deckung.", "haken": [["verbrannt", [["je", 2, ["morgen", 0, 1]], ["je", 2, ["deckung", 3]]]]]},
 	"zunderschwamm": {"text": "Verbrennt eine deiner Karten: 6 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 6]]]]},
+	"rechenschieber": {"text": "Punktlandung: 5 Deckung.", "haken": [["landung", [["deckung", 5]]]]},
+	"stechzirkel": {"text": "Die erste Punktlandung jedes Kampfes: ziehe 2 Karten, 4 Deckung.", "haken": [["landung", [["genau", 1, ["ziehen", 2]], ["genau", 1, ["deckung", 4]]]]]},
+	"abakus": {"text": "Jede dritte Punktlandung eines Kampfes: Im nächsten Zug 1 Karte mehr und Soll +4. Dazu 4 Deckung.", "haken": [["landung", [["je", 3, ["morgen", 1, 1]], ["je", 3, ["deckung", 4]]]]]},
+	"briefwaage": {"text": "Punktlandung: 8 Schaden an einem zufälligen Gegner.", "haken": [["landung", [["spaene", 8]]]]},
+	"schieblehre": {"text": "In jedem Zug Soll +1. Im ersten Zug: 3 Deckung.", "haken": [["zugstart", [["soll", 1]]], ["erster_zug", [["deckung", 3]]]]},
+	"zaehlsteine": {"text": "Fehlen dir am Zugende 1 oder 2 bis zum Soll: 8 Deckung.", "haken": [["zugende", [["knapp", 2, ["deckung", 8]]]]]},
+	"karoheft": {"text": "In jedem dritten Zug: Soll +5, 3 Deckung.", "haken": [["zugstart", [["zug_je", 3, ["soll", 5]], ["zug_je", 3, ["deckung", 3]]]]]},
+	"radiergummi": {"text": "Deine erste Karte im Kampf ist auf jeden Fall eine Punktlandung. Dazu 3 Deckung.", "haken": [["erster_zug", [["sicher", 1], ["deckung", 3]]]]},
+	"senkblei": {"text": "Vor dem ersten Zug: Peilung 5. 3 Deckung.", "haken": [["erster_zug", [["peilung", 5], ["deckung", 3]]]]},
+	"leselupe": {"text": "Ziehst du eine offene Karte: 1 Deckung. Im ersten Zug: 4 Deckung.", "haken": [["offen_gezogen", [["deckung", 1]]], ["erster_zug", [["deckung", 4]]]]},
+	"stativ": {"text": "Zu Beginn deines Zuges: Peilung 3.", "haken": [["zugstart", [["peilung", 3]]]]},
+	"blaue_kreide": {"text": "Peilst du: 5 Schaden an einem zufälligen Gegner.", "haken": [["gepeilt", [["spaene", 5]]]]},
+	"brillenetui": {"text": "Peilst du: 4 Deckung.", "haken": [["gepeilt", [["deckung", 4]]]]},
+	"kartenrolle": {"text": "Peilst du mindestens 5 weit: ziehe 1 Karte, 2 Deckung.", "haken": [["gepeilt", [["ab", 5, ["ziehen", 1]], ["ab", 5, ["deckung", 2]]]]]},
+	"windrose": {"text": "In jedem dritten Zug: Peilung 4, und du ziehst 1 Karte mehr. Dazu 3 Deckung.", "haken": [["zugstart", [["zug_je", 3, ["peilung", 4]], ["zug_je", 3, ["deckung", 3]]]], ["gezogen", [["zug_je", 3, ["ziehen", 1]]]]]},
+	"leuchtziffern": {"text": "Liegt am Zugende eine Karte offen auf dem Ziehstapel: 5 Deckung.", "haken": [["zugende", [["wenn_offen", ["deckung", 5]]]]]},
+	"hammerstiel": {"text": "Zu Kampfbeginn: Jeder Gegner bekommt 1 Festpunkt. 3 Deckung.", "haken": [["kampfstart", [["fest_alle", 1]]], ["erster_zug", [["deckung", 3]]]]},
+	"schnurrolle": {"text": "Bekommt ein Gegner Festpunkte: 4 Deckung.", "haken": [["festpunkt", [["deckung", 4]]]]},
+	"eisenstifte": {"text": "Auf jeden Gegner passen 2 Festpunkte mehr. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
+	"spannschloss": {"text": "Jeder Festpunkt gibt 5 % mehr Schaden weiter. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
+	"fluchtstab": {"text": "Dein erster Angriff in jedem Zug: 1 Festpunkt auf das Ziel, 1 Deckung.", "haken": [["angriff", [["wenn", "angriff1", ["fest", 1]], ["wenn", "angriff1", ["deckung", 1]]]]]},
+	"grenzbuch": {"text": "Am Zugende: 5 Schaden an jedem markierten Gegner.", "haken": [["zugende", [["marken_schaden", 5]]]]},
+	"glockendraht": {"text": "Bekommt ein Gegner Festpunkte: 5 Schaden an ihm.", "haken": [["festpunkt", [["schade", 5]]]]},
+	"messmarke": {"text": "Fällt ein Gegner: Alle anderen bekommen 2 Festpunkte. 3 Deckung.", "haken": [["gegner_tot", [["fest_alle", 2], ["deckung", 3]]]]},
 }
 ## Eigenheiten: N steht fuer den Wert, auf Stufe 3 verdoppelt er sich
 const EIGEN := {
@@ -126,10 +150,12 @@ const EIGEN := {
 	"durstig": {"name": "Durstig", "text": "Trinkst du einen Trank: {n} Deckung.", "n": 3, "haken": [["trank", [["deckung", "N"]]]]},
 	"glimmend": {"name": "Glimmend", "text": "Im ersten Zug: Deine kälteste Handkarte wird {n} heißer.", "n": 1, "haken": [["erste_hand", [["fache_heisseste", "N"]]]]},
 	"qualmend": {"name": "Qualmend", "text": "Im ersten Zug: {n} Rauch.", "n": 2, "haken": [["erster_zug", [["rauch", "N"]]]]},
+	"weitsichtig": {"name": "Weitsichtig", "text": "Vor dem ersten Zug: Peilung {n}.", "n": 2, "haken": [["erster_zug", [["peilung", "N"]]]]},
+	"nagelfest": {"name": "Nagelfest", "text": "Dein erster Angriff im Kampf: {n} Festpunkt auf das Ziel.", "n": 1, "haken": [["angriff", [["erster_fest", "N"]]]]},
 	"schwer": {"name": "Erzschwer", "text": "{n} Erz mehr von Brocken und Wächtern.", "n": 3, "lauf": {"erz_brocken": "N"}},
 }
 ## Relikte fuer alle koennen Eigenheiten haben, die nur Marthe nuetzen. Andere Figuren lesen dort ihre eigenen
-const ERSATZ := {"jost": {"spitz": "glimmend", "harzig": "glimmend", "russig": "qualmend"}}
+const ERSATZ := {"jost": {"spitz": "glimmend", "harzig": "glimmend", "russig": "qualmend"}, "hedwig": {"spitz": "nagelfest", "harzig": "weitsichtig", "russig": "weitsichtig"}}
 static func eigen_von(id: String, wahl: int, held: String) -> String: var q: String = ZWEI[id][wahl]; return ERSATZ.get(held, {}).get(q, q)
 const ZWEI := {
 	"meissel": ["spitz", "scharf"], "stimmgabel": ["warm", "spitz"], "lupe": ["spitz", "klingend"], "bernstein": ["hungrig", "spitz"],
@@ -150,6 +176,9 @@ const ZWEI := {
 	"topflappen": ["glimmend", "warm"], "wetzstahl": ["zaeh", "scharf"], "schmiedehammer": ["scharf", "schwer"], "zunderschachtel": ["scharf", "hungrig"], "wachskerze": ["lebendig", "klingend"], "ofenkachel": ["warm", "zaeh"], "kupferkessel": ["durstig", "glimmend"], "glutschale": ["glimmend", "scharf"],
 	"spaten": ["schwer", "warm"], "holzkiepe": ["zaeh", "schwer"], "moospolster": ["warm", "lebendig"], "koehlerglocke": ["scharf", "klingend"], "kohlenkorb": ["zaeh", "warm"], "kiefernzapfen": ["klingend", "lebendig"], "windrad": ["warm", "scharf"], "strohballen": ["zaeh", "hungrig"],
 	"raeucheraal": ["lebendig", "qualmend"], "nasser_lappen": ["warm", "qualmend"], "russkruste": ["qualmend", "zaeh"], "kaminbesen": ["klingend", "qualmend"], "schnupftabak": ["durstig", "lebendig"], "fliegengitter": ["qualmend", "warm"], "aschekasten": ["schwer", "klingend"], "zunderschwamm": ["scharf", "hungrig"],
+	"rechenschieber": ["zaeh", "klingend"], "stechzirkel": ["scharf", "warm"], "abakus": ["klingend", "schwer"], "briefwaage": ["scharf", "schwer"], "schieblehre": ["zaeh", "warm"], "zaehlsteine": ["lebendig", "zaeh"], "karoheft": ["klingend", "warm"], "radiergummi": ["scharf", "lebendig"],
+	"senkblei": ["schwer", "warm"], "leselupe": ["lebendig", "klingend"], "stativ": ["zaeh", "schwer"], "blaue_kreide": ["scharf", "hungrig"], "brillenetui": ["warm", "lebendig"], "kartenrolle": ["weitsichtig", "klingend"], "windrose": ["weitsichtig", "scharf"], "leuchtziffern": ["zaeh", "durstig"],
+	"hammerstiel": ["nagelfest", "scharf"], "schnurrolle": ["zaeh", "warm"], "eisenstifte": ["schwer", "nagelfest"], "spannschloss": ["scharf", "klingend"], "fluchtstab": ["nagelfest", "warm"], "grenzbuch": ["hungrig", "klingend"], "glockendraht": ["scharf", "schwer"], "messmarke": ["hungrig", "lebendig"],
 }
 static func stufe(n: int) -> int:
 	var s := 0
