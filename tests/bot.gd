@@ -1,7 +1,7 @@
 class_name Bot
-## Spielt ganze Runs ohne Anzeige. art: "zufall", "gierig" (eine Karte voraus) oder "plan" (Strahlsuche ueber den ganzen Zug).
+## Spielt ganze Runs ohne Anzeige. art: "zufall", "gierig" (eine Karte voraus), "plan" (Strahlsuche ueber den ganzen Zug) oder "meister" (dieselbe Suche, viel breiter).
 ## vorliebe: Adern, aus denen er Karten nimmt. Leer = wahllos.
-const STRAHL := {"gierig": 1, "plan": 6}
+const STRAHL := {"gierig": 1, "plan": 6, "meister": 20}
 const TIEFE := 9
 ## Grobe Einschaetzung fuer die Kartenwahl, 0 bis 10
 const WERT := {
@@ -27,6 +27,7 @@ static var ARMPREIS := [9.0, 10.0, 11.0, 13.0, 18.0]
 ## So viel muss ein Trank einbringen, damit der Bot ihn trinkt
 const TRANKWERT := {"kampf": 10.0, "brocken": 5.0, "waechter": 2.0}
 
+var schau := Callable()       # wird vor jeder Entscheidung im Abstieg gerufen: schau.call(Lauf, null), und zu Beginn jedes Zuges: schau.call(null, Kampf)
 var abschlag := 5             # ab so viel Stein schlaegt er am Fuellort einen ab, wenn es ihm gut geht
 var art := "plan"
 var vorliebe: Array = []
@@ -43,6 +44,7 @@ func kaempfe(k: Kampf, deck: Array, art_ := "kampf") -> void:
 	for a: String in ERTRAG: for c: Dictionary in deck: if c.id in ERTRAG[a]: _hat[a] = _hat.get(a, 0) + 1
 	antworte(k)
 	while k.ausgang == "":
+		if schau.is_valid(): schau.call(null, k)
 		if art == "zufall": _wuerfle(k)
 		else: _plane(k)
 		if k.ausgang == "": k.beende_zug(_behalte(k)); antworte(k)
@@ -232,6 +234,7 @@ func run(saat: int, bis_sohle := 12, ausbau := {}, auf := 99, start := {}) -> La
 ## Spielt einen begonnenen Abstieg zu Ende
 func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 	while l.phase != "ende":
+		if schau.is_valid(): schau.call(l, null)
 		match l.phase:
 			"weg":
 				var o := l.moeglich(); var b: int = o[0]; var bp := -999.0
