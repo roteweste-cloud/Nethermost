@@ -74,6 +74,12 @@ func _kampf() -> void:
 			ok(k.geopfert.size() == n + 1, "Karte ging nicht ins Feuer"); _gesehen["feuer"] = true
 		elif not weg.is_empty() and weg[0][0] == "irre":
 			bild.tue("arm"); ok(bild.modus == bild.ARM, "Lot nicht genommen"); bild.tue("ja"); ok(k.h.irrt_weg == 1 or k.ausgang != "", "Der Berg hat sich nicht geirrt"); _gesehen["irrt"] = true
+		elif not weg.is_empty() and weg[0][0] == "flug":
+			var war: int = k.h.umgesetzt; var pi: RefCounted = bild.pirmin; bild.tue("zieh"); ok(bild.modus == bild.FLUG, "Vogel nicht genommen"); pi.vogel = weg[0][1]; bild.tue("ja"); var t := 0
+			while pi.platz != [weg[0][2], weg[0][3]] and t < 24: bild.tue("rechts"); t += 1
+			bild.tue("ja"); ok(k.h.umgesetzt > war or k.ausgang != "", "Vogel fliegt nicht"); _gesehen["flug"] = true
+		elif not weg.is_empty() and weg[0][0] == "fang":
+			var war := k.gefangen.size(); bild.tue("arm"); ok(bild.modus == bild.ARM, "Kaefig nicht genommen"); bild.ziel = weg[0][2]; bild.tue("ja"); ok(k.gefangen.size() == war + 1, "Niemand gefangen"); _gesehen["fang"] = true
 		elif not weg.is_empty() and weg[0][0] == "oben":
 			var n := k.gespielt; bild.greife_oben(); if weg[0][2] >= 0: bild.ziel = weg[0][2]
 			bild.tue("ja"); ok(k.gespielt == n + 1 or k.ausgang != "", "Oberste Karte nicht gespielt"); _gesehen["oben"] = true
@@ -88,7 +94,7 @@ func _los() -> void:
 	_pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%s_%s/" % [a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
 	if a[2] == "alt": await _alte(a[3], a[4].split(",")); return
-	var st := Stand.new(); st.opt.vollbild = false; if _figur != "": st.fort.faehrten.append_array(["erster_waechter", "dritte_sohle"]); st.fort.held = _figur
+	var st := Stand.new(); st.opt.vollbild = false; if _figur != "": st.fort.faehrten.append_array(["erster_waechter", "dritte_sohle", "vierte_sohle"]); st.fort.held = _figur
 	for r in int(a[3]) if a.size() > 3 else 0: st.fort.verbuche(_bot.run(900 + r, 2, st.fort.ausbau(), r % 2 == 0))
 	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); var tief := 0; var schritte := 0
 	for n in int(a[2]):

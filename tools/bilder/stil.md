@@ -52,6 +52,14 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`.
 - Kartenfarben: Maß ultramarin, Peilung gold, Festpunkte signalrot.
 - Hängt Gemini sich an einem Bogen aus einer Textdatei auf, hilft derselbe Bogen als getippte Beschreibung.
 
+### Pirmin = Entwurf 2 „Federmantel“, fliegend (vom Nutzer gewählt am 28.12.2026)
+Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/<0-7>_{sitz,auf,ab}.png`), geschnitten mit `bogen.py voegel`.
+- **Er fliegt und befiehlt**, kein Schritt nach vorn: Flügel im V, der Arm rechts im Bild zeigt nach vorn, die Faust links unten hält immer den Käfig. Nur im Schlag schwingt er den Käfig nach rechts.
+- Mantel aus gelben und orangen Federn, Lederweste, Schutzbrille auf der Stirn, weißer Haarkranz. Mürrisch, nie niedlich. Niedlich sind die Vögel.
+- Die Stufen sind der Käfig: 1 leer und warm erleuchtet, 2 einer mit grünen Augen darin, 3 voll und violett. `schein()` macht das helle Papier hinter den Stäben durchsichtig.
+- Die acht Vögel, immer in dieser Reihenfolge: Lotte (rotes Halstuch), Kasimir (Kamm), Piep (Küken), Der Dicke, Fräulein Amsel (schwarz), Oskar (Lederhelm), Nummer Sieben (blass, Ring am Fuß), Elfriede (Brille und Bart).
+- Kartenfarben: Schwarm goldgelb, Lockruf minzgrün, Käfig weinrot.
+
 ## Nachtrag zu Etappe 5
 - **Wächterhalle** (`ort/waechter`, 1920 × 1200): gewölbte Halle, Gerüste links und rechts, in der Mitte leuchtet die Ader rot durch den Fels. Boden frei, weil dort die Figuren stehen.
 - **App-Zeichen** (`kunst/app.png`, `kunst/app.ico`): Marthes Felsfaust hält die Grubenlampe, dahinter der Schacht als Ringe. Zuschnitt und Ecken macht `app.py`.

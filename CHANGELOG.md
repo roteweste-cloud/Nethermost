@@ -1,5 +1,13 @@
 # Neuigkeiten
 
+## 0.7.0 – Probe
+Die vierte Figur, und sie kommt nie allein. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Pirmin Zeisig, Vogelwart:** Er bringt drei Vögel mit, und was sie tun, hängt davon ab, wo sie sitzen: Auf Gegnern picken sie, auf ihm geben sie Deckung, auf einer Karte halten sie sie fest und machen sie stärker, im Käfig wachsen sie. Du bekommst ihn ab Sohle 4, in der **Probeschicht** sofort.
+- **Acht Vögel mit Namen,** jeder anders gemalt. Umsetzen kannst du sie mit der Maus, einfach hinziehen, oder am Pad mit L1.
+- **Drei neue Adern:** *Schwarm* holt mehr Vögel, *Lockruf* setzt sie öfter um, *Käfig* lässt sie wachsen und alle auf einmal heraus.
+- **Käfig zu:** Einmal je Kampf fängst du einen angeschlagenen Gegner ein. Er bleibt den ganzen Abstieg und schlägt für dich zu, aber er frisst auch. Taste F, Y am Pad oder der Käfig neben der Lampe.
+- **80 Karten, 24 Relikte, 6 Schlusssteine, 9 Tränke** und 4 Aspekte nur für ihn, dazu eigenes Geäder, eigene Fährten und eigene Gespräche mit Odilie.
+
 ## 0.6.0 – Probe
 Die dritte Figur, und die erste, bei der man rechnen darf. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 - **Hedwig Lot, Markscheiderin:** Sie hat kein Licht. Ihre Karten tragen Zahlen, und jeder Zug hat ein Soll. Geht die Summe genau auf, wirkt die letzte Karte zweimal. Du bekommst sie ab Sohle 3, in der **Probeschicht** sofort.

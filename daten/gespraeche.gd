@@ -1,6 +1,6 @@
 class_name Gespraeche
 ## Was Odilie Brand, die Kauenwaerterin, zwischen den Abstiegen sagt. Das erste passende, noch nicht gefuehrte Gespraech gewinnt, die hinteren wiederholen sich.
-## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, siege_unter, wert ([Zaehler, Zahl]). zeilen beginnen mit O: (Odilie), M: (Marthe) oder J: (Jost). held = wer es fuehrt, sonst Marthe.
+## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, siege_unter, wert ([Zaehler, Zahl]). zeilen beginnen mit O: (Odilie), M: (Marthe), J: (Jost), H: (Hedwig) oder P: (Pirmin). held = wer es fuehrt, sonst Marthe.
 const D := {
 	"willkommen": {"wenn": {"runs": 0}, "zeilen": ["O: Du bist früh dran. Alle anderen Körbe hängen schon oben.", "M: Dann bin ich wohl spät dran.", "O: Das ist hier unten dasselbe. Nimm deine Marke. Und bring Erz mit, wenn du kannst. Der Berg gibt es ungern her, aber dir vielleicht."]},
 	"erster_fall": {"wenn": {"runs": 1, "aufgefahren": false}, "zeilen": ["O: Setz dich. Suppe steht auf dem Ofen.", "M: Ich bin gefallen. Ich weiß es genau.", "O: Ja. Und jetzt sitzt du hier. Iss, solange sie heiß ist, dann erkläre ich dir, was du mit dem Erz machen kannst."]},
@@ -104,6 +104,31 @@ const D := {
 	"h_immer_3": {"held": "hedwig", "wenn": {"wert": ["runs_hedwig", 3]}, "zeilen": ["H: Der Tisch wackelt.", "O: Der wackelt, seit es ihn gibt.", "H: Jetzt nicht mehr."], "oft": true},
 	"h_immer_4": {"held": "hedwig", "wenn": {"wert": ["runs_hedwig", 5]}, "zeilen": ["O: Neunzehn Stufen bis zum Korb.", "H: Zwanzig.", "O: Seit wann?", "H: Das habe ich mich auch gefragt."], "oft": true},
 	"h_immer_5": {"held": "hedwig", "wenn": {"wert": ["runs_hedwig", 8]}, "zeilen": ["O: Krummholz sagt, seine Waage stimme.", "H: Sie stimmt. Er nicht."], "oft": true},
+	"p_willkommen": {"held": "pirmin", "wenn": {}, "zeilen": ["O: Die Vögel bleiben draußen, Pirmin.", "P: Dann bleibe ich auch draußen.", "O: … Aber nicht auf den Ofen.", "P: Sitz. Alle. Nicht auf den Ofen."]},
+	"p_erster_fall": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 1], "aufgefahren": false}, "zeilen": ["O: Setz dich. Du blutest.", "P: Erst zählen. Eins, zwei, drei. Alle da.", "O: Und du?", "P: Was ist mit mir?"]},
+	"p_ausfahrt": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 1], "aufgefahren": true}, "zeilen": ["O: Heil herauf. Und so viel Erz.", "P: Das haben die Vögel gefunden. Ich habe nur getragen.", "O: Dann bekommen sie heute die Krümel vom guten Brot."]},
+	"p_singen": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 2]}, "zeilen": ["O: Warum nimmt man eigentlich Vögel mit hinunter?", "P: Solange sie singen, ist die Luft gut.", "O: Und wenn sie aufhören?", "P: Dann hört man, was sonst noch da ist."]},
+	"p_fang": {"held": "pirmin", "wenn": {"wert": ["gefangen_tier", 1]}, "zeilen": ["O: In deinem Käfig sitzt etwas mit Zähnen.", "P: Es war unhöflich. Jetzt sitzt es.", "O: Was frisst es?", "P: Bisher Handschuhe."]},
+	"p_namen": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 3]}, "zeilen": ["O: Haben die alle Namen?", "P: Alle.", "O: Warum heißt der eine Nummer Sieben?", "P: Weil er sich keinen anderen gemerkt hat."]},
+	"p_umsetzen": {"held": "pirmin", "wenn": {"wert": ["umgesetzt", 150]}, "zeilen": ["O: Du kommandierst sie den ganzen Tag herum.", "P: Vögel, die herumsitzen, fangen an nachzudenken.", "O: Und Vogelwarte?", "P: Setzen sich nicht."]},
+	"p_marthe": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 4]}, "zeilen": ["P: Diese Hauerin. Kolk. Meine Vögel mögen sie.", "O: Das ist doch schön.", "P: Auf mich hören sie seit neunzehn Jahren. Zu ihr fliegen sie von allein.", "O: Vielleicht kennen sie sie."]},
+	"p_jost": {"held": "pirmin", "wenn": {"wert": ["runs_jost", 1]}, "zeilen": ["P: Der Köhler raucht mir die Tiere voll.", "O: Habt ihr euch gestritten?", "P: Nein. Er hat sich entschuldigt. Bei jedem einzeln. Mit Namen."]},
+	"p_hedwig": {"held": "pirmin", "wenn": {"wert": ["runs_hedwig", 1]}, "zeilen": ["P: Die Markscheiderin hat Fräulein Amsel gewogen.", "O: Und?", "P: Achtundneunzig Gramm. Fräulein Amsel spricht seither nicht mehr mit ihr."]},
+	"p_alter_mann": {"held": "pirmin", "wenn": {"gegner": "alter_mann"}, "zeilen": ["P: Der Alte unten hat gepfiffen. Zwei Töne, der zweite tiefer.", "O: So wie du?", "P: Genau so. Drei von meinen wären beinahe hingeflogen."]},
+	"p_mundloch": {"held": "pirmin", "wenn": {"gegner": "mundloch"}, "zeilen": ["P: Über dem Mundloch hängt ein Nest.", "O: Das hing da schon immer.", "P: Es war warm, Odilie."]},
+	"p_klopferin": {"held": "pirmin", "wenn": {"gegner": "klopferin"}, "zeilen": ["P: Bei der, die klopft, waren sie alle still.", "O: Aus Angst?", "P: Nein. So still sind sie sonst nur, wenn ich ihnen etwas vorlese."]},
+	"p_zweite": {"held": "pirmin", "wenn": {"wert": ["sohle_pirmin_hoch", 2]}, "zeilen": ["P: Da unten klopft es.", "O: Machen die Vögel mit?", "P: Oskar. Der klopft auf alles. Aber er hat auf die Antwort gewartet."]},
+	"p_haustuer": {"held": "pirmin", "wenn": {"wert": ["sohle_pirmin_hoch", 3]}, "zeilen": ["P: Auf der dritten Sohle steht eine Haustür. Grün. Der Schlüssel passt.", "O: Welcher Schlüssel?", "P: Der in meiner Tasche.", "O: Seit wann hast du den?", "P: Iss du mal deine Suppe."]},
+	"p_tisch": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 6]}, "zeilen": ["P: In der Birkengasse deckt eine Frau jeden Abend für zwei.", "O: Bekommt sie Besuch?", "P: Hat sie nicht gewusst. Ich habe gefragt.", "O: Und dann?", "P: Dann habe ich ihr einen Vogel dagelassen. Einer muss ja mitessen."]},
+	"p_fuenfter": {"held": "pirmin", "wenn": {"wert": ["sohle_pirmin_hoch", 4]}, "zeilen": ["P: Heute waren es auf dem Heimweg neun.", "O: Neun was?", "P: Vögel. Ich bin mit acht hinunter.", "O: Und der neunte?", "P: Saß schon da und kannte mich."]},
+	"p_zehn": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 10]}, "zeilen": ["O: Du redest mehr mit den Vögeln als mit mir.", "P: Du antwortest.", "O: Ist das schlecht?", "P: Man muss sich dann immer etwas Neues ausdenken."]},
+	"p_zwanzig": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 20]}, "zeilen": ["O: Elfriede sieht müde aus.", "P: Sie ist einunddreißig.", "O: Kanarienvögel werden zehn, Pirmin.", "P: Dann sag du es ihr."]},
+	"p_glatt": {"held": "pirmin", "wenn": {"siege_unter": 4}, "zeilen": ["O: Das ging schnell.", "P: Kasimir hat angefangen."], "oft": true},
+	"p_immer_1": {"held": "pirmin", "wenn": {}, "zeilen": ["O: Einer sitzt in der Suppe.", "P: Der Dicke. Er sitzt nicht. Er badet."], "oft": true},
+	"p_immer_2": {"held": "pirmin", "wenn": {}, "zeilen": ["O: Möchtest du dich setzen?", "P: Das sage sonst ich."], "oft": true},
+	"p_immer_3": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 3]}, "zeilen": ["O: Wer pfeift denn da?", "P: Keiner von meinen.", "O: Hier ist sonst niemand.", "P: Eben."], "oft": true},
+	"p_immer_4": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 5]}, "zeilen": ["O: Piep wächst gar nicht.", "P: Er hat es sich überlegt."], "oft": true},
+	"p_immer_5": {"held": "pirmin", "wenn": {"wert": ["runs_pirmin", 8]}, "zeilen": ["O: Krummholz will dir Hirse verkaufen.", "P: Das war Sand. Lotte hat ihn zurückgebracht. Einzeln."], "oft": true},
 }
 static func passt(w: Dictionary, f: Fortschritt) -> bool:
 	var l := f.letzter

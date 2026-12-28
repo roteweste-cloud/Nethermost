@@ -20,7 +20,7 @@ func _los() -> void:
 	st.fort.pruefe(); if _q.get("reif", "") != "": st.fort.gesamt["druck_frei_hoch"] = 12; st.fort.kaue.assign(["fuellort_plus", "laden_reroll"])
 	st.fort.pruefe(); if _q.get("reif", "") != "": for r: String in st.fort.reife.keys().slice(0, 6): st.fort.reife[r] = 100 + 60 * randi_range(0, 4)
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
-	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
+	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste", "pirmin_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
 	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
 	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0
 	for t: String in _q.bilder.split(";"):
@@ -41,7 +41,7 @@ func _los() -> void:
 				"handel": l.gehe(l.moeglich()[0]); l.phase = "handel"; l._lade_laden()
 				"schlussstein": l.phase = was; l.angebot = {"wahl": ["risse", "stuetzen", "staub"]}
 				"truhe": l.gehe(l.moeglich()[0]); l.phase = was; l.angebot = {"relikt": "taschenuhr"}
-				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"; l.stein = int(_q.get("stein", "0")); l.brand = int(_q.get("brand", "0"))
+				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"; l.stein = int(_q.get("stein", "0")); l.brand = int(_q.get("brand", "0")); for w_: String in (_q.get("gefangen", "") as String).split(",", false): l.gefangen.append({"id": w_, "n": Schwarm.zahm(w_)})
 				"schichtende": l.start["probe"] = true; l.sohle = 2; l.phase = "wende"; was = "wende"
 				"wende": l.phase = was
 				"segen": l = Lauf.neu(int(_q.saat) + nr, st.fort.ausbau().merged({"kaue": ["odilie_plus"]}, true), {"segen": true, "warm": tasten == "w"}); s.st.lauf = l; s.st.fort.kaue.assign(["odilie_plus"])

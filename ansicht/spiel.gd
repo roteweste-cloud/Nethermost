@@ -107,6 +107,7 @@ func _bau(w: String) -> Node2D:
 			if l.hat_kaue("fuellort_plus"):
 				o.wahl.append({"id": "saeubere", "titel": "Säubern", "text": "Entferne eine Karte aus dem Deck. Geht einmal je Sohle.", "farbe": Color("c9a8f0"), "bild": "relikt/besen", "an": l.kann_saeubern()}); o.wahl.append({"id": "staehle", "titel": "Stählen", "text": "Im nächsten Kampf beginnst du mit 2 Wucht. Dazu heilst du %d Leben." % mini(5, l.leben_max - l.leben), "farbe": Color("ffc860"), "bild": "zeichen/wucht"}); o["b"] = 272.0
 			if l.kann_abschlagen() and l.stein <= 0 and l.abweichung > 0: o.wahl.append({"id": "abschlagen", "titel": "Nachmessen", "text": "Eine Abweichung weniger, %d bleiben.\nDas Soll schwankt weniger, Punktlandungen treffen dafür schwächer." % (l.abweichung - 1), "farbe": Color("9fc4ff"), "bild": "ding/lot"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+			elif l.kann_abschlagen() and not l.gefangen.is_empty(): var wer: Dictionary = l.gefangen[Schwarm.schwacher_fang(l.gefangen)]; o.wahl.append({"id": "abschlagen", "titel": "Freilassen", "text": "%s darf gehen, %d bleiben.\nJe Kampf %d Leben weniger Futter." % [Gegner.D[wer.id].name, l.gefangen.size() - 1, Schwarm.FUTTER], "farbe": Color("e88a9c"), "bild": "ding/kaefig_auf"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			elif l.kann_abschlagen() and l.stein <= 0: o.wahl.append({"id": "abschlagen", "titel": "Ausheilen", "text": "Ein Brandmal weniger, %d bleiben.\nHöchstes Leben +%d." % [l.brand - 1, Glut.BRAND_LEBEN], "farbe": Color("ffb48a"), "bild": "zeichen/brandmal"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			elif l.kann_abschlagen(): o.wahl.append({"id": "abschlagen", "titel": "Abschlagen", "text": "Ein Stein weniger im Arm, %d bleiben.\nAngriffe −1, Heilung +%d %%." % [l.stein - 1, Ader.STEIN_HEIL], "farbe": Color("8fd0dc"), "bild": "ding/faust"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			if not darf: o["knopf"] = "Weitergehen"
@@ -174,7 +175,7 @@ func _fertig(was: Variant) -> void:
 			if was == "raste": Klang.spiele("heilen"); l.raste(); weiter()
 			elif was == "saeubere": l.saeubere(); weiter()
 			elif was == "staehle": Klang.spiele("amboss"); l.staehle(); weiter()
-			elif was == "abschlagen": Klang.spiele("fang"); l.schlage_ab(); weiter()
+			elif was == "abschlagen": Klang.spiele("fang" if l.gefangen.is_empty() else "gitter"); l.schlage_ab(); weiter()
 			elif was == "nein": l.geh_weiter(); weiter()
 			else: geh("schaerfen")
 		"schaerfen":
