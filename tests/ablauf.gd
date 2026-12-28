@@ -145,7 +145,7 @@ func _flug(v: int, ort: int, karte: int) -> void:
 		ok(pi.platz == [ort, karte], "Platz %d nicht erreicht, sondern %s" % [ort, pi.platz]); await _knopf(JOY_BUTTON_A)
 	else:
 		var hin: Vector2 = s.figuren[ort].mitte() if ort >= 0 else s.held.mitte() if ort == Schwarm.PIRMIN else pi.kaefig() if ort == Schwarm.KAEFIG else s.hand.platz(range(k.hand.size()).filter(func(i: int) -> bool: return k.hand[i].nr == karte)[0]) + Vector2(0, -20)
-		var p: Vector2 = pi.vogelort(v) - Vector2(0, 16); await _maus(p); ok(s.schau == ["vogel", v], "Maus zeigt %s statt Vogel %d" % [s.schau, v]); await _maus(p, MOUSE_BUTTON_LEFT); ok(s.modus == s.FLUG and pi.vogel == v, "Vogel %d nicht genommen" % v)
+		var p: Vector2 = pi.vogelort(v) - Vector2(0, 16); await _maus(p); ok(s.schau == ["vogel", v], "Maus zeigt %s statt Vogel %d" % [s.schau, v]); p = pi.vogelort(v) - Vector2(0, 16); await _maus(p, MOUSE_BUTTON_LEFT); ok(s.modus == s.FLUG and pi.vogel == v, "Vogel %d nicht genommen" % v)
 		if _arme % 4 == 0: await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(p, MOUSE_BUTTON_RIGHT); await _maus(p, MOUSE_BUTTON_RIGHT, false); ok(s.modus == s.WAHL, "Vogel nicht zurueckgesetzt"); await _sitzt(v)
 		if _arme % 4 == 0: p = pi.vogelort(v) - Vector2(0, 16); await _maus(p); await _maus(p, MOUSE_BUTTON_LEFT)
 		if _arme % 2: await _maus(p.lerp(hin, 0.5)); await _maus(hin); ok(pi.platz == [ort, karte], "Ziehen zeigt auf %s statt %s" % [pi.platz, [ort, karte]]); await _maus(hin, MOUSE_BUTTON_LEFT, false)

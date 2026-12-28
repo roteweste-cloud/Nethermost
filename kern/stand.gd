@@ -15,7 +15,7 @@ var kaputt := false                   # Spielstand war da, liess sich aber nicht
 func sichere() -> bool:
 	DirAccess.make_dir_recursive_absolute(ordner); var d := {"form": 1, "version": ProjectSettings.get_setting("application/config/version"), "fort": fort.sichern(), "lauf": lauf.sichern() if lauf else {}, "kampf": kampf, "opt": opt}
 	var f := FileAccess.open(ordner + NAME + ".neu", FileAccess.WRITE); if f == null: push_error("Spielstand nicht schreibbar: %d" % FileAccess.get_open_error()); return false
-	f.store_var(d); f.close(); if _lies(ordner + NAME + ".neu").is_empty(): push_error("Spielstand unlesbar geschrieben"); return false
+	f.store_var(d); f.close(); if _lies(ordner + NAME + ".neu").is_empty(): var q := FileAccess.open(ordner + NAME + ".neu", FileAccess.READ); push_error("Spielstand unlesbar geschrieben: da %s, oeffnen %d, Laenge %d, Kopf %d, soll %d" % [FileAccess.file_exists(ordner + NAME + ".neu"), FileAccess.get_open_error(), q.get_length() if q else -1, q.get_32() if q and q.get_length() > 3 else -1, var_to_bytes(d).size()]); return false
 	var o := DirAccess.open(ordner)
 	if o.file_exists(NAME):
 		if o.file_exists(NAME + ".alt"): o.remove(NAME + ".alt")

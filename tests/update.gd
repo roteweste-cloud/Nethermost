@@ -9,7 +9,7 @@ func _los() -> void:
 	ok(r.get("version") == "2.0.0" and r.get("notizen") == "## 2.0.0\n- Neu", "Angebot gelesen"); ok(u.lies({"tag_name": "v2.0.0", "assets": [p]}, "Nethermost-SteamDeck.tar.gz").is_empty(), "Paket fehlt")
 	for q: Array in [["browser_download_url", "https://example.com/x.zip"], ["digest", ""], ["size", 0]]: var k := p.duplicate(); k[q[0]] = q[1]; ok(u.lies({"tag_name": "v2.0.0", "assets": [k]}, n).is_empty(), "Abgelehnt bei falschem Feld " + q[0])
 	ok((nb.chronik() as String).get_slice("\n## ", 1).begins_with(u.version() + " "), "CHANGELOG.md beginnt mit der aktuellen Version")
-	var o := "user://test_update"; u.leere(o); DirAccess.make_dir_recursive_absolute(o + "/ziel"); DirAccess.make_dir_recursive_absolute(o + "/boese")
+	var o := "user://test_%x_update" % ProjectSettings.globalize_path("res://").hash(); u.leere(o); DirAccess.make_dir_recursive_absolute(o + "/ziel"); DirAccess.make_dir_recursive_absolute(o + "/boese")
 	for boese: bool in [false, true]:
 		var z := ZIPPacker.new(); z.open(o + "/p.zip")
 		for d: String in ["Nethermost/Nethermost.exe", "Nethermost/Nethermost.pck"] + (["Nethermost/../boese.txt"] if boese else []): z.start_file(d); z.write_file(d.to_utf8_buffer()); z.close_file()

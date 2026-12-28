@@ -91,7 +91,7 @@ func _kampf() -> void:
 	ok(k.ausgang != "", "Kampf ohne Ende")
 func _los() -> void:
 	root.size = Vector2i(1280, 800); var a := OS.get_cmdline_user_args(); for q in a: if q.begins_with("held="): _figur = q.substr(5)
-	_pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%s_%s/" % [a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
+	_pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%x_%s_%s/" % [ProjectSettings.globalize_path("res://").hash(), a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
 	if a[2] == "alt": await _alte(a[3], a[4].split(",")); return
 	var st := Stand.new(); st.opt.vollbild = false; if _figur != "": st.fort.faehrten.append_array(["erster_waechter", "dritte_sohle", "vierte_sohle"]); st.fort.held = _figur
