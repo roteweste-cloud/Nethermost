@@ -6,8 +6,8 @@ class_name Helden
 ## Eine weitere Figur braucht: einen Eintrag hier, ihre Karten (daten/<name>.gd, eingehaengt in blatt.gd), ihre Regeln und ihre Bilder.
 const D := {
 	"marthe": {"name": "Marthe", "voll": "Marthe Kolk", "beruf": "Hauerin", "kopf": [0.28, 0.0, 0.40], "schrift": "ff9a78", "wer": "sie", "anspruch": 1, "kraft": "arm", "adern": ["risse", "stuetzen", "staub"], "aspekte": ["hauerin", "sprengmeisterin", "zimmerfrau", "wettergaengerin"]},
-	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "kopf": [0.60, 0.21, 0.24], "schrift": "ffc070", "wer": "er", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
-	"hedwig": {"name": "Hedwig", "voll": "Hedwig Lot", "beruf": "Markscheiderin", "kopf": [0.50, 0.15, 0.24], "schrift": "9fc4ff", "wer": "sie", "anspruch": 2, "kraft": "irrtum", "adern": ["mass", "peilung", "festpunkt"], "aspekte": ["markscheiderin", "rechnerin", "weitseherin", "absteckerin"]},
+	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "kopf": [0.408, 0.34, 0.224], "schrift": "ffc070", "wer": "er", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
+	"hedwig": {"name": "Hedwig", "voll": "Hedwig Lot", "beruf": "Markscheiderin", "kopf": [0.494, 0.114, 0.288], "schrift": "9fc4ff", "wer": "sie", "anspruch": 2, "kraft": "irrtum", "adern": ["mass", "peilung", "festpunkt"], "aspekte": ["markscheiderin", "rechnerin", "weitseherin", "absteckerin"]},
 }
 const ASPEKTE := {
 	"hauerin": {"name": "Hauerin", "held": "marthe", "ader": "", "leben": Marthe.LEBEN, "deck": Marthe.START, "relikte": [], "text": "Von allem ein wenig. Marthe, wie sie immer hinabsteigt."},

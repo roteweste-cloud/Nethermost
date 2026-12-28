@@ -35,8 +35,8 @@ def maske(im, hof=False):
     for i in range(1, n):
         if st[i, 4] < h * b * .0004: f[l == i] = 0
     return f, d
-def frei(im, hof=False, heldin=False):
-    f, d = maske(im, hof); f = reste(im, f) if heldin else f; innen = cv2.erode(f, np.ones((3, 3), np.uint8)); a = cv2.GaussianBlur(innen.astype(np.float32), (0, 0), 1.3); a = np.clip((a - .25) / .6, 0, 1)
+def frei(im, hof=False, heldin=False, ohne=None):
+    f, d = (ohne or maske)(im, hof); f = reste(im, f) if heldin else f; innen = cv2.erode(f, np.ones((3, 3), np.uint8)); a = cv2.GaussianBlur(innen.astype(np.float32), (0, 0), 1.3); a = np.clip((a - .25) / .6, 0, 1)
     # Randfarben kommen aus dem Inneren, sonst bleibt ein heller Saum vom Papier
     kern = cv2.erode(f, np.ones((7, 7), np.uint8)); w = kern.astype(np.float32); c = im.astype(np.float32) * w[..., None]
     fuell = cv2.GaussianBlur(c, (0, 0), 5) / np.maximum(cv2.GaussianBlur(w, (0, 0), 5), 1e-3)[..., None]; saum = np.clip(cv2.GaussianBlur((kern == 0).astype(np.float32), (0, 0), 1.2), 0, 1)[..., None]

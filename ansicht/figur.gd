@@ -4,11 +4,12 @@ extends Node2D
 ## hoch = Hoehe in Bildpunkten, fuss = waagerechter Fusspunkt im Bild, schwebt = Abstand vom Boden,
 ## weh1/weh2 = wehende Stellen (Mitte, Halbmesser) mit Kraft in Bildpunkten, farbe = Splitter beim Treffer und beim Tod
 ## teile = was sich beim Handeln regt: Zugname -> [Mitte x, y, Halbmesser x, y in Anteilen des Bilds, Weg x, y in Bildpunkten, fein]. fein = klein und mitten im Bild
+## scheitel = oberster Punkt des Kopfs im Bild, wenn Rauch, Waffe oder Kette darueber hinausragen. Dort haengen Sprechblasen und Zahlen
 ## bunt = leuchtet in den Farben des Bilds statt orange (Glutkarten aus tools/bilder/leuchten.py)
 const D := {
 	"marthe": {"hoch": 350, "fuss": 0.476, "farbe": "5a7f86", "weh1": [0.24, 0.10, 0.22, 0.14], "weh2": [0.10, 0.62, 0.24, 0.18], "kraft": [7, 5], "schlag": ["marthe_schlag", 0.489], "abwehr": ["marthe_abwehr", 0.476]},
-	"jost": {"hoch": 429, "fuss": 0.43, "farbe": "4a5a34", "schlag": ["jost_schlag", 0.416], "abwehr": ["jost_abwehr", 0.46], "wehrt": true, "licht": [87, -177], "schein": 0.4},
-	"hedwig": {"hoch": 446, "bunt": true, "fuss": 0.47, "farbe": "2f5fa8", "schlag": ["hedwig_schlag", 0.34], "abwehr": ["hedwig_abwehr", 0.45], "wehrt": true, "licht": [150, -330], "schein": 0.35},
+	"jost": {"hoch": 500, "fuss": 0.488, "scheitel": [0.52, 0.31], "farbe": "4a5a34", "schlag": ["jost_schlag", 0.438], "abwehr": ["jost_abwehr", 0.548], "wehrt": true, "licht": [-23, -192], "schein": 0.4},
+	"hedwig": {"hoch": 380, "bunt": true, "fuss": 0.759, "scheitel": [0.638, 0.07], "farbe": "2f5fa8", "schlag": ["hedwig_schlag", 0.545], "abwehr": ["hedwig_abwehr", 0.526], "wehrt": true, "licht": [-36, -92], "schein": 0.35},
 	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},
@@ -168,8 +169,10 @@ func _process(d: float) -> void:
 	for n: String in _zustand: var soll: float = get(n); if _zustand[n] != soll: _zustand[n] = move_toward(_zustand[n], soll, d * 2.2); _mat.set_shader_parameter(n, _zustand[n])
 func _setze() -> void:
 	var s := schwebt + (sin(_zeit * 1.7) * 9.0 * mass if schwebt > 0.0 else 0.0); position = ort + Vector2(versatz.x, 0); _bild.position = Vector2(0, versatz.y - s); _schatten.scale.y = _schatten.scale.x * 0.8
-func mitte() -> Vector2: return position + Vector2(0, versatz.y - schwebt - hoch * 0.5)
-func kopf() -> Vector2: return ort + Vector2((0.5 - D[id].fuss) * breit, -schwebt - hoch)
+func mitte() -> Vector2: return position + Vector2(0, versatz.y - schwebt - hoch * (0.985 - D[id].scheitel[1] if D[id].has("scheitel") else 1.0) * 0.5)
+func kopf() -> Vector2:
+	if D[id].has("scheitel"): var s: Array = D[id].scheitel; return ort + Vector2((s[0] - D[id].fuss) * breit, (s[1] - 0.985) * hoch - schwebt)
+	return ort + Vector2((0.5 - D[id].fuss) * breit, -schwebt - hoch)
 ## Waagerechte Mitte des Bilds am Boden, dort haengt der Lebensbalken
 func boden() -> Vector2: return ort + Vector2((0.5 - D[id].fuss) * breit * 0.7, 0)
 func flaeche() -> Rect2: return Rect2(ort + Vector2(-D[id].fuss * breit, -schwebt - hoch), Vector2(breit, hoch + schwebt * 0.4))

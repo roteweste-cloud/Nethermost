@@ -1,5 +1,11 @@
 # Neuigkeiten
 
+## 0.6.1 – Probe
+Jost und Hedwig sind neu gemalt. An den Regeln ändert sich nichts, dein Spielstand bleibt erhalten.
+- **Jost** steht jetzt aufrecht und breit hinter einem Schild, der einmal eine Ofentür war. Er feuert weiter.
+- **Hedwig** ist kleiner geworden und hockt auf ihrem Lot. Unter der Kapuze trägt sie eine Maske. Warum, sagt sie nicht.
+- **Zahlen und Absichten** hängen bei beiden über dem Kopf, nicht mehr über Rauch und Kette.
+
 ## 0.6.0 – Probe
 Die dritte Figur, und die erste, bei der man rechnen darf. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 - **Hedwig Lot, Markscheiderin:** Sie hat kein Licht. Ihre Karten tragen Zahlen, und jeder Zug hat ein Soll. Geht die Summe genau auf, wirkt die letzte Karte zweimal. Du bekommst sie ab Sohle 3, in der **Probeschicht** sofort.
