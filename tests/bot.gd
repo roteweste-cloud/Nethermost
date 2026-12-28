@@ -25,21 +25,26 @@ const WERT := {
 	"pflock": 6, "abstecken": 6.5, "zwei_naegel": 6, "hier_nach_dort": 6, "schnurschlag": 5.5, "toter_winkel": 6, "ankerpunkt": 6, "geblendet": 5.5, "dreiecksnetz": 6.5, "umstecken": 4, "nachziehen": 5, "rueckblick": 7, "eckpunkt": 7, "stehende_messung": 7.5, "kettenglieder": 6, "alles_haengt": 8, "schlusspunkt": 6, "sechster_punkt": 5.5,
 	"kopfrechnen": 5.5, "vorschuss": 6.5, "punktgenau": 6.5, "genau_hingesehen": 7, "treffpunkt": 7, "winkelmass": 6.5, "grenzstein": 7.5, "abrechnung": 6.5, "visier": 6.5, "vorhergesehen": 6.5, "sichtlinie": 6.5, "durchblick": 7,
 	"volle_neun": 5, "stahllineal": 6, "klapptisch": 5.5, "radieren": 4, "vorgezogen": 4, "kalter_tee": 6, "rechthaberei": 8, "schiefes_lot": 5.5, "haengt_schief": 5.5, "berg_luegt": 6.5, "libelle": 6.5,
+	# --- Pirmin ---
+	"stockhieb": 1, "kragen_hoch": 2, "pfiff": 3, "neuzugang": 6.5, "alle_auf_ihn": 5.5, "spitzer_schnabel": 5.5, "federkleid": 5.5, "hackordnung": 6, "futterneid": 6, "geflatter": 5.5, "kommt_noch_einer": 6, "brutzeit": 6.5, "aufgeplustert": 5.5, "scharfe_schnaebel": 7.5, "alle_mann": 7, "leckerbissen": 6.5, "es_wird_dunkel": 6.5, "kuekenschar": 7, "hegen": 7.5, "himmel_voll": 7.5, "leitvogel": 7, "hin_und_her": 4.5, "herpfeifen": 5.5, "zungenschnalzen": 4.5, "abflug": 6, "landeplatz": 6, "aufscheuchen": 5, "schnell_weg": 6, "federball": 5.5, "trillerpfeife": 6, "aufwind": 6.5, "sturzflug": 7.5, "zugvoegel": 6, "durcheinander": 5.5, "wachabloesung": 5.5, "fliegender_wechsel": 6, "dirigent": 7, "kunstflug": 7, "freier_himmel": 6, "tuer_auf": 6.5, "decke_drueber": 6, "napf_fuellen": 5, "gitterstab": 6, "hinter_gittern": 6, "nach_hause": 5, "kaefigstoss": 5.5, "freigang": 5.5, "eingewoehnt": 7, "goldener_kaefig": 6.5, "nachtgesang": 6.5, "losgelassen": 6.5, "mauser": 6.5, "gut_verschlossen": 6, "noch_nicht": 5.5, "ausbruch": 7.5, "langer_winter": 7, "festessen": 7, "formation": 6, "platzwechsel": 6, "neue_stimme": 6.5, "schwarmflug": 7, "nestlinge": 7, "alte_freunde": 6.5, "wieder_da": 6.5, "volles_haus": 7, "drehtuer": 5.5, "luftpost": 6, "rein_raus": 6.5, "grosse_pause": 6, "schwere_stange": 5.5, "lederhandschuh": 5.5, "feder_am_hut": 6, "von_oben": 5.5, "leimrute": 6, "hirsebrei": 6, "fuetterung": 5.5, "los_fass": 6, "koeder": 5, "gute_pflege": 5.5, "freilassen": 6,
 	"grubenzweifel": -4, "schachtschuld": -5, "taubes_gestein": -3, "klamme_angst": -4, "gieriger_griff": -4, "rostiger_nagel": -2}
 const QUELLE := {"risse": ["anreissen", "haarriss", "abklopfen", "klueftung", "setzriss", "gebirgsdruck", "keil", "spaltkeil", "horchen", "feine_spalten", "ausbreiten", "kerbschlag", "zuendriss", "glutader", "gesteinsprobe", "riss_ernte"], "stuetzen": ["strebe", "verzug", "tuerstock", "grundpfeiler", "schwerer_stempel", "russbalken", "felsanker", "junge_triebe", "richtschnur"], "staub": ["schraemen", "aufwirbeln", "grober_hieb", "zweiter_atem", "bohrmehl", "kohlenstoss", "kohlensack", "russwolke", "tief_einatmen", "staubsichtung", "flammenwahl"],
 	"glut": ["anfachen", "schmieden", "nachlegen", "blasebalg_treten", "handwaerme", "hand_ins_feuer", "weissglut", "zange", "funken_im_qualm", "glutnest", "kohlenbrenner"], "meiler": ["einschichten", "holzstoss", "nachtwache", "kienholz", "holz_vor_huette", "langer_brand", "koehlerhuette", "meisterstueck", "rauchfang", "heiss_einlegen"],
 	"rauch": ["nasses_laub", "pfeife_stopfen", "rauchwand", "rauchfahne", "raeuchern", "dicke_luft", "brandschlag", "verheizen", "schwelbrand", "zugedeckt", "brandgeruch", "ueberhitzt", "rauchfang"],
-	"mass": ["passstueck", "eins_dazu", "zwei_finger", "nachmessen", "abrunden", "aufrunden", "feinmass", "vorschuss", "kopfrechnen", "winkelmass"], "peilung": ["kimme_korn", "augenmass", "feldstecher", "karte_lesen", "nachtpeilung", "wiedervorlage", "ich_weiss", "sichtlinie", "kopfrechnen"], "festpunkt": ["pflock", "abstecken", "zwei_naegel", "ankerpunkt", "geblendet", "eckpunkt", "stehende_messung", "grenzstein", "treffpunkt", "vorhergesehen", "sichtlinie", "visier"]}
+	"mass": ["passstueck", "eins_dazu", "zwei_finger", "nachmessen", "abrunden", "aufrunden", "feinmass", "vorschuss", "kopfrechnen", "winkelmass"], "peilung": ["kimme_korn", "augenmass", "feldstecher", "karte_lesen", "nachtpeilung", "wiedervorlage", "ich_weiss", "sichtlinie", "kopfrechnen"], "festpunkt": ["pflock", "abstecken", "zwei_naegel", "ankerpunkt", "geblendet", "eckpunkt", "stehende_messung", "grenzstein", "treffpunkt", "vorhergesehen", "sichtlinie", "visier"],
+	"schwarm": ["neuzugang", "kommt_noch_einer", "kuekenschar", "brutzeit", "leckerbissen", "futterneid", "hegen", "neue_stimme", "nestlinge", "wieder_da", "volles_haus"], "lockruf": ["zungenschnalzen", "herpfeifen", "federball", "trillerpfeife", "freier_himmel", "wachabloesung", "drehtuer", "neue_stimme", "platzwechsel", "luftpost", "durcheinander", "schwarmflug", "feder_am_hut"], "kaefig": ["decke_drueber", "napf_fuellen", "nach_hause", "kaefigstoss", "eingewoehnt", "mauser", "festessen", "nestlinge", "volles_haus", "grosse_pause", "langer_winter"]}
 const ERTRAG := {"risse": ["durchbruch", "absplittern", "bergschlag", "sprengloch", "nachsetzen", "teilbruch", "ins_mark", "nachbeben", "felsanker"], "stuetzen": ["rauben", "einsturz", "schulterstoss", "gewoelbe", "widerlager", "gebirgsdruck", "setzriss", "balkenwurf", "umsetzen", "flechtwerk", "ramme", "bollwerk", "kerbschlag", "sprengkammer"],
 	"staub": ["schlagwetter", "kettenzuendung", "staubtuch", "funkenschlag", "auskehren", "russlunge", "verdaemmen", "sprengloch", "kleine_flamme", "schwarze_faust", "staubteufel", "grubenbrand", "glutader", "zuendriss", "russbalken", "sprengkammer", "asche_zu_glut"],
 	"glut": ["schuerhaken", "gluehender_nagel", "ofentuer", "funkenregen", "amboss", "nicht_anfassen", "zwei_feuer", "heisses_eisen", "feuerprobe", "brandgeruch", "feuerschlucker", "abschrecken", "heiss_einlegen"], "meiler": ["stammholz", "dicke_rinde", "erdmantel", "meilerstoss", "luftloch", "aufbrechen", "umstossen", "grasnarbe", "holzkohle", "breiter_grund", "offener_meiler", "schwelbrand", "zugedeckt", "meilerbrand", "glutnest", "kohlenbrenner"],
 	"rauch": ["husten", "aus_dem_qualm", "was_ich_nicht_sehe", "aschehaufen", "frische_luft", "stickluft", "schwefel", "aus_der_asche", "asche_im_bart", "durchgebrannt", "verdichten"],
 	"mass": ["krumme_sieben", "massband", "gegenprobe", "runde_sache", "lotrecht", "quersumme", "goldener_schnitt", "schlussrechnung", "punktgenau", "genau_hingesehen", "treffpunkt", "grenzstein", "abrechnung"], "peilung": ["abgreifen", "vorausberechnet", "lot_haengt", "vormerken", "kreuzblick", "nummer_sicher", "vorgriff", "fluchtlinie", "klare_sicht", "dreimal_gemessen", "vorschuss", "visier", "durchblick", "genau_hingesehen", "vorhergesehen"],
-	"festpunkt": ["hier_nach_dort", "schnurschlag", "toter_winkel", "dreiecksnetz", "umstecken", "nachziehen", "rueckblick", "kettenglieder", "alles_haengt", "schlusspunkt", "sechster_punkt", "winkelmass", "abrechnung", "durchblick", "kreuzblick"]}
+	"festpunkt": ["hier_nach_dort", "schnurschlag", "toter_winkel", "dreiecksnetz", "umstecken", "nachziehen", "rueckblick", "kettenglieder", "alles_haengt", "schlusspunkt", "sechster_punkt", "winkelmass", "abrechnung", "durchblick", "kreuzblick"],
+	"schwarm": ["alle_auf_ihn", "spitzer_schnabel", "federkleid", "hackordnung", "geflatter", "alle_mann", "scharfe_schnaebel", "aufgeplustert", "himmel_voll", "leitvogel", "es_wird_dunkel", "formation", "platzwechsel", "schwarmflug", "alte_freunde"], "lockruf": ["abflug", "landeplatz", "schnell_weg", "aufwind", "sturzflug", "zugvoegel", "fliegender_wechsel", "dirigent", "kunstflug", "formation", "rein_raus", "grosse_pause"], "kaefig": ["tuer_auf", "gitterstab", "hinter_gittern", "freigang", "goldener_kaefig", "nachtgesang", "losgelassen", "gut_verschlossen", "noch_nicht", "ausbruch", "wieder_da", "rein_raus", "alte_freunde", "drehtuer", "luftpost"]}
 const SCHICHTWERT := {"klueftung": 9.0, "sollbruch": 5.0, "zimmerung": 4.0, "grundpfeiler": 13.0, "widerlager": 8.0, "russlunge": 5.0, "zweiter_atem": 9.0, "gebirgsdruck": 5.0, "kohlenstoss": 3.0, "bohrmehl": 3.0, "nachbeben": 5.0, "junge_triebe": 5.0, "staubteufel": 6.0, "grubenbrand": 7.0, "glutader": 5.0,
 	"kettenhemd": 5.0, "ruecklage": 3.0, "gegenwehr": 4.0, "vorrat": 1.0, "festung": 6.0, "tiefe_luft": 7.0, "grubenlicht": 11.0, "zorn": 12.0,
 	"durchgebrannt": 5.0, "nicht_anfassen": 5.0, "geduld": 5.0, "zwei_feuer": 12.0, "grasnarbe": 5.0, "breiter_grund": 3.0, "holzkohle": 7.0, "koehlerhuette": 12.0, "dicke_luft": 7.0, "asche_im_bart": 4.0, "schwefel": 10.0, "glutnest": 6.0, "funken_im_qualm": 4.0, "schwelbrand": 5.0,
-	"rest_verwerten": 3.0, "runde_sache": 7.0, "lotrecht": 9.0, "goldener_schnitt": 13.0, "feinmass": 9.0, "karte_lesen": 6.0, "klare_sicht": 9.0, "ich_weiss": 9.0, "stehende_messung": 8.0, "kettenglieder": 5.0, "alles_haengt": 9.0, "sechster_punkt": 4.0, "punktgenau": 6.0, "grenzstein": 9.0, "vorhergesehen": 6.0, "rechthaberei": 9.0}
+	"rest_verwerten": 3.0, "runde_sache": 7.0, "lotrecht": 9.0, "goldener_schnitt": 13.0, "feinmass": 9.0, "karte_lesen": 6.0, "klare_sicht": 9.0, "ich_weiss": 9.0, "stehende_messung": 8.0, "kettenglieder": 5.0, "alles_haengt": 9.0, "sechster_punkt": 4.0, "punktgenau": 6.0, "grenzstein": 9.0, "vorhergesehen": 6.0, "rechthaberei": 9.0,
+	"brutzeit": 7.0, "aufgeplustert": 4.0, "scharfe_schnaebel": 10.0, "hegen": 8.0, "leitvogel": 7.0, "trillerpfeife": 4.0, "aufwind": 6.0, "sturzflug": 9.0, "dirigent": 7.0, "eingewoehnt": 7.0, "goldener_kaefig": 6.0, "nachtgesang": 6.0, "langer_winter": 6.0, "formation": 5.0, "wieder_da": 6.0, "rein_raus": 7.0, "gute_pflege": 3.0}
 ## Lieblinge unter den Herzstuecken. Das blinde zaehlt wenig, weil der Bot die Absichten trotzdem saehe
 const HERZWERT := {"herz_maschine": 9, "herz_flink": 8, "herz_wut": 8, "herz_hohl": 8, "herz_gold": 7, "herz_glatt": 7, "herz_warm": 7, "herz_ruhlos": 6, "herz_stein": 6, "herz_feuer": 6, "herz_trunken": 5, "herz_blind": 0,
 	"herz_zweiter_stein": 8, "herz_urlicht": 7, "herz_bergecho": 8, "herz_tiefengier": 6, "herz_schachtkern": 7, "herz_erzherz": 5}
@@ -56,6 +61,11 @@ static var FESTWERT := 1.7
 static var OFFENWERT := 0.25
 static var LANDEWERT := 3.0
 static var IRRPREIS := 3.0
+## Pirmin: ein Punkt Kraft ueber den Rest des Kampfes, ein Flug, der noch frei ist, was ein Vogel einer Handkarte bringt, und ein Gefangener
+static var KRAFTWERT := 1.1
+static var FLUGWERT := 0.4
+static var GESANGWERT := 0.3
+static var FANGWERT := [3.0, 0.7]
 ## So viel muss ein Trank einbringen, damit der Bot ihn trinkt
 const TRANKWERT := {"kampf": 10.0, "brocken": 5.0, "waechter": 2.0}
 
@@ -132,6 +142,9 @@ func _kraft(c: Dictionary, g: int) -> float:
 	var hw := Blatt.haupt(c); if hw == "": return WERT.get(c.id, 0) * 0.5 + g * 1.0
 	return int(Blatt.werte(Glut.kalt(c))[hw]) * (1.0 + Blatt.GLUT_JE * mini(g, 3)) * (0.36 if Blatt.daten(c.id).art == "angriff" else 0.45) * (1.6 if Blatt.daten(c.id).ziel == "alle" else 1.0)
 func _wuerfle(k: Kampf) -> void:
+	if k.held == "pirmin":
+		for q in 6: if k.kann_fliegen() and w.randf() < 0.6: var o := _flugziele(k, w.randi_range(0, k.voegel.size() - 1)); if not o.is_empty(): var f: Array = o[w.randi_range(0, o.size() - 1)]; k.fliege(f[0], f[1], f[2]); antworte(k)
+		for i in k.lebende(): if k.kann_fangen(i) and w.randf() < 0.5: k.fange(i)
 	if k.held == "jost" and w.randf() < 0.3: k.ins_feuer(w.randi_range(0, maxi(k.hand.size() - 1, 0)), k.lebende()[0]); antworte(k)
 	while k.ausgang == "":
 		if k.kann_irren() and w.randf() < 0.1: k.irre(); antworte(k)
@@ -159,6 +172,11 @@ func _plane(k: Kampf) -> void:
 			if s[0] == "feuer": k.ins_feuer(s[1], s[2]); antworte(k); _zaehle("feuer", "gespielt"); break
 			if s[0] == "irre": k.irre(); antworte(k); _zaehle("irre", "gespielt"); break
 			if s[0] == "oben": _zaehle(k.zieh[-1].id, "gespielt"); k.spiele_oben(s[2]); antworte(k); break
+			if s[0] == "flug":
+				var da := k.hand.size(); if not k.fliege(s[1], s[2], s[3]): break
+				antworte(k); _zaehle("flug", "gespielt"); if k.ausgang != "" or k.hand.size() != da: break
+				continue
+			if s[0] == "fang": k.fange(s[2]); _zaehle("fang", "gespielt"); break
 			if s[0].begins_with("!"): k.trinke(k.traenke.find(s[0].substr(1)), s[2]); antworte(k); _zaehle(s[0], "gespielt"); break
 			for i in k.hand.size(): if _kenn(k.hand[i]) == s[1] and k.kann(i): n = i; break
 			if n < 0 or not k.kann(n): break
@@ -170,10 +188,12 @@ func _suche(k: Kampf) -> Array: _sucht = true; var o := _suche_(k); _sucht = fal
 func _suche_(k: Kampf) -> Array:
 	_spaeter = clampf(k.lebende().reduce(func(s: int, i: int) -> int: return s + int(k.gegner[i].leben), 0) / k.f_leben / 45.0, 0.2, 1.0)
 	var a := k.kopie(w.randi()); var da_ := a.obere(); da_.reverse(); a.zieh = a.zieh.slice(0, a.zieh.size() - da_.size()); a.mische(a.zieh); a.zieh.append_array(da_); var bester := bewerte(a); var weg := []; var strahl := [[a, [], bester]]; var breite: int = STRAHL[art]
+	var wann := 0
 	for t in TIEFE:
 		var neu := []; var da := {}
+		var platz := -1
 		for s: Array in strahl:
-			var b: Kampf = s[0]; if b.ausgang != "": continue
+			platz += 1; var b: Kampf = s[0]; if b.ausgang != "": continue
 			var schon := {}
 			for i in b.traenke.size():
 				var id: String = b.traenke[i]; if schon.has(id) or not b.kann_trinken(i): continue
@@ -185,6 +205,16 @@ func _suche_(k: Kampf) -> Array:
 				for ziel: int in b.lebende() if Blatt.daten(c.id).ziel == "einer" else [-1]: var d := b.kopie(w.randi()); if d.ins_feuer(i, ziel): antworte(d); d.zaehl["bot_preis"] = preis; neu.append([d, s[1] + [["feuer", i, ziel]], bewerte(d)])
 			if b.kann_irren(): var d := b.kopie(w.randi()); d.irre(); antworte(d); d.zaehl["bot_preis"] = float(d.zaehl.get("bot_preis", 0.0)) + IRRPREIS; neu.append([d, s[1] + [["irre", "", -1]], bewerte(d)])
 			if b.kann_oben(): for ziel: int in b.lebende() if Blatt.daten(b.zieh[-1].id).ziel == "einer" else [-1]: var d := b.kopie(w.randi()); d.spiele_oben(ziel); antworte(d); neu.append([d, s[1] + [["oben", "", ziel]], bewerte(d)])
+			if b.held == "pirmin":
+				for ziel in b.lebende(): if b.kann_fangen(ziel): var d := b.kopie(w.randi()); d.fange(ziel); neu.append([d, s[1] + [["fang", "", ziel]], bewerte(d)])
+				# Fluege hintereinander nur in fester Reihenfolge und nie zweimal derselbe Vogel, sonst sucht er tausendmal dasselbe
+				var zuletzt: int = s[1][-1][1] if not s[1].is_empty() and s[1][-1][0] == "flug" else -1
+				if b.kann_fliegen() and platz < (3 if art == "meister" else 1): for v in range(zuletzt + 1, b.voegel.size()):
+					var gleiche := "kaefig" if b.voegel[v].ort == Schwarm.KAEFIG else "v%d %d %d" % [b.voegel[v].kraft, b.voegel[v].ort, b.voegel[v].karte]; if schon.has(gleiche): continue
+					schon[gleiche] = true
+					for f: Array in _flugziele(b, v):
+						var d := b.kopie(w.randi()); d.fliege(f[0], f[1], f[2]); antworte(d); var p := bewerte(d); var h := hash([snappedf(p, 0.01), d.h.licht, d.hand.size()]); if da.has(h): continue
+						da[h] = true; neu.append([d, s[1] + [["flug", f[0], f[1], f[2]]], p])
 			for i in b.hand.size():
 				var c: Dictionary = b.hand[i]; if not b.kann(i): continue
 				var kn := _kenn(c); if schon.has(kn): continue
@@ -195,15 +225,30 @@ func _suche_(k: Kampf) -> Array:
 					da[h] = true; neu.append([d, s[1] + [[c.id, kn, ziel]], p])
 		if neu.is_empty(): break
 		neu.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2]); strahl = neu.slice(0, breite)
-		if strahl[0][2] > bester + 0.001: bester = strahl[0][2]; weg = strahl[0][1]
-		elif art == "gierig": break
+		if strahl[0][2] > bester + 0.001: bester = strahl[0][2]; weg = strahl[0][1]; wann = t
+		elif art == "gierig" or (k.held == "pirmin" and t - wann >= 3): break      # bei Pirmin sind es sonst zu viele Zuege, die nichts mehr bringen
 	return weg
 
-func _kenn(c: Dictionary) -> String: return c.id + ("+" if c.plus else "") + ("!" if c.has("befehl") else "") + ("x" if c.has("stempel") else "") + "^".repeat(Glut.stufe(c)) + ("g" if c.has("geschenkt") else "") + ("o" if c.has("einmal") or c.has("ernte") else "")
+## Wohin dieser Vogel jetzt kann: der schwaechste und der staerkste Gegner, Pirmin, der Kaefig und fuer den staerksten Vogel die Handkarte, der er am meisten bringt
+func _flugziele(k: Kampf, v: int) -> Array:
+	var o := []; var l := k.lebende(); var a: int = l[0]; var b: int = l[0]
+	for i in l: if k.gegner[i].leben < k.gegner[a].leben: a = i
+	for i in l: if k.gegner[i].leben > k.gegner[b].leben: b = i
+	for i: int in [a, b, Schwarm.PIRMIN, Schwarm.KAEFIG] if a != b else [a, Schwarm.PIRMIN, Schwarm.KAEFIG]: if k.geht(v, i): o.append([v, i, 0])
+	if v != k.staerkster(k.draussen()): return o
+	var bp := -1.0; var nr := -1; for c: Dictionary in k.hand: if k.geht(v, Schwarm.KARTE, c.nr): var p := _singwert(c); if p > bp: bp = p; nr = c.nr
+	if nr >= 0: o.append([v, Schwarm.KARTE, nr])
+	return o
+func _singwert(c: Dictionary) -> float: return (int(Blatt.werte(c).get("m", 1)) * (2.0 if Blatt.daten(c.id).ziel == "alle" else 1.0) if Blatt.haupt(c) != "" else 0.5) + Blatt.kosten(c) * 0.1 + WERT.get(c.id, 0) * 0.02
+func _kenn(c: Dictionary) -> String: return ("~%d " % c.sang if c.has("sang") else "") + c.id + ("+" if c.plus else "") + ("!" if c.has("befehl") else "") + ("x" if c.has("stempel") else "") + "^".repeat(Glut.stufe(c)) + ("g" if c.has("geschenkt") else "") + ("o" if c.has("einmal") or c.has("ernte") else "")
 ## Wie gut ist die Lage, wenn der Zug jetzt endet? Einheit: ungefaehr ein Lebenspunkt
 func bewerte(k: Kampf) -> float:
 	if k.ausgang == "sieg": return 1000.0 + k.h.leben
 	if k.ausgang == "tod": return -1000.0
+	if k.held == "pirmin":      # was die Voegel am Zugende tun, steht schon fest
+		var frei: int = k.h.fluege; k = k.kopie(1); k.loese("zugende"); if k.ausgang == "": k._schwarm_am_zugende()
+		if k.ausgang == "sieg": return 1000.0 + k.h.leben
+		k.h.fluege = frei
 	var droht: int = maxi(k.drohender_schaden() - int(k.h.deckung), 0); var st := k.stuetzen.duplicate(); var rest := droht
 	while rest > 0 and not st.is_empty():
 		if st[0] > rest: st[0] -= rest; rest = 0
@@ -226,6 +271,7 @@ func bewerte(k: Kampf) -> float:
 	var hs := Ader.staub_in(k.hand); if k.m("staub_bleibt", false) and hs > 0: p += hs * 0.8 if _hat.get("staub", 0) > 0 else -hs * 1.0
 	if k.held == "jost": return p + _bewerte_glut(k)
 	if k.held == "hedwig": p += _bewerte_mass(k, bleibt)
+	if k.held == "pirmin": p += _bewerte_schwarm(k, bleibt)
 	for c: Dictionary in k.hand: if not Blatt.hindernis(c.id): p += WERT.get(c.id, 0) * 0.06
 	return p
 ## Was auf Josts Hand, im Meiler und in der Luft liegt, wirkt erst spaeter
@@ -248,6 +294,13 @@ func _bewerte_mass(k: Kampf, bleibt: float) -> float:
 	if art != "gierig" and k.h.licht > 0 and _geht_auf(k.hand.map(func(c: Dictionary) -> int: return k.kosten(c)), k.h.licht): p += LANDEWERT
 	return p
 
+## Kraft zahlt sich in jedem Zug aus, der noch kommt. Ein Flug ist nur etwas wert, solange noch jemand umziehen kann
+func _bewerte_schwarm(k: Kampf, bleibt: float) -> float:
+	var p: float = minf(k.h.fluege, k.voegel.size()) * FLUGWERT; for v: Dictionary in k.voegel: p += (int(v.kraft) + 0.5) * KRAFTWERT * minf(bleibt, 1.6)
+	for c: Dictionary in k.hand: if c.has("sang"): p += int(c.sang) * _singwert(c) * GESANGWERT * _spaeter
+	for g: Dictionary in k.gefangen: p += FANGWERT[0] + int(g.n) * FANGWERT[1]
+	return p
+
 # --- Ausserhalb des Kampfes ---
 func passt(id: String) -> bool:
 	if vorliebe.is_empty(): return true
@@ -260,7 +313,7 @@ func kartenwert(c: Dictionary, deck: Array) -> float:
 		if d.id == c.id: gleich += 1
 		for a: String in QUELLE: if d.id in QUELLE[a]: q[a] = q.get(a, 0) + 1
 		for a: String in ERTRAG: if d.id in ERTRAG[a]: er[a] = er.get(a, 0) + 1
-	if not vorliebe.is_empty() and Helden.ader_von(vorliebe[0]) != "marthe" and Blatt.daten(c.id).art == "angriff": p += clampf((deck.size() * 0.45 - _zaehl_angriffe(deck)) * 0.7, 0.0, 2.5)      # Jost wirft gern Angriffe ins Feuer, die muessen nachkommen
+	if not vorliebe.is_empty() and not Helden.ader_von(vorliebe[0]) in ["marthe", "pirmin"] and Blatt.daten(c.id).art == "angriff": p += clampf((deck.size() * 0.45 - _zaehl_angriffe(deck)) * 0.7, 0.0, 2.5)      # Jost wirft gern Angriffe ins Feuer, die muessen nachkommen
 	p -= gleich * (0.8 if Blatt.daten(c.id).art != "schicht" else 1.5)
 	if not vorliebe.is_empty():
 		for a: String in QUELLE: if c.id in QUELLE[a]: p += clampf(er.get(a, 0) * 1.5 - q.get(a, 0) + 1.0, -2.0, 1.5)

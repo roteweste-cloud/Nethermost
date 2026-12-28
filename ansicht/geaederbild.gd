@@ -5,7 +5,7 @@ extends Schirm
 const ECKE := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 func _ecke(ast: String) -> Vector2: return ECKE[Geaeder.aeste(st.fort.held).find(ast)]
 func _knotenliste() -> Array: return Geaeder.D.keys().filter(func(id: String) -> bool: return Geaeder.passt(st.fort.held, id))
-const BILD := {"risse": "zeichen/risse", "stuetzen": "ding/stuetze_1", "staub": "ding/staub", "glut": "zeichen/glut", "meiler": "zeichen/meiler", "rauch": "zeichen/rauch", "mass": "zeichen/mass", "peilung": "zeichen/peilung", "festpunkt": "zeichen/fest", "lampe": "ding/lampe_an"}
+const BILD := {"risse": "zeichen/risse", "stuetzen": "ding/stuetze_1", "staub": "ding/staub", "glut": "zeichen/glut", "meiler": "zeichen/meiler", "rauch": "zeichen/rauch", "mass": "zeichen/mass", "peilung": "zeichen/peilung", "festpunkt": "zeichen/fest", "schwarm": "zeichen/schwarm", "lockruf": "zeichen/lockruf", "kaefig": "zeichen/kaefig", "lampe": "ding/lampe_an"}
 static func farbe(ast: String) -> Color: return Stil.ADER.get(ast, Color("ffbf55")) if ast != "" else Stil.GOLD
 static func neu(st_: Stand) -> Geaederbild: var g := Geaederbild.new(); g.st = st_; return g
 func _ready() -> void: strecke = true; grund("ort/geaeder", 0.0); super(); waehle("mitte")

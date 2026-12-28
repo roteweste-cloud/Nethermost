@@ -2,12 +2,13 @@ class_name Helden
 ## Wer hinabsteigt und womit. Ein Aspekt ist ein Startdeck derselben Figur: deck (ein + am Ende = geschaerft), leben, relikte.
 ## D: voll = ganzer Name, adern = die drei eigenen, aspekte = der erste ist der, mit dem man sie kennenlernt, anspruch = 1 bis 3 Punkte,
 ## kopf = [x, y, Breite] des Gesichts im Standbild, als Anteil an Breite und Hoehe, schrift = Farbe des Namens im Gespraech,
-## kraft = Eigenkraft (arm oder feuer, siehe kampf.gd), start = der Aspekt, den jede Faehrte zuerst oeffnet.
+## kraft = Eigenkraft (arm, feuer, irrtum oder kaefig, siehe kampf.gd), start = der Aspekt, den jede Faehrte zuerst oeffnet.
 ## Eine weitere Figur braucht: einen Eintrag hier, ihre Karten (daten/<name>.gd, eingehaengt in blatt.gd), ihre Regeln und ihre Bilder.
 const D := {
 	"marthe": {"name": "Marthe", "voll": "Marthe Kolk", "beruf": "Hauerin", "kopf": [0.28, 0.0, 0.40], "schrift": "ff9a78", "wer": "sie", "anspruch": 1, "kraft": "arm", "adern": ["risse", "stuetzen", "staub"], "aspekte": ["hauerin", "sprengmeisterin", "zimmerfrau", "wettergaengerin"]},
 	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "kopf": [0.60, 0.21, 0.24], "schrift": "ffc070", "wer": "er", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
 	"hedwig": {"name": "Hedwig", "voll": "Hedwig Lot", "beruf": "Markscheiderin", "kopf": [0.50, 0.15, 0.24], "schrift": "9fc4ff", "wer": "sie", "anspruch": 2, "kraft": "irrtum", "adern": ["mass", "peilung", "festpunkt"], "aspekte": ["markscheiderin", "rechnerin", "weitseherin", "absteckerin"]},
+	"pirmin": {"name": "Pirmin", "voll": "Pirmin Zeisig", "beruf": "Vogelwart", "kopf": [0.50, 0.15, 0.24], "schrift": "f6e07a", "wer": "er", "anspruch": 3, "kraft": "kaefig", "adern": ["schwarm", "lockruf", "kaefig"], "aspekte": ["vogelwart", "brueter", "lockpfeifer", "kaefigbauer"]},
 }
 const ASPEKTE := {
 	"hauerin": {"name": "Hauerin", "held": "marthe", "ader": "", "leben": Marthe.LEBEN, "deck": Marthe.START, "relikte": [], "text": "Von allem ein wenig. Marthe, wie sie immer hinabsteigt."},
@@ -22,6 +23,10 @@ const ASPEKTE := {
 	"rechnerin": {"name": "Rechnerin", "held": "hedwig", "ader": "mass", "leben": 56, "deck": ["lotschlag", "lotschlag", "lotschlag", "abstand", "abstand", "abstand", "nachrechnen", "krumme_sieben", "passstueck", "eins_dazu"], "relikte": ["rechenschieber"], "text": "Bei ihr geht jeder Zug auf. Fast jeder."},
 	"weitseherin": {"name": "Weitseherin", "held": "hedwig", "ader": "peilung", "leben": 56, "deck": ["lotschlag", "lotschlag", "lotschlag", "abstand", "abstand", "abstand", "nachrechnen", "kimme_korn", "augenmass", "vorausberechnet"], "relikte": ["senkblei"], "text": "Weiß heute schon, was sie morgen zieht."},
 	"absteckerin": {"name": "Absteckerin", "held": "hedwig", "ader": "festpunkt", "leben": 56, "deck": ["lotschlag", "lotschlag", "lotschlag", "abstand", "abstand", "abstand", "nachrechnen", "pflock", "zwei_naegel", "schnurschlag"], "relikte": ["hammerstiel"], "text": "Wer markiert ist, wird mitgetroffen."},
+	"vogelwart": {"name": "Vogelwart", "held": "pirmin", "ader": "", "leben": Pirmin.LEBEN, "deck": Pirmin.START, "relikte": [], "text": "Von allem ein wenig. Pirmin, wie er immer hinabsteigt: nie allein."},
+	"brueter": {"name": "Brüter", "held": "pirmin", "ader": "schwarm", "leben": 52, "deck": ["stockhieb", "stockhieb", "stockhieb", "kragen_hoch", "kragen_hoch", "kragen_hoch", "pfiff", "neuzugang", "hackordnung", "federkleid"], "relikte": ["nistkasten"], "text": "Bei ihm bleibt es nie bei dreien."},
+	"lockpfeifer": {"name": "Lockpfeifer", "held": "pirmin", "ader": "lockruf", "leben": 52, "deck": ["stockhieb", "stockhieb", "stockhieb", "kragen_hoch", "kragen_hoch", "kragen_hoch", "pfiff+", "abflug", "landeplatz", "hin_und_her"], "relikte": ["blechpfeife"], "text": "Bei ihm sitzt keiner lange still."},
+	"kaefigbauer": {"name": "Käfigbauer", "held": "pirmin", "ader": "kaefig", "leben": 52, "deck": ["stockhieb", "stockhieb", "stockhieb", "kragen_hoch", "kragen_hoch", "kragen_hoch", "pfiff", "napf_fuellen", "hinter_gittern", "tuer_auf"], "relikte": ["samtdecke"], "text": "Hält die Tür zu, bis es sich lohnt."},
 }
 static func von(aspekt: String) -> String: return ASPEKTE[aspekt].held if ASPEKTE.has(aspekt) else "marthe"
 ## Passt etwas mit dieser Ader zu der Figur? "" gehoert allen

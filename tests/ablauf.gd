@@ -34,6 +34,8 @@ func _los() -> void:
 			elif not schritt.is_empty() and schritt[0] == "feuer": await _feuer()
 			elif held == "hedwig" and k.kann_irren() and (n % 3 == 0 or (not schritt.is_empty() and schritt[0] == "irrt")): await _irre()
 			elif held == "hedwig" and k.kann_oben() and (n % 2 == 0 or (not schritt.is_empty() and schritt[0] == "oben")): await _oben(schritt[2] if not schritt.is_empty() and schritt[0] == "oben" else k.lebende()[-1])
+			elif not schritt.is_empty() and schritt[0] == "flug" and k.kann_fliegen(): await _flug(schritt[1], schritt[2], schritt[3])
+			elif not schritt.is_empty() and schritt[0] == "fang": await _fange(schritt[2])
 			elif not schritt.is_empty() and schritt[0] == "arm": await _arm(schritt[2])
 			elif i < 0: await _ende(); zuege += 1
 			else: await _spiele(i, schritt[2])
@@ -128,6 +130,35 @@ func _irre() -> void:
 	else: await _maus(Vector2(640, 300), MOUSE_BUTTON_LEFT); await _maus(Vector2(640, 300), MOUSE_BUTTON_LEFT, false)
 	ok(s.modus == s.WAHL and k.h.irrt_weg == 0, "Lot nicht weggelegt"); await _druecke_knopf(JOY_BUTTON_Y, s._armort()); await _druecke_knopf(JOY_BUTTON_A, s._armort())
 	ok(k.h.irrt_weg == 1 and k.h.abweichung == war + 1, "Der Berg hat sich nicht geirrt"); _arme += 1
+## Wartet, bis Pirmin wieder ruhig schwebt, niemand mehr nachrueckt und der Vogel sitzt
+func _sitzt(v: int) -> void:
+	var ruhig := 0; var war := Vector2.INF; var t := 0
+	while ruhig < 12 and t < 600: await process_frame; var p: Vector2 = s.pirmin.vogelort(v) + s.pirmin.kaefig() * 3.0; ruhig = ruhig + 1 if p.distance_to(war) < 1.5 and s.pirmin._haltung() == "" else 0; war = p; t += 1
+## Pirmin setzt einen Vogel um: mal ziehen, mal zweimal tippen, mal erst zurueckgelegt
+func _flug(v: int, ort: int, karte: int) -> void:
+	var war: int = k.h.umgesetzt; var fl: int = k.h.fluege; var pi: RefCounted = s.pirmin; var t := 0; _arme += 1; _arten["(Flug)"] = true
+	await _sitzt(v)
+	if _pad:
+		await _knopf(JOY_BUTTON_LEFT_SHOULDER); ok(s.modus == s.FLUG and pi.stufe == 0, "Vogel aussuchen geht nicht auf"); while pi.vogel != v and t < 9: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		if _arme % 4 == 0: await _knopf(JOY_BUTTON_A); await _knopf(JOY_BUTTON_B); ok(pi.stufe == 0 and s.modus == s.FLUG, "Zurueck zum Vogel geht nicht")
+		await _knopf(JOY_BUTTON_A); t = 0; while pi.platz != [ort, karte] and t < 24: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		ok(pi.platz == [ort, karte], "Platz %d nicht erreicht, sondern %s" % [ort, pi.platz]); await _knopf(JOY_BUTTON_A)
+	else:
+		var hin: Vector2 = s.figuren[ort].mitte() if ort >= 0 else s.held.mitte() if ort == Schwarm.PIRMIN else pi.kaefig() if ort == Schwarm.KAEFIG else s.hand.platz(range(k.hand.size()).filter(func(i: int) -> bool: return k.hand[i].nr == karte)[0]) + Vector2(0, -20)
+		var p: Vector2 = pi.vogelort(v) - Vector2(0, 16); await _maus(p); ok(s.schau == ["vogel", v], "Maus zeigt %s statt Vogel %d" % [s.schau, v]); await _maus(p, MOUSE_BUTTON_LEFT); ok(s.modus == s.FLUG and pi.vogel == v, "Vogel %d nicht genommen" % v)
+		if _arme % 4 == 0: await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(p, MOUSE_BUTTON_RIGHT); await _maus(p, MOUSE_BUTTON_RIGHT, false); ok(s.modus == s.WAHL, "Vogel nicht zurueckgesetzt"); await _sitzt(v)
+		if _arme % 4 == 0: p = pi.vogelort(v) - Vector2(0, 16); await _maus(p); await _maus(p, MOUSE_BUTTON_LEFT)
+		if _arme % 2: await _maus(p.lerp(hin, 0.5)); await _maus(hin); ok(pi.platz == [ort, karte], "Ziehen zeigt auf %s statt %s" % [pi.platz, [ort, karte]]); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+		else: await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(hin); ok(pi.platz == [ort, karte], "Zeigen auf %s statt %s" % [pi.platz, [ort, karte]]); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(k.h.umgesetzt > war or k.ausgang != "", "Vogel %d flog nicht nach %d (Fluege %d)" % [v, ort, fl])
+## Kaefig zu: mit zwei Schritten, auch wenn nur einer passt
+func _fange(ziel: int) -> void:
+	var war := k.gefangen.size(); await _druecke_knopf(JOY_BUTTON_Y, s._armort()); ok(s.modus == s.ARM, "Kaefig nicht genommen")
+	if _pad:
+		var t := 0; while s.ziel != ziel and t < 6: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		await _knopf(JOY_BUTTON_A)
+	else: var hin: Vector2 = s.figuren[ziel].mitte(); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(k.gefangen.size() == war + 1, "Niemand gefangen"); _arten["(Fang)"] = true
 ## Ich weiss, was kommt: die oberste Karte vom Stapel spielen
 func _oben(ziel: int) -> void:
 	var c: Dictionary = k.zieh[-1]; var einer: bool = Blatt.daten(c.id).ziel == "einer"; var war := k.gespielt; await _druecke_knopf(JOY_BUTTON_LEFT_SHOULDER, s.hedwig.ort(0)); ok(s.modus == s.ARM and s.armtat == "oben", "Oberste Karte nicht genommen")
@@ -153,6 +184,7 @@ func _spiele(i: int, ziel: int) -> void:
 func _vergleiche() -> void:
 	ok(str(s.hand.karten.map(func(c: Node2D) -> String: return c.karte.id)) == str(k.hand.map(func(c: Dictionary) -> String: return c.id)), "Hand stimmt nicht: %s statt %s" % [s.hand.karten.map(func(c: Node2D) -> String: return c.karte.id), k.hand.map(func(c: Dictionary) -> String: return c.id)])
 	if k.misst(): ok(s.b.obere == k.obere() and s.b.dann == k.naechstes_soll(), "Offene Karten oder naechstes Soll stimmen nicht")
+	if s.pirmin != null: ok(s.b.voegel == k.voegel and s.b.gefangen == k.gefangen and s.pirmin._v.size() == k.voegel.size(), "Voegel oder Gefangene stimmen nicht")
 	ok(s.b.meiler == k.meiler, "Meiler stimmt nicht"); ok(s._pf.size() == k.stuetzen.size(), "Stuetzen: %d statt %d" % [s._pf.size(), k.stuetzen.size()]); ok(s.figuren.filter(func(f: Variant) -> bool: return f != null).size() == k.lebende().size(), "Figuren stimmen nicht: Saat %d Zug %d, offen %s, letzte %s" % [k.z.seed, k.zug, k.ereignisse.map(func(e: Dictionary) -> String: return e.art), _letzte])
 	ok(s.b.h == k.h and s.b.gegner == k.gegner and s.b.zieh == k.zieh.size(), "Anzeigestand stimmt nicht")
 	ok(s.droht >= 0, "Drohung")

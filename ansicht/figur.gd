@@ -9,6 +9,7 @@ const D := {
 	"marthe": {"hoch": 350, "fuss": 0.476, "farbe": "5a7f86", "weh1": [0.24, 0.10, 0.22, 0.14], "weh2": [0.10, 0.62, 0.24, 0.18], "kraft": [7, 5], "schlag": ["marthe_schlag", 0.489], "abwehr": ["marthe_abwehr", 0.476]},
 	"jost": {"hoch": 429, "fuss": 0.43, "farbe": "4a5a34", "schlag": ["jost_schlag", 0.416], "abwehr": ["jost_abwehr", 0.46], "wehrt": true, "licht": [87, -177], "schein": 0.4},
 	"hedwig": {"hoch": 446, "bunt": true, "fuss": 0.47, "farbe": "2f5fa8", "schlag": ["hedwig_schlag", 0.34], "abwehr": ["hedwig_abwehr", 0.45], "wehrt": true, "licht": [150, -330], "schein": 0.35},
+	"pirmin": {"hoch": 440, "bunt": true, "fuss": 0.56, "schwebt": 26, "farbe": "d8a63a", "schlag": ["pirmin_schlag", 0.51], "abwehr": ["pirmin_abwehr", 0.525], "wehrt": true, "licht": [-150, -90], "schein": 0.35},
 	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},

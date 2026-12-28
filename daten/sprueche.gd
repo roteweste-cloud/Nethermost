@@ -20,4 +20,6 @@ const QUALM := ["Seht ihr mich? Eben."]
 ## Hedwig, wenn der Berg sich irrt, der Reihe nach, und wenn es oft hintereinander aufgeht
 const IRRTUM := ["Er irrt sich. Nicht ich.", "Schon wieder er.", "Das war hier immer so.", "Unten ist, wo ich es sage.", "Welches Unten?"]
 const GENAU := ["Stimmt genau.", "Sag ich doch.", "Sehen Sie."]
+## Pirmin, wenn einer in den Kaefig geht, der Reihe nach
+const KAEFIG := ["Sitz.", "Rück mal.", "Jetzt ist besetzt."]
 static func satz(id: String, anlass: String) -> String: var l: Array = STAR.get(id, {}).get(anlass, []); return "" if l.is_empty() else l[randi() % l.size()]

@@ -25,14 +25,17 @@ email = (hsv[..., 0] > 82) & (hsv[..., 0] < 125) & ~feld; email = cv2.GaussianBl
 def farbe(ton, satt, hell): q = hsv.copy(); q[..., 0] = (ton + (hsv[..., 0] - 101) * .5) % 180; q[..., 1] = np.clip(q[..., 1] * satt, 0, 255); q[..., 2] = np.clip(q[..., 2] * hell, 0, 255); return cv2.cvtColor(q.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32) * email + c * (1 - email)
 ADER = {"risse": farbe(5, 1.22, 1.72), "stuetzen": farbe(40, 1.0, 1.28), "staub": farbe(142, .92, 1.36), "allgemein": farbe(97, .95, 1.12), "muell": farbe(150, .3, .72), "fluch": farbe(168, 1.0, .62),
     "glut": farbe(20, 1.25, 1.95), "meiler": farbe(32, .72, .98), "rauch": farbe(116, .48, 1.75),
-    "mass": farbe(110, 1.15, 1.35), "peilung": farbe(25, .85, 1.95), "festpunkt": farbe(172, 1.0, 1.55)}
+    "mass": farbe(110, 1.15, 1.35), "peilung": farbe(25, .85, 1.95), "festpunkt": farbe(172, 1.0, 1.55),
+    "schwarm": farbe(23, 1.15, 1.75), "lockruf": farbe(74, 1.0, 1.4), "kaefig": farbe(166, .85, 1.15)}
 # Name auf dunklem Grund: das Messingband wird je nach Rang gefaerbt
 def rang(q, ton, satt, hell):
     z = cv2.cvtColor(np.clip(q, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); z[..., 0] = np.where(ton < 0, z[..., 0], ton); z[..., 1] = np.clip(z[..., 1] * satt, 0, 255); z[..., 2] = np.clip(z[..., 2] * hell, 0, 255); z = cv2.cvtColor(z.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32); return np.where(band[..., None], z, q)
 RANG = {"h": (105, .22, .80), "s": (-1, 1.05, 1.08), "k": (12, 1.25, 1.12)}
-def ab(n, q): schreib(W / f"kunst/karte/rahmen_{n}.png", np.clip(np.dstack([q, a * 255]), 0, 255).astype(np.uint8))
+import sys      # rahmen.py [ader ...] schreibt nur die Rahmen, in denen eine davon vorkommt
+def ab(n, q):
+    if len(sys.argv) < 2 or any(w in n.split("_") for w in sys.argv[1:]): schreib(W / f"kunst/karte/rahmen_{n}.png", np.clip(np.dstack([q, a * 255]), 0, 255).astype(np.uint8))
 zack = xx - 78 + (yy - 109) * -.22 + np.abs((yy / 13) % 2 - 1) * 9 - 4.5; teil = np.clip(zack * 2 + .5, 0, 1)[..., None]
-for n, q in [(k, v) for k, v in ADER.items()] + [(f"{l}_{r_}", ADER[l] * (1 - teil) + ADER[r_] * teil) for l, r_ in [("risse", "stuetzen"), ("stuetzen", "staub"), ("risse", "staub"), ("glut", "meiler"), ("glut", "rauch"), ("meiler", "rauch"), ("mass", "peilung"), ("mass", "festpunkt"), ("peilung", "festpunkt")]]:
+for n, q in [(k, v) for k, v in ADER.items()] + [(f"{l}_{r_}", ADER[l] * (1 - teil) + ADER[r_] * teil) for l, r_ in [("risse", "stuetzen"), ("stuetzen", "staub"), ("risse", "staub"), ("glut", "meiler"), ("glut", "rauch"), ("meiler", "rauch"), ("mass", "peilung"), ("mass", "festpunkt"), ("peilung", "festpunkt"), ("schwarm", "lockruf"), ("schwarm", "kaefig"), ("lockruf", "kaefig")]]:
     for g, w in RANG.items():
         if n in ("muell", "fluch") and g != "h": continue
         ab(f"{n}_{g}", rang(q, *w))

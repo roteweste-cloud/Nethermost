@@ -5,10 +5,10 @@ func _daten() -> void:
 	var f := Fortschritt.new(); f.faehrten.assign(Faehrten.D.keys())
 	for was: Array in [["karten", Blatt.pool("", "")], ["relikte", Relikte.D.keys()], ["traenke", Traenke.D.keys().filter(func(t: String) -> bool: return not Traenke.D[t].get("nur_relikt", false))], ["funde", Funde.D.keys()], ["schluss", Relikte.SCHLUSSSTEINE.keys()], ["aspekte", Helden.ASPEKTE.keys()]]:
 		var l: Array = f.frei(was[0]).duplicate(); var alle: Array = was[1].duplicate(); l.sort(); alle.sort(); gleich(l, alle, "Alle Faehrten zusammen geben jede und jedes einmal: " + was[0])
-	gleich(f.plaetze(), 4, "Am Ende 4 Plaetze"); gleich(Geaeder.D.size(), 61, "61 Knoten"); gleich(Schichtbuch.D.size(), 60, "60 Seiten")
+	gleich(f.plaetze(), 4, "Am Ende 4 Plaetze"); gleich(Geaeder.D.size(), 79, "79 Knoten"); gleich(Schichtbuch.D.size(), 60, "60 Seiten")
 	for r: String in Relikte.D: ok(Patina.EINS.has(r) and Patina.ZWEI[r].size() == 2 and Patina.EIGEN.has(Patina.ZWEI[r][0]) and Patina.EIGEN.has(Patina.ZWEI[r][1]), "Patina fuer " + r)
-	for id: String in Gespraeche.D: for z: String in Gespraeche.D[id].zeilen: ok(z.begins_with("O: ") or z.begins_with({"marthe": "M: ", "jost": "J: ", "hedwig": "H: "}[Gespraeche.D[id].get("held", "marthe")]), "Sprecher in " + id)
-	var zaehler := {"runs": 1, "erz": 1, "geaeder": 1, "weiss_gespielt": 1, "meiler_fertig": 1, "meiler_hoch": 1, "verbrannt": 1, "rauch_hoch": 1, "landungen": 1, "landung_hoch": 1, "gepeilt": 1, "festpunkte": 1, "fest_hoch": 1}; for h: String in Helden.D: zaehler["runs_" + h] = 1; zaehler["sohle_%s_hoch" % h] = 1
+	for id: String in Gespraeche.D: for z: String in Gespraeche.D[id].zeilen: ok(z.begins_with("O: ") or z.begins_with({"marthe": "M: ", "jost": "J: ", "hedwig": "H: ", "pirmin": "P: "}[Gespraeche.D[id].get("held", "marthe")]), "Sprecher in " + id)
+	var zaehler := {"runs": 1, "erz": 1, "geaeder": 1, "weiss_gespielt": 1, "meiler_fertig": 1, "meiler_hoch": 1, "verbrannt": 1, "rauch_hoch": 1, "landungen": 1, "landung_hoch": 1, "gepeilt": 1, "festpunkte": 1, "fest_hoch": 1, "gepickt": 1, "umgesetzt": 1, "umgesetzt_hoch": 1, "kaefig_auf": 1, "voegel_hoch": 1, "kraft_hoch": 1, "gefangen_tier": 1}; for h: String in Helden.D: zaehler["runs_" + h] = 1; zaehler["sohle_%s_hoch" % h] = 1
 	for n: String in Ader.new().zaehl: zaehler[n] = 1
 	for n: String in ["kaempfe", "sohle_hoch", "sieg_kampf", "sieg_brocken", "sieg_waechter", "aufgefahren", "funde", "dunkel", "entfernt", "unversehrt", "relikte_hoch", "traenke_gefunden", "herzen", "sieg_brennend", "sieg_fluch", "tiefendruck_hoch"]: zaehler[n] = 1
 	for q: String in Zonen.LISTE: zaehler["ort_" + q] = 1; for g: Array in Zonen.gruppen(q, "brocken") + Zonen.gruppen(q, "waechter"): zaehler["sieg_" + g[0]] = 1
@@ -26,7 +26,7 @@ func _geaeder() -> void:
 	for ast: String in Geaeder.ASTNAME: for st in [1, 2, 3, 4]: gleich(Geaeder.knoten(ast, st).size(), 2 if st in [2, 4] else 1, "Ast %s Stufe %d" % [ast, st])
 	# Jost: eigene Glut, gemeinsame Lampe
 	f.held = "jost"; gleich([f.glut, f.glut_max(), f.eigene_adern()], [[], 1, 5], "Jost faengt eigene Glut an"); ok(f.schuere("lampe_1"), "Lampe auch fuer ihn"); f.erz = 9999; for id: String in Geaeder.D: f.kaufe(id)
-	gleich([f.glut_max(), f.eigene_adern(), f.gekauft.size()], [3, 17, f.eigene_adern() + 24], "Josts Aeste"); f.glut.assign(["glut_1", "rauch_3", "lampe_1"]); var l := Lauf.neu(4, f.ausbau(), {"aspekt": "koehler"}); gleich([l.deck.filter(func(c: Dictionary) -> bool: return c.id == "nasses_laub").size(), l.leben_max], [1, Jost.LEBEN + 6], "Feuchtes Erbe")
+	gleich([f.glut_max(), f.eigene_adern(), f.gekauft.size()], [3, 17, f.eigene_adern() + 36], "Josts Aeste"); f.glut.assign(["glut_1", "rauch_3", "lampe_1"]); var l := Lauf.neu(4, f.ausbau(), {"aspekt": "koehler"}); gleich([l.deck.filter(func(c: Dictionary) -> bool: return c.id == "nasses_laub").size(), l.leben_max], [1, Jost.LEBEN + 6], "Feuchtes Erbe")
 	f.held = "marthe"; gleich(f.glut.size(), 3, "Marthes Glut ist noch da"); var alt := f.sichern(); for n in ["glut_je", "aktiv_je", "held"]: alt.erase(n)
 	alt["glut"] = ["risse_1"]; alt["aktiv"] = ["keil"]; var g := Fortschritt.laden(alt); gleich([g.held, g.glut, g.aktiv], ["marthe", ["risse_1"], ["keil"]], "Stand aus 0.4 gehoert Marthe")
 func _kampf(q: Array, deck: Array, o := {}) -> Kampf:
@@ -70,6 +70,12 @@ func _patina() -> void:
 				for t in 4:
 					k.beende_zug(); while not k.wahl.is_empty(): k.loese_wahl([0])
 				var th := Mass.sprich(Relikte.mit(r, [st, w], "hedwig").text, "hedwig"); ok(k.zug == 5 and not "Riss" in th and not "tütze" in th and not "Staub" in th and not "Licht" in th, "Patina bei Hedwig %s %d %d: %s" % [r, st, w, th])
+			if Helden.passt("pirmin", Relikte.D[r].ader):
+				k = _kampf([], ["stockhieb", "kragen_hoch", "neuzugang", "nach_hause", "pfiff", "tuer_auf", "stockhieb"], {"held": "pirmin", "relikte": [r], "patina": {r: [st, w]}}); while not k.wahl.is_empty(): k.loese_wahl([])
+				k.spiele(0, 0); while not k.wahl.is_empty(): k.loese_wahl([0])
+				for t in 4:
+					k.fliege(t % k.voegel.size(), [0, Schwarm.KAEFIG, 0, Schwarm.PIRMIN][t]); k.beende_zug(); while not k.wahl.is_empty(): k.loese_wahl([0])
+				var tp: String = Relikte.mit(r, [st, w], "pirmin").text; ok(k.zug == 5 and not "Riss" in tp and not "tütze" in tp and not "Staub" in tp, "Patina bei Pirmin %s %d %d: %s" % [r, st, w, tp])
 			if not Helden.passt("jost", Relikte.D[r].ader): continue
 			k = _kampf([], ["stochern", "mantel_zu", "kienholz", "nasses_laub", "stochern", "stochern", "stochern"], {"held": "jost", "relikte": [r], "patina": {r: [st, w]}}); while not k.wahl.is_empty(): k.loese_wahl([])
 			k.spiele(0, 0); for t in 4:
@@ -82,7 +88,7 @@ func _praegung() -> void:
 	var a := Blatt.neu("strebe", 1); a["praeg"] = 1; gleich([Blatt.werte(a).n, Blatt.werte(Blatt.neu("strebe", 2)).n], [10, 7], "Strebe gepraegt und blank"); ok("10" in Blatt.text(a), "Text folgt")
 	for id: String in Blatt.pool("", ""):
 		for st in [1, 2, 3]:
-			var c := Blatt.neu(id, 0); c["praeg"] = st; var c2 := Blatt.neu(id, 9); c2["praeg"] = st; var k := _kampf([], [c, "ducken", "ducken", "ducken", "ducken", "ducken", "ducken", "ducken", c2], {"held": "hedwig" if Hedwig.KARTEN.has(id) else "marthe"}); k.hand = [c]; k.h.licht = 21 if k.held == "hedwig" else 5; k.risse(0, 2); var d: int = k.h.deckung
+			var c := Blatt.neu(id, 0); c["praeg"] = st; var c2 := Blatt.neu(id, 9); c2["praeg"] = st; var k := _kampf([], [c, "ducken", "ducken", "ducken", "ducken", "ducken", "ducken", "ducken", c2], {"held": "hedwig" if Hedwig.KARTEN.has(id) else "pirmin" if Pirmin.KARTEN.has(id) else "marthe"}); k.hand = [c]; k.h.licht = 21 if k.held == "hedwig" else 5; k.risse(0, 2); var d: int = k.h.deckung
 			ok(k.spiele(0, 0), id + " spielbar"); if Blatt.haupt(c) == "": ok(k.h.deckung >= d + Blatt.PRAEG_DECKUNG[st] or k.ausgang != "", id + " gibt Deckung")
 			if st == 3: ok(k.praeg_weg.has("*") or k.ausgang != "", id + " zieht nach")
 			ok((k.zieh + k.hand + k.ablage + k.raus).all(func(x: Dictionary) -> bool: return x.id != id or x.get("praeg", 0) == 0), id + " danach blank"); gleich([c.praeg, c2.praeg], [st, st], id + " im Deck weiter gepraegt")

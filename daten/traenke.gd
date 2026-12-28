@@ -1,5 +1,5 @@
 class_name Traenke
-## 47 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
+## 56 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
 ## ziel wie bei Karten. waechst = diese Werte nehmen mit der Sohle zu, damit ein Trank auch weit unten noch etwas ausrichtet.
 ## ader = nur fuer Decks mit dieser Ader. von_selbst = wirkt ohne Zutun. nur_relikt = kommt nie zufaellig. tun verweist wie bei Karten mit Namen auf w.
 const PLAETZE := 3
@@ -61,6 +61,18 @@ const D := {
 	"signalfarbe": {"name": "Signalfarbe", "ader": "festpunkt", "ziel": "einer", "w": {"f": 4}, "tun": [["fest", "f"]], "text": "{f} Festpunkte."},
 	"kettenfett": {"name": "Kettenfett", "ader": "festpunkt", "ziel": "alle", "w": {"f": 2}, "tun": [["fest_alle", "f"]], "text": "Jeder Gegner bekommt {f} Festpunkte."},
 	"lotoel": {"name": "Lotöl", "ader": "festpunkt", "ziel": "alle", "w": {"j": 5}, "waechst": ["j"], "tun": [["dreiecksnetz", "j"]], "text": "Jeder Gegner bekommt {j} Schaden je Festpunkt, den er hat."},
+	# --- Schwarm ---
+	"vogelbeerschnaps": {"name": "Vogelbeerschnaps", "ader": "schwarm", "ziel": "selbst", "w": {"n": 2, "k": 2}, "waechst": ["k"], "tun": [["vogel", "n", "k"]], "text": "{n} neue Vögel mit Kraft {k}."},
+	"eierlikoer": {"name": "Eierlikör", "ader": "schwarm", "ziel": "selbst", "w": {"n": 2}, "waechst": ["n"], "tun": [["futter_alle", "n"]], "text": "Alle Vögel: +{n} Kraft."},
+	"anisette": {"name": "Anisette", "ader": "schwarm", "ziel": "alle", "w": {"n": 2, "s": 4}, "waechst": ["s"], "tun": [["schaden_alle", "s"], ["picke_alle", "n"]], "text": "{s} Schaden an alle. Jeder Vogel auf einem Gegner pickt sofort {n}-mal."},
+	# --- Lockruf ---
+	"pfefferminz": {"name": "Pfefferminzgeist", "ader": "lockruf", "ziel": "selbst", "w": {"f": 4, "n": 1}, "tun": [["lockruf", "f"], ["ziehen", "n"]], "text": "Lockruf {f}. Ziehe {n} Karte."},
+	"federwasser": {"name": "Federwasser", "ader": "lockruf", "ziel": "einer", "w": {"s": 12, "j": 2}, "waechst": ["s", "j"], "tun": [["kunstflug", "s", "j"]], "text": "{s} Schaden, +{j} je Umsetzen in diesem Kampf."},
+	"luftikus": {"name": "Luftikus", "ader": "lockruf", "ziel": "einer", "w": {"n": 2}, "tun": [["schwarmflug", "n"]], "text": "Alle Vögel fliegen auf das Ziel, nur die im Käfig nicht. Wer dafür umzieht, pickt sofort {n}-mal."},
+	# --- Kaefig ---
+	"lebertran": {"name": "Lebertran", "ader": "kaefig", "ziel": "selbst", "w": {"n": 4}, "waechst": ["n"], "tun": [["reife", "n"]], "text": "Vögel im Käfig: +{n} Kraft."},
+	"tueroeffner": {"name": "Türöffner", "ader": "kaefig", "ziel": "einer", "w": {"n": 3}, "tun": [["tuer_auf", "n"]], "text": "Käfig auf: Alle fliegen auf das Ziel, und jeder pickt sofort {n}-mal."},
+	"schlummertrunk": {"name": "Schlummertrunk", "ader": "kaefig", "ziel": "selbst", "w": {"d": 10}, "waechst": ["d"], "tun": [["nach_hause"], ["deckung", "d"]], "text": "Alle Vögel fliegen in den Käfig, soweit Platz ist. {d} Deckung."},
 }
 static var _w := {}
 ## Werte auf dieser Sohle. mehr = Zuschlag in Prozent aus Relikten

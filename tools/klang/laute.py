@@ -82,6 +82,17 @@ L["lot"] = [(raum(misch((zug(.34, 260 * q, 900, 2), 0, 1.0), (kette(.3, 7, q), .
 L["pflock"] = [(raum(misch((holz(190 * q, .2), 0, 1.0), (amboss(R, 520 * q, .35, .5), .004, .7), (pauke(R, 78, .3, .8), .01, .8), (schutt(.2, 7, 500, 3600), .03, .35)), .5, .14), -21) for q in (1, 1.08, .94)]
 L["landung"] = [(raum(misch((holz(420, .06), 0, .6), (glocke(S, hz("E5"), 1.3, .4), .02, .6), (glocke(S, hz("B5"), 1.5, .4), .09, .55), (amboss(R, 1320, .5, .35), .02, .3)), .8, .2), -24)]
 L["irrt"] = [(raum(misch((pauke(R, 41, 1.6, 1.0), 0, 1.3), (zug(1.2, 900, 170, 2.2), 0, 1.0), (ton(S, hz("E2"), 1.4, chor("o"), .1, .7, .02, 4), .05, .7), (ton(S, hz("A2") * 1.03, 1.4, chor("o"), .3, .7, .02, 4), .2, .5), (kette(1.0, 16, .8), .1, .5), (glocke(S, hz("B4"), 2.0, .4), .55, .45)), 1.3, .3), -18)]
+# Pirmin: Fluegel, Zwitschern, die Pfeife, der Kaefig
+def tschilp(f, d=.07, hoch=1.5): t = z(d); w = f * (1 + (hoch - 1) * np.sin(np.pi * t / d)); return np.sin(2 * np.pi * np.cumsum(w) / SR) * np.sin(np.pi * t / d) ** .8
+def flattern(d, n, q=1): return misch(*[(zug(.075, 700 * q * w, 260 * q, 1.4), i * d / n, 1 - .5 * i / n) for i, w in enumerate(R.uniform(.85, 1.2, n))])
+L["fluegel"] = [(misch((flattern(.36, 5, q), 0, 1.2), (tschilp(2900 * q, .05), .03, .10)), -29) for q in (1, 1.12, .9)]
+L["piep"] = [(raum(misch((tschilp(2600 * q, .07), 0, .5), (tschilp(3100 * q, .06, 1.3), .10, .45), (tschilp(2800 * q, .09, 1.6), .19, .4)), .5, .2), -31) for q in (1, 1.1, .92)]
+L["pick"] = [(misch((holz(620 * q, .05), 0, 1.0), (rausch(.04, 1500, 6500, 120), 0, .7), (pauke(R, 130, .12, .5), .004, .5)), -24) for q in (1, 1.12, .9)]
+L["gesang"] = [(raum(misch(*[(tschilp(hz(n) * 2, .16, 1.12), i * .12, .4) for i, n in enumerate(("E6", "G6", "B6", "A6"))]), 1.0, .3), -31)]
+L["pfiff"] = [(raum(misch((ton(S, hz("B5"), .16, floete, .01, .8, .003, 2), 0, .6), (ton(S, hz("E6"), .34, floete, .01, .7, .006, 5), .15, .7), (zug(.4, 3000, 5200, 2), .02, .15)), .9, .26), -28)]
+L["gitter"] = [(raum(misch((zug(.3, 900, 1700, 6), 0, .8), (kette(.25, 8, .8), .04, .4), (amboss(R, 760, .5, .4), .27, .7), (flattern(.3, 5), .22, .5)), .7, .2), -23)]
+L["kaefigzu"] = [(raum(misch((zug(.16, 1500, 700, 5), 0, .7), (amboss(R, 420, .8, .6), .14, 1.1), (pauke(R, 60, .6, 1.1), .14, 1.2), (amboss(R, 900, .4, .5), .26, .6), (kette(.5, 12, .7), .16, .4)), .8, .2), -18)]
+L["biss"] = [(misch((zug(.14, 240 * q, 700, 2), 0, .9), (rausch(.05, 700, 4200, 70), .11, 1.0), (holz(240 * q, .08), .11, .9), (pauke(R, 95, .2, .8), .11, .8)), -21) for q in (1, .9)]
 def main():
     for n, l in L.items():
         for i, (x, db) in enumerate(l):

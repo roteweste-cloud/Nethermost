@@ -2,7 +2,7 @@ class_name Geaeder
 ## Der Baum des dauerhaften Fortschritts: Mitte und je Figur vier Aeste zu sechs Knoten, die Lampe teilen sich alle, bezahlt mit Erz.
 ## Auf Stufe 2 und 4 gabelt sich jeder Ast, eine Gabel kauft man als Ganzes. Was gekauft ist, bleibt fuer immer, aber nur wenige Adern
 ## gluehen zugleich. Vor jedem Abstieg waehlt man, welche. So waechst die Auswahl schnell und die Staerke sanft.
-const ASTNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "mass": "Maß", "peilung": "Peilung", "festpunkt": "Festpunkte", "lampe": "Lampe"}
+const ASTNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "mass": "Maß", "peilung": "Peilung", "festpunkt": "Festpunkte", "schwarm": "Schwarm", "lockruf": "Lockruf", "kaefig": "Käfig", "lampe": "Lampe"}
 ## Die vier Aeste einer Figur, die Lampe gehoert allen
 static func aeste(held: String) -> Array: return Helden.D[held].adern + ["lampe"]
 const PREIS := {0: 15, 1: 45, 2: 140, 3: 320, 4: 600}
@@ -72,6 +72,27 @@ const D := {
 	"festpunkt_3": {"ast": "festpunkt", "stufe": 3, "name": "Eigenes Werkzeug", "text": "Ein „Lotschlag“ in deinem Startdeck wird zu „Pflock einschlagen“.", "tausch": [["lotschlag", "pflock"]]},
 	"festpunkt_4a": {"ast": "festpunkt", "stufe": 4, "name": "Schon vermessen", "text": "Zu Kampfbeginn: 2 Festpunkte auf den stärksten Gegner.", "haken": [["kampfstart", [["fest_narbe", 2]]]]},
 	"festpunkt_4b": {"ast": "festpunkt", "stufe": 4, "name": "Lange Nägel", "text": "Auf jeden Gegner passen 2 Festpunkte mehr.", "mod": {"fest_mehr": 2}},
+
+	"schwarm_1": {"ast": "schwarm", "stufe": 1, "name": "Gut gefüttert", "text": "Zu Kampfbeginn: Dein schwächster Vogel bekommt +1 Kraft.", "haken": [["kampfstart", [["futter", 1]]]]},
+	"schwarm_2a": {"ast": "schwarm", "stufe": 2, "name": "Dichtes Gefieder", "text": "Kommt ein neuer Vogel dazu: 3 Deckung.", "haken": [["neuer_vogel", [["deckung", 3]]]]},
+	"schwarm_2b": {"ast": "schwarm", "stufe": 2, "name": "Hungrige Neue", "text": "Kommt ein neuer Vogel dazu: 4 Schaden an einem zufälligen Gegner.", "haken": [["neuer_vogel", [["spaene", 4]]]]},
+	"schwarm_3": {"ast": "schwarm", "stufe": 3, "name": "Alte Bekannte", "text": "Die Karte „Neuzugang“ in deinem Startdeck ist geschärft.", "scharf": ["neuzugang"]},
+	"schwarm_4a": {"ast": "schwarm", "stufe": 4, "name": "Noch ein Küken", "text": "Zu Kampfbeginn: 1 Vogel mehr mit Kraft 1.", "haken": [["kampfstart", [["vogel", 1, 1]]]]},
+	"schwarm_4b": {"ast": "schwarm", "stufe": 4, "name": "Aasfresser", "text": "Fällt ein Gegner: Dein schwächster Vogel bekommt +1 Kraft.", "haken": [["gegner_tot", [["futter", 1]]]]},
+
+	"lockruf_1": {"ast": "lockruf", "stufe": 1, "name": "Erster Pfiff", "text": "Im ersten Zug: 1 Flug mehr.", "haken": [["erster_zug", [["lockruf", 1]]]]},
+	"lockruf_2a": {"ast": "lockruf", "stufe": 2, "name": "Leise Landung", "text": "Setzt sich ein Vogel auf einen Gegner: 1 Deckung.", "haken": [["gelandet", [["deckung", 1]]]]},
+	"lockruf_2b": {"ast": "lockruf", "stufe": 2, "name": "Harte Landung", "text": "Setzt sich ein Vogel auf einen Gegner: 1 Schaden an ihm.", "haken": [["gelandet", [["schade", 1]]]]},
+	"lockruf_3": {"ast": "lockruf", "stufe": 3, "name": "Zwei Finger im Mund", "text": "Die Karte „Pfiff“ in deinem Startdeck ist geschärft.", "scharf": ["pfiff"]},
+	"lockruf_4a": {"ast": "lockruf", "stufe": 4, "name": "Guter Wind", "text": "In jedem dritten Zug: 2 Flüge mehr.", "haken": [["zugstart", [["zug_je", 3, ["lockruf", 2]]]]]},
+	"lockruf_4b": {"ast": "lockruf", "stufe": 4, "name": "Sitz.", "text": "Bleibt am Zugende ein Flug übrig: 3 Deckung.", "haken": [["zugende", [["flug_uebrig", ["deckung", 3]]]]]},
+
+	"kaefig_1": {"ast": "kaefig", "stufe": 1, "name": "Schon zugedeckt", "text": "Zu Kampfbeginn sitzt dein schwächster Vogel schon im Käfig und hat +1 Kraft.", "haken": [["kampfstart", [["frueh_rein", "schwach", 1]]]]},
+	"kaefig_2a": {"ast": "kaefig", "stufe": 2, "name": "Dicke Stäbe", "text": "Fliegt ein Vogel in den Käfig: 2 Deckung.", "haken": [["eingesperrt", [["deckung", 2]]]]},
+	"kaefig_2b": {"ast": "kaefig", "stufe": 2, "name": "Quietschende Tür", "text": "Geht der Käfig auf: 3 Schaden an alle.", "haken": [["kaefig_auf", [["schaden_alle", 3]]]]},
+	"kaefig_3": {"ast": "kaefig", "stufe": 3, "name": "Loser Stab", "text": "Ein „Stockhieb“ in deinem Startdeck wird zu „Gitterstab“.", "tausch": [["stockhieb", "gitterstab"]]},
+	"kaefig_4a": {"ast": "kaefig", "stufe": 4, "name": "Volle Näpfe", "text": "In jedem dritten Zug: Vögel im Käfig bekommen +1 Kraft.", "haken": [["zugstart", [["zug_je", 3, ["reife", 1]]]]]},
+	"kaefig_4b": {"ast": "kaefig", "stufe": 4, "name": "Alle auf einmal", "text": "Geht der Käfig auf: ziehe 1 Karte.", "haken": [["kaefig_auf", [["ziehen", 1]]]]},
 
 	"lampe_1": {"ast": "lampe", "stufe": 1, "name": "Langer Atem", "text": "Höchstes Leben +6.", "lauf": {"max": 6}},
 	"lampe_2a": {"ast": "lampe", "stufe": 2, "name": "Dicker Docht", "text": "Im ersten Zug: 7 Deckung.", "haken": [["erster_zug", [["deckung", 7]]]]},

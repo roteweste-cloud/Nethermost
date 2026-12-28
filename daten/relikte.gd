@@ -1,5 +1,5 @@
 class_name Relikte
-## 130 Relikte (8 je Ader, 58 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und sechs Schlusssteine je Figur.
+## 154 Relikte (8 je Ader, 58 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und sechs Schlusssteine je Figur.
 ## haken = [Ausloeser, Wirkungen], mod = Dauerwerte, beide liest kampf.gd. lauf = Wirkung ausserhalb des Kampfes, liest lauf.gd.
 const D := {
 	# --- Risse ---
@@ -83,6 +83,33 @@ const D := {
 	"grenzbuch": {"name": "Grenzbuch", "ader": "festpunkt", "text": "Am Zugende: 4 Schaden an jedem markierten Gegner.", "haken": [["zugende", [["marken_schaden", 4]]]]},
 	"glockendraht": {"name": "Glockendraht", "ader": "festpunkt", "text": "Bekommt ein Gegner Festpunkte: 4 Schaden an ihm.", "haken": [["festpunkt", [["schade", 4]]]]},
 	"messmarke": {"name": "Messingmarke", "ader": "festpunkt", "text": "Fällt ein Gegner: Alle anderen bekommen 2 Festpunkte.", "haken": [["gegner_tot", [["fest_alle", 2]]]]},
+	# --- Schwarm (Pirmin) ---
+	"nistkasten": {"name": "Nistkasten", "ader": "schwarm", "text": "Zu Kampfbeginn: 1 Vogel mehr mit Kraft 1.", "haken": [["kampfstart", [["vogel", 1, 1]]]]},
+	"hirsekolben": {"name": "Hirsekolben", "ader": "schwarm", "text": "Zu Kampfbeginn: Dein schwächster Vogel bekommt +2 Kraft.", "haken": [["kampfstart", [["futter", 2]]]]},
+	"sepiaschale": {"name": "Sepiaschale", "ader": "schwarm", "text": "Jeder Pick macht 1 Schaden mehr.", "mod": {"pick_plus": 1}},
+	"eierkarton": {"name": "Eierkarton", "ader": "schwarm", "text": "In jedem dritten Zug: 1 neuer Vogel mit Kraft 1.", "haken": [["zugstart", [["zug_je", 3, ["vogel", 1, 1]]]]]},
+	"daunenkissen": {"name": "Daunenkissen", "ader": "schwarm", "text": "Sitzen am Zugende 3 Vögel auf Pirmin: 5 Deckung.", "haken": [["zugende", [["auf_pirmin", 3, ["deckung", 5]]]]]},
+	"beringungszange": {"name": "Beringungszange", "ader": "schwarm", "text": "Kommt ein neuer Vogel dazu: 5 Deckung.", "haken": [["neuer_vogel", [["deckung", 5]]]]},
+	"vogelkralle": {"name": "Vogelkralle", "ader": "schwarm", "text": "Fällt ein Gegner: Dein schwächster Vogel bekommt +1 Kraft.", "haken": [["gegner_tot", [["futter", 1]]]]},
+	"spiegelchen": {"name": "Spiegelchen", "ader": "schwarm", "text": "Jeder achte Pick eines Kampfes: 6 Schaden an alle.", "haken": [["gepickt", [["je", 8, ["schaden_alle", 6]]]]]},
+	# --- Lockruf (Pirmin) ---
+	"blechpfeife": {"name": "Blechpfeife", "ader": "lockruf", "text": "Im ersten Zug: 2 Flüge mehr.", "haken": [["erster_zug", [["lockruf", 2]]]]},
+	"lockfeder": {"name": "Lockfeder", "ader": "lockruf", "text": "Jedes Umsetzen: 1 Deckung.", "haken": [["umgesetzt", [["deckung", 1]]]]},
+	"windfahne": {"name": "Windfahne", "ader": "lockruf", "text": "In jedem dritten Zug: 3 Flüge mehr.", "haken": [["zugstart", [["zug_je", 3, ["lockruf", 3]]]]]},
+	"gummiring": {"name": "Gummiring", "ader": "lockruf", "text": "Jedes dritte Umsetzen eines Kampfes: 6 Schaden an einem zufälligen Gegner.", "haken": [["umgesetzt", [["je", 3, ["spaene", 6]]]]]},
+	"landekreuz": {"name": "Landekreuz", "ader": "lockruf", "text": "Setzt sich ein Vogel auf einen Gegner: 2 Schaden an ihm.", "haken": [["gelandet", [["schade", 2]]]]},
+	"zugseil": {"name": "Zugseil", "ader": "lockruf", "text": "Jedes sechste Umsetzen eines Kampfes: 1 Licht.", "haken": [["umgesetzt", [["je", 6, ["licht", 1]]]]]},
+	"notenblatt": {"name": "Notenblatt", "ader": "lockruf", "text": "Beim dritten Umsetzen eines Zuges: ziehe 1 Karte.", "haken": [["umgesetzt_zug", [["genau", 3, ["ziehen", 1]]]]]},
+	"wetterhahn": {"name": "Stiller Wetterhahn", "ader": "lockruf", "text": "Bleibt am Zugende ein Flug übrig: 4 Deckung.", "haken": [["zugende", [["flug_uebrig", ["deckung", 4]]]]]},
+	# --- Kaefig (Pirmin) ---
+	"samtdecke": {"name": "Samtdecke", "ader": "kaefig", "text": "Zu Kampfbeginn sitzt dein stärkster Vogel schon im Käfig und hat +2 Kraft.", "haken": [["kampfstart", [["frueh_rein", "stark", 2]]]]},
+	"futternapf": {"name": "Futternapf", "ader": "kaefig", "text": "In jedem dritten Zug: Vögel im Käfig bekommen +2 Kraft.", "haken": [["zugstart", [["zug_je", 3, ["reife", 2]]]]]},
+	"tuerglocke": {"name": "Türglocke", "ader": "kaefig", "text": "Geht der Käfig auf: 5 Schaden an alle.", "haken": [["kaefig_auf", [["schaden_alle", 5]]]]},
+	"vorhaengeschloss": {"name": "Vorhängeschloss", "ader": "kaefig", "text": "Fliegt ein Vogel in den Käfig: 3 Deckung.", "haken": [["eingesperrt", [["deckung", 3]]]]},
+	"zeitungspapier": {"name": "Altes Zeitungspapier", "ader": "kaefig", "text": "Sitzen am Zugende 3 Vögel im Käfig: 5 Deckung.", "haken": [["zugende", [["kaefig_voll", 3, ["deckung", 5]]]]]},
+	"schaukel": {"name": "Kleine Schaukel", "ader": "kaefig", "text": "Sitzt am Zugende ein Vogel im Käfig: 4 Schaden an einem zufälligen Gegner.", "haken": [["zugende", [["kaefig_voll", 1, ["spaene", 4]]]]]},
+	"leiterchen": {"name": "Leiterchen", "ader": "kaefig", "text": "Kommen mindestens 3 Vögel zugleich aus dem Käfig: 1 Licht, ziehe 1 Karte.", "haken": [["kaefig_auf", [["ab", 3, ["licht", 1]], ["ab", 3, ["ziehen", 1]]]]]},
+	"zweiter_boden": {"name": "Zweiter Boden", "ader": "kaefig", "text": "Im Käfig ist Platz für 2 mehr. Vögel darin wachsen in jedem dritten Zug um 1 mehr.", "mod": {"kaefig_mehr": 2}, "haken": [["zugstart", [["zug_je", 3, ["reife", 1]]]]]},
 	# --- Allgemein ---
 	"korb": {"name": "Henkelkorb", "ader": "", "text": "Heile nach jedem Kampf 4 Leben.", "lauf": {"heil_nach_kampf": 4}},
 	"zweitlampe": {"name": "Zweite Lampe", "ader": "", "text": "Im ersten Zug: 1 Licht.", "haken": [["erster_zug", [["licht", 1]]]]},
@@ -188,6 +215,12 @@ const SCHLUSSSTEINE := {
 	"mass2": {"name": "Doppelte Buchführung", "ader": "mass", "text": "Punktlandung: Im nächsten Zug 1 Karte mehr und Soll +2.", "haken": [["landung", [["morgen", 0, 1], ["morgen_soll", 2]]]]},
 	"peilung2": {"name": "Offenes Buch", "ader": "peilung", "text": "Ziehst du eine offene Karte: 1 Schaden an alle und 1 Deckung.", "haken": [["offen_gezogen", [["schaden_alle", 1], ["deckung", 1]]]]},
 	"festpunkt2": {"name": "Erster Blick", "ader": "festpunkt", "text": "Zu Kampfbeginn: Jeder Gegner bekommt 2 Festpunkte.", "haken": [["kampfstart", [["fest_alle", 2]]]]},
+	"schwarm": {"name": "Ein Nest mehr", "ader": "schwarm", "text": "Zu Kampfbeginn: 1 Vogel mehr mit Kraft 3.", "haken": [["kampfstart", [["vogel", 1, 3]]]]},
+	"lockruf": {"name": "Offener Himmel", "ader": "lockruf", "text": "In jedem Zug 1 Flug mehr.", "mod": {"fluege": 1}},
+	"kaefig": {"name": "Gutes Futter", "ader": "kaefig", "text": "Vögel im Käfig wachsen am Zugende um 1 mehr.", "mod": {"reift_mehr": 1}},
+	"schwarm2": {"name": "Harte Schnäbel", "ader": "schwarm", "text": "Jeder Pick macht 1 Schaden mehr.", "mod": {"pick_plus": 1}},
+	"lockruf2": {"name": "Im Vorbeiflug", "ader": "lockruf", "text": "Setzt sich ein Vogel auf einen Gegner, pickt er sofort.", "mod": {"sturzflug": 1}},
+	"kaefig2": {"name": "Angelehnte Tür", "ader": "kaefig", "text": "Geht der Käfig auf, pickt jeder, der auf einen Gegner fliegt, sofort.", "mod": {"tuer_pickt": 1}},
 }
 
 ## Relikt samt Patina. p = [Stufe 0 bis 3, gewaehlte Eigenheit 0 oder 1, -1 = noch keine]

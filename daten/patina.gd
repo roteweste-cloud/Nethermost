@@ -135,6 +135,30 @@ const EINS := {
 	"grenzbuch": {"text": "Am Zugende: 5 Schaden an jedem markierten Gegner.", "haken": [["zugende", [["marken_schaden", 5]]]]},
 	"glockendraht": {"text": "Bekommt ein Gegner Festpunkte: 5 Schaden an ihm.", "haken": [["festpunkt", [["schade", 5]]]]},
 	"messmarke": {"text": "Fällt ein Gegner: Alle anderen bekommen 2 Festpunkte. 3 Deckung.", "haken": [["gegner_tot", [["fest_alle", 2], ["deckung", 3]]]]},
+	"nistkasten": {"text": "Zu Kampfbeginn: 1 Vogel mehr mit Kraft 2.", "haken": [["kampfstart", [["vogel", 1, 2]]]]},
+	"hirsekolben": {"text": "Zu Kampfbeginn: Dein schwächster Vogel bekommt +3 Kraft.", "haken": [["kampfstart", [["futter", 3]]]]},
+	"sepiaschale": {"text": "Jeder Pick macht 1 Schaden mehr. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
+	"eierkarton": {"text": "In jedem dritten Zug: 1 neuer Vogel mit Kraft 2.", "haken": [["zugstart", [["zug_je", 3, ["vogel", 1, 2]]]]]},
+	"daunenkissen": {"text": "Sitzen am Zugende 3 Vögel auf Pirmin: 7 Deckung.", "haken": [["zugende", [["auf_pirmin", 3, ["deckung", 7]]]]]},
+	"beringungszange": {"text": "Kommt ein neuer Vogel dazu: 6 Deckung.", "haken": [["neuer_vogel", [["deckung", 6]]]]},
+	"vogelkralle": {"text": "Fällt ein Gegner: Dein schwächster Vogel bekommt +1 Kraft. 3 Deckung.", "haken": [["gegner_tot", [["futter", 1], ["deckung", 3]]]]},
+	"spiegelchen": {"text": "Jeder achte Pick eines Kampfes: 8 Schaden an alle.", "haken": [["gepickt", [["je", 8, ["schaden_alle", 8]]]]]},
+	"blechpfeife": {"text": "Im ersten Zug: 3 Flüge mehr.", "haken": [["erster_zug", [["lockruf", 3]]]]},
+	"lockfeder": {"text": "Jedes Umsetzen: 1 Deckung. Im ersten Zug: 3 Deckung.", "haken": [["umgesetzt", [["deckung", 1]]], ["erster_zug", [["deckung", 3]]]]},
+	"windfahne": {"text": "In jedem dritten Zug: 3 Flüge mehr und 3 Deckung.", "haken": [["zugstart", [["zug_je", 3, ["lockruf", 3]], ["zug_je", 3, ["deckung", 3]]]]]},
+	"gummiring": {"text": "Jedes dritte Umsetzen eines Kampfes: 8 Schaden an einem zufälligen Gegner.", "haken": [["umgesetzt", [["je", 3, ["spaene", 8]]]]]},
+	"landekreuz": {"text": "Setzt sich ein Vogel auf einen Gegner: 3 Schaden an ihm.", "haken": [["gelandet", [["schade", 3]]]]},
+	"zugseil": {"text": "Jedes sechste Umsetzen eines Kampfes: 1 Licht und 3 Deckung.", "haken": [["umgesetzt", [["je", 6, ["licht", 1]], ["je", 6, ["deckung", 3]]]]]},
+	"notenblatt": {"text": "Beim dritten Umsetzen eines Zuges: 2 Deckung, ziehe 1 Karte.", "haken": [["umgesetzt_zug", [["genau", 3, ["deckung", 2]], ["genau", 3, ["ziehen", 1]]]]]},
+	"wetterhahn": {"text": "Bleibt am Zugende ein Flug übrig: 5 Deckung.", "haken": [["zugende", [["flug_uebrig", ["deckung", 5]]]]]},
+	"samtdecke": {"text": "Zu Kampfbeginn sitzt dein stärkster Vogel schon im Käfig und hat +3 Kraft.", "haken": [["kampfstart", [["frueh_rein", "stark", 3]]]]},
+	"futternapf": {"text": "In jedem dritten Zug: Vögel im Käfig bekommen +2 Kraft, und du 3 Deckung.", "haken": [["zugstart", [["zug_je", 3, ["reife", 2]], ["zug_je", 3, ["deckung", 3]]]]]},
+	"tuerglocke": {"text": "Geht der Käfig auf: 6 Schaden an alle.", "haken": [["kaefig_auf", [["schaden_alle", 6]]]]},
+	"vorhaengeschloss": {"text": "Fliegt ein Vogel in den Käfig: 4 Deckung.", "haken": [["eingesperrt", [["deckung", 4]]]]},
+	"zeitungspapier": {"text": "Sitzen am Zugende 3 Vögel im Käfig: 7 Deckung.", "haken": [["zugende", [["kaefig_voll", 3, ["deckung", 7]]]]]},
+	"schaukel": {"text": "Sitzt am Zugende ein Vogel im Käfig: 5 Schaden an einem zufälligen Gegner.", "haken": [["zugende", [["kaefig_voll", 1, ["spaene", 5]]]]]},
+	"leiterchen": {"text": "Kommen mindestens 3 Vögel zugleich aus dem Käfig: 1 Licht, ziehe 1 Karte. Im ersten Zug: 3 Deckung.", "haken": [["kaefig_auf", [["ab", 3, ["licht", 1]], ["ab", 3, ["ziehen", 1]]]], ["erster_zug", [["deckung", 3]]]]},
+	"zweiter_boden": {"text": "Im Käfig ist Platz für 2 mehr. Vögel darin wachsen in jedem zweiten Zug um 1 mehr.", "haken": [["zugstart", [["zug_je", 2, ["reife", 1]]]]]},
 }
 ## Eigenheiten: N steht fuer den Wert, auf Stufe 3 verdoppelt er sich
 const EIGEN := {
@@ -152,10 +176,12 @@ const EIGEN := {
 	"qualmend": {"name": "Qualmend", "text": "Im ersten Zug: {n} Rauch.", "n": 2, "haken": [["erster_zug", [["rauch", "N"]]]]},
 	"weitsichtig": {"name": "Weitsichtig", "text": "Vor dem ersten Zug: Peilung {n}.", "n": 2, "haken": [["erster_zug", [["peilung", "N"]]]]},
 	"nagelfest": {"name": "Nagelfest", "text": "Dein erster Angriff im Kampf: {n} Festpunkt auf das Ziel.", "n": 1, "haken": [["angriff", [["erster_fest", "N"]]]]},
+	"zahm": {"name": "Zahm", "text": "Zu Kampfbeginn: Dein schwächster Vogel bekommt +{n} Kraft.", "n": 1, "haken": [["kampfstart", [["futter", "N"]]]]},
+	"gefiedert": {"name": "Gefiedert", "text": "Im ersten Zug: {n} Flug mehr.", "n": 1, "haken": [["erster_zug", [["lockruf", "N"]]]]},
 	"schwer": {"name": "Erzschwer", "text": "{n} Erz mehr von Brocken und Wächtern.", "n": 3, "lauf": {"erz_brocken": "N"}},
 }
 ## Relikte fuer alle koennen Eigenheiten haben, die nur Marthe nuetzen. Andere Figuren lesen dort ihre eigenen
-const ERSATZ := {"jost": {"spitz": "glimmend", "harzig": "glimmend", "russig": "qualmend"}, "hedwig": {"spitz": "nagelfest", "harzig": "weitsichtig", "russig": "weitsichtig"}}
+const ERSATZ := {"jost": {"spitz": "glimmend", "harzig": "glimmend", "russig": "qualmend"}, "hedwig": {"spitz": "nagelfest", "harzig": "weitsichtig", "russig": "weitsichtig"}, "pirmin": {"spitz": "zahm", "harzig": "gefiedert", "russig": "zahm"}}
 static func eigen_von(id: String, wahl: int, held: String) -> String: var q: String = ZWEI[id][wahl]; return ERSATZ.get(held, {}).get(q, q)
 const ZWEI := {
 	"meissel": ["spitz", "scharf"], "stimmgabel": ["warm", "spitz"], "lupe": ["spitz", "klingend"], "bernstein": ["hungrig", "spitz"],
@@ -179,6 +205,9 @@ const ZWEI := {
 	"rechenschieber": ["zaeh", "klingend"], "stechzirkel": ["scharf", "warm"], "abakus": ["klingend", "schwer"], "briefwaage": ["scharf", "schwer"], "schieblehre": ["zaeh", "warm"], "zaehlsteine": ["lebendig", "zaeh"], "karoheft": ["klingend", "warm"], "radiergummi": ["scharf", "lebendig"],
 	"senkblei": ["schwer", "warm"], "leselupe": ["lebendig", "klingend"], "stativ": ["zaeh", "schwer"], "blaue_kreide": ["scharf", "hungrig"], "brillenetui": ["warm", "lebendig"], "kartenrolle": ["weitsichtig", "klingend"], "windrose": ["weitsichtig", "scharf"], "leuchtziffern": ["zaeh", "durstig"],
 	"hammerstiel": ["nagelfest", "scharf"], "schnurrolle": ["zaeh", "warm"], "eisenstifte": ["schwer", "nagelfest"], "spannschloss": ["scharf", "klingend"], "fluchtstab": ["nagelfest", "warm"], "grenzbuch": ["hungrig", "klingend"], "glockendraht": ["scharf", "schwer"], "messmarke": ["hungrig", "lebendig"],
+	"nistkasten": ["zahm", "warm"], "hirsekolben": ["zahm", "lebendig"], "sepiaschale": ["scharf", "schwer"], "eierkarton": ["klingend", "zahm"], "daunenkissen": ["zaeh", "warm"], "beringungszange": ["klingend", "schwer"], "vogelkralle": ["hungrig", "scharf"], "spiegelchen": ["scharf", "lebendig"],
+	"blechpfeife": ["gefiedert", "warm"], "lockfeder": ["zaeh", "gefiedert"], "windfahne": ["gefiedert", "schwer"], "gummiring": ["scharf", "klingend"], "landekreuz": ["scharf", "hungrig"], "zugseil": ["warm", "klingend"], "notenblatt": ["lebendig", "gefiedert"], "wetterhahn": ["zaeh", "durstig"],
+	"samtdecke": ["zahm", "warm"], "futternapf": ["lebendig", "zahm"], "tuerglocke": ["scharf", "klingend"], "vorhaengeschloss": ["zaeh", "schwer"], "zeitungspapier": ["warm", "zaeh"], "schaukel": ["lebendig", "hungrig"], "leiterchen": ["klingend", "schwer"], "zweiter_boden": ["schwer", "durstig"],
 }
 static func stufe(n: int) -> int:
 	var s := 0

@@ -6,7 +6,7 @@ func _los() -> void:
 	var a := OS.get_cmdline_user_args(); var ordner := a[0]
 	for s in a.slice(1): var i := s.find("="); _q[s.left(i)] = s.substr(i + 1)
 	var deck := []; var l: Array = _q.hand.split(",") if _q.has("hand") else []; var nr := 0; var held: String = _q.get("held", "marthe"); var heiss := l.map(func(s: String) -> int: return int(s.get_slice("*", 1)) if "*" in s else 0); l = l.map(func(s: String) -> String: return s.get_slice("*", 0))
-	for id: String in Jost.START + ["husten", "verheizen"] if held == "jost" else Hedwig.START + ["feldstecher", "pflock", "augenmass", "schnurschlag"] if held == "hedwig" else Marthe.START + ["schlagwetter", "rauben", "keil", "gewoelbe"]: deck.append(Blatt.neu(id, nr)); nr += 1
+	for id: String in Jost.START + ["husten", "verheizen"] if held == "jost" else Hedwig.START + ["feldstecher", "pflock", "augenmass", "schnurschlag"] if held == "hedwig" else Pirmin.START + ["neuzugang", "abflug", "napf_fuellen", "tuer_auf"] if held == "pirmin" else Marthe.START + ["schlagwetter", "rauben", "keil", "gewoelbe"]: deck.append(Blatt.neu(id, nr)); nr += 1
 	for i in range(l.size() - 1, -1, -1): deck.append(Blatt.neu((l[i] as String).trim_suffix("+"), nr, (l[i] as String).ends_with("+"))); nr += 1
 	var rel: Array = _q.relikte.split(",") if _q.has("relikte") else []
 	var k := Kampf.beginne({"held": held, "brand": int(_q.get("brand", 0)), "abweichung": int(_q.get("abweichung", 0)), "leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7)), "brennt": _q.get("brennt", ""), "schluss": _q.get("schluss", ""), "stein": int(_q.get("stein", 0)), "art": _q.get("art", "kampf")})
@@ -21,6 +21,13 @@ func _los() -> void:
 	var fe: PackedStringArray = _q.get("fest", "").split(",", false); for i in fe.size(): k.gegner[i].fest = int(fe[i])
 	for i in int(_q.get("staub", 0)): k.hand.append(Ader.STAUB)
 	if held == "hedwig": k.h.soll = int(_q.get("soll", 12)); k.h.offene = int(_q.get("offen", 0)); k.h.abweichung = int(_q.get("abweichung", 0)); k.h.sicher = int(_q.get("sicher", 0))
+	if held == "pirmin":      # voegel=3:0,2:-1,1:-2,2:-3 (Kraft:Platz, -3 = erste freie Handkarte), gefangen=russkind,tropfling, fluege=2
+		if _q.has("gefangen"): k.gefangen = Array(_q.gefangen.split(",")).map(func(s: String) -> Dictionary: return {"id": s, "n": Schwarm.zahm(s)})
+		if _q.has("voegel"):
+			k.voegel.clear(); var i := 0
+			for s: String in _q.voegel.split(","): var o := int(s.get_slice(":", 1)); k.voegel.append({"wer": i, "kraft": int(s.get_slice(":", 0)), "ort": o, "karte": k.hand[i % k.hand.size()].nr if o == Schwarm.KARTE else 0}); i += 1
+			k._zaehle_voegel()
+		k.h.fluege = int(_q.get("fluege", 2))
 	k.h.licht = int(_q.get("licht", 3 if held != "hedwig" else k.h.soll)); k.h.deckung = int(_q.get("deckung", 0))
 	if _q.has("schichten"): for s: String in _q.schichten.split(","): k.schichten[s] = 2
 	if _q.has("letzte"): k.letzte = {"id": _q.letzte, "plus": false, "nr": 999}

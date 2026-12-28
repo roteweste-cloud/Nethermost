@@ -2,7 +2,7 @@ class_name Ader
 extends RefCounted
 ## Zustand eines Kampfes und die Grundbausteine: Schaden, Ziehen und Marthes drei Adern (Risse, Stuetzen, Staub).
 ## Kennt keine Szenen. Alles, was die Anzeige wissen muss, landet als Ereignis in `ereignisse`.
-## Aufbau: ader.gd (Bausteine) <- glut.gd (Josts Regeln) <- mass.gd (Hedwigs Regeln) <- wirkung.gd und lotwerk.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
+## Aufbau: ader.gd (Bausteine) <- glut.gd (Josts Regeln) <- mass.gd (Hedwigs Regeln) <- schwarm.gd (Pirmins Regeln) <- wirkung.gd, lotwerk.gd und vogelwerk.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
 
 var held := "marthe"         # wer kaempft (siehe helden.gd)
 const HAND_MAX := 10
@@ -20,7 +20,8 @@ var h := {"leben": 72, "max": 72, "deckung": 0, "licht": 3, "lichtmax": 3, "wuch
 	"zehrung": 0, "frost": 0, "rost": 0, "echo": 0, "wucht_zug": 0, "morgen_licht": 0, "morgen_karten": 0, "geist": 0,
 	"stein": 0, "arm": -1, "arm_weg": 0, "nein": 0,
 	"rauch": 0, "brand": 0, "feuer_weg": 0, "eisen": 0,
-	"soll": 0, "soll_dann": 0, "morgen_soll": 0, "sicher": 0, "landungen": 0, "offene": 0, "abweichung": 0, "irrt_weg": 0, "wieder": -2, "wieder_zahl": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt. Hedwig: siehe mass.gd, wieder = Ziel der letzten Karte dieses Zuges (-2 = noch keine)
+	"soll": 0, "soll_dann": 0, "morgen_soll": 0, "sicher": 0, "landungen": 0, "offene": 0, "abweichung": 0, "irrt_weg": 0, "wieder": -2, "wieder_zahl": 0,
+	"fluege": 0, "umgesetzt": 0, "zu_weg": 0, "koeder": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt. Hedwig: siehe mass.gd, wieder = Ziel der letzten Karte dieses Zuges (-2 = noch keine). Pirmin: Fluege, die er noch hat, in diesem Zug umgesetzt, Kaefig zu schon benutzt, Koeder = Fanggrenze in Prozent
 var stuetzen: Array[int] = []            # Staerke je Stuetze, vorn steht Platz 0
 var gegner: Array[Dictionary] = []
 var zieh: Array = []                     # oberste Karte liegt am Ende
@@ -109,14 +110,17 @@ func schade(i: int, n: int, durch := false) -> int:
 func riss_plus(i: int) -> int: return int(gegner[i].risse) / int(m("risse_je", RISSE_JE))
 func schade_alle(n: int) -> void:
 	if n > 0: for i in lebende(): schade(i, n + riss_plus(i))
-func _stirbt(i: int) -> void:
+## Pirmins Voegel verlassen, wer faellt (siehe schwarm.gd)
+func _voegel_heim(_i: int) -> void: pass
+## friedlich = eingefangen, da platzt nichts mehr
+func _stirbt(i: int, friedlich := false) -> void:
 	var g := gegner[i]; var wieder := eigen(i, "kehrt_wieder")
 	if wieder > 0 and not g.wieder: g.wieder = true; g.leben = maxi(g.max * wieder / 100, 1); e("kehrt_wieder", {"ziel": i}); return
 	if h.arm == i: h.arm = -1
-	zaehl.tot += 1; e("tot", {"ziel": i}); if not g.karten.is_empty(): ablage.append_array(g.karten); g.karten = []; e("karten_zurueck")
+	_voegel_heim(i); zaehl.tot += 1; e("tot", {"ziel": i}); if not g.karten.is_empty(): ablage.append_array(g.karten); g.karten = []; e("karten_zurueck")
 	if m("risse_erben", false) and g.risse > 0:
 		var n := zufallsziel(); if n >= 0: risse(n, g.risse)
-	for t: Array in Gegner.D[g.id].get("tod", []): if ausgang == "": _handle(i, g, t)
+	for t: Array in Gegner.D[g.id].get("tod", []) if not friedlich else []: if ausgang == "": _handle(i, g, t)
 	if ausgang != "": return
 	for k in lebende(): var tr := eigen(k, "trauer"); if tr > 0: gegner[k].wucht += tr; e("staerker", {"ziel": k, "n": tr})
 	if lebende().is_empty(): ausgang = "sieg"; e("sieg")

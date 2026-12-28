@@ -1,4 +1,4 @@
-"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe [Buchstabe]
+"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe|jost|hedwig|pirmin|voegel [Buchstabe]
 dinge und zeichen werden freigestellt, Kartenbilder an ihren weissen Stegen erkannt und auf 480 x 340 zugeschnitten."""
 import sys
 from pathlib import Path
@@ -7,6 +7,7 @@ import numpy as np
 from freistellen import ROH, W, frei, lies, schreib
 import prompts_jost as jost
 import prompts_hedwig as hedwig
+import prompts_pirmin as pirmin
 G = ROH / "gemini/kampf"
 DINGE = ["stuetze_1", "stuetze_2", "stuetze_3", "lampe_an", "lampe_aus", "staub", "ziehstapel", "ablage", "lohn"]
 ZEICHEN = ["hieb", "nagen", "panzer", "wucht", "heilen", "staub", "muerbe", "blendung", "klamm", "dunkel", "ruf", "stiehlt", "flieht", "kitten", "frisst", "risse"]
@@ -32,9 +33,9 @@ KARTEN = {"a": "hauen ducken durchatmen anreissen haarriss durchbruch kurze_schl
     "l": "aderlass zwilling losglueck feinschliff erinnern kopfnuss kettenhemd ruecklage gegenwehr", "m": "vorrat festung geistesgegenwart tiefe_luft grubenlicht zorn eine_karte schutt -",
     "n": "gesteinsprobe spaltblick riss_ernte richtschnur einspannen bauplan staubsichtung flammenwahl asche_zu_glut", "o": "wuenschelblick stollen_echo ausmisten grubenplan spiegelstollen taubes_gestein rostiger_nagel klamme_angst schachtschuld",
     "p": "grubenzweifel gieriger_griff - - - - - - -"}
-# Jost und Hedwig: Namen und Reihenfolge stehen bei den Beschreibungen
-for _b, (_, _l) in (jost.KARTEN | hedwig.KARTEN).items(): KARTEN[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
-for _b, _l in (jost.RELIKTE | hedwig.RELIKTE).items(): RELIKTE[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
+# Jost, Hedwig und Pirmin: Namen und Reihenfolge stehen bei den Beschreibungen
+for _b, (_, _l) in (jost.KARTEN | hedwig.KARTEN | pirmin.KARTEN).items(): KARTEN[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
+for _b, _l in (jost.RELIKTE | hedwig.RELIKTE | pirmin.RELIKTE).items(): RELIKTE[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
 def dinge_figur(q, datei):
     for ziel, gr in (("trank", 160), ("zeichen", 128), ("ding", 256)): gitter(G / datei, [n.split("/")[1] if n.startswith(ziel + "/") else "-" for n, _ in q.DINGE], ziel, gr)
 def zelle(datei, namen, n, ziel, gr, reihen=None):
@@ -89,6 +90,22 @@ def probe():
     im = lies(o / "karten.jpeg"); weiss = (im.min(2) > 235).astype(np.uint8); n, _, st, mi = cv2.connectedComponentsWithStats(cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8))); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .1]; assert len(f) == 4
     f.sort(key=lambda i: (mi[i][1] > im.shape[0] / 2, mi[i][0]))
     for k, i in zip("berg_nein kopf_wand noch_eine_sohle schicht_schacht".split(), f): x, y, w, h, _ = st[i]; einzel(im[y + 9:y + h - 9, x + 9:x + w - 9], k)
+def voegel():
+    """Pirmins acht Voegel, je drei Bilder: sitzt, Fluegel oben, Fluegel unten. Alle Bilder eines Vogels bekommen denselben Rahmen und Massstab, sein Rumpf steht in der Mitte: kunst/vogel/<Nummer>_<Haltung>.png"""
+    o = ROH / "gemini/pirmin"; teile = {}
+    for haltung, datei in (("sitz", "sitz"), ("auf", "voegel"), ("ab", "ab")):
+        c, a = frei(lies(o / f"{datei}.jpeg")); h, b = a.shape; k = cv2.morphologyEx((a > .3).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)); _, l, st, mi = cv2.connectedComponentsWithStats(k); g = [i for i in range(1, len(st)) if st[i, 4] > h * b * .004]; assert len(g) == 8, f"{datei}: {len(g)} Voegel"
+        mitte = np.median([mi[i][1] for i in g]); g.sort(key=lambda i: (mi[i][1] > mitte, mi[i][0]))
+        for n, i in enumerate(g): x, y, w, q, _ = st[i]; za = (a * (l == i))[y:y + q, x:x + w]; teile[n, haltung] = (c[y:y + q, x:x + w], za)
+    # Die Boegen sind gleich gross gemalt. Fluegel oben und unten liegen mit dem Kopf uebereinander, damit der Vogel beim Flattern ruhig bleibt. Sitzend stehen alle Fuesse auf derselben Hoehe (FUSS)
+    r, f, FUSS = 240, .345, 180; auf_grau = lambda q: (q[0] * q[1][..., None] + 128 * (1 - q[1][..., None])).astype(np.uint8); mass = lambda n, k: np.array(teile[n, k][1].shape[::-1]) * f
+    for n in range(8):
+        ab, oben = auf_grau(teile[n, "ab"]), cv2.copyMakeBorder(auf_grau(teile[n, "auf"]), 90, 90, 90, 90, cv2.BORDER_CONSTANT, value=(128,) * 3); ys, xs = np.where(teile[n, "ab"][1] > .5); h, b = ab.shape[:2]; x0, x1, y1 = int(b * .5), int(b * .98), int(h * .36)
+        _, _, _, wo = cv2.minMaxLoc(cv2.matchTemplate(oben, ab[:y1, x0:x1], cv2.TM_CCOEFF_NORMED)); d = (np.array(wo) - 90 - np.array([x0, 0])) * f      # so weit liegt "ab" im Bild "auf" verschoben
+        lo = np.minimum(0, d); hi = np.maximum(mass(n, "auf"), d + mass(n, "ab")); start = (r - (hi - lo)) / 2 - lo; za = teile[n, "sitz"][1]; fuss = np.where(za[:, int(za.shape[1] * .5):] > .5)[0].max() * f; ort = {"auf": start, "ab": start + d, "sitz": np.array([(r - mass(n, "sitz")[0]) / 2, FUSS - fuss])}
+        for haltung, p in ort.items():
+            zc, za = teile[n, haltung]; g = (max(round(za.shape[1] * f), 1), max(round(za.shape[0] * f), 1)); q = cv2.resize(np.dstack([zc * za[..., None], za * 255]), g, interpolation=cv2.INTER_AREA); bild = np.zeros((r, r, 4), np.float32)
+            x, y = np.clip(np.round(p).astype(int), 0, r - np.array(g)); bild[y:y + g[1], x:x + g[0]] = q; al = np.maximum(bild[..., 3:] / 255, 1e-3); schreib(W / f"kunst/vogel/{n}_{haltung}.png", np.clip(np.dstack([bild[..., :3] / al, bild[..., 3:]]), 0, 255).astype(np.uint8))
 def karten(b):
     im = lies(G / f"karten_{b}.jpeg"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(int); weiss = ((lab[..., 0] > 205) & (abs(lab[..., 1] - 128) < 9) & (abs(lab[..., 2] - 128) < 12)).astype(np.uint8)
     bild = cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8)); n, _, st, mi = cv2.connectedComponentsWithStats(bild); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .04]; assert len(f) == 9, f"Bogen {b}: {len(f)} Felder statt 9"
@@ -109,6 +126,8 @@ if __name__ == "__main__":
     elif a == "probe": probe()
     elif a == "jost": dinge_figur(jost, "jost_dinge.jpeg")
     elif a == "hedwig": dinge_figur(hedwig, "hedwig_dinge.jpeg"); [spitzenhof(W / f"kunst/{n}.png") for n in ("zeichen/fest", "ding/pflock")]
+    elif a == "pirmin": dinge_figur(pirmin, "pirmin_dinge.jpeg")
+    elif a == "voegel": voegel()
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
     elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
         gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"

@@ -1,5 +1,5 @@
 class_name Wirkung
-extends Mass
+extends Schwarm
 ## Alle Wirkungen, die Karten, Schichten und Relikte ausloesen. Jede heisst w_<name> und bekommt
 ## t = [Name, Werte ...], w = die Werte der Karte (ein Text in t ist ein Verweis auf w), i = Ziel.
 
@@ -15,7 +15,7 @@ func w_ziehen(t: Array, w: Dictionary, _i: int) -> void: ziehe(_v(t, 1, w))
 func w_licht(t: Array, w: Dictionary, _i: int) -> void: mehr_licht(_v(t, 1, w))
 func w_wucht(t: Array, w: Dictionary, _i: int) -> void: h.wucht += _v(t, 1, w); e("wucht", {"n": _v(t, 1, w)})
 func w_heilen(t: Array, w: Dictionary, _i: int) -> void: heile(_v(t, 1, w))
-func w_neue_hand(t: Array, w: Dictionary, _i: int) -> void: ablage.append_array(hand); hand = []; e("hand_weg"); ziehe(_v(t, 1, w))
+func w_neue_hand(t: Array, w: Dictionary, _i: int) -> void: ablage.append_array(hand.map(func(k: Dictionary) -> Dictionary: return kalt(k)) if held == "pirmin" else hand); hand = []; e("hand_weg"); ziehe(_v(t, 1, w))
 ## ["schicht", Kennung, Wert]: wirkt bis zum Ende des Kampfes. Mehrere gleiche addieren sich.
 func w_schicht(t: Array, w: Dictionary, _i: int) -> void:
 	var id: String = t[1]; var neu := not schichten.has(id); schichten[id] = int(schichten.get(id, 0)) + _v(t, 2, w); zaehl.schichten_hoch = maxi(zaehl.schichten_hoch, schichten.size()); e("schicht", {"id": id, "n": schichten[id]})

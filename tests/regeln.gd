@@ -131,9 +131,9 @@ func _schichten() -> void:
 	k = lage(); karte(k, "anlauf"); karte(k, "hauen", false, 1); gleich(200 - k.gegner[1].leben, 10, "Anlauf"); k.beende_zug(); gleich(k.h.wucht_zug, 0, "Anlauf vergeht"); k = lage(); k.hand.append(Blatt.neu("roter_schal", 77)); k.beende_zug(); ok(k.hand.any(func(c: Dictionary) -> bool: return c.nr == 77), "Roter Schal bleibt")
 
 func _relikte() -> void:
-	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [130, 12, 18], "Zahl der Relikte"); var je := {}
+	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [154, 12, 24], "Zahl der Relikte"); var je := {}
 	for r: String in Relikte.D: je[Relikte.D[r].ader] = je.get(Relikte.D[r].ader, 0) + 1; ok(Relikte.D[r].has("haken") or Relikte.D[r].has("mod") or Relikte.D[r].has("lauf"), r + " tut etwas")
-	gleich(je, {"risse": 8, "stuetzen": 8, "staub": 8, "glut": 8, "meiler": 8, "rauch": 8, "mass": 8, "peilung": 8, "festpunkt": 8, "": 58}, "Relikte je Ader")
+	gleich(je, {"risse": 8, "stuetzen": 8, "staub": 8, "glut": 8, "meiler": 8, "rauch": 8, "mass": 8, "peilung": 8, "festpunkt": 8, "schwarm": 8, "lockruf": 8, "kaefig": 8, "": 58}, "Relikte je Ader")
 	var deck := []; for i in 12: deck.append(Blatt.neu("ducken", i))
 	var k := kampf({"relikte": ["meissel"]}); gleich(k.gegner[1].risse, 3, "Meissel")
 	k = lage({"relikte": ["stimmgabel"]}); karte(k, "durchbruch"); gleich(k.h.deckung, 6, "Stimmgabel")

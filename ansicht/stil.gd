@@ -7,8 +7,8 @@ const NACHT := Color("0b1218")
 const BLAU := Color("6fc3d8")
 const GRUEN := Color("9ed16a")
 const ROT := Color("ff6a4a")
-const ADER := {"risse": Color("ff6a3c"), "stuetzen": Color("a9cc55"), "staub": Color("cf86f0"), "glut": Color("ffc23a"), "meiler": Color("9aa04c"), "rauch": Color("a9b4d6"), "mass": Color("7fb2ff"), "peilung": Color("ffd873"), "festpunkt": Color("ff7f98"), "": Color("63c0c8")}
-const ADERNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "mass": "Maß", "peilung": "Peilung", "festpunkt": "Festpunkte", "": "Allgemein"}
+const ADER := {"risse": Color("ff6a3c"), "stuetzen": Color("a9cc55"), "staub": Color("cf86f0"), "glut": Color("ffc23a"), "meiler": Color("9aa04c"), "rauch": Color("a9b4d6"), "mass": Color("7fb2ff"), "peilung": Color("ffd873"), "festpunkt": Color("ff7f98"), "schwarm": Color("ffd84a"), "lockruf": Color("74f0b4"), "kaefig": Color("e88a9c"), "": Color("63c0c8")}
+const ADERNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "mass": "Maß", "peilung": "Peilung", "festpunkt": "Festpunkte", "schwarm": "Schwarm", "lockruf": "Lockruf", "kaefig": "Käfig", "": "Allgemein"}
 ## Wessen Kampf oder Abstieg gerade zu sehen ist. Hedwig rechnet in Mass statt in Licht, ihre Karten und Texte sehen dann anders aus
 static var wer := ""
 const BESSER := Color("7ef28a")          # Zahl auf einer Karte, die gerade hoeher ist als aufgedruckt
@@ -40,7 +40,7 @@ static func zeile(ci: CanvasItem, p: Vector2, s: String, gr: int, f := BEIN, art
 	ci.draw_string(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 
 # --- Textsatz mit farbigen Stichworten ---
-const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"], ["glüh", "glut"], ["weißglüh", "glut"], ["Weißglüh", "glut"], ["heiß", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["Asche", "rauch"], ["erbrenn", "rauch"], ["verbrenn", "rauch"], ["Verbrenn", "rauch"], ["verbrannt", "rauch"], ["Soll", "mass"], ["Maß", "mass"], ["Punktlandung", "mass"], ["Zahl", "mass"], ["peil", "peilung"], ["Peil", "peilung"], ["offen", "peilung"], ["Festpunkt", "festpunkt"], ["markiert", "festpunkt"], ["Markiert", "festpunkt"]]
+const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"], ["glüh", "glut"], ["weißglüh", "glut"], ["Weißglüh", "glut"], ["heiß", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["Asche", "rauch"], ["erbrenn", "rauch"], ["verbrenn", "rauch"], ["Verbrenn", "rauch"], ["verbrannt", "rauch"], ["Soll", "mass"], ["Maß", "mass"], ["Punktlandung", "mass"], ["Zahl", "mass"], ["peil", "peilung"], ["Peil", "peilung"], ["offen", "peilung"], ["Festpunkt", "festpunkt"], ["markiert", "festpunkt"], ["Markiert", "festpunkt"], ["Vogel", "schwarm"], ["Vögel", "schwarm"], ["pickt", "schwarm"], ["Pick", "schwarm"], ["Lockruf", "lockruf"], ["Umsetzen", "lockruf"], ["Käfig", "kaefig"], ["Gefangene", "kaefig"]]
 static func wortfarbe(w: String, sonst: Color) -> Color:
 	for q: Array in WORTFARBE: if w.begins_with(q[0]): return ADER[q[1]]
 	if w.begins_with("Deckung"): return BLAU
@@ -133,6 +133,12 @@ const STICHWORT := {
 	"offen": ["Offen", "Liegt oben auf dem Ziehstapel, und du weißt, was es ist. Die Zahl der obersten offenen Karte zählt."],
 	"fest": ["Festpunkt", "Triffst du einen Markierten, trifft jeder Markierte noch einmal %d %% davon je Festpunkt. Höchstens %d." % [Mass.FEST_P, Mass.FEST_MAX]],
 	"abweichung": ["Abweichung", "Je 1 schwankt dein Soll um 1 stärker, dafür macht jede Punktlandung %d Schaden an alle. Am Füllort kannst du nachmessen." % Mass.ABW_SCHADEN],
+	"voegel": ["Vögel", "Auf einem Gegner pickt jeder am Zugende mit seiner Kraft. Auf Pirmin gibt er Deckung, auf einer Karte hält er sie fest und macht sie stärker, im Käfig wächst er."],
+	"picken": ["Picken", "Schaden in Höhe seiner Kraft. Außerdem trifft jeder Hieb des Gegners je Vogel auf ihm um 1 schwächer."],
+	"lockruf": ["Lockruf", "So viele Flüge bekommst du in diesem Zug dazu. Ein Flug setzt einen Vogel um."],
+	"umsetzen": ["Umsetzen", "Ein Vogel wechselt den Platz, durch einen Flug oder durch eine Karte."],
+	"kaefig": ["Käfig", "Vögel darin tun nichts, werden aber jeden Zug um 1 stärker. Holst du einen heraus, kommen alle mit."],
+	"gefangene": ["Gefangene", "Wer kaum noch Leben hat, passt in den Käfig. Er bleibt den ganzen Abstieg, schlägt am Ende jedes Zuges zu und frisst je Kampf %d Leben." % Schwarm.FUTTER],
 }
 ## Was fuer Hedwig anders heisst
 const STICHWORT_MASS := {
@@ -147,6 +153,7 @@ static func stichworte(k: Dictionary) -> Array:
 	if d.art == "schicht": o.append("schicht")
 	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")
+	if Pirmin.KARTEN.has(k.id) or Pirmin.SCHICHTEN.has(k.id): for q: Array in [["Vogel", "voegel"], ["Vögel", "voegel"], ["pick", "picken"], ["Lockruf", "lockruf"], ["msetzen", "umsetzen"], ["Käfig", "kaefig"], ["Gefangene", "gefangene"]]: if q[0] in t and not q[1] in o: o.append(q[1])
 	if d.get("alles", false): o.append("alles")
 	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"], ["eißglüh", "weiss"], ["heiß", "glut"], ["glüh", "glut"], ["Stufe", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["erbrenn", "verbrennen"], ["verbrannt", "verbrennen"], ["Soll", "soll"], ["Punktlandung", "landung"], ["eilung", "peilung"], ["eile ", "peilung"], ["offen", "offen"], ["Festpunkt", "fest"], ["arkiert", "fest"], ["Abweichung", "abweichung"]]: if q[0] in t and not q[1] in o: o.append("soll" if wer == "hedwig" and q[1] == "licht" else q[1])
 	return o

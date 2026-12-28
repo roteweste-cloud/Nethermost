@@ -1,5 +1,5 @@
 class_name Kampf
-extends Lotwerk
+extends Vogelwerk
 ## Ablauf eines Kampfes: beginnen, Karten spielen, Zug beenden, Gegner handeln.
 ## Gleiche Angaben und gleiche Eingaben ergeben immer denselben Kampf.
 
@@ -24,6 +24,7 @@ static func beginne(o: Dictionary) -> Kampf:
 	if o.get("art", "") == "waechter": k.mod["gegner_wucht"] = int(k.m("gegner_wucht")) + int(k.m("waechter_wucht"))
 	var brennt: String = o.get("brennt", ""); if brennt != "": k.mod["brennt"] = brennt; if brennt == "leben25": k.f_leben *= 1.25
 	for id: String in o.gegner: k.rufe(id)
+	k._schwarm_beginnt(o.get("gefangen", []))
 	for g in k.gegner:
 		if o.get("art", "") == "waechter": g.deckung += int(g.max) * int(k.m("waechter_panzer")) / 100
 		match brennt:
@@ -46,7 +47,7 @@ func kopie(saat: int) -> Kampf:
 	var k := Kampf.new(); k.held = held; k.h = h.duplicate(); k.stuetzen = stuetzen.duplicate(); k.gegner = gegner.duplicate(true)
 	k.zieh = zieh.duplicate(); k.hand = hand.duplicate(); k.ablage = ablage.duplicate(); k.raus = raus.duplicate()
 	k.schichten = schichten.duplicate(); k.praeg_weg = praeg_weg.duplicate(); k.haken = haken; k.mod = mod; k.zaehl = zaehl.duplicate(); k.zug = zug; k.gespielt = gespielt
-	k.traenke = traenke.duplicate(); k.frische_nr = frische_nr; k.letzte = letzte; k.sohle = sohle; k.wahl = wahl.duplicate(); k.ruht = ruht.duplicate(); k.zug_schaden = zug_schaden; k.zug_offen = zug_offen; k.meiler = meiler.duplicate(); k.geopfert = geopfert.duplicate()
+	k.traenke = traenke.duplicate(); k.frische_nr = frische_nr; k.letzte = letzte; k.sohle = sohle; k.wahl = wahl.duplicate(); k.ruht = ruht.duplicate(); k.zug_schaden = zug_schaden; k.zug_offen = zug_offen; k.voegel = voegel.duplicate(); k.gefangen = gefangen.duplicate(); k.meiler = meiler.duplicate(); k.geopfert = geopfert.duplicate()
 	k.f_leben = f_leben; k.f_schaden = f_schaden; k.ausgang = ausgang; k.stumm = true; k.z.seed = saat; return k
 
 # --- Vorschau fuer die Anzeige ---
@@ -60,7 +61,7 @@ func schnappschuss() -> Dictionary:
 func zaehlerstand() -> Dictionary:
 	var o := {}
 	for bei: String in haken:
-		var zahl: int = {"karte": zaehl.karten, "karte_zug": gespielt, "angriff": zaehl.angriffe, "handgriff": zaehl.handgriffe, "trank": zaehl.traenke, "verbraucht": zaehl.verbraucht, "landung": int(zaehl.get("landungen", 0))}.get(bei, -1)
+		var zahl: int = {"karte": zaehl.karten, "karte_zug": gespielt, "angriff": zaehl.angriffe, "handgriff": zaehl.handgriffe, "trank": zaehl.traenke, "verbraucht": zaehl.verbraucht, "landung": int(zaehl.get("landungen", 0)), "umgesetzt": int(zaehl.get("umgesetzt", 0)), "gepickt": int(zaehl.get("gepickt", 0))}.get(bei, -1)
 		for q: Array in haken[bei]:
 			if q.size() < 3 or q[2] == "" or o.has(q[2]): continue
 			for t: Array in q[0]:
@@ -74,7 +75,8 @@ func zaehlerstand() -> Dictionary:
 ## Welche Werte einer Wirkung Schaden, Deckung oder Stuetzen sind. Alles andere bleibt auf der Karte, wie es ist.
 const LEBENDIG := {"krumme_sieben": "s", "vorausberechnet": "s", "kreuzblick": "s", "fluchtlinie": "s", "dreimal_gemessen": "s", "hier_nach_dort": "s", "rueckblick": "s", "schiefes_lot": "s", "schlussrechnung": "s", "lot_haengt": "d", "toter_winkel": "d", "haengt_schief": "d",
 	"schaden": "s", "treffer_alle": "s", "nachsetzen": "s", "schulterstoss": "s", "balkenwurf": "s", "faust": "s", "kerbschlag": "s", "zuendriss": "s", "ausnutzen": "s", "hinterhalt": "s", "schlussakkord": "s", "lehrgeld": "s", "alles_schaden": "s", "funken": "s", "flamme": "ss", "drei_kurz": "s", "felsfaust": "f", "kopf": "s",
-	"schaden_alle": "a", "deckung": "d", "staubtuch": "d", "gewoelbe": "dd", "wachsam": "d", "alles_deckung": "d", "stuetze": "p", "russbalken": "p"}
+	"schaden_alle": "a", "deckung": "d", "staubtuch": "d", "gewoelbe": "dd", "wachsam": "d", "alles_deckung": "d", "stuetze": "p", "russbalken": "p",
+	"schnabel": "s", "geflatter": "s", "hin_und_her": "s", "abflug": "s", "kunstflug": "s", "gitterstab": "s", "federkleid": "d", "landeplatz": "d", "hinter_gittern": "d", "fuetterung": "d"}
 ## Die Werte der Karte, wie sie jetzt gegen dieses Ziel wirken wuerden. Nur was sich vom Aufdruck unterscheidet: Name -> Wert
 func live(k: Dictionary, ziel := -1) -> Dictionary:
 	var o := {}; var w := Blatt.werte(k); if Blatt.hindernis(k.id): return o
@@ -108,7 +110,7 @@ func probe_trank(n: int, ziel: int) -> Kampf:
 	var k := _verdeckte_kopie(); k.trinke(n, ziel); return k
 
 # --- Speichern ---
-const FELDER := ["held", "h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "frische_nr", "traenke", "letzte", "sohle", "f_leben", "f_schaden", "ausgang", "wahl", "ruht", "zug_schaden", "zug_offen", "meiler", "geopfert"]
+const FELDER := ["held", "h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "frische_nr", "traenke", "letzte", "sohle", "f_leben", "f_schaden", "ausgang", "wahl", "ruht", "zug_schaden", "zug_offen", "meiler", "geopfert", "voegel", "gefangen"]
 func sichern() -> Dictionary:
 	var d := {"saat": z.seed, "stand": z.state}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
@@ -129,6 +131,7 @@ func _zugbeginn() -> void:
 	zug += 1; gespielt = 0; ruht = []; zug_schaden = 0; zaehl.staub_zug = 0; zaehl.angriffe_zug = 0; h.deckung = mini(h.deckung, int(schichten.get("festung", 0))); h.wucht_zug = 0; h.geist = 0; h.eisen = 0
 	for g in gegner: g.heute = 0
 	if zug > 1: splittere()
+	if held == "pirmin": _fluege_neu()
 	if misst(): _neues_soll()
 	else: h.licht = maxi(h.lichtmax - h.dunkel, 0) + h.morgen_licht
 	h.dunkel = 0; h.morgen_licht = 0; e("zug", {"n": zug})
@@ -195,6 +198,7 @@ func spiele(n: int, ziel := -1) -> bool:
 		var b: int = int(k.get("befehl", 0)) - 1; var s: int = int(k.get("stempel", 0)) - 1; k = k.duplicate(); k.erase("befehl"); k.erase("stempel")
 		if lebt(b): gegner[b].gehorcht = true; e("gehorcht", {"ziel": b})
 		if lebt(s): e("ungueltig", {"ziel": s}); verliere(stempelwert(s))
+	if held == "pirmin": var mit := vogel_auf(k.nr); if mit >= 0: setze(mit, ziel if lebt(ziel) else PIRMIN)      # wer auf der Karte sass, fliegt mit
 	if ausgang == "":
 		var w := Blatt.werte(k); var mal := 2 if gespielt <= int(m("erste_doppelt")) else 1; jetzt = k
 		if k.has("doppelt"): mal += 1
@@ -225,7 +229,7 @@ func spiele(n: int, ziel := -1) -> bool:
 		raus.append(kalt(k)); if d.art != "schicht": zaehl.verbraucht += 1; loese("verbraucht", -1, zaehl.verbraucht)
 	elif k.has("ernte"): k = kalt(k).duplicate(); k["einmal"] = true; ablage.append(k)      # Zwei Ernten: beim naechsten Mal ist sie verbraucht
 	elif not (d.get("in_meiler", false) and ausgang == "" and schichte(k)): ablage.append(kalt(k))
-	jetzt = {}; oeffne_wahl(); return true
+	jetzt = {}; _raeume_auf(); oeffne_wahl(); return true
 ## Punktlandung: So oft wirkt die Karte noch einmal. Was knapp daneben war, zaehlt als ganz gelegt
 func _landungen(c: int) -> int:
 	if h.licht <= int(schichten.get("feinmass", 0)) + int(m("toleranz")): h.licht = 0
@@ -311,7 +315,7 @@ func loese_wahl(welche: Array) -> bool:
 	e("gewaehlt", {"was": q.was, "karten": karten})
 	if q.was == "vorausschau" and not karten.is_empty(): zaehl.aussortiert += karten.size(); loese("aussortiert", -1, karten.size())
 	if q.was == "verbrauche_hand": for k in karten: zaehl.verbraucht += 1; loese("verbraucht", -1, zaehl.verbraucht)
-	_danach(q, karten); oeffne_wahl()
+	_danach(q, karten); _raeume_auf(); oeffne_wahl()
 	if wahl.is_empty() and zug_offen and ausgang == "": _ziehe_hand()
 	return true
 ## Gegner, die Karten mitzaehlen: ["karten", n, [Handlungen]] unter "takt"
@@ -328,10 +332,10 @@ func trinke(n: int, ziel := -1) -> bool:
 	var id: String = traenke[n]; var d: Dictionary = Traenke.D[id]; if d.ziel == "einer" and not lebt(ziel): return false
 	traenke.remove_at(n); zaehl.traenke += 1; e("trank", {"id": id, "ziel": ziel}); var w := Traenke.werte(id, sohle, int(m("trank_mehr")))
 	for t: Array in d.tun: if ausgang == "": call("w_" + t[0], t, w, ziel if d.ziel == "einer" else -1)
-	loese("trank", -1, zaehl.traenke); oeffne_wahl(); return true
+	loese("trank", -1, zaehl.traenke); _raeume_auf(); oeffne_wahl(); return true
 func taschen() -> int: return maxi(1 + int(m("taschen")) + int(schichten.get("vorrat", 0)), 0)
 func _zugende() -> void:
-	loese("zugende")
+	loese("zugende"); if held == "pirmin" and ausgang == "": _schwarm_am_zugende()
 	for k: Dictionary in hand.duplicate():
 		for t: Array in Flueche.D.get(k.id, {}).get("zugende", []): if ausgang == "": e("fluch", {"karte": k}); call("w_" + t[0], t, {}, -1)
 	if h.zehrung > 0 and ausgang == "": var n: int = h.zehrung; h.zehrung = n * 2 / 3; e("zehrt", {"n": n}); verliere(n)
@@ -354,16 +358,16 @@ func _lege_ab(behalten: Array) -> void:
 	for q: Dictionary in hand:
 		var k := q; if k.has("eis") or k.has("geschenkt"): k = ohne_zugdinge(k)
 		if k.id == "staub" and staub_bleibt: bleibt.append(k)
-		elif k.has("halt"): k = k.duplicate(); k.erase("halt"); bleibt.append(k)
+		elif k.has("halt") or vogel_auf(k.nr) >= 0: k = k.duplicate(); k.erase("halt"); bleibt.append(k)
 		elif Blatt.daten(k.id).get("bleibt", false): bleibt.append(k)
 		elif frei > 0 and not Blatt.hindernis(k.id) and k.nr in behalten: bleibt.append(k); frei -= 1
-		else: ablage.append(k)
+		else: ablage.append(kalt(k) if held == "pirmin" else k)
 	hand = bleibt
 
 # --- Zug der Gegner ---
-## Schaden eines Hiebs, so wie er angezeigt wird und trifft. Rauch nimmt jedem Hieb 1
+## Schaden eines Hiebs, so wie er angezeigt wird und trifft. Rauch nimmt jedem Hieb 1, und jeder Vogel, der auf ihm sitzt
 func hieb(g: Dictionary, n: int) -> int:
-	var s := roundi((n + g.wucht) * f_schaden); return maxi((s / 2 if g.blendung > 0 else s) - int(h.rauch), 0)
+	var s := roundi((n + g.wucht) * f_schaden); return maxi((s / 2 if g.blendung > 0 else s) - int(h.rauch) - int(g.get("voegel", 0)), 0)
 ## Wer alle anfeuert, wirkt erst nach dem Gegnerzug. Sonst traefen die Uebrigen haerter, als sie angekuendigt haben. Aus demselben Grund steht in den Daten der Hieb vor eigener Wucht und Muerbe.
 var _anfeuern := 0
 func _gegnerzug() -> void:
@@ -429,7 +433,7 @@ func _handle(i: int, g: Dictionary, t: Array) -> void:
 		"muerbe", "blendung", "klamm", "dunkel", "frost", "rost": h[t[0]] += t[1]; e("zustand", {"was": t[0], "n": t[1]})
 		"ruf": if lebende().size() < 4: rufe(t[1])
 		"nimmt": _nimm(i, g)
-		"flieht": h.beute -= int(g.get("dieb", 0)); g.leben = 0; h.arm = -1 if h.arm == i else h.arm; e("geflohen", {"ziel": i}); if lebende().is_empty(): ausgang = "sieg"; e("sieg")
+		"flieht": h.beute -= int(g.get("dieb", 0)); g.leben = 0; _voegel_heim(i); h.arm = -1 if h.arm == i else h.arm; e("geflohen", {"ziel": i}); if lebende().is_empty(): ausgang = "sieg"; e("sieg")
 		"stiehlt": g["dieb"] = int(g.get("dieb", 0)) + int(t[1]); e("gestohlen", {"ziel": i, "n": t[1]})
 		_: push_error("Unbekannte Gegneraktion " + str(t[0]))
 ## Schnappt eine Karte aus der Ablage, sonst vom Ziehstapel. Sie kommt zurueck, wenn er faellt.

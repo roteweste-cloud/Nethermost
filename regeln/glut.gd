@@ -24,9 +24,9 @@ static func stufe(k: Dictionary) -> int: return int(k.get("glut", 0))
 static func brennbar(k: Dictionary) -> bool: return not Blatt.D[k.id].get("kuehl", false)
 ## Ohne alles, was nur auf der Hand gilt
 static func kalt(k: Dictionary) -> Dictionary:
-	if not (k.has("glut") or k.has("doppelt") or k.has("einmal") or k.has("ernte")): return k
+	if not (k.has("glut") or k.has("sang") or k.has("doppelt") or k.has("einmal") or k.has("ernte")): return k
 	var c := k.duplicate(); if c.has("einmal") or c.has("ernte"): c.erase("frei")
-	for n: String in ["glut", "lang", "doppelt", "einmal", "ernte"]: c.erase(n)
+	for n: String in ["glut", "sang", "lang", "doppelt", "einmal", "ernte"]: c.erase(n)
 	return c
 
 # --- Glut ---
