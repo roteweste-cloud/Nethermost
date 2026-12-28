@@ -19,12 +19,14 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
 - Vier Gebiete mit 70 Gegnern und Wächtern
 - Vier Figuren, die sich ganz verschieden spielen, jede mit drei Adern, die ineinandergreifen, und vier Aspekten mit eigenem Startdeck: Marthe (Risse, Stützen, Staub), Jost (Glut, Meiler, Rauch), Hedwig (Maß, Peilung, Festpunkte) und Pirmin (Schwarm, Lockruf, Käfig)
-- 302 Karten, 130 Relikte, 47 Tränke und 61 Funde
+- 382 Karten, 154 Relikte, 56 Tränke und 61 Funde
 - Ein Grubenplan mit Kämpfen, Truhen, Schreinen, Füllorten und einem Trödler
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Neues freischalten
 - Ein Schichtbuch, das die Geschichte der Zeche in Stücken erzählt
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
+
+![Marthe, Jost, Hedwig und Pirmin im Kampf](docs/figuren.jpg)
 
 | | |
 |---|---|

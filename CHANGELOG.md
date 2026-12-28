@@ -1,13 +1,16 @@
 # Neuigkeiten
 
-## 0.7.0 – Probe
-Die vierte Figur, und sie kommt nie allein. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
-- **Pirmin Zeisig, Vogelwart:** Er bringt drei Vögel mit, und was sie tun, hängt davon ab, wo sie sitzen: Auf Gegnern picken sie, auf ihm geben sie Deckung, auf einer Karte halten sie sie fest und machen sie stärker, im Käfig wachsen sie. Du bekommst ihn ab Sohle 4, in der **Probeschicht** sofort.
-- **Acht Vögel mit Namen,** jeder anders gemalt. Umsetzen kannst du sie mit der Maus, einfach hinziehen, oder am Pad mit L1.
-- **Drei neue Adern:** *Schwarm* holt mehr Vögel, *Lockruf* setzt sie öfter um, *Käfig* lässt sie wachsen und alle auf einmal heraus.
-- **Käfig zu:** Einmal je Kampf fängst du einen angeschlagenen Gegner ein. Er bleibt den ganzen Abstieg und schlägt für dich zu, aber er frisst auch. Taste F, Y am Pad oder der Käfig neben der Lampe.
-- **80 Karten, 24 Relikte, 6 Schlusssteine, 9 Tränke** und 4 Aspekte nur für ihn, dazu eigenes Geäder, eigene Fährten und eigene Gespräche mit Odilie.
-- **Jost und Hedwig sind neu gemalt:** Jost steht aufrecht und breit hinter einem Schild, der einmal eine Ofentür war. Hedwig ist kleiner geworden und hockt auf ihrem Lot. Unter der Kapuze trägt sie eine Maske. Warum, sagt sie nicht.
+## 0.7.0 – 28.12.2026
+Aus einer Figur sind vier geworden. Das größte Update bisher, es enthält auch alles aus den Proben 0.3.0 bis 0.6.0. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Drei neue Figuren,** jede mit eigenen Regeln, 80 Karten, 24 Relikten, 9 Tränken, 4 Aspekten, eigenem Geäder und eigenen Gesprächen mit Odilie. In der **Probeschicht** am Schacht kannst du alle sofort ausprobieren.
+- **Jost Aschenbrenner, Köhler:** Er legt seine Hand nicht ab. Was wartet, wird heißer und stärker, und was zu lange wartet, verbrennt. Ab dem ersten besiegten Wächter.
+- **Hedwig Lot, Markscheiderin:** Ihre Karten tragen Zahlen, und jeder Zug hat ein Soll. Geht die Summe genau auf, wirkt die letzte Karte zweimal. Ab Sohle 3.
+- **Pirmin Zeisig, Vogelwart:** Er kommt mit drei Vögeln, und was sie tun, hängt davon ab, wo sie sitzen: Auf Gegnern picken sie, auf ihm geben sie Deckung, auf einer Karte machen sie sie stärker, im Käfig wachsen sie. Einmal je Kampf fängt er auch einen Gegner ein. Ab Sohle 4.
+- **Marthe** fängt einmal je Kampf mit ihrem Felsarm einen Hieb ab, egal wie schwer. Das hat seinen Preis, und man sieht ihn wachsen.
+- **Gemalte Bilder** für Figuren, Karten, Relikte und Tränke, dazu ein neues Kampfbild mit mehr Wucht.
+- **Mehr Entscheidungen:** Aspekte mit eigenem Startdeck, Segen, Schreine, Flüche und Karten, bei denen du mitten im Kampf auswählst.
+- **Für Fortgeschrittene:** 20 Stufen Tiefendruck, ein Tages-Abstieg für alle und Saaten zum Weitergeben.
+- **Noch in Arbeit** ist die Feinabstimmung der drei Neuen.
 
 ## 0.6.0 – Probe
 Die dritte Figur, und die erste, bei der man rechnen darf. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
