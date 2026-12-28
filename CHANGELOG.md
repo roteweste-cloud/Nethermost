@@ -1,5 +1,14 @@
 # Neuigkeiten
 
+## 0.4.0 – Probe
+Was man sieht, das tut es. Ein erster Ausschnitt zum Ausprobieren, am Schacht unter **Probeschicht**. Dein Spielstand bleibt erhalten.
+- **Der Felsarm:** Einmal je Kampf fängt Marthe damit einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr darin. Jeder Stein macht ihre Angriffe stärker und jede Heilung schwächer, und man sieht ihn wachsen. Taste F, Y am Pad oder die Faust neben der Lampe.
+- **Marthe ist die Lampe:** Die Glut in ihrem Arm ist dein Licht. Gibst du es aus, wird es dunkel. Abschalten lässt sich das unter „Bühnenlicht“.
+- **Sechs Gegner mit eigener Regel:** Haustür, Leerer Kittel, Blindes Grubenpferd, Versteinerter Steiger, Karussell und Bürgermeister tun jetzt, wonach sie aussehen. Manche reden sogar.
+- **Marthe ist neu gemalt,** in drei Haltungen und mit wachsendem Stein.
+- **Neue Zeichen im Kampf:** Das Zeichen über einem Gegner zeigt, womit er zuschlägt, und wird mit dem Schaden größer.
+- **4 neue Karten und 2 neue Relikte.** Am Füllort kannst du Stein abschlagen.
+
 ## 0.3.0 – 28.12.2026
 Mehr Entscheidungen, mehr Wucht. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 - **Am Schacht** wählst du, womit du hinabsteigst: vier Aspekte von Marthe, jeder mit eigenem Startdeck. Dazu gibt Odilie dir einen **Segen** mit.

@@ -163,6 +163,7 @@ func _zeige(ev: Dictionary) -> void:
 	match ev.art:
 		"gegner":
 			_neuer(ev.ziel); _auftritt(ev.ziel); if _brennt != "" and ev.ziel == 0: _titel = "Brennender Brocken"; _titel_zeit = 1.6; Klang.spiele("brennend"); _blitz_rand(Color("9a4ae0"), 0.7)
+			if ev.ziel == 0 and info.get("ort", "") == "Wächter": Klang.spiele("klopfzeichen", 0.8)
 			await warte(0.10)
 		"ausgeloest": await _ausgeloest(ev); return
 		"wahl": return
@@ -649,11 +650,11 @@ func _bewege(d: float) -> void:
 	_rand = maxf(_rand - d * 2.4, 0.0); _combo_puls = maxf(_combo_puls - d * 5.0, 0.0); _combo = maxf(_combo - d * (3.0 if not _weg.is_empty() or b.gespielt == 0 else 0.0), 0.0); for id: String in _puls.keys(): _puls[id] -= d * 1.7; if _puls[id] <= 0.0: _puls.erase(id)
 	Klang.setze_spannung(_wuetend.keys().any(func(i: int) -> bool: return i < b.gegner.size() and b.gegner[i].leben > 0), _wenig() and k.ausgang == ""); _zuende(d)
 	# Marthe ist die Lampe: Mit jedem ausgegebenen Licht erlischt Glut im Arm, und die Buehne wird dunkler. Karten, Zahlen und Absichten bleiben hell
-	var an := clampf(float(b.h.licht) / maxf(b.h.lichtmax, 1.0), 0.0, 1.0); var fl := 0.5 + 0.5 * sin(_zeit * 7.3) * sin(_zeit * 3.1 + 1.0) + 0.25 * sin(_zeit * 17.0); var nacht := pow(1.0 - an, 1.15) * 0.86 if buehne else 0.0
+	var an := clampf(float(b.h.licht) / maxf(b.h.lichtmax, 1.0), 0.0, 1.0); var fl := 0.5 + 0.5 * sin(_zeit * 7.3) * sin(_zeit * 3.1 + 1.0) + 0.25 * sin(_zeit * 17.0); var nacht := pow(1.0 - an, 0.95) * 0.88 if buehne else 0.0
 	if _hell <= 0.0: nacht = 1.0; an = 0.0
 	_dunkel = lerpf(_dunkel, nacht, 1.0 - exp(-(9.0 if nacht < _dunkel else 2.6) * d)); held.feuer = an; held.dunkel = _dunkel * 0.7; for f in figuren: if f != null: f.dunkel = _dunkel
 	_grund.modulate = Color.WHITE.lerp(Color(0.13, 0.17, 0.27), _dunkel) * Color(0.98 + 0.015 * fl, 1.0, 1.0); var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, (0.20 + 0.05 * fl) * (1.0 - 0.75 * _dunkel))
-	var al := lerpf(_armlicht.modulate.a, an * (0.30 + 0.05 * fl) + _lampe * 0.35, 1.0 - exp(-7.0 * d)) if _hell > 0.0 else 0.0; _armlicht.modulate.a = al; _armlicht.scale = Vector2.ONE * (3.2 + 2.0 * an + 0.12 * fl)
+	var al := lerpf(_armlicht.modulate.a, an * (0.40 + 0.07 * fl) + _lampe * 0.35, 1.0 - exp(-7.0 * d)) if _hell > 0.0 else 0.0; _armlicht.modulate.a = al; _armlicht.scale = Vector2.ONE * (3.2 + 2.0 * an + 0.12 * fl)
 	for q in _reden: q.ab -= d; if q.ab <= 0.0: q.zeit -= d
 	_reden = _reden.filter(func(q: Dictionary) -> bool: return q.zeit > 0.0)
 	for q in _motten:
@@ -737,7 +738,7 @@ func _absicht(ci: CanvasItem, i: int, f: Figur) -> void:
 	if blind():
 		if not a.hiebe.is_empty() or not a.sonst.is_empty(): Stil.zeile(ci, f.kopf() + Vector2(0, -10 + sin(_zeit * 2.2 + i) * 3.0), "?", 40, Color("b9a0d8"), "titel", 0, 8)
 		return
-	for q: Array in a.hiebe: var s := str(q[0]) + ("×%d" % q[1] if q[1] > 1 else ""); var gr := 38.0 + clampf(q[0], 0.0, 28.0) * 0.4; t.append([Deutung.hiebbild(id, q[2], q[0]), s, gr]); w += gr + Stil.breite(s, 30, "zahl") + 8.0
+	for q: Array in a.hiebe: var s := str(q[0]) + ("×%d" % q[1] if q[1] > 1 else ""); var gr := 38.0 + clampf(q[0], 0.0, 28.0) * 0.4; t.append([Deutung.hiebbild(id, q[2], q[0]), s, gr]); w += gr + Stil.breite(s, 30, "zahl") + 13.0
 	for q: String in a.sonst: t.append(["zeichen/" + Deutung.ABSICHT[q][0], "", 34.0]); w += 38.0
 	if t.is_empty() and a.has("dann"): t.append(["", "leer", 0.0]); w += 60.0
 	if t.is_empty(): return
@@ -745,7 +746,7 @@ func _absicht(ci: CanvasItem, i: int, f: Figur) -> void:
 	var p := f.kopf() + Vector2(0, -22 + sin(_zeit * 2.2 + i) * 3.0); p.y = maxf(p.y, ob + 84.0); p.x = clampf(p.x, li + w * 0.5 + 8, re - w * 0.5 - 8); ci.draw_texture_rect(Effekt.weich(), Rect2(p.x - w * 0.7, p.y - 38, w * 1.4, 76), false, Color(0.02, 0.04, 0.06, 0.75)); var x := p.x - w * 0.5
 	for q: Array in t:
 		if q[0] == "ding/faust": ci.draw_texture_rect(Effekt.weich(), Rect2(x - 14, p.y - 34, 68, 68), false, Color(1.0, 0.55, 0.2, 0.7 + 0.2 * sin(_zeit * 5.0)))
-		if q[0] != "": Stil.symbol(ci, q[0], Vector2(x + q[2] * 0.5, p.y), q[2]); x += q[2] + 1.0
+		if q[0] != "": Stil.symbol(ci, q[0], Vector2(x + q[2] * 0.5, p.y), q[2]); x += q[2] + 6.0
 		if q[1] != "": Stil.zeile(ci, Vector2(x, p.y + 11), q[1], 30, Color("ffe3c4"), "zahl", -1, 7); x += Stil.breite(q[1], 30, "zahl") + 7.0
 		else: x += 3.0
 	# Das Karussell zeigt, welche Pferde als Naechste vorn stehen
@@ -753,8 +754,8 @@ func _absicht(ci: CanvasItem, i: int, f: Figur) -> void:
 	for q: Array in a.get("dann", []):
 		if x > re - 14.0: break
 		Stil.zeile(ci, Vector2(x, p.y + 6), "›", 20, Stil.MATT, "fett", -1, 5); x += 9.0
-		if q[0] == "": Stil.zeile(ci, Vector2(x, p.y + 6), "leer", 15, Stil.MATT, "fett", -1, 5); x += 30.0; continue
-		Stil.symbol(ci, q[0], Vector2(x + 11, p.y), 22, Color(1, 1, 1, 0.8)); x += 23.0; Stil.zeile(ci, Vector2(x, p.y + 6), q[1], 16, Color("e0c8ac"), "zahl", -1, 5); x += Stil.breite(q[1], 16, "zahl") + 5.0
+		if q[0] == "": Stil.zeile(ci, Vector2(x, p.y + 6), "leer", 18, Stil.MATT, "fett", -1, 5); x += 38.0; continue
+		Stil.symbol(ci, q[0], Vector2(x + 14, p.y), 29, Color(1, 1, 1, 0.88)); x += 31.0; Stil.zeile(ci, Vector2(x, p.y + 7), q[1], 20, Color("e0c8ac"), "zahl", -1, 5); x += Stil.breite(q[1], 20, "zahl") + 6.0
 
 # =============================== Pult: Leiste, Lampe, Stapel, Knopf ===============================
 func _verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
@@ -775,10 +776,10 @@ func _male_armknopf(ci: CanvasItem) -> void:
 	var p := _armort(); var stein: int = b.h.stein; var voll := stein >= Ader.STEIN_MAX; var bereit: bool = b.h.arm_weg == 0 and not voll and _hell > 0.0; var oben: bool = b.h.arm >= 0 or modus == ARM; var hier := schau == ["arm"]
 	ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(76, 70), Vector2(152, 146)), false, Color(0.02, 0.03, 0.05, 0.85))
 	if bereit: ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(64, 58), Vector2(128, 116)), false, Color(1.0, 0.55, 0.2, (0.75 if oben else 0.5 if hier else 0.26) + 0.08 * sin(_zeit * (6.0 if oben else 2.2))))
-	Stil.symbol(ci, "ding/faust", p + Vector2(0, -6 if oben else 0), 84.0 if hier or oben else 78.0, Color.WHITE if bereit or oben else Color(0.42, 0.47, 0.52, 0.9))
+	Stil.symbol(ci, "ding/faust", p + Vector2(0, -8 if oben else -2), 100.0 if hier or oben else 92.0, Color.WHITE if bereit or oben else Color(0.42, 0.47, 0.52, 0.9))
 	for i in Ader.STEIN_MAX: var q := p + Vector2((i - 2) * 14.0, 36.0 - absf(i - 2) * 1.5); ci.draw_colored_polygon(Stil.achteck(Rect2(q - Vector2(6, 6), Vector2(12, 12)), 3.5), Color(0.03, 0.05, 0.07, 0.95)); ci.draw_colored_polygon(Stil.achteck(Rect2(q - Vector2(4.4, 4.4), Vector2(8.8, 8.8)), 2.6), (Color("ff8a3a") if voll else Color("6fb0b6")) if i < stein else Color(0.16, 0.2, 0.23))
-	if oben: Stil.zeile(ci, p + Vector2(0, -44), "fängt", 17, Color("ffd98a"), "fett", 0, 5)
-	elif bereit: _zeichen(ci, p + Vector2(36, -30), "arm")
+	if oben: Stil.zeile(ci, p + Vector2(0, -50), "fängt", 17, Color("ffd98a"), "fett", 0, 5)
+	elif bereit: _zeichen(ci, p + Vector2(42, -34), "arm")
 func _male_pult(ci: CanvasItem) -> void:
 	# Kopfleiste
 	var y := ob + 32.0; Stil.zeile(ci, Vector2(li + 18, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [b.h.leben, b.h.max], 21, Color("ff9a86"), "zahl", -1, 5)

@@ -2,7 +2,17 @@ class_name Titelbild
 extends Schirm
 var _held: Figur
 static func neu(st_: Stand) -> Titelbild: var t := Titelbild.new(); t.st = st_; return t
-func _ready() -> void: grund("ort/wende", 0.18); super(); _held = Figur.neu("marthe", 1.42); _held.ort = Vector2(330, 720); add_child(_held); move_child(_held, 2)
+func _ready() -> void: grund("ort/wende", 0.18); super(); _held = Figur.neu("marthe", 1.42); _held.ort = Vector2(330, 720); add_child(_held); move_child(_held, 2); _klopfe()
+## Das Zeichen von unten: dreimal kurz, einmal lang. Marthes Arm antwortet. Nur beim ersten Mal nach dem Start
+static var _geklopft := false
+func _klopfe() -> void:
+	if _geklopft: return
+	_geklopft = true; await get_tree().create_timer(0.7).timeout; if not is_inside_tree(): return
+	Klang.spiele("klopfzeichen")
+	for o: float in [0.0, 0.26, 0.26, 0.46]:
+		if o > 0.0: await get_tree().create_timer(o).timeout
+		if not is_inside_tree(): return
+		_held.leuchte(Color("ff9a3c"), 0.5 if o > 0.4 else 0.25)
 func _baue() -> void:
 	var l := []; var lauf := st.lauf != null
 	if lauf: l.append(["weiter", "Weiter", ende.bind("weiter")])

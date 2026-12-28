@@ -1,7 +1,7 @@
 class_name Abstiegsbild
 extends Schirm
 ## Am Schacht: mit welchem Aspekt es hinabgeht, wie hoch der Tiefendruck ist, welche Saat gilt oder ob es der Tages-Abstieg wird.
-## Endet mit {aspekt, tiefendruck, saat, tag, mods} oder "nein".
+## Endet mit {aspekt, tiefendruck, saat, tag, mods} oder "nein". Die Probeschicht haengt noch probe = true an.
 var aspekt := "hauerin"
 var druck := 0
 var saat := 0                         # 0 = zufaellig
@@ -18,13 +18,15 @@ func _ready() -> void:
 func _baue() -> void:
 	var l: Array = Helden.D.marthe.aspekte; for i in l.size(): feld("a_" + l[i], reihe(l.size(), i, 280, 262, 146, 18), _nimm_aspekt.bind(l[i]), l[i] in st.fort.frei("aspekte") and not tages)
 	feld("minus", Rect2(58, 472, 52, 52), _stelle.bind(-1), druck > 0 and not tages); feld("plus", Rect2(330, 472, 52, 52), _stelle.bind(1), druck < st.fort.druck_max() and not tages)
-	feld("saat", Rect2(472, 472, 336, 52), _saatfeld, not tages); feld("tag", Rect2(858, 472, 364, 52), func() -> void: tages = not tages; baue()); feld("los", Rect2(500, 704, 280, 72), _los)
+	feld("saat", Rect2(472, 472, 336, 52), _saatfeld, not tages); feld("tag", Rect2(858, 472, 364, 52), func() -> void: tages = not tages; baue()); feld("los", Rect2(500, 704, 280, 72), _los); feld("probe", Rect2(858, 712, 364, 56), _probe)
 func _nimm_aspekt(a: String) -> void: aspekt = a
 func _stelle(v: int) -> void: druck = clampi(druck + v, 0, st.fort.druck_max()); baue()
 func _saatfeld() -> void: var s := Saatfeld.new(); s.wert = str(saat) if saat > 0 else ""; lege_auf(s, s.fertig); s.fertig.connect(func(w: Variant) -> void: if w != null: saat = int(w))
 func _los() -> void: ende({"aspekt": tagesaspekt(_datum), "tiefendruck": 0, "saat": _datum, "tag": _datum, "mods": _heute} if tages else {"aspekt": aspekt, "tiefendruck": druck, "saat": saat, "tag": 0, "mods": []})
+## Zwei kurze Sohlen, auf denen alle Gegner mit eigener Regel vorkommen
+func _probe() -> void: ende({"aspekt": aspekt, "tiefendruck": 0, "saat": 0, "tag": 0, "mods": [], "probe": true})
 func _zurueck() -> void: ende("nein")
-func _hinweise() -> Array: return [["nein", "Kaue"], ["ja", "Hinab" if gewaehlt() == "los" else "Wählen"]]
+func _hinweise() -> Array: return [["nein", "Kaue"], ["ja", "Hinab" if gewaehlt() in ["los", "probe"] else "Wählen"]]
 func _male(ci: CanvasItem) -> void:
 	var f := st.fort; Stil.zeile(ci, Vector2(640, 92), "Am Schacht", 56, Stil.GOLD, "titel", 0, 12); Stil.zeile(ci, Vector2(640, 124), "Womit gehst du hinab?", 21, Stil.BEIN, "kursiv", 0, 6); var hier := tagesaspekt(_datum) if tages else aspekt
 	for q in felder:
@@ -43,7 +45,7 @@ func _male(ci: CanvasItem) -> void:
 	var tf := felder.filter(func(q: Dictionary) -> bool: return q.id == "tag")[0] as Dictionary; Stil.zeile(ci, Vector2(1040, 458), "Tages-Abstieg", 27, Color("9fd6e0"), "titel", 0, 6); _kleiner(ci, tf, "Heute: an" if tages else "Heute: aus", tages); y = 536.0
 	for m: String in _heute: y += Stil.satz(ci, Rect2(858, y, 364, 0), Segen.TAG[m].name + ": " + Segen.TAG[m].text, 16, Stil.BEIN if tages else Stil.MATT) + 4.0
 	var best: Array = f.tage.get(_datum, []); Stil.zeile(ci, Vector2(1040, y + 18), "Heute noch nicht gewagt" if best.is_empty() else "Dein Bestes heute: Sohle %d, Etage %d" % [best[0], int(best[1]) + 1], 17, Color("ffd98a"), "text", 0, 4)
-	knopf(ci, felder[-1], "Hinab", 32)
+	knopf(ci, felder[-2], "Hinab", 32); knopf(ci, felder[-1], "Probeschicht", 25); Stil.zeile(ci, Vector2(1040, 704), "Zwei kurze Sohlen, sechs alte Bekannte", 16, Stil.MATT, "kursiv", 0, 4)
 func _kleiner(ci: CanvasItem, q: Dictionary, s: String, hell := false) -> void:
 	var r: Rect2 = q.r; r.position += _versatz(q); var an := ist(q); if an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(34, 26, 34, 26), false, Color(1.0, 0.6, 0.25, 0.4))
 	Stil.tafel(ci, r, Stil.GOLD if an or hell else Color(0.5, 0.45, 0.35, 0.6), Color(0.13, 0.23, 0.26) if hell else Color(0.09, 0.15, 0.18) if an else Color(0.05, 0.08, 0.10)); Stil.zeile(ci, r.get_center() + Vector2(0, 9), s, 26, (Color("ffe3ae") if an or hell else Stil.BEIN) if q.an else Color(Stil.MATT, 0.5), "titel", 0)

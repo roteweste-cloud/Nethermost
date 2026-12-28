@@ -82,7 +82,7 @@ func _draw() -> void:
 	# Der Steiger zeigt auf diese Karte, der Buergermeister hat sie fuer ungueltig erklaert
 	if karte.has("befehl"): draw_polyline(_rand(5.0), Color("ffd25a"), 3.5 * m, true); draw_polyline(_rand(1.0), Color(1.0, 0.75, 0.3, 0.45), 5.0 * m, true); Stil.symbol(self, "zeichen/stock", (Vector2(18, 122) - G * 0.5) * m, 38 * m)
 	if karte.has("stempel"):
-		draw_set_transform((Vector2(78, 88) - G * 0.5) * m, -0.30); var r := Rect2(Vector2(-66, -17) * m, Vector2(132, 34) * m); draw_rect(r, Color(0.98, 0.93, 0.84, 0.80)); draw_rect(r, Color("c4221c"), false, 3.0 * m); draw_rect(r.grow(-4.5 * m), Color("c4221c"), false, 1.2 * m); Stil.zeile(self, Vector2(0, 9) * m, "UNGÜLTIG", roundi(25 * m), Color("c4221c"), "zahl", 0); draw_set_transform(Vector2.ZERO)
+		draw_set_transform((Vector2(66, 88) - G * 0.5) * m, -0.32); var r := Rect2(Vector2(-54, -15) * m, Vector2(108, 30) * m); draw_rect(r, Color(0.98, 0.93, 0.84, 0.80)); draw_rect(r, Color("c4221c"), false, 3.0 * m); draw_rect(r.grow(-4.5 * m), Color("c4221c"), false, 1.2 * m); Stil.zeile(self, Vector2(0, 7.5) * m, "UNGÜLTIG", roundi(20.5 * m), Color("c4221c"), "zahl", 0); draw_set_transform(Vector2.ZERO)
 	if behalten: Stil.symbol(self, "ding/tasche", (Vector2(139, 8) - G * 0.5) * m, 30 * m)
 func _rand(w: float) -> PackedVector2Array: var p := Stil.achteck(_r(Rect2(Vector2.ZERO, G).grow(-w)), 9 * masse); p.append(p[0]); return p
 func _rueckseite() -> void:

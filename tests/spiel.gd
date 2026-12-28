@@ -79,7 +79,7 @@ func _los() -> void:
 		s.saat = int(a[1]) + n; if await _steht("titel"): _erreichbar(s.schirm); await _druecke("kaue")
 		await _steht("kaue"); _erreichbar(s.schirm); await _druecke("reden"); var z := 0; while not s.schirm._rede.is_empty() and z < 30: z += 1; await _druecke("weiter")
 		ok(z > 0 and z < 30, "Gespraech endet nicht"); await create_timer(0.2).timeout; for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
-		var runs: int = s.st.fort.wert("runs"); await _druecke("abstieg"); if runs > 0: await _abstieg(n)
+		await _druecke("abstieg"); await _abstieg(n)
 		while s.st.lauf != null and _bad < 20 and schritte < 700:
 			schritte += 1; await _ergebnis(); var l: Lauf = s.st.lauf; tief = maxi(tief, l.sohle); if not await _steht(l.phase): break
 			_gesehen[s.wo] = true; _gespeichert(); if randi() % 9 == 0 and s.wo != "kampf": await _neustart(); l = s.st.lauf
@@ -118,6 +118,8 @@ func _abstieg(n: int) -> void:
 	if s.st.fort.druck_max() > 0: await _druecke("plus"); ok(b.druck > 0, "Tiefendruck steigt nicht")
 	await _druecke("saat"); await create_timer(0.2).timeout; var f: Node = b._ueber; ok(f != null, "Saatfeld fehlt"); if f == null: return
 	var war: Node = s.schirm; s.schirm = f; _erreichbar(f); await _druecke("z4"); await _druecke("z2"); ok(f.wert == "42", "Saat ist " + f.wert); await _druecke("fertig"); s.schirm = war; await create_timer(0.25).timeout; ok(b.saat == 42, "Saat nicht uebernommen")
+	if "probe" in OS.get_cmdline_user_args():
+		await _druecke("probe"); await _bis(func() -> bool: return s.st.lauf != null); ok(s.st.lauf != null and s.st.lauf.probe() and s.st.lauf.etage == Lauf.PROBE_AB, "Probeschicht falsch begonnen"); _gesehen["probe"] = true; return
 	if n % 2 == 1 or int(OS.get_cmdline_user_args()[1]) % 20 == 0: await _druecke("tag"); ok(b.tages, "Tages-Abstieg geht nicht an")
 	var tag: bool = b.tages; await _druecke("los"); await _bis(func() -> bool: return s.st.lauf != null); ok(s.st.lauf != null and s.st.lauf.phase == "segen" and (s.st.lauf.saat == 42 or tag) and (int(s.st.lauf.start.tag) > 0) == tag, "Abstieg falsch begonnen")
 ## Die Tafel, die nach Segen oder Schrein zeigt, was es war
@@ -134,11 +136,12 @@ func _schritt(l: Lauf) -> void:
 			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.an and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
 			if l.angebot.entfernen <= l.lohn: var d := l.deck.size(); await _druecke("entfernen"); if await _steht("entfernen"): await _druecke(s.schirm.felder[0].id); await _steht("handel"); ok(l.deck.size() == d - 1, "Karte nicht entfernt")
 			await _druecke("weiter")
+		"rast" when l.kann_abschlagen() and randi() % 2 == 0: var war := l.stein; await _druecke("abschlagen"); ok(l.stein == war - 1, "Stein nicht abgeschlagen"); _gesehen["abschlagen"] = true
 		"rast" when l.hat_kaue("fuellort_plus") and randi() % 2 == 0: var was := "saeubere" if l.kann_saeubern() and randi() % 2 == 0 else "staehle"; _gesehen[was] = true; await _druecke(was)
 		"rast": await _druecke("schaerfe" if randi() % 2 == 0 and not l.waehlbar("schaerfen").is_empty() else "raste" if l.kann_rasten() else "nein"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
 		"fund":
 			var frei: Array = range(l.fund().wahl.size()).filter(func(i: int) -> bool: return l.fund_geht(i)); ok(not frei.is_empty(), "Fund ohne Ausweg: " + str(l.angebot)); await _druecke("f%d" % frei[randi() % frei.size()]); await create_timer(0.14).timeout; await _druecke("weiter")
-		"wende": await _druecke("tiefer" if l.sohle < 3 else "auf")
+		"wende": await _druecke("tiefer" if l.sohle < (2 if l.probe() else 3) else "auf")
 		"beute":
 			if b._voll and randi() % 2 == 0:
 				var neu: String = l.angebot.trank; await _druecke("trank"); _erreichbar(b); await _druecke("g%d" % (randi() % l.traenke.size())); ok(neu in l.traenke and l.angebot.trank == "", "Tausch am Guertel"); _gesehen["tausch"] = true; vor = str(l.sichern())

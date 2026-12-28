@@ -19,7 +19,7 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
 - Vier Gebiete mit 70 Gegnern und Wächtern
 - Marthe mit drei Adern, die ineinandergreifen: Risse, Stützen und Staub. Dazu vier Aspekte mit eigenem Startdeck
-- 126 Karten, 80 Relikte, 28 Tränke und 61 Funde
+- 130 Karten, 82 Relikte, 28 Tränke und 61 Funde
 - Ein Grubenplan mit Kämpfen, Truhen, Schreinen, Füllorten und einem Trödler
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Neues freischalten

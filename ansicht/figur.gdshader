@@ -60,7 +60,7 @@ void fragment() {
 		c.rgb = mix(c.rgb, nacht, dunkel) + dunkel * c.a * (1.0 - n) * vec3(0.20, 0.29, 0.36);
 		c.rgb = mix(c.rgb, bild, clamp(g * 1.2, 0.0, 1.0) * brennt * dunkel);
 	}
-	c.rgb += g * brennt * mix(vec3(1.0, 0.52, 0.16), bild * 1.1, bunt) * (0.22 + 0.22 * sin(TIME * 2.4 + ab + UV.y * 7.0) + 0.16 * dunkel) * gluehen;
+	c.rgb += g * brennt * mix(vec3(1.0, 0.52, 0.16), bild * 1.1, bunt) * (0.22 + 0.22 * sin(TIME * 2.4 + ab + UV.y * 7.0) + 0.16 * dunkel + 0.20 * feuer * (1.0 - bunt) * step(0.5, 1.0 - lampe)) * gluehen;
 	c.rgb = mix(c.rgb, bild * 1.35 + vec3(0.10, 0.07, 0.03), st * teil_an * 0.8);
 	if (risse > 0.001) {
 		vec2 p = UV * vec2(4.6, 6.2) + ab; float wo = smoothstep(1.0 - risse, 1.35 - risse, 0.25 + 0.75 * streu(floor(p * 0.55)).x); float d = zellen(p);

@@ -26,7 +26,12 @@ Vorgabe des Nutzers vom 27.12.2026: Hauptfiguren müssen wie Helden aussehen, ni
 - Kraftvolle Haltung mit Spannung, entschlossener Blick, nie müde oder gebeugt
 - Im Stiltext für Helden steht statt „slightly exaggerated stylised proportions“ „heroic exaggerated proportions“ und statt „inviting“ „striking“
 
-### Marthe = Entwurf 1 „Felsarm“ (vom Nutzer gewählt am 27.12.2026)
+### Marthe = Entwurf 1 „Felsarm“ (vom Nutzer gewählt am 27.12.2026, neu gemalt am 28.12.2026)
+Neun Bilder: Stand, Schlag und Abwehr, je mit wenig, mittlerem und viel Stein (`marthe[_schlag|_abwehr][_2|_3].png`).
+- **Der Steinarm ist ihr rechter Arm und immer vorn**, im Bild links an der vorderen Schulter. Der Hammerarm liegt hinter dem Körper, nie davor. Vor dem Zeigen jedes Bild darauf prüfen, auch die Kartenbilder.
+- Der Stein wächst mit der Stufe: Hand, Unterarm, ganzer Arm bis zur Schulter. Er schleift nie am Boden, sie muss laufen können.
+- Normal bis leicht muskulös, damit der Arm auffällt. Gesicht feminin wie auf den Karten. Dynamischer Stand, nie steif.
+
 Rechter Arm aus lebendem petrolfarbenem Fels mit glühenden Rissen, schwerer Kriegshammer mit glühendem Kopf, wehender zinnoberroter Schal, silberner Zopf, Stahlharnisch, zerfetzter Petrolrock. Vorlage: `kunst/figur/marthe.png`. Jost, Hedwig und Pirmin bekommen denselben Anspruch.
 
 ## Nachtrag zu Etappe 5

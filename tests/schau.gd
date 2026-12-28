@@ -40,7 +40,8 @@ func _los() -> void:
 				"handel": l.gehe(l.moeglich()[0]); l.phase = "handel"; l._lade_laden()
 				"schlussstein": l.phase = was; l.angebot = {"wahl": ["risse", "stuetzen", "staub"]}
 				"truhe": l.gehe(l.moeglich()[0]); l.phase = was; l.angebot = {"relikt": "taschenuhr"}
-				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"
+				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"; l.stein = int(_q.get("stein", "0"))
+				"schichtende": l.start["probe"] = true; l.sohle = 2; l.phase = "wende"; was = "wende"
 				"wende": l.phase = was
 				"segen": l = Lauf.neu(int(_q.saat) + nr, st.fort.ausbau().merged({"kaue": ["odilie_plus"]}, true), {"segen": true, "warm": tasten == "w"}); s.st.lauf = l; s.st.fort.kaue.assign(["odilie_plus"])
 				"schrein": l.phase = was; l._lade_schrein()
