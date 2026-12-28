@@ -74,6 +74,7 @@ static func neu(saat_: int, ausbau_ := {}, start_ := {}) -> Lauf:
 	if start_.get("segen", false): l.phase = "segen"; l.angebot = {"wahl": l._segen()}
 	return l
 func aspekt() -> String: return start.get("aspekt", "hauerin")
+func held() -> String: return Helden.von(aspekt())
 ## Die Probeschicht: zwei kurze Sohlen, auf denen alle Gegner mit eigener Regel sicher vorkommen
 const PROBE := {1: {4: ["leerer_kittel"], 5: ["grubenpferd"], 11: ["steiger"], 14: ["alter_mann"]}, 2: {4: ["haustuer"], 5: ["haustuer", "briefschwarm"], 11: ["karussell"], 14: ["buergermeister"]}}
 const PROBE_AB := 3            # Etage, auf der sie einsteigt
@@ -132,7 +133,7 @@ func schaerfe_zufaellig(wie_oft: int) -> void:
 func _fluch() -> String: var l := Flueche.D.keys(); return l[z.randi_range(0, l.size() - 1)]
 ## Alle Schlusssteine, die sie traegt
 func steine() -> Array: return ([schluss] if schluss != "" else []) + schluss_mehr
-func _steine_frei() -> Array: return Relikte.SCHLUSSSTEINE.keys().filter(func(s: String) -> bool: return not s in steine())
+func _steine_frei() -> Array: return Relikte.SCHLUSSSTEINE.keys().filter(func(s: String) -> bool: return not s in steine() and Helden.passt(held(), Relikte.SCHLUSSSTEINE[s].ader))
 func _noch_ein_stein() -> void: var l := _steine_frei(); if not l.is_empty(): schluss_mehr.append(l[z.randi_range(0, l.size() - 1)])
 
 # --- Odilies Segen und der Schrein ---
@@ -214,9 +215,9 @@ func gehe(s: int) -> void:
 			lohn += lauf_wert("fund_lohn") + (15 if k.dunkel else 0); leben = clampi(leben + lauf_wert("fund_heil"), 1, leben_max)
 ## Je Ader ein Schlussstein, bei mehreren entscheidet das Los
 func _schlusswahl() -> Array:
-	var je := {}; var o := []
-	for id: String in ausbau.get("schluss", Relikte.SCHLUSSSTEINE.keys()): var a: String = Relikte.SCHLUSSSTEINE[id].ader; if not je.has(a): je[a] = []
-	for id: String in ausbau.get("schluss", Relikte.SCHLUSSSTEINE.keys()): je[Relikte.SCHLUSSSTEINE[id].ader].append(id)
+	var je := {}; var o := []; var alle: Array = (ausbau.get("schluss", Relikte.SCHLUSSSTEINE.keys()) as Array).filter(func(s: String) -> bool: return Helden.passt(held(), Relikte.SCHLUSSSTEINE[s].ader))
+	for id: String in alle: var a: String = Relikte.SCHLUSSSTEINE[id].ader; if not je.has(a): je[a] = []
+	for id: String in alle: je[Relikte.SCHLUSSSTEINE[id].ader].append(id)
 	for a: String in je: o.append(je[a][z.randi_range(0, je[a].size() - 1)])
 	return o
 func _gruppe(art: String) -> Array:
@@ -236,7 +237,7 @@ func beginne_kampf(stumm := false) -> Kampf:
 	var lf := 1.0 + lauf_wert("leben_p") / 100.0; var sf := 1.0 + lauf_wert("schaden_p") / 100.0
 	if art == "brocken": lf *= (1.0 + lauf_wert("brocken_p") / 100.0) * (1.0 - (lauf_wert("erster_brocken") / 100.0 if brocken_sohle == 0 else 0.0))
 	elif art == "waechter": lf *= 1.0 + lauf_wert("waechter_p") / 100.0; sf *= 1.0 + lauf_wert("waechter_p") / 100.0
-	return Kampf.beginne({"leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "schluss_mehr": schluss_mehr, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": q, "funke": funke, "stein": stein, "gegner": angebot.gegner, "art": art, "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte] + ([2] if zweiter else [])), "stumm": stumm,
+	return Kampf.beginne({"held": held(), "leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "schluss_mehr": schluss_mehr, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": q, "funke": funke, "stein": stein, "gegner": angebot.gegner, "art": art, "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte] + ([2] if zweiter else [])), "stumm": stumm,
 		"brennt": brennt(), "leben_f": lf, "schaden_f": sf, "schwach": warm > 0})
 
 # --- Nach dem Kampf ---
@@ -295,11 +296,11 @@ func adern() -> Array:
 	var l := n.keys().filter(func(a: String) -> bool: return n[a] > 1); l.sort_custom(func(a: String, b: String) -> bool: return n[a] > n[b] if n[a] != n[b] else a < b); return l
 ## Karten, die schon entdeckt sind
 func pool(rang := "") -> Array[String]:
-	var l := Blatt.pool(rang); return l if not ausbau.has("karten") else l.filter(func(id: String) -> bool: return id in ausbau.karten)
+	var l := Blatt.pool(rang, held()); return l if not ausbau.has("karten") else l.filter(func(id: String) -> bool: return id in ausbau.karten)
 func wuehle() -> void:
 	assert(phase == "beute" and wuehlen > 0); wuehlen -= 1; angebot.karten = _karten(angebot.get("als", "kampf"), angebot.karten.size())
 func _relikt() -> String:
-	var frei: Array = (ausbau.get("relikte", Relikte.D.keys()) as Array).filter(func(r: String) -> bool: return not r in relikte)
+	var frei: Array = (ausbau.get("relikte", Relikte.D.keys()) as Array).filter(func(r: String) -> bool: return not r in relikte and Helden.passt(held(), Relikte.D[r].ader))
 	return "" if frei.is_empty() else frei[z.randi_range(0, frei.size() - 1)]
 ## karte = Platz im Angebot, -1 verzichtet
 func nimm_beute(karte: int) -> void:

@@ -41,3 +41,5 @@ static func knoten(ast: String, stufe: int) -> Array: return D.keys().filter(fun
 ## Kaufkennung: Gabeln kauft man als Ganzes, "risse_2" steht fuer beide Seiten
 static func kauf(id: String) -> String: return id.trim_suffix("a").trim_suffix("b") if D[id].stufe in [2, 4] else id
 static func davor(id: String) -> String: var d: Dictionary = D[id]; return "" if d.stufe == 0 else "mitte" if d.stufe == 1 else "%s_%d" % [d.ast, d.stufe - 1]
+## Gehoert der Knoten (oder die Kaufkennung) zu dieser Figur? Mitte und Lampe gehoeren allen
+static func passt(held: String, id: String) -> bool: var a := id.get_slice("_", 0); return a in ["mitte", "lampe"] or a in Helden.D[held].adern

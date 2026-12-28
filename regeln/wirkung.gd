@@ -148,7 +148,7 @@ func w_zwilling(_t: Array, _w: Dictionary, _i: int) -> void:
 	if letzte.is_empty(): return
 	var k := letzte.duplicate(); k.nr = _neue_nr(); k["frei"] = true; k["praeg"] = 0; gib_karte(k)
 func w_losglueck(t: Array, w: Dictionary, _i: int) -> void:
-	var l := Blatt.pool().filter(func(id: String) -> bool: return not Blatt.schafft(id)); for q in _v(t, 1, w): var k := Blatt.neu(l[z.randi_range(0, l.size() - 1)], _neue_nr()); k["frei"] = true; gib_karte(k)
+	var l := Blatt.pool("", held).filter(func(id: String) -> bool: return not Blatt.schafft(id)); for q in _v(t, 1, w): var k := Blatt.neu(l[z.randi_range(0, l.size() - 1)], _neue_nr()); k["frei"] = true; gib_karte(k)
 func w_schaerfe_hand(_t: Array, _w: Dictionary, _i: int) -> void:
 	for n in hand.size(): if not Blatt.hindernis(hand[n].id): hand[n] = hand[n].duplicate(); hand[n].plus = true
 	e("hand_neu")

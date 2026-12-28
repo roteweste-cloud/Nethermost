@@ -4,6 +4,7 @@ extends RefCounted
 ## Kennt keine Szenen. Alles, was die Anzeige wissen muss, landet als Ereignis in `ereignisse`.
 ## Aufbau: ader.gd (Bausteine) <- wirkung.gd (was Karten und Relikte ausloesen) <- kampf.gd (Ablauf der Zuege)
 
+var held := "marthe"         # wer kaempft (siehe helden.gd)
 const HAND_MAX := 10
 const KLOPFEN := 3           # so oft muss man an die Haustuer klopfen
 const RISSE_JE := 3          # so viele Risse geben allem Schaden der Heldin +1, nur dem Bruch selbst nicht

@@ -17,11 +17,19 @@ const CHRONIK := 40                       # so viele Abstiege merkt sich die Chr
 
 var erz := 0
 var gekauft: Array[String] = []           # Geaeder: Kaufkennungen
-var glut: Array[String] = []              # Adern, die gerade gluehen (nur sie wirken, dazu immer die Mitte)
+var held := "marthe"                      # mit wem sie zuletzt hinabgestiegen ist. Glut und Praegungen gelten je Figur
+var glut_je := {}                         # Figur -> Adern, die gerade gluehen (nur sie wirken, dazu immer die Mitte)
+var glut: Array:
+	get: return _je(glut_je)
 var reife := {}                           # Relikt -> gewonnene Kaempfe
 var eigen := {}                           # Relikt -> gewaehlte Eigenheit
 var gespielt := {}                        # Karte -> wie oft gespielt
-var aktiv: Array[String] = []             # Karten, deren Praegung wirkt
+var aktiv_je := {}                        # Figur -> Karten, deren Praegung wirkt
+var aktiv: Array:
+	get: return _je(aktiv_je)
+func _je(d: Dictionary) -> Array:
+	if not d.has(held): d[held] = []
+	return d[held]
 var gesamt := {}                          # Zaehler ueber alle Abstiege
 var faehrten: Array[String] = []          # erledigte Faehrten
 var seiten: Array[String] = []            # gefundene Seiten in der Reihenfolge, in der sie kamen
@@ -46,8 +54,10 @@ func kaufe(id: String) -> bool:
 ## Wie viele Adern zugleich gluehen: waechst mit der Zahl der freigelegten
 func glut_max() -> int:
 	var n := 0
-	for g: int in Geaeder.GLUT: if gekauft.size() >= g: n += 1
+	var da := eigene_adern(); for g: int in Geaeder.GLUT: if da >= g: n += 1
 	return n
+## Freigelegte Adern dieser Figur, Mitte und Lampe gehoeren allen
+func eigene_adern() -> int: return gekauft.filter(func(q: String) -> bool: return Geaeder.passt(held, q)).size()
 func _zwilling(id: String) -> String: return "" if not Geaeder.D[id].stufe in [2, 4] else id.left(-1) + ("a" if id.ends_with("b") else "b")
 ## Laesst eine Ader gluehen oder erloeschen. Die andere Seite einer Gabel wird getauscht. false = kein Platz
 func schuere(id: String) -> bool:
@@ -85,7 +95,7 @@ func frei(was: String) -> Array:
 func ausbau() -> Dictionary:
 	var q := []; var scharf := []; var tausch := []
 	for id: String in Geaeder.D:
-		if not aktiver(id): continue
+		if not aktiver(id) or not Geaeder.passt(held, id): continue
 		var d: Dictionary = Geaeder.D[id]; scharf.append_array(d.get("scharf", [])); tausch.append_array(d.get("tausch", []))
 		if d.has("haken") or d.has("mod") or d.has("lauf"): q.append({"haken": d.get("haken", []), "mod": d.get("mod", {}), "lauf": d.get("lauf", {})})
 	var pa := {}; for r: String in reife: if Patina.stufe(int(reife[r])) > 0: pa[r] = patina(r)
@@ -94,7 +104,7 @@ func ausbau() -> Dictionary:
 
 ## Traegt einen beendeten Abstieg ein. Gibt zurueck, was neu ist: erz, faehrten, seiten, reif (Relikte), gepraegt (Karten)
 func verbuche(l: Lauf) -> Dictionary:
-	var neu := {"erz": l.erz, "faehrten": [], "seiten": [], "reif": [], "gepraegt": []}; var siege := l.kaempfe - (1 if l.ausgang == "gefallen" and l.letzter != "" else 0)
+	var neu := {"erz": l.erz, "faehrten": [], "seiten": [], "reif": [], "gepraegt": []}; held = l.held(); var siege := l.kaempfe - (1 if l.ausgang == "gefallen" and l.letzter != "" else 0)
 	erz += l.erz; l.zaehle("runs"); l.zaehle("erz", l.erz)
 	for n: String in l.stat: gesamt[n] = maxi(wert(n), l.stat[n]) if n.ends_with("_hoch") else wert(n) + int(l.stat[n])
 	for r: String in l.relikte:
@@ -119,7 +129,7 @@ func pruefe_live(l: Lauf, k: Kampf = null) -> Array:
 		var teile := [wert(n), int(l.stat.get(n, 0)), int(zaehl.get(n, 0)) if not n.ends_with("_zug") else 0]; return teile.max() if n.ends_with("_hoch") else teile[0] + teile[1] + teile[2]
 	for f: String in Faehrten.D: if not f in faehrten and stand.call(Faehrten.D[f].was) >= int(Faehrten.D[f].n): o.append(["faehrte", f])
 	for r: String in l.reife: if Relikte.D.has(r) and r in l.relikte and Patina.stufe(int(reife.get(r, 0)) + int(l.reife[r])) > Patina.stufe(int(reife.get(r, 0))): o.append(["patina", r])
-	for c: String in Blatt.pool():
+	for c: String in Blatt.pool("", ""):
 		var n: int = int(l.gespielt.get(c, 0)) + int(verlauf.get(c, 0)); if n == 0: continue
 		var alt := int(gespielt.get(c, 0)); if PRAEG.any(func(g: int) -> bool: return alt < g and alt + n >= g): o.append(["praegung", c])
 	o = o.filter(func(q: Array) -> bool: return not "%s %s" % q in l.gemeldet); for q: Array in o: l.gemeldet.append("%s %s" % q)
@@ -132,13 +142,14 @@ func pruefe() -> Dictionary:
 	for s: String in Schichtbuch.D: if not s in seiten and wert(Schichtbuch.D[s].was) >= int(Schichtbuch.D[s].n): seiten.append(s); ungelesen.append(s); o.seiten.append(s)
 	return o
 
-const FELDER := ["erz", "gekauft", "glut", "reife", "eigen", "gespielt", "aktiv", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage"]
+const FELDER := ["erz", "gekauft", "held", "glut_je", "reife", "eigen", "gespielt", "aktiv_je", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage"]
 func sichern() -> Dictionary:
 	var d := {}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
 	return d
 static func laden(d: Dictionary) -> Fortschritt:
 	var f := Fortschritt.new()
+	for n: String in ["glut", "aktiv"]: if d.has(n): f.get(n + "_je")["marthe"] = Array(d[n]).duplicate()      # bis 0.4 gab es nur Marthe
 	for n: String in FELDER:
 		if not d.has(n): continue
 		if f.get(n) is Array: (f.get(n) as Array).assign(d[n].duplicate(true))

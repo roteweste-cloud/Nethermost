@@ -11,7 +11,7 @@ const REGEN := 4             # Prozent des Hoechstwerts, die ein Brennender Broc
 ## Dazu freiwillig: schluss_mehr (weitere Schlusssteine), brennt (siehe BRENNT), leben_f und schaden_f (Tiefendruck), schwach (Gegner beginnen mit 1 Leben)
 var sohle := 1
 static func beginne(o: Dictionary) -> Kampf:
-	var k := Kampf.new(); k.z.seed = o.saat; k.h.leben = o.leben; k.h.max = o.max; k.stumm = o.get("stumm", false); k.sohle = o.sohle; k.traenke = o.get("traenke", []).duplicate(); k.mod["gross"] = o.get("art", "kampf") != "kampf"; k.mod["waechter"] = o.get("art", "") == "waechter"; k.h.stein = o.get("stein", 0)
+	var k := Kampf.new(); k.held = o.get("held", "marthe"); k.z.seed = o.saat; k.h.leben = o.leben; k.h.max = o.max; k.stumm = o.get("stumm", false); k.sohle = o.sohle; k.traenke = o.get("traenke", []).duplicate(); k.mod["gross"] = o.get("art", "kampf") != "kampf"; k.mod["waechter"] = o.get("art", "") == "waechter"; k.h.stein = o.get("stein", 0)
 	k.f_leben = Tiefe.leben(o.sohle) * o.get("leben_f", 1.0); k.f_schaden = Tiefe.schaden(o.sohle) * o.get("schaden_f", 1.0)
 	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1])), r)
 	for q: Dictionary in o.get("quellen", []): k._quelle(q)
@@ -43,7 +43,7 @@ func rufe(id: String) -> void:
 
 ## Billige Kopie zum Vorausdenken. Neuer Zufall, damit niemand in den echten Ziehstapel schaut.
 func kopie(saat: int) -> Kampf:
-	var k := Kampf.new(); k.h = h.duplicate(); k.stuetzen = stuetzen.duplicate(); k.gegner = gegner.duplicate(true)
+	var k := Kampf.new(); k.held = held; k.h = h.duplicate(); k.stuetzen = stuetzen.duplicate(); k.gegner = gegner.duplicate(true)
 	k.zieh = zieh.duplicate(); k.hand = hand.duplicate(); k.ablage = ablage.duplicate(); k.raus = raus.duplicate()
 	k.schichten = schichten.duplicate(); k.praeg_weg = praeg_weg.duplicate(); k.haken = haken; k.mod = mod; k.zaehl = zaehl.duplicate(); k.zug = zug; k.gespielt = gespielt
 	k.traenke = traenke.duplicate(); k.frische_nr = frische_nr; k.letzte = letzte; k.sohle = sohle; k.wahl = wahl.duplicate(); k.ruht = ruht.duplicate(); k.zug_schaden = zug_schaden; k.zug_offen = zug_offen
@@ -104,7 +104,7 @@ func probe_trank(n: int, ziel: int) -> Kampf:
 	k.trinke(n, ziel); return k
 
 # --- Speichern ---
-const FELDER := ["h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "frische_nr", "traenke", "letzte", "sohle", "f_leben", "f_schaden", "ausgang", "wahl", "ruht", "zug_schaden", "zug_offen"]
+const FELDER := ["held", "h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "frische_nr", "traenke", "letzte", "sohle", "f_leben", "f_schaden", "ausgang", "wahl", "ruht", "zug_schaden", "zug_offen"]
 func sichern() -> Dictionary:
 	var d := {"saat": z.seed, "stand": z.state}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
@@ -211,7 +211,7 @@ func oeffne_wahl() -> void:
 		match q.was:
 			"vorausschau": for i in mini(n, zieh.size()): platz.append(zieh.size() - 1 - i); karten.append(zieh[-1 - i])
 			"entdecken":
-				var l := Blatt.pool().filter(func(id: String) -> bool: return not Blatt.schafft(id) and (q.ader == "" or q.ader in Blatt.daten(id).ader)); mische(l)
+				var l := Blatt.pool("", held).filter(func(id: String) -> bool: return not Blatt.schafft(id) and (q.ader == "" or q.ader in Blatt.daten(id).ader)); mische(l)
 				for id: String in l.slice(0, 3 + int(m("entdecken_mehr"))): var k := Blatt.neu(id, _neue_nr()); k["frei"] = true; platz.append(platz.size()); karten.append(k)
 			"zieh", "ablage":
 				var l: Array = get(q.was); n = mini(n, HAND_MAX - hand.size())

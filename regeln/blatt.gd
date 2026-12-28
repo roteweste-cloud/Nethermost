@@ -1,6 +1,8 @@
 class_name Blatt
 ## Spielkarten. Eine Karte im Deck ist nur {id, plus, nr}, alles Weitere steht in daten/.
 ## nr ist im ganzen Run eindeutig, damit sich gleiche Karten unterscheiden lassen.
+## Die eigenen Karten jeder Figur
+static var EIGENE := {"marthe": Marthe.KARTEN}
 static var D: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN).merged(Flueche.D).merged({"staub": {"name": "Staub", "art": "staub", "kosten": -1, "ader": ["staub"], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
 	"schutt": {"name": "Schutt", "art": "staub", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
 	"verdeckt": {"name": "Unbekannte Karte", "art": "verdeckt", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Noch nicht gezogen."}})      # Platzhalter in Vorschauen
@@ -48,10 +50,15 @@ static func _text(k: Dictionary, w: Dictionary) -> String:
 static func text_neu(k: Dictionary) -> String:
 	var alt := werte(k.merged({"plus": false}, true)); var w := werte(k).duplicate(); for n: String in w: if alt.get(n, w[n]) != w[n]: w[n] = "[+%s]" % w[n]
 	return _text(k, w)
-## Alle Karten, die als Beute vorkommen koennen
-static func pool(rang := "") -> Array[String]:
+## Wem eine Karte gehoert, "" = allen
+static var _von := {}
+static func held(id: String) -> String:
+	if _von.is_empty(): for h: String in EIGENE: for k: String in EIGENE[h]: _von[k] = h
+	return _von.get(id, "")
+## Alle Karten, die als Beute vorkommen koennen. held = nur was diese Figur findet, "" = von allen Figuren
+static func pool(rang := "", wer := "marthe") -> Array[String]:
 	var o: Array[String] = []
-	for id: String in D: if D[id].rang in ["h", "s", "k"] and (rang == "" or D[id].rang == rang): o.append(id)
+	for id: String in D: if D[id].rang in ["h", "s", "k"] and (rang == "" or D[id].rang == rang) and (wer == "" or held(id) in ["", wer]): o.append(id)
 	return o
 ## Karten, die jede Figur finden kann
 static func fuer_alle(id: String) -> bool: return Fuer_alle.KARTEN.has(id)
