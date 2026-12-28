@@ -7,6 +7,7 @@ Die vierte Figur, und sie kommt nie allein. Dein Spielstand bleibt erhalten, auc
 - **Drei neue Adern:** *Schwarm* holt mehr Vögel, *Lockruf* setzt sie öfter um, *Käfig* lässt sie wachsen und alle auf einmal heraus.
 - **Käfig zu:** Einmal je Kampf fängst du einen angeschlagenen Gegner ein. Er bleibt den ganzen Abstieg und schlägt für dich zu, aber er frisst auch. Taste F, Y am Pad oder der Käfig neben der Lampe.
 - **80 Karten, 24 Relikte, 6 Schlusssteine, 9 Tränke** und 4 Aspekte nur für ihn, dazu eigenes Geäder, eigene Fährten und eigene Gespräche mit Odilie.
+- **Jost und Hedwig sind neu gemalt:** Jost steht aufrecht und breit hinter einem Schild, der einmal eine Ofentür war. Hedwig ist kleiner geworden und hockt auf ihrem Lot. Unter der Kapuze trägt sie eine Maske. Warum, sagt sie nicht.
 
 ## 0.6.0 – Probe
 Die dritte Figur, und die erste, bei der man rechnen darf. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.

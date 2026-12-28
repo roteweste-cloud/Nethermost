@@ -35,20 +35,22 @@ Neun Bilder: Stand, Schlag und Abwehr, je mit wenig, mittlerem und viel Stein (`
 Rechter Arm aus lebendem petrolfarbenem Fels mit glühenden Rissen, schwerer Kriegshammer mit glühendem Kopf, wehender zinnoberroter Schal, silberner Zopf, Stahlharnisch, zerfetzter Petrolrock. Vorlage: `kunst/figur/marthe.png`. Jost, Hedwig und Pirmin bekommen denselben Anspruch.
 
 ### Nie statisch
-Vorgabe des Nutzers vom 28.12.2026 („wieder weniger statisch gezeichnet“): Figuren stehen nie frontal da, auch nicht im Entwurf. Immer mitten in der Bewegung: tiefer Ausfallschritt, Oberkörper weit über dem vorderen Knie, Stoff, Haar und Rauch wehen nach hinten, eine klare Diagonale von unten links nach oben rechts.
+Vorgabe des Nutzers vom 28.12.2026 („wieder weniger statisch gezeichnet“): Figuren stehen nie steif da, auch nicht im Entwurf. Stoff, Haar und Rauch wehen, immer passiert etwas. Aber jede Figur hat ihre **eigene Haltung und eigene Kraft**: Marthe stürmt im Ausfallschritt, Jost steht wie eine Wand, Hedwig hockt ruhig. Der Ausfallschritt gehört Marthe allein.
 
-### Jost = Entwurf 2 „Ofenritter“ (vom Nutzer gewählt am 28.12.2026)
+### Jost = „Bollwerk“ (vom Nutzer gewählt am 28.12.2026, ersetzt die vorgelehnte Fassung)
 Neun Bilder wie bei Marthe (`jost[_schlag|_abwehr][_2|_3].png`), geschnitten von `helden.py`, damit er beim Wechsel der Haltung nicht wächst oder schrumpft.
-- **Der Waffenarm ist sein rechter Arm und immer vorn**, im Bild links an der nahen Schulter mit dem grünen Kachelpanzer. Der freie Arm kommt hinter der Brust hervor.
-- Gusseiserner Ofen als Brustpanzer mit offener Tür, grüne Ofenkacheln auf den Schultern, zwei krumme Ofenrohre mit blaulila Rauch, Bart aus glimmenden Kohlen, wehendes weißes Haar, angesengter Mantel, Schürstange als Hellebarde.
-- Die Stufen sind Hitze: 1 der Ofen brennt, 2 glimmende Risse in Handschuhen und Eisen, 3 Bart und Haar brennen, Klinge weißglühend. Das Gesicht bleibt immer erkennbar.
-- Reihenfolge, die gut ging: erst das Standbild fertig malen, dann im selben Chat Schlag und Abwehr, dann je Haltung „genau dieses Bild, nur heißer“.
+- **Aufrecht, breitbeinig, wuchtig, nie vorgelehnt.** Brüllt, holt aus, weicht nicht.
+- **Der Waffenarm ist sein rechter Arm und immer vorn**, im Bild links an der nahen Schulter mit dem grünen Kachelpanzer. **Der Schild sitzt am hinteren Arm**, im Bild rechts.
+- Turmschild aus einer alten Ofentür, hinter dem Gitter brennt es. Gusseiserner Ofen als Brustpanzer, grüne Ofenkacheln auf den Schultern, zwei krumme Ofenrohre mit blaulila Rauch, Bart aus glimmenden Kohlen, wehendes weißes Haar, brennende Hellebarde.
+- Die Stufen sind Hitze: 1 der Ofen brennt, 2 glimmende Risse in Handschuhen, Eisen und Schild, 3 Bart und Haar brennen, Klinge weißglühend. Das Gesicht bleibt immer erkennbar.
+- Reihenfolge, die gut ging: erst das Standbild fertig malen, dann Schlag und Abwehr mit dem sauberen Standbild als Vorlage, dann je Haltung „genau dieses Bild, nur heißer“. Beim ersten Schlag waren die Arme vertauscht, also jedes Bild groß prüfen.
 
-### Hedwig = Entwurf 1 „Lotschwinge“ (vom Nutzer gewählt am 28.12.2026)
+### Hedwig = „Auf dem Lot“ mit Maske „Kapuze“ (vom Nutzer gewählt am 28.12.2026, ersetzt „Lotschwinge“)
 Neun Bilder wie bei Jost, geschnitten von `helden.py`.
-- **Die Faust rechts im Bild hält immer die Kette.** Der Arm links mit dem großen Messingpanzer auf der Schulter bleibt frei und leer.
-- Ultramarinblauer Mantel mit cremefarbenem Saum und Maßstrichen, schwarzes Haar mit weißer Strähne, Messing-Einglas, riesiges goldenes Lot an der Kette als Flegel.
-- Die Stufen sind die Schwerkraft: 1 alles hängt nach unten, 2 Mantel und Haar zieht es zur Seite, dünne hellblaue Risse, 3 alles steigt nach oben, breite Risse, Augen leuchten. Das Gesicht bleibt immer erkennbar.
+- **Klein und wendig, deutlich kleiner als Marthe und Jost, ruhige Kraft.** Sie hockt auf dem riesigen goldenen Lot, das auf der Spitze balanciert, und zeigt mit zwei Fingern.
+- **Das Gesicht ist nie zu sehen:** tiefe blaue Kapuze, dunkle glatte Maske, davor das goldene Einglas. Sonst sieht sie Marthe zu ähnlich.
+- Ultramarinblauer Mantel mit cremefarbenem Saum und Maßstrichen, schwarzes Haar, großer Messingpanzer auf der Schulter links im Bild. Die Messingkette glüht nicht.
+- Die Stufen sind die Schwerkraft: 1 alles hängt nach unten, 2 Mantel und Kette zieht es zur Seite, dünne hellblaue Risse, 3 alles steigt nach oben, breite Risse, hinter der Maske leuchtet das zweite Auge.
 - Kartenfarben: Maß ultramarin, Peilung gold, Festpunkte signalrot.
 - Hängt Gemini sich an einem Bogen aus einer Textdatei auf, hilft derselbe Bogen als getippte Beschreibung.
 
@@ -59,6 +61,9 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - Die Stufen sind der Käfig: 1 leer und warm erleuchtet, 2 einer mit grünen Augen darin, 3 voll und violett. `schein()` macht das helle Papier hinter den Stäben durchsichtig.
 - Die acht Vögel, immer in dieser Reihenfolge: Lotte (rotes Halstuch), Kasimir (Kamm), Piep (Küken), Der Dicke, Fräulein Amsel (schwarz), Oskar (Lederhelm), Nummer Sieben (blass, Ring am Fuß), Elfriede (Brille und Bart).
 - Kartenfarben: Schwarm goldgelb, Lockruf minzgrün, Käfig weinrot.
+
+### Zahlen für die Bühne
+`helden.py` schneidet alle drei Stufen einer Haltung im selben Ausschnitt und nennt `fuss`, `licht`, `scheitel` und den Kopfausschnitt. Die Werte gehören nach `ansicht/figur.gd` und `daten/helden.gd`. Für `scheitel` etwas Luft über dem Haar zugeben.
 
 ## Nachtrag zu Etappe 5
 - **Wächterhalle** (`ort/waechter`, 1920 × 1200): gewölbte Halle, Gerüste links und rechts, in der Mitte leuchtet die Ader rot durch den Fels. Boden frei, weil dort die Figuren stehen.
