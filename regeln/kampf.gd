@@ -209,7 +209,8 @@ func spiele(n: int, ziel := -1) -> bool:
 	# Schichten bleiben im Kampf liegen, Einmaliges ist verbraucht
 	if k.id != "zwilling" and not Blatt.hindernis(k.id): letzte = k
 	if k.has("opfer"): geopfert.append(k.nr); h.feuer_weg = 1; zaehl["geopfert"] = int(zaehl.get("geopfert", 0)) + 1; e("geopfert", {"karte": k}); brandmal(1)
-	elif d.art == "schicht" or Blatt.einmalig(k) or kohle or k.has("einmal"):
+	elif k.has("einmal") and d.art != "schicht": verbrenne(k, true)      # aus dem Meiler
+	elif d.art == "schicht" or Blatt.einmalig(k) or kohle:
 		raus.append(kalt(k)); if d.art != "schicht": zaehl.verbraucht += 1; loese("verbraucht", -1, zaehl.verbraucht)
 	elif k.has("ernte"): k = kalt(k).duplicate(); k["einmal"] = true; ablage.append(k)      # Zwei Ernten: beim naechsten Mal ist sie verbraucht
 	elif not (d.get("in_meiler", false) and ausgang == "" and schichte(k)): ablage.append(kalt(k))

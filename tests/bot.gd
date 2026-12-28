@@ -53,13 +53,16 @@ var protokoll := {"gegner": {}, "gewaehlt": {}, "gesehen": {}, "gespielt": {}, "
 var _trank := 10.0            # was ein aufgehobener Trank in diesem Kampf wert ist
 var _hat := {}                # was das Deck kann, fuer die Bewertung
 
+var _spaeter := 1.0           # wie viel die Zukunft in diesem Zug zaehlt. Fest fuer den ganzen Zug, sonst scheut er jeden Treffer
+var _angriffe := 0            # so viele Angriffe hat das Deck
+func _zaehl_angriffe(deck: Array) -> int: return deck.reduce(func(s: int, c: Dictionary) -> int: return s + (1 if Blatt.daten(c.id).art == "angriff" else 0), 0)
 func _zaehle(id: String, was: String, n := 1) -> void: protokoll[was][id] = protokoll[was].get(id, 0) + n
 
 # --- Kampf ---
 func kaempfe(k: Kampf, deck: Array, art_ := "kampf") -> void:
 	_hat = {}; _trank = TRANKWERT[art_] * (0.6 if k.traenke.size() > 2 else 1.0)
 	for a: String in ERTRAG: for c: Dictionary in deck: if c.id in ERTRAG[a]: _hat[a] = _hat.get(a, 0) + 1
-	antworte(k)
+	_angriffe = _zaehl_angriffe(deck); antworte(k)
 	while k.ausgang == "":
 		if schau.is_valid(): schau.call(null, k)
 		if art == "zufall": _wuerfle(k)
@@ -124,6 +127,7 @@ func _plane(k: Kampf) -> void:
 			_zaehle(id, "gespielt"); if not k.wahl.is_empty(): antworte(k); break
 			if k.ausgang != "" or k.hand.size() != vorher - 1: break       # etwas gezogen: neu nachdenken
 func _suche(k: Kampf) -> Array:
+	_spaeter = clampf(k.lebende().reduce(func(s: int, i: int) -> int: return s + int(k.gegner[i].leben), 0) / k.f_leben / 45.0, 0.2, 1.0)
 	var a := k.kopie(w.randi()); a.mische(a.zieh); var bester := bewerte(a); var weg := []; var strahl := [[a, [], bester]]; var breite: int = STRAHL[art]
 	for t in TIEFE:
 		var neu := []; var da := {}
@@ -136,7 +140,7 @@ func _suche(k: Kampf) -> Array:
 				for ziel: int in b.lebende() if Traenke.D[id].ziel == "einer" else [-1]: var d := b.kopie(w.randi()); d.trinke(i, ziel); antworte(d); neu.append([d, s[1] + [["!" + id, false, ziel]], bewerte(d)])
 			if t == 0 and b.kann_arm(): for ziel: int in b.lebende(): if ziel != b.h.arm and not b.absicht(ziel).hiebe.is_empty(): var d := b.kopie(w.randi()); d.hebe_arm(ziel); neu.append([d, s[1] + [["arm", "", ziel]], bewerte(d)])
 			if t == 0 and b.held == "jost" and b.h.feuer_weg == 0: for i in b.hand.size(): if b.kann_feuer(i) and not schon.has("f" + _kenn(b.hand[i])):
-				var c: Dictionary = b.hand[i]; schon["f" + _kenn(c)] = true; var preis := FEUERPREIS + (float(WERT[c.id]) - 2.0) * FEUERKARTE
+				var c: Dictionary = b.hand[i]; schon["f" + _kenn(c)] = true; var preis := FEUERPREIS + (float(WERT[c.id]) - 2.0) * FEUERKARTE + (12.0 if Blatt.daten(c.id).art == "angriff" and _angriffe <= 5 else 0.0)
 				for ziel: int in b.lebende() if Blatt.daten(c.id).ziel == "einer" else [-1]: var d := b.kopie(w.randi()); if d.ins_feuer(i, ziel): antworte(d); d.zaehl["bot_preis"] = preis; neu.append([d, s[1] + [["feuer", i, ziel]], bewerte(d)])
 			for i in b.hand.size():
 				var c: Dictionary = b.hand[i]; if not b.kann(i): continue
@@ -177,16 +181,16 @@ func bewerte(k: Kampf) -> float:
 	var staub := Ader.staub_in(k.ablage) + Ader.staub_in(k.zieh)
 	p -= (k.ablage.count(Ader.SCHUTT) + k.zieh.count(Ader.SCHUTT)) * 0.7 + staub * (0.15 if _hat.get("staub", 0) > 1 else 0.7)
 	var hs := Ader.staub_in(k.hand); if k.m("staub_bleibt", false) and hs > 0: p += hs * 0.8 if _hat.get("staub", 0) > 0 else -hs * 1.0
-	if k.held == "jost": return p + _bewerte_glut(k, bleibt)
+	if k.held == "jost": return p + _bewerte_glut(k)
 	for c: Dictionary in k.hand: if not Blatt.hindernis(c.id): p += WERT.get(c.id, 0) * 0.06
 	return p
 ## Was auf Josts Hand, im Meiler und in der Luft liegt, wirkt erst spaeter
-func _bewerte_glut(k: Kampf, bleibt: float) -> float:
-	var p := -float(k.zaehl.get("bot_preis", 0.0)); var spaeter := minf(bleibt, 1.0); var taschen := k.taschen()
+func _bewerte_glut(k: Kampf) -> float:
+	var p := -float(k.zaehl.get("bot_preis", 0.0)); var spaeter := _spaeter; var taschen := k.taschen()
 	for c: Dictionary in k.hand:
 		if Blatt.hindernis(c.id): p -= 0.4; continue
 		var g := Glut.stufe(c); if g == 3 and not c.has("halt"):
-			if taschen > 0: taschen -= 1
+			if taschen > 0: taschen -= 1; p += _kraft(c, 3) * HALTEN * 0.6 * spaeter; continue
 			else: p += _hat.get("rauch", 0) * 0.15 - 0.5; continue
 		p += _kraft(c, g + 1) * HALTEN * spaeter
 	p -= maxf(k.hand.size() - 7, 0.0) * 1.2
@@ -205,6 +209,7 @@ func kartenwert(c: Dictionary, deck: Array) -> float:
 		if d.id == c.id: gleich += 1
 		for a: String in QUELLE: if d.id in QUELLE[a]: q[a] = q.get(a, 0) + 1
 		for a: String in ERTRAG: if d.id in ERTRAG[a]: er[a] = er.get(a, 0) + 1
+	if not vorliebe.is_empty() and Helden.ader_von(vorliebe[0]) != "marthe" and Blatt.daten(c.id).art == "angriff": p += clampf((deck.size() * 0.45 - _zaehl_angriffe(deck)) * 0.7, 0.0, 2.5)      # Jost wirft gern Angriffe ins Feuer, die muessen nachkommen
 	p -= gleich * (0.8 if Blatt.daten(c.id).art != "schicht" else 1.5)
 	if not vorliebe.is_empty():
 		for a: String in QUELLE: if c.id in QUELLE[a]: p += clampf(er.get(a, 0) * 1.5 - q.get(a, 0) + 1.0, -2.0, 1.5)

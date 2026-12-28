@@ -150,7 +150,7 @@ const SCHLUSSSTEINE := {
 	"stuetzen2": {"name": "Lebendes Holz", "ader": "stuetzen", "text": "Was deine Stützen abfangen, trifft auch den Angreifer.", "mod": {"stuetze_schlaegt": true}},
 	"staub2": {"name": "Tiefer Atem", "ader": "staub", "text": "Immer wenn du Staub ziehst: ziehe 1 Karte.", "haken": [["staub_gezogen", [["ziehen", 1]]]]},
 	"glut": {"name": "Ruhige Hand", "ader": "glut", "text": "Weißglühende Karten verbrennen erst einen Zug später.", "mod": {"glut_laenger": 1}},
-	"meiler": {"name": "Zwei Ernten", "ader": "meiler", "text": "Was aus dem Meiler kommt, kannst du zweimal spielen, bevor es verbraucht ist.", "mod": {"meiler_zweimal": true}},
+	"meiler": {"name": "Zwei Ernten", "ader": "meiler", "text": "Was aus dem Meiler kommt, kannst du zweimal spielen, bevor es verbrennt.", "mod": {"meiler_zweimal": true}},
 	"rauch": {"name": "Stehende Luft", "ader": "rauch", "text": "Dein Rauch zieht nur noch um ein Viertel ab statt um die Hälfte.", "mod": {"rauch_haelt": true}},
 	"glut2": {"name": "Offenes Feuer", "ader": "glut", "text": "Karten, die du zu Beginn deines Zuges ziehst, glimmen schon.", "mod": {"ziehen_glimmt": true}},
 	"meiler2": {"name": "Schneller Brand", "ader": "meiler", "text": "Der Meiler ist 1 Zug früher fertig.", "mod": {"meiler_schnell": 1}},

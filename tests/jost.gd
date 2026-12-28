@@ -74,9 +74,12 @@ func _glut() -> void:
 	k = kampf({"held": "jost", "deck": range(16).map(func(i: int) -> Dictionary: return Blatt.neu("stochern", i))}); for i in 3: k.beende_zug()
 	ok(k.hand.size() <= Ader.HAND_MAX, "Hoechstens zehn Karten")
 
+	# Asche: Ist nichts mehr zu ziehen, kommt alles Verbrannte kalt zurueck, aber nie im selben Zug
+	k = leer(); k.zieh = []; k.hand = [heiss("stochern", 1, 3), Ader.SCHUTT.merged({"glut": 3})]; k.beende_zug(); gleich([k.hand.map(func(c: Dictionary) -> int: return c.nr), glut(k), k.raus.size()], [[1], [0], 1], "Asche kommt zurueck, Schutt nicht")
+	k = leer(); k.zieh = []; k.hand = [heiss("stochern", 1, 3)]; karte(k, "verheizen", true); antworte(k); gleich(k.hand.size(), 0, "Nicht im selben Zug")
 func _meiler() -> void:
 	var k := leer(); k.hand = [heiss("stammholz", 1, 1)]; karte(k, "einschichten"); antworte(k); gleich([k.meiler[0].zuege, k.meiler[0].karte.has("glut")], [2, false], "Eingelegt wird kalt"); k.beende_zug(); gleich([k.meiler.size(), k.meiler[0].zuege], [1, 1], "noch ein Zug")
-	k.beende_zug(); var i := k.hand.find_custom(func(c: Dictionary) -> bool: return c.nr == 1); gleich([k.meiler.size(), Glut.stufe(k.hand[i]), Blatt.kosten(k.hand[i])], [0, 3, 0], "Weissgluehend und kostenlos"); k.spiele(i, 0); gleich([schaden(k), k.h.licht, k.raus.size()], [53, 3, 1], "24 + 120 %, danach verbraucht")
+	k.beende_zug(); var i := k.hand.find_custom(func(c: Dictionary) -> bool: return c.nr == 1); gleich([k.meiler.size(), Glut.stufe(k.hand[i]), Blatt.kosten(k.hand[i])], [0, 3, 0], "Weissgluehend und kostenlos"); k.spiele(i, 0); gleich([schaden(k), k.h.licht, k.raus.size()], [53, 3, 1], "24 + 120 %, danach verbrannt"); gleich([k.h.rauch, k.raus[0].has("asche"), k.raus[0].has("frei")], [1, true, false], "gibt Rauch und wird Asche")
 	k = leer(); k.hand = [heiss("stochern", 1)]; karte(k, "langer_brand"); antworte(k); for t in 3: k.beende_zug()
 	i = k.hand.find_custom(func(c: Dictionary) -> bool: return c.nr == 1); ok(i >= 0, "Langer Brand braucht drei Zuege"); k.spiele(i, 0); gleich(schaden(k), 28, "und wirkt zweimal")
 	k = leer(); k.meiler = [{"karte": heiss("stochern", 1), "zuege": 1}]; for n in 10: k.hand.append(heiss("zweiter_mantel", 20 + n))
@@ -132,7 +135,7 @@ func _relikte() -> void:
 func _schluss() -> void:
 	var s := func(id: String) -> Dictionary: return {"schluss": id}
 	var k := _mit(s.call("glut"), [w(1)]); k.beende_zug(); ok(k.hand.any(func(c: Dictionary) -> bool: return c.nr == 1), "Ruhige Hand haelt"); k.beende_zug(); ok(not k.hand.any(func(c: Dictionary) -> bool: return c.nr == 1), "aber nur einen Zug")
-	k = _mit(s.call("meiler"), [], [m(1, 1)]); k.beende_zug(); k.spiele(0, 0); gleich([k.ablage.size(), k.raus.size()], [1, 0], "Zwei Ernten: erst Ablage"); k.hand = [k.ablage.pop_back()]; k.h.licht = 3; k.spiele(0, 0); gleich([k.ablage.size(), k.raus.size()], [0, 1], "dann verbraucht")
+	k = _mit(s.call("meiler"), [], [m(1, 1)]); k.beende_zug(); k.spiele(0, 0); gleich([k.ablage.size(), k.raus.size()], [1, 0], "Zwei Ernten: erst Ablage"); k.hand = [k.ablage.pop_back()]; k.h.licht = 3; k.spiele(0, 0); gleich([k.ablage.size(), k.raus.size()], [0, 1], "dann verbrannt")
 	k = _mit(s.call("rauch"), []); k.h.rauch = 8; k.beende_zug(); gleich(k.h.rauch, 6, "Stehende Luft"); k = _mit(s.call("glut2"), []); k.beende_zug(); gleich(glut(k), [1, 1, 1], "Offenes Feuer"); k = _mit(s.call("meiler2"), [w(1)]); karte(k, "einschichten"); antworte(k); k.beende_zug(); gleich(k.meiler.size(), 0, "Schneller Brand")
 	k = _mit(s.call("rauch2"), [w(1)]); karte(k, "nasses_laub"); k.beende_zug(); gleich(schaden(k, 1), 6, "Beissender Qualm")
 	for h: String in Helden.D: for n in 30: var l := Lauf.neu(n, {}, {"aspekt": Helden.D[h].aspekte[0]}); for x: String in l._schlusswahl(): ok(Relikte.SCHLUSSSTEINE[x].ader in Helden.D[h].adern, "Schlussstein %s bei %s" % [x, h])

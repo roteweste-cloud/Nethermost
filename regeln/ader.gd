@@ -191,13 +191,16 @@ func verpuffe(hoechstens := -1) -> int:
 	e("verpufft", {"n": n}); n += int(m("staub_plus")); zaehl.verpufft += n; zaehl.staub_hoch = maxi(zaehl.staub_hoch, n); loese("verpufft", -1, n); return n
 func mische(l: Array) -> void:
 	for i in range(l.size() - 1, 0, -1): var j := z.randi_range(0, i); var t: Variant = l[i]; l[i] = l[j]; l[j] = t
+## Jost kehrt die Asche zusammen, wenn sonst nichts mehr zu ziehen ist (siehe glut.gd)
+func _kehre_asche() -> void: pass
 func ziehe(n: int) -> int:
 	var staub := 0
 	for i in n:
 		if hand.size() >= HAND_MAX: break
 		if zieh.is_empty():
-			var frei := ablage.filter(func(q: Dictionary) -> bool: return not q.nr in ruht); if frei.is_empty(): break
-			ablage = ablage.filter(func(q: Dictionary) -> bool: return q.nr in ruht); zieh = frei; mische(zieh); e("gemischt"); loese("gemischt")
+			var frei := ablage.filter(func(q: Dictionary) -> bool: return not q.nr in ruht); if not frei.is_empty(): ablage = ablage.filter(func(q: Dictionary) -> bool: return q.nr in ruht); zieh = frei; mische(zieh); e("gemischt"); loese("gemischt")
+			else: _kehre_asche()
+			if zieh.is_empty(): break
 		var k: Dictionary = zieh.pop_back()
 		if k.id == "schutt" and m("schutt_weg", false): e("schutt_weg"); ziehe(1); continue
 		hand.append(k); e("gezogen", {"karte": k})

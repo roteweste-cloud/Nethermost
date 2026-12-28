@@ -1,7 +1,8 @@
 class_name Glut
 extends Ader
 ## Josts Regeln. Seine Hand bleibt liegen, und was wartet, wird heisser: kalt, glimmend, gluehend, weissgluehend. Wer dann noch
-## einen Zug wartet, verbrennt die Karte fuer diesen Kampf. Der Meiler backt eine Karte in zwei Zuegen fertig. Verbranntes wird zu Rauch.
+## einen Zug wartet, verbrennt die Karte. Der Meiler backt eine Karte in zwei Zuegen fertig, gespielt verbrennt sie. Verbranntes gibt Rauch und
+## wird Asche. Ist nichts mehr zu ziehen, kehrt er sie zusammen: Alles Verbrannte kommt kalt zurueck.
 ## Die Stufe steht als "glut" an der Karte selbst (0 fehlt), was sie bewirkt, rechnet blatt.gd.
 const WEISS := 3
 const ZIEHEN_JOST := 3        # so viele Karten zieht er ab dem zweiten Zug
@@ -42,10 +43,17 @@ func heisse() -> int:
 func weisse() -> int:
 	var n := 0; for k: Dictionary in hand: if stufe(k) == WEISS: n += 1
 	return n
-## Die Karte liegt nicht mehr auf der Hand und ist fuer diesen Kampf weg
-func verbrenne(k: Dictionary) -> void:
-	k = kalt(k).duplicate(); k["asche"] = true; raus.append(k); zaehl["verbrannt"] = int(zaehl.get("verbrannt", 0)) + 1; h.rauch += 1 + int(m("rauch_je_brand")); zaehl["rauch_hoch"] = maxi(int(zaehl.get("rauch_hoch", 0)), h.rauch)
+## Die Karte liegt nicht mehr auf der Hand und wird zu Asche. Hindernisse und gespielte einmalige Karten sind ganz weg.
+## Asche kommt erst zurueck, wenn sonst nichts mehr zu ziehen ist, und nie im selben Zug (ruht)
+func verbrenne(k: Dictionary, gespielt_ := false) -> void:
+	k = kalt(k).duplicate(); k.erase("nochmal"); if not Blatt.hindernis(k.id) and not (gespielt_ and Blatt.einmalig(k)): k["asche"] = true; ruht.append(k.nr)
+	raus.append(k); zaehl["verbrannt"] = int(zaehl.get("verbrannt", 0)) + 1; h.rauch += 1 + int(m("rauch_je_brand")); zaehl["rauch_hoch"] = maxi(int(zaehl.get("rauch_hoch", 0)), h.rauch)
 	e("verbrannt", {"karte": k}); loese("verbrannt", -1, zaehl.verbrannt); loese("verbraucht", -1, zaehl.verbraucht)
+func _kehre_asche() -> void:
+	var l := raus.filter(func(k: Dictionary) -> bool: return k.has("asche") and not k.nr in ruht); if l.is_empty(): return
+	raus = raus.filter(func(k: Dictionary) -> bool: return not (k.has("asche") and not k.nr in ruht))
+	for q: Dictionary in l: var k := q.duplicate(); k.erase("asche"); zieh.append(k)
+	mische(zieh); e("asche_zurueck", {"n": l.size()}); loese("gemischt")
 ## Zugende: Alles Liegengebliebene wird heisser. behalten = Nummern der Karten, die er aus dem Feuer nimmt
 func _glut_am_zugende(behalten: Array, frei: int) -> void:
 	var bleibt := []; var brennt := []; var grenze := WEISS + int(m("glut_laenger"))
