@@ -296,7 +296,9 @@ func _bewerte_mass(k: Kampf, bleibt: float) -> float:
 
 ## Kraft zahlt sich in jedem Zug aus, der noch kommt. Ein Flug ist nur etwas wert, solange noch jemand umziehen kann
 func _bewerte_schwarm(k: Kampf, bleibt: float) -> float:
-	var p: float = minf(k.h.fluege, k.voegel.size()) * FLUGWERT; for v: Dictionary in k.voegel: p += (int(v.kraft) + 0.5) * KRAFTWERT * minf(bleibt, 1.6)
+	var p: float = minf(k.h.fluege, k.voegel.size()) * FLUGWERT; var s := 0.0; for v: Dictionary in k.voegel: s += int(v.kraft) + 0.5
+	if s > 8.0: s = 8.0 + 8.0 * (1.0 - exp((8.0 - s) / 8.0))      # Mehr hilft immer weniger, und der Wert haengt nur halb am Leben der Gegner. Sonst hortet er: Jeder Treffer wuerde die eigenen Voegel entwerten
+	p += s * KRAFTWERT * (0.5 + 0.5 * minf(bleibt, 1.6))
 	for c: Dictionary in k.hand: if c.has("sang"): p += int(c.sang) * _singwert(c) * GESANGWERT * _spaeter
 	for g: Dictionary in k.gefangen: p += FANGWERT[0] + int(g.n) * FANGWERT[1]
 	return p

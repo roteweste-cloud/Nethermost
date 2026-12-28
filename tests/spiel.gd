@@ -159,7 +159,7 @@ func _schritt(l: Lauf) -> void:
 			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.an and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
 			if l.angebot.entfernen <= l.lohn: var d := l.deck.size(); await _druecke("entfernen"); if await _steht("entfernen"): await _druecke(s.schirm.felder[0].id); await _steht("handel"); ok(l.deck.size() == d - 1, "Karte nicht entfernt")
 			await _druecke("weiter")
-		"rast" when l.kann_abschlagen() and randi() % 2 == 0: var war := l.stein + l.brand + l.abweichung; await _druecke("abschlagen"); ok(l.stein + l.brand + l.abweichung == war - 1, "Stein nicht abgeschlagen"); _gesehen["abschlagen"] = true
+		"rast" when l.kann_abschlagen() and randi() % 2 == 0: var war := l.stein + l.brand + l.abweichung + l.gefangen.size(); await _druecke("abschlagen"); ok(l.stein + l.brand + l.abweichung + l.gefangen.size() == war - 1, "Stein nicht abgeschlagen"); _gesehen["abschlagen"] = true
 		"rast" when l.hat_kaue("fuellort_plus") and randi() % 2 == 0: var was := "saeubere" if l.kann_saeubern() and randi() % 2 == 0 else "staehle"; _gesehen[was] = true; await _druecke(was)
 		"rast": await _druecke("schaerfe" if randi() % 2 == 0 and not l.waehlbar("schaerfen").is_empty() else "raste" if l.kann_rasten() else "nein"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
 		"fund":
