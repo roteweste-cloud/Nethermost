@@ -109,7 +109,7 @@ func nimm_karte(id: String, plus := false) -> void:
 	var k := Blatt.neu(id, naechste_nr, plus); naechste_nr += 1; var p: int = ausbau.get("praegung", {}).get(id, 0); if p > 0: k["praeg"] = p
 	deck.append(k)
 func patina(r: String) -> Array: return ausbau.get("patina", {}).get(r, [0, -1])
-func _mit(r: String) -> Dictionary: return Relikte.mit(r, patina(r))
+func _mit(r: String) -> Dictionary: return Relikte.mit(r, patina(r), held())
 func lauf_wert(n: String) -> int:
 	var s := 0
 	for r in relikte: s += int(_mit(r).get("lauf", {}).get(n, 0))
@@ -390,7 +390,7 @@ func _f(t: Array) -> void:
 			var r: String = t[1] if t.size() > 1 and not t[1] in relikte else _relikt(); angebot["fund_relikte"] = angebot.get("fund_relikte", []) + [r]
 			if r != "": nimm_relikt(r)
 			else: lohn += 40
-		"karte": nimm_karte(t[1]); angebot["fund_karte"] = t[1]
+		"karte": var id := Funde.karte(t[1], held()); nimm_karte(id); angebot["fund_karte"] = id
 		"karte_rang": var l := pool(t[1]); var id: String = l[z.randi_range(0, l.size() - 1)]; nimm_karte(id); angebot["fund_karte"] = id
 		"schaerfe": schaerfe_zufaellig(t[1])
 		"trank":      # kein Platz am Guertel: Der Trank wird verkauft

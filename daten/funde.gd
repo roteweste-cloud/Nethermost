@@ -267,3 +267,9 @@ const D := {
 		{"text": "Ihr Öl nachfüllen", "folge": "Verliere 9 Leben. Höchstes Leben +10.", "tun": [["max", 10], ["leben", -19]], "dann": "Sie wird heller. Weit oben, oder unten, wird noch eine heller."},
 		{"text": "Sie stehen lassen", "folge": "Finde 15 Erz.", "tun": [["erz", 15]], "dann": "Jemand wird sie brauchen. Du ahnst, dass du nicht fragen solltest, wer."}]},
 }
+## Einige Funde verschenken Marthes Karten. Andere Figuren finden dort etwas Eigenes
+const ERSATZ := {"jost": {"verzug": "holzstoss", "schwerer_stempel": "stammholz", "schraemen": "aschehaufen", "drei_kurz": "haken_ruck", "kleine_flamme": "schmieden", "junge_triebe": "kienholz"}}
+static func karte(id: String, held: String) -> String: return ERSATZ.get(held, {}).get(id, id)
+static func folge(text: String, held: String) -> String:
+	for id: String in ERSATZ.get(held, {}): text = text.replace("„%s“" % Blatt.D[id].name, "„%s“" % Blatt.D[karte(id, held)].name)
+	return text

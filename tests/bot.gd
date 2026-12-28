@@ -13,17 +13,34 @@ const WERT := {
 	"echo": 5.5, "kalte_wut": 6.5, "anlauf": 4, "alles_geben": 5, "einigeln": 5, "schlussakkord": 5.5, "lehrgeld": 5, "aderlass": 6, "zwilling": 5, "losglueck": 5.5, "feinschliff": 4.5, "erinnern": 4, "kopfnuss": 6, "kettenhemd": 6.5, "ruecklage": 5, "gegenwehr": 5.5, "vorrat": 3, "festung": 7, "geistesgegenwart": 7, "tiefe_luft": 8, "grubenlicht": 8, "zorn": 8.5, "eine_karte": 6,
 	"berg_nein": 6.5, "kopf_wand": 5.5, "noch_eine_sohle": 7, "schicht_schacht": 5.5,
 	"gesteinsprobe": 6, "spaltblick": 5.5, "riss_ernte": 6, "richtschnur": 6, "bauplan": 5.5, "einspannen": 4, "staubsichtung": 5, "flammenwahl": 5.5, "asche_zu_glut": 5.5, "wuenschelblick": 5, "stollen_echo": 5.5, "ausmisten": 5, "grubenplan": 4.5, "spiegelstollen": 6,
+	# --- Jost ---
+	"stochern": 1, "mantel_zu": 2, "abwarten": 3, "schuerhaken": 5.5, "anfachen": 5, "heisses_eisen": 5.5, "schmieden": 6, "gluehender_nagel": 6, "ofentuer": 6, "zange": 4.5, "nachlegen": 6.5, "abschrecken": 5, "blasebalg_treten": 6, "funkenregen": 7, "amboss": 7, "durchgebrannt": 6, "nicht_anfassen": 6.5, "geduld": 6, "feuerprobe": 7, "weissglut": 7.5, "zwei_feuer": 8.5, "handwaerme": 5.5,
+	"einschichten": 6, "holzstoss": 6, "erdmantel": 5.5, "meilerstoss": 5.5, "kienholz": 6.5, "nachtwache": 6, "stammholz": 5.5, "dicke_rinde": 5.5, "luftloch": 5, "aufbrechen": 5, "umstossen": 5, "holz_vor_huette": 6.5, "langer_brand": 6, "grasnarbe": 5.5, "breiter_grund": 5, "holzkohle": 7.5, "koehlerhuette": 8.5, "meisterstueck": 7.5,
+	"nasses_laub": 5.5, "husten": 6, "pfeife_stopfen": 5.5, "aus_dem_qualm": 5.5, "verheizen": 5, "rauchwand": 5.5, "rauchfahne": 5.5, "brandschlag": 5.5, "was_ich_nicht_sehe": 5.5, "aschehaufen": 6, "raeuchern": 5.5, "verdichten": 5, "frische_luft": 5, "stickluft": 6.5, "dicke_luft": 7, "asche_im_bart": 6, "schwefel": 8, "aus_der_asche": 7,
+	"glutnest": 7, "offener_meiler": 6.5, "heiss_einlegen": 6, "kohlenbrenner": 6.5, "feuerschlucker": 6, "ueberhitzt": 5, "funken_im_qualm": 6, "brandgeruch": 6, "schwelbrand": 6.5, "rauchfang": 6.5, "zugedeckt": 6, "meilerbrand": 7,
+	"kienspan": 5.5, "weg_da": 5, "zweiter_mantel": 5.5, "suppe": 6, "haken_ruck": 6.5, "hand_ins_feuer": 5.5, "brandnarbe": 5.5, "noch_ein_scheit": 6.5, "zu_asche": 5.5, "kohlen_holen": 5,
 	"grubenzweifel": -4, "schachtschuld": -5, "taubes_gestein": -3, "klamme_angst": -4, "gieriger_griff": -4, "rostiger_nagel": -2}
-const QUELLE := {"risse": ["anreissen", "haarriss", "abklopfen", "klueftung", "setzriss", "gebirgsdruck", "keil", "spaltkeil", "horchen", "feine_spalten", "ausbreiten", "kerbschlag", "zuendriss", "glutader", "gesteinsprobe", "riss_ernte"], "stuetzen": ["strebe", "verzug", "tuerstock", "grundpfeiler", "schwerer_stempel", "russbalken", "felsanker", "junge_triebe", "richtschnur"], "staub": ["schraemen", "aufwirbeln", "grober_hieb", "zweiter_atem", "bohrmehl", "kohlenstoss", "kohlensack", "russwolke", "tief_einatmen", "staubsichtung", "flammenwahl"]}
+const QUELLE := {"risse": ["anreissen", "haarriss", "abklopfen", "klueftung", "setzriss", "gebirgsdruck", "keil", "spaltkeil", "horchen", "feine_spalten", "ausbreiten", "kerbschlag", "zuendriss", "glutader", "gesteinsprobe", "riss_ernte"], "stuetzen": ["strebe", "verzug", "tuerstock", "grundpfeiler", "schwerer_stempel", "russbalken", "felsanker", "junge_triebe", "richtschnur"], "staub": ["schraemen", "aufwirbeln", "grober_hieb", "zweiter_atem", "bohrmehl", "kohlenstoss", "kohlensack", "russwolke", "tief_einatmen", "staubsichtung", "flammenwahl"],
+	"glut": ["anfachen", "schmieden", "nachlegen", "blasebalg_treten", "handwaerme", "hand_ins_feuer", "weissglut", "zange", "funken_im_qualm", "glutnest", "kohlenbrenner"], "meiler": ["einschichten", "holzstoss", "nachtwache", "kienholz", "holz_vor_huette", "langer_brand", "koehlerhuette", "meisterstueck", "rauchfang", "heiss_einlegen"],
+	"rauch": ["nasses_laub", "pfeife_stopfen", "rauchwand", "rauchfahne", "raeuchern", "dicke_luft", "brandschlag", "verheizen", "schwelbrand", "zugedeckt", "brandgeruch", "ueberhitzt", "rauchfang"]}
 const ERTRAG := {"risse": ["durchbruch", "absplittern", "bergschlag", "sprengloch", "nachsetzen", "teilbruch", "ins_mark", "nachbeben", "felsanker"], "stuetzen": ["rauben", "einsturz", "schulterstoss", "gewoelbe", "widerlager", "gebirgsdruck", "setzriss", "balkenwurf", "umsetzen", "flechtwerk", "ramme", "bollwerk", "kerbschlag", "sprengkammer"],
-	"staub": ["schlagwetter", "kettenzuendung", "staubtuch", "funkenschlag", "auskehren", "russlunge", "verdaemmen", "sprengloch", "kleine_flamme", "schwarze_faust", "staubteufel", "grubenbrand", "glutader", "zuendriss", "russbalken", "sprengkammer", "asche_zu_glut"]}
+	"staub": ["schlagwetter", "kettenzuendung", "staubtuch", "funkenschlag", "auskehren", "russlunge", "verdaemmen", "sprengloch", "kleine_flamme", "schwarze_faust", "staubteufel", "grubenbrand", "glutader", "zuendriss", "russbalken", "sprengkammer", "asche_zu_glut"],
+	"glut": ["schuerhaken", "gluehender_nagel", "ofentuer", "funkenregen", "amboss", "nicht_anfassen", "zwei_feuer", "heisses_eisen", "feuerprobe", "brandgeruch", "feuerschlucker", "abschrecken", "heiss_einlegen"], "meiler": ["stammholz", "dicke_rinde", "erdmantel", "meilerstoss", "luftloch", "aufbrechen", "umstossen", "grasnarbe", "holzkohle", "breiter_grund", "offener_meiler", "schwelbrand", "zugedeckt", "meilerbrand", "glutnest", "kohlenbrenner"],
+	"rauch": ["husten", "aus_dem_qualm", "was_ich_nicht_sehe", "aschehaufen", "frische_luft", "stickluft", "schwefel", "aus_der_asche", "asche_im_bart", "durchgebrannt", "verdichten"]}
 const SCHICHTWERT := {"klueftung": 9.0, "sollbruch": 5.0, "zimmerung": 4.0, "grundpfeiler": 13.0, "widerlager": 8.0, "russlunge": 5.0, "zweiter_atem": 9.0, "gebirgsdruck": 5.0, "kohlenstoss": 3.0, "bohrmehl": 3.0, "nachbeben": 5.0, "junge_triebe": 5.0, "staubteufel": 6.0, "grubenbrand": 7.0, "glutader": 5.0,
-	"kettenhemd": 5.0, "ruecklage": 3.0, "gegenwehr": 4.0, "vorrat": 1.0, "festung": 6.0, "tiefe_luft": 7.0, "grubenlicht": 11.0, "zorn": 12.0}
+	"kettenhemd": 5.0, "ruecklage": 3.0, "gegenwehr": 4.0, "vorrat": 1.0, "festung": 6.0, "tiefe_luft": 7.0, "grubenlicht": 11.0, "zorn": 12.0,
+	"durchgebrannt": 5.0, "nicht_anfassen": 5.0, "geduld": 5.0, "zwei_feuer": 12.0, "grasnarbe": 5.0, "breiter_grund": 3.0, "holzkohle": 7.0, "koehlerhuette": 12.0, "dicke_luft": 7.0, "asche_im_bart": 4.0, "schwefel": 10.0, "glutnest": 6.0, "funken_im_qualm": 4.0, "schwelbrand": 5.0}
 ## Lieblinge unter den Herzstuecken. Das blinde zaehlt wenig, weil der Bot die Absichten trotzdem saehe
 const HERZWERT := {"herz_maschine": 9, "herz_flink": 8, "herz_wut": 8, "herz_hohl": 8, "herz_gold": 7, "herz_glatt": 7, "herz_warm": 7, "herz_ruhlos": 6, "herz_stein": 6, "herz_feuer": 6, "herz_trunken": 5, "herz_blind": 0,
 	"herz_zweiter_stein": 8, "herz_urlicht": 7, "herz_bergecho": 8, "herz_tiefengier": 6, "herz_schachtkern": 7, "herz_erzherz": 5}
 ## So viel Leben muss der Arm sparen, damit sich der naechste Stein lohnt. Der letzte schliesst ihn, das ist teurer
 static var ARMPREIS := [9.0, 10.0, 11.0, 13.0, 18.0]
+## So viel muss es bringen, wenn Jost eine Karte ins Feuer wirft: ein Brandmal kostet hoechstes Leben, und die Karte ist weg
+static var FEUERPREIS := 6.0
+static var FEUERKARTE := 1.6
+## So viel vom kuenftigen Wert zaehlt eine Karte, die auf der Hand bleibt, und eine im Meiler
+static var HALTEN := 0.5
+static var SCHICHTEN := 0.8
 ## So viel muss ein Trank einbringen, damit der Bot ihn trinkt
 const TRANKWERT := {"kampf": 10.0, "brocken": 5.0, "waechter": 2.0}
 
@@ -56,11 +73,28 @@ func antworte(k: Kampf) -> void:
 func antwort(q: Dictionary) -> Array:
 	var o := range(q.karten.size()); var a := []
 	if art == "zufall": o.sort_custom(func(_x: int, _y: int) -> bool: return false); var ab := w.randi_range(0, o.size() - 1); for i in w.randi_range(q.min, q.max): a.append((ab + i) % o.size())
+	elif q.was in Glut.HANDWAHL + ["asche"]: o.sort_custom(func(x: int, y: int) -> bool: return _feuerwahl(q.was, q.karten[x]) > _feuerwahl(q.was, q.karten[y])); a = o.slice(0, q.max)
 	elif q.was == "vorausschau": a = o.filter(func(i: int) -> bool: return kartenguete(q.karten[i]) < 2.5)
 	else: o.sort_custom(func(x: int, y: int) -> bool: return kartenguete(q.karten[x]) > kartenguete(q.karten[y]) if q.was != "verbrauche_hand" else kartenguete(q.karten[x]) < kartenguete(q.karten[y])); a = o.slice(0, q.max)
 	return a
 func kartenguete(c: Dictionary) -> float: return (3.0 if _hat.get("staub", 0) > 1 else -1.0) if c.id == "staub" else -2.0 if c.id in ["schutt", "verdeckt"] else WERT[c.id] + (1.0 if c.plus else 0.0) + (0.5 if passt(c.id) else 0.0)
+## Jost: Welche Karte soll heisser werden, in den Meiler, aus dem Feuer oder hinein?
+func _feuerwahl(was: String, c: Dictionary) -> float:
+	var g := Glut.stufe(c)
+	match was:
+		"anfachen": return _kraft(c, g + 1) - _kraft(c, g) + g * 0.1
+		"zange": return g * 5.0 + _kraft(c, g)
+		"abschrecken": return g * 5.0 - _kraft(c, g)
+		"einlegen", "langer_brand", "meisterstueck": return _kraft(c, 3) + Blatt.D[c.id].kosten * 2.0 - g * 1.0
+		"verbrenne": return -kartenguete(c) + g * 0.3
+	return _kraft(c, 3) + kartenguete(c) * 0.2
+## Was eine Karte bei dieser Glut ungefaehr ausrichtet, in Lebenspunkten
+func _kraft(c: Dictionary, g: int) -> float:
+	if Blatt.hindernis(c.id): return -1.0
+	var hw := Blatt.haupt(c); if hw == "": return WERT.get(c.id, 0) * 0.5 + g * 1.0
+	return int(Blatt.werte(Glut.kalt(c))[hw]) * (1.0 + Blatt.GLUT_JE * mini(g, 3)) * (0.36 if Blatt.daten(c.id).art == "angriff" else 0.45) * (1.6 if Blatt.daten(c.id).ziel == "alle" else 1.0)
 func _wuerfle(k: Kampf) -> void:
+	if k.held == "jost" and w.randf() < 0.3: k.ins_feuer(w.randi_range(0, maxi(k.hand.size() - 1, 0)), k.lebende()[0]); antworte(k)
 	while k.ausgang == "":
 		var o := []
 		for i in k.hand.size(): if k.kann(i): o.append(i)
@@ -68,6 +102,7 @@ func _wuerfle(k: Kampf) -> void:
 		if o.is_empty() or k.ausgang != "": return
 		var l := k.lebende(); k.spiele(o[w.randi_range(0, o.size() - 1)], l[w.randi_range(0, l.size() - 1)]); antworte(k)
 func _behalte(k: Kampf) -> Array:
+	if k.held == "jost": var f := k.hand.filter(func(c: Dictionary) -> bool: return Glut.stufe(c) == 3 and not Blatt.hindernis(c.id)); f.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _kraft(a, 3) > _kraft(b, 3)); return f.slice(0, k.taschen()).map(func(c: Dictionary) -> int: return c.nr)
 	var l := k.hand.filter(func(c: Dictionary) -> bool: return not Blatt.hindernis(c.id)); l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _haltewert(a) > _haltewert(b))
 	return l.slice(0, k.taschen()).map(func(c: Dictionary) -> int: return c.nr)
 func _haltewert(c: Dictionary) -> float: return WERT.get(c.id, 0) + (1.0 if c.plus else 0.0) + Blatt.kosten(c) * 0.5
@@ -80,6 +115,7 @@ func _plane(k: Kampf) -> void:
 			# Karten ueber ihre Kennung wiederfinden, die Reihenfolge der Hand kann sich aendern
 			var n := -1
 			if s[0] == "arm": k.hebe_arm(s[2]); _zaehle("arm", "gespielt"); continue
+			if s[0] == "feuer": k.ins_feuer(s[1], s[2]); antworte(k); _zaehle("feuer", "gespielt"); break
 			if s[0].begins_with("!"): k.trinke(k.traenke.find(s[0].substr(1)), s[2]); antworte(k); _zaehle(s[0], "gespielt"); break
 			for i in k.hand.size(): if _kenn(k.hand[i]) == s[1] and k.kann(i): n = i; break
 			if n < 0 or not k.kann(n): break
@@ -99,6 +135,9 @@ func _suche(k: Kampf) -> Array:
 				schon[id] = true
 				for ziel: int in b.lebende() if Traenke.D[id].ziel == "einer" else [-1]: var d := b.kopie(w.randi()); d.trinke(i, ziel); antworte(d); neu.append([d, s[1] + [["!" + id, false, ziel]], bewerte(d)])
 			if t == 0 and b.kann_arm(): for ziel: int in b.lebende(): if ziel != b.h.arm and not b.absicht(ziel).hiebe.is_empty(): var d := b.kopie(w.randi()); d.hebe_arm(ziel); neu.append([d, s[1] + [["arm", "", ziel]], bewerte(d)])
+			if t == 0 and b.held == "jost" and b.h.feuer_weg == 0: for i in b.hand.size(): if b.kann_feuer(i) and not schon.has("f" + _kenn(b.hand[i])):
+				var c: Dictionary = b.hand[i]; schon["f" + _kenn(c)] = true; var preis := FEUERPREIS + (float(WERT[c.id]) - 2.0) * FEUERKARTE
+				for ziel: int in b.lebende() if Blatt.daten(c.id).ziel == "einer" else [-1]: var d := b.kopie(w.randi()); if d.ins_feuer(i, ziel): antworte(d); d.zaehl["bot_preis"] = preis; neu.append([d, s[1] + [["feuer", i, ziel]], bewerte(d)])
 			for i in b.hand.size():
 				var c: Dictionary = b.hand[i]; if not b.kann(i): continue
 				var kn := _kenn(c); if schon.has(kn): continue
@@ -113,7 +152,7 @@ func _suche(k: Kampf) -> Array:
 		elif art == "gierig": break
 	return weg
 
-func _kenn(c: Dictionary) -> String: return c.id + ("+" if c.plus else "") + ("!" if c.has("befehl") else "") + ("x" if c.has("stempel") else "")
+func _kenn(c: Dictionary) -> String: return c.id + ("+" if c.plus else "") + ("!" if c.has("befehl") else "") + ("x" if c.has("stempel") else "") + "^".repeat(Glut.stufe(c)) + ("o" if c.has("einmal") or c.has("ernte") else "")
 ## Wie gut ist die Lage, wenn der Zug jetzt endet? Einheit: ungefaehr ein Lebenspunkt
 func bewerte(k: Kampf) -> float:
 	if k.ausgang == "sieg": return 1000.0 + k.h.leben
@@ -138,8 +177,21 @@ func bewerte(k: Kampf) -> float:
 	var staub := Ader.staub_in(k.ablage) + Ader.staub_in(k.zieh)
 	p -= (k.ablage.count(Ader.SCHUTT) + k.zieh.count(Ader.SCHUTT)) * 0.7 + staub * (0.15 if _hat.get("staub", 0) > 1 else 0.7)
 	var hs := Ader.staub_in(k.hand); if k.m("staub_bleibt", false) and hs > 0: p += hs * 0.8 if _hat.get("staub", 0) > 0 else -hs * 1.0
+	if k.held == "jost": return p + _bewerte_glut(k, bleibt)
 	for c: Dictionary in k.hand: if not Blatt.hindernis(c.id): p += WERT.get(c.id, 0) * 0.06
 	return p
+## Was auf Josts Hand, im Meiler und in der Luft liegt, wirkt erst spaeter
+func _bewerte_glut(k: Kampf, bleibt: float) -> float:
+	var p := -float(k.zaehl.get("bot_preis", 0.0)); var spaeter := minf(bleibt, 1.0); var taschen := k.taschen()
+	for c: Dictionary in k.hand:
+		if Blatt.hindernis(c.id): p -= 0.4; continue
+		var g := Glut.stufe(c); if g == 3 and not c.has("halt"):
+			if taschen > 0: taschen -= 1
+			else: p += _hat.get("rauch", 0) * 0.15 - 0.5; continue
+		p += _kraft(c, g + 1) * HALTEN * spaeter
+	p -= maxf(k.hand.size() - 7, 0.0) * 1.2
+	for q: Dictionary in k.meiler: p += (_kraft(q.karte, 3) + 1.5 * Blatt.D[q.karte.id].kosten) * SCHICHTEN * spaeter * (1.0 - 0.1 * q.zuege) * (2.0 if q.karte.has("doppelt") else 1.0)
+	p += minf(k.h.rauch / 2, 8) * (0.7 + 0.1 * _hat.get("rauch", 0)) * spaeter + minf(k.zaehl.get("verbrannt", 0), 8) * 0.1; return p - (1.5 if k.blind() else 0.0)
 
 # --- Ausserhalb des Kampfes ---
 func passt(id: String) -> bool:
@@ -262,7 +314,7 @@ func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 			"schrein": l.nimm_schrein("verdoppeln" if art != "zufall" or l.angebot.opfer == "" else ["opfern", "fluch", ""][w.randi_range(0, 2)])
 			"rast":
 				var s := _schaerfste(l); var weg := _schlechteste(l)
-				if l.kann_abschlagen() and (l.stein >= abschlag and l.leben > l.leben_max * 0.7 if art != "zufall" else w.randf() < 0.3): l.schlage_ab(); _zaehle("abgeschlagen", "gewaehlt")
+				if l.kann_abschlagen() and ((l.stein >= abschlag or l.brand >= Glut.BRAND_MAX) and l.leben > l.leben_max * 0.7 if art != "zufall" else w.randf() < 0.3): l.schlage_ab(); _zaehle("abgeschlagen", "gewaehlt")
 				elif art != "zufall" and l.kann_saeubern() and WERT[l.deck[weg].id] < 0 and l.leben > l.leben_max * 0.6: l.saeubere()
 				elif s >= 0 and (l.leben > l.leben_max * 0.6 or not l.kann_rasten()): l.schaerfe(s)
 				elif l.kann_rasten(): l.raste()

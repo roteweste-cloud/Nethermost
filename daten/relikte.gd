@@ -1,5 +1,5 @@
 class_name Relikte
-## 80 Relikte (8 je Ader, 56 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und Marthes sechs Schlusssteine.
+## 106 Relikte (8 je Ader, 58 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und sechs Schlusssteine je Figur.
 ## haken = [Ausloeser, Wirkungen], mod = Dauerwerte, beide liest kampf.gd. lauf = Wirkung ausserhalb des Kampfes, liest lauf.gd.
 const D := {
 	# --- Risse ---
@@ -29,6 +29,33 @@ const D := {
 	"russbrille": {"name": "Rußbrille", "ader": "staub", "text": "Verpuffen mindestens 3 Staub auf einmal: ziehe 2 Karten.", "haken": [["verpufft", [["ab", 3, ["ziehen", 2]]]]]},
 	"goldsieb": {"name": "Goldsieb", "ader": "staub", "text": "Je verpufftem Staub: 2 Deckung.", "haken": [["verpufft", [["filter", 2]]]]},
 	"zunderdose": {"name": "Zunderdose", "ader": "staub", "text": "In jedem dritten Zug: 2 Staub auf die Hand und 1 Licht.", "haken": [["zugstart", [["zug_je", 3, ["staub_hand", 2]], ["zug_je", 3, ["licht", 1]]]]]},
+	# --- Glut (Jost) ---
+	"topflappen": {"name": "Topflappen", "ader": "glut", "text": "Zu Beginn deines Zuges: Deine kälteste Handkarte wird 1 Stufe heißer.", "haken": [["gezogen", [["fache_heisseste", 1]]]]},
+	"wetzstahl": {"name": "Wetzstahl", "ader": "glut", "text": "Spielst du eine weißglühende Karte: 4 Deckung.", "haken": [["weiss_gespielt", [["deckung", 4]]]]},
+	"schmiedehammer": {"name": "Schmiedehammer", "ader": "glut", "text": "Spielst du eine weißglühende Karte gegen einen Gegner: 6 Schaden extra.", "haken": [["weiss_gespielt", [["schade", 6]]]]},
+	"zunderschachtel": {"name": "Zunderschachtel", "ader": "glut", "text": "Spielst du eine weißglühende Karte: 3 Schaden an alle.", "haken": [["weiss_gespielt", [["schaden_alle", 3]]]]},
+	"wachskerze": {"name": "Schiefe Kerze", "ader": "glut", "text": "Jede dritte weißglühende Karte eines Kampfes gibt 1 Licht.", "haken": [["weiss_gespielt", [["je", 3, ["licht", 1]]]]]},
+	"ofenkachel": {"name": "Ofenkachel", "ader": "glut", "text": "Hast du am Zugende 3 heiße Handkarten: 5 Deckung.", "haken": [["zugende", [["wenn", "drei_heiss", ["deckung", 5]]]]]},
+	"kupferkessel": {"name": "Kupferkessel", "ader": "glut", "text": "Deine Handkarten im ersten Zug glimmen schon.", "haken": [["erste_hand", [["fache_alle", 1]]]]},
+	"glutschale": {"name": "Glutschale", "ader": "glut", "text": "In jedem dritten Zug: Alle Handkarten werden 1 Stufe heißer.", "haken": [["gezogen", [["zug_je", 3, ["fache_alle", 1]]]]]},
+	# --- Meiler (Jost) ---
+	"spaten": {"name": "Krummer Spaten", "ader": "meiler", "text": "Im ersten Zug: Die oberste Karte deines Ziehstapels kommt in den Meiler.", "haken": [["erster_zug", [["nachtwache", 1]]]]},
+	"holzkiepe": {"name": "Holzkiepe", "ader": "meiler", "text": "In den Meiler passt 1 Karte mehr.", "mod": {"meiler_mehr": 1}},
+	"moospolster": {"name": "Moospolster", "ader": "meiler", "text": "Kommt eine Karte in den Meiler: 3 Deckung.", "haken": [["eingelegt", [["deckung", 3]]]]},
+	"koehlerglocke": {"name": "Köhlerglocke", "ader": "meiler", "text": "Kommt eine Karte aus dem Meiler: 5 Schaden an alle.", "haken": [["meiler_fertig", [["schaden_alle", 5]]]]},
+	"kohlenkorb": {"name": "Kohlenkorb", "ader": "meiler", "text": "Kommt eine Karte aus dem Meiler: 4 Deckung.", "haken": [["meiler_fertig", [["deckung", 4]]]]},
+	"kiefernzapfen": {"name": "Kiefernzapfen", "ader": "meiler", "text": "Jede dritte Karte, die aus dem Meiler kommt, gibt 1 Licht.", "haken": [["meiler_fertig", [["je", 3, ["licht", 1]]]]]},
+	"windrad": {"name": "Windrad", "ader": "meiler", "text": "In jedem dritten Zug: Alles im Meiler ist 1 Zug früher fertig.", "haken": [["zugstart", [["zug_je", 3, ["luftloch", 1]]]]]},
+	"strohballen": {"name": "Strohballen", "ader": "meiler", "text": "Liegen am Zugende 3 Karten im Meiler: 5 Deckung.", "haken": [["zugende", [["wenn", "drei_meiler", ["deckung", 5]]]]]},
+	# --- Rauch (Jost) ---
+	"raeucheraal": {"name": "Räucheraal", "ader": "rauch", "text": "Zu Kampfbeginn: 5 Rauch.", "haken": [["erster_zug", [["rauch", 5]]]]},
+	"nasser_lappen": {"name": "Nasser Lappen", "ader": "rauch", "text": "Hast du am Zugende 4 Rauch: 4 Deckung.", "haken": [["zugende", [["wenn", "rauch4", ["deckung", 4]]]]]},
+	"russkruste": {"name": "Rußkruste", "ader": "rauch", "text": "Jede verbrannte Karte gibt 1 Rauch mehr.", "mod": {"rauch_je_brand": 1}},
+	"kaminbesen": {"name": "Kaminbesen", "ader": "rauch", "text": "Räumst du mindestens 4 Rauch auf einmal weg: ziehe 2 Karten.", "haken": [["rauch_weg", [["ab", 4, ["ziehen", 2]]]]]},
+	"schnupftabak": {"name": "Schnupftabak", "ader": "rauch", "text": "Beginnst du den Zug mit mindestens 4 Rauch: 1 Licht.", "haken": [["zugstart", [["wenn", "rauch4", ["licht", 1]]]]]},
+	"fliegengitter": {"name": "Fliegengitter", "ader": "rauch", "text": "Du siehst auch durch dichten Rauch, was Gegner vorhaben. Zu Kampfbeginn: 3 Rauch.", "mod": {"klarsicht": true}, "haken": [["erster_zug", [["rauch", 3]]]]},
+	"aschekasten": {"name": "Aschekasten", "ader": "rauch", "text": "Für jede zweite verbrannte Karte: Ziehe im nächsten Zug 1 Karte mehr.", "haken": [["verbrannt", [["je", 2, ["morgen", 0, 1]]]]]},
+	"zunderschwamm": {"name": "Zunderschwamm", "ader": "rauch", "text": "Verbrennt eine deiner Karten: 4 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 4]]]]},
 	# --- Allgemein ---
 	"korb": {"name": "Henkelkorb", "ader": "", "text": "Heile nach jedem Kampf 4 Leben.", "lauf": {"heil_nach_kampf": 4}},
 	"zweitlampe": {"name": "Zweite Lampe", "ader": "", "text": "Im ersten Zug: 1 Licht.", "haken": [["erster_zug", [["licht", 1]]]]},
@@ -122,6 +149,12 @@ const SCHLUSSSTEINE := {
 	"risse2": {"name": "Feines Gehör", "ader": "risse", "text": "Dein erster Angriff in jedem Zug: 4 Risse auf das Ziel.", "haken": [["angriff", [["wenn", "angriff1", ["risse", 4]]]]]},
 	"stuetzen2": {"name": "Lebendes Holz", "ader": "stuetzen", "text": "Was deine Stützen abfangen, trifft auch den Angreifer.", "mod": {"stuetze_schlaegt": true}},
 	"staub2": {"name": "Tiefer Atem", "ader": "staub", "text": "Immer wenn du Staub ziehst: ziehe 1 Karte.", "haken": [["staub_gezogen", [["ziehen", 1]]]]},
+	"glut": {"name": "Ruhige Hand", "ader": "glut", "text": "Weißglühende Karten verbrennen erst einen Zug später.", "mod": {"glut_laenger": 1}},
+	"meiler": {"name": "Zwei Ernten", "ader": "meiler", "text": "Was aus dem Meiler kommt, kannst du zweimal spielen, bevor es verbraucht ist.", "mod": {"meiler_zweimal": true}},
+	"rauch": {"name": "Stehende Luft", "ader": "rauch", "text": "Dein Rauch zieht nur noch um ein Viertel ab statt um die Hälfte.", "mod": {"rauch_haelt": true}},
+	"glut2": {"name": "Offenes Feuer", "ader": "glut", "text": "Karten, die du zu Beginn deines Zuges ziehst, glimmen schon.", "mod": {"ziehen_glimmt": true}},
+	"meiler2": {"name": "Schneller Brand", "ader": "meiler", "text": "Der Meiler ist 1 Zug früher fertig.", "mod": {"meiler_schnell": 1}},
+	"rauch2": {"name": "Beißender Qualm", "ader": "rauch", "text": "Verbrennt eine Karte oder machst du Rauch: 3 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 3]]], ["rauch", [["schaden_alle", 3]]]]},
 }
 
 ## Relikt samt Patina. p = [Stufe 0 bis 3, gewaehlte Eigenheit 0 oder 1, -1 = noch keine]
@@ -129,8 +162,8 @@ static var _mit := {}
 static func herz(id: String) -> bool: return HERZ.has(id) or TIEFEN_HERZ.has(id)
 static func daten(id: String) -> Dictionary: return HERZ[id] if HERZ.has(id) else TIEFEN_HERZ[id] if TIEFEN_HERZ.has(id) else D[id]
 static func gibt_es(id: String) -> bool: return D.has(id) or herz(id)
-static func mit(id: String, p: Array) -> Dictionary:
+static func mit(id: String, p: Array, held := "marthe") -> Dictionary:
 	if int(p[0]) <= 0 or herz(id): return daten(id)
-	var kn := "%s%d%d" % [id, p[0], p[1]]
-	if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1])
+	var kn := "%s%d%d%s" % [id, p[0], p[1], held]
+	if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1], held)
 	return _mit[kn]

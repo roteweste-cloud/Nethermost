@@ -1,5 +1,5 @@
 class_name Traenke
-## 29 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
+## 38 Traenke. Man traegt sie am Guertel (anfangs 3 Plaetze) und trinkt sie im eigenen Zug, sooft man will, ohne Licht dafuer zu zahlen.
 ## ziel wie bei Karten. waechst = diese Werte nehmen mit der Sohle zu, damit ein Trank auch weit unten noch etwas ausrichtet.
 ## ader = nur fuer Decks mit dieser Ader. von_selbst = wirkt ohne Zutun. nur_relikt = kommt nie zufaellig. tun verweist wie bei Karten mit Namen auf w.
 const PLAETZE := 3
@@ -37,6 +37,18 @@ const D := {
 	"kohlenwasser": {"name": "Kohlenwasser", "ader": "staub", "ziel": "selbst", "w": {"a": 3, "n": 1}, "tun": [["staub_hand", "a"], ["licht", "n"]], "text": "{a} Staub auf die Hand. {n} Licht."},
 	"zuendpulver": {"name": "Zündpulver", "ader": "staub", "ziel": "alle", "w": {"f": 3}, "tun": [["schlagwetter", "f"]], "text": "Aller Staub auf der Hand verpufft: {f} × Staub × Staub Schaden an alle."},
 	"blasebalg": {"name": "Blasebalg", "ader": "staub", "ziel": "selbst", "w": {}, "tun": [["blasebalg"]], "text": "Nimm allen Staub aus Ablage und Ziehstapel auf die Hand."},
+	# --- Glut ---
+	"gluehwein": {"name": "Glühwein", "ader": "glut", "ziel": "selbst", "w": {"g": 2}, "tun": [["fache_alle", "g"]], "text": "Alle Handkarten werden {g} Stufen heißer."},
+	"loeschwasser": {"name": "Löschwasser", "ader": "glut", "ziel": "selbst", "w": {"n": 2, "j": 5}, "waechst": ["j"], "tun": [["abschrecken", "n", "j"]], "text": "Wähle {n} heiße Handkarten: Sie werden kalt. Je Stufe {j} Deckung."},
+	"funkenwasser": {"name": "Funkenwasser", "ader": "glut", "ziel": "alle", "w": {"s": 5}, "waechst": ["s"], "tun": [["funkenwasser", "s"]], "text": "Je heiße Handkarte {s} Schaden an alle Gegner."},
+	# --- Meiler ---
+	"birkenpech": {"name": "Birkenpech", "ader": "meiler", "ziel": "selbst", "w": {"d": 8}, "waechst": ["d"], "tun": [["aufbrechen"], ["deckung", "d"]], "text": "Alles im Meiler ist jetzt fertig. {d} Deckung."},
+	"terpentin": {"name": "Terpentin", "ader": "meiler", "ziel": "selbst", "w": {"n": 3}, "tun": [["nachtwache", "n"]], "text": "Die {n} obersten Karten deines Ziehstapels kommen in den Meiler."},
+	"holzessig": {"name": "Holzessig", "ader": "meiler", "ziel": "einer", "w": {"s": 14, "j": 7}, "waechst": ["s", "j"], "tun": [["meilerstoss", "s", "j"]], "text": "{s} Schaden, +{j} je Karte im Meiler."},
+	# --- Rauch ---
+	"raeucherschnaps": {"name": "Räucherschnaps", "ader": "rauch", "ziel": "selbst", "w": {"q": 8}, "waechst": ["q"], "tun": [["rauch", "q"]], "text": "{q} Rauch."},
+	"hustensaft": {"name": "Hustensaft", "ader": "rauch", "ziel": "alle", "w": {"s": 8, "j": 3}, "waechst": ["s", "j"], "tun": [["schaden_alle", "s"], ["husten", "j"]], "text": "{s} Schaden an alle. Aller Rauch ist weg: je Rauch noch {j}."},
+	"aschenlauge": {"name": "Aschenlauge", "ader": "rauch", "ziel": "selbst", "w": {"n": 2}, "tun": [["aus_der_asche", "n"]], "text": "Hole bis zu {n} verbrannte Karten auf die Hand. Sie sind weißglühend."},
 }
 static var _w := {}
 ## Werte auf dieser Sohle. mehr = Zuschlag in Prozent aus Relikten

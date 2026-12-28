@@ -68,7 +68,7 @@ func _gleichlauf() -> void:
 		var a := _spiele(s); gleich(_spiele(s), a, "Run %d zweimal" % s); tief = maxi(tief, a[0]); ok(a[2] == "gefallen", "Run %d endet" % s)
 		for t in 6: gleich(_spiele(s, 3 + (t * 37 + s * 11) % maxi(a[4], 4)), a, "Run %d mit Speichern" % s)
 	for s in 24:
-		var st := {"segen": true, "warm": s % 2 == 0, "aspekt": Helden.ASPEKTE.keys()[s % 4], "tiefendruck": s % 21, "mods": Segen.tag(20260101 + s) if s % 3 == 0 else []}; var a := _spiele(500 + s, -1, st); gleich(_spiele(500 + s, -1, st), a, "Start %d zweimal" % s); ok(a[2] == "gefallen", "Start %d endet" % s)
+		var st := {"segen": true, "warm": s % 2 == 0, "aspekt": Helden.ASPEKTE.keys()[s % Helden.ASPEKTE.size()], "tiefendruck": s % 21, "mods": Segen.tag(20260101 + s) if s % 3 == 0 else []}; var a := _spiele(500 + s, -1, st); gleich(_spiele(500 + s, -1, st), a, "Start %d zweimal" % s); ok(a[2] == "gefallen", "Start %d endet" % s)
 		for t in 4: gleich(_spiele(500 + s, 2 + (t * 41 + s * 7) % maxi(a[4], 4), st), a, "Start %d mit Speichern" % s)
 	print("   tiefster Zufallsrun: Sohle ", tief)
 

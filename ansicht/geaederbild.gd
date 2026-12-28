@@ -1,17 +1,20 @@
 class_name Geaederbild
 extends Schirm
 ## Der Fortschrittsbaum: Mitte und vier Aeste in den Ecken. Kaufen mit Erz, gluehen lassen mit derselben Taste.
-const RICHTUNG := {"risse": Vector2(-1, -1), "stuetzen": Vector2(1, -1), "staub": Vector2(-1, 1), "lampe": Vector2(1, 1)}
-const BILD := {"risse": "zeichen/risse", "stuetzen": "ding/stuetze_1", "staub": "ding/staub", "lampe": "ding/lampe_an"}
+## Die drei Adern der Figur links oben, rechts oben, links unten, die Lampe rechts unten
+const ECKE := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+func _ecke(ast: String) -> Vector2: return ECKE[Geaeder.aeste(st.fort.held).find(ast)]
+func _knotenliste() -> Array: return Geaeder.D.keys().filter(func(id: String) -> bool: return Geaeder.passt(st.fort.held, id))
+const BILD := {"risse": "zeichen/risse", "stuetzen": "ding/stuetze_1", "staub": "ding/staub", "glut": "zeichen/glut", "meiler": "zeichen/meiler", "rauch": "zeichen/rauch", "lampe": "ding/lampe_an"}
 static func farbe(ast: String) -> Color: return Stil.ADER.get(ast, Color("ffbf55")) if ast != "" else Stil.GOLD
 static func neu(st_: Stand) -> Geaederbild: var g := Geaederbild.new(); g.st = st_; return g
 func _ready() -> void: strecke = true; grund("ort/geaeder", 0.0); super(); waehle("mitte")
 func _platz(id: String) -> Vector2:
 	var d: Dictionary = Geaeder.D[id]; if d.stufe == 0: return Vector2(640, 392)
-	var r: Vector2 = RICHTUNG[d.ast]; var s := 0.0 if not d.stufe in [2, 4] else -1.0 if id.ends_with("a") else 1.0
+	var r := _ecke(d.ast); var s := 0.0 if not d.stufe in [2, 4] else -1.0 if id.ends_with("a") else 1.0
 	var x: float = [0.0, 118.0, 232.0, 356.0, 478.0][d.stufe]; var y: float = [0.0, 82.0, 142.0, 172.0, 196.0][d.stufe]; return Vector2(640, 392) + Vector2(x * r.x, y * r.y) + Vector2(-s * 12.0 * r.x * r.y, s * 44.0)
 func _baue() -> void:
-	for id: String in Geaeder.D: var g := 62.0 if Geaeder.D[id].stufe == 0 else 50.0; feld(id, Rect2(_platz(id) - Vector2(g, g) * 0.5, Vector2(g, g)), _druecke.bind(id))
+	for id: String in _knotenliste(): var g := 62.0 if Geaeder.D[id].stufe == 0 else 50.0; feld(id, Rect2(_platz(id) - Vector2(g, g) * 0.5, Vector2(g, g)), _druecke.bind(id))
 	var n := 0; for id: String in Fortschritt.KAUE: feld("kaue_" + id, Rect2([24, 212, 892, 1080][n], 680, 180, 82), _baue_aus.bind(id)); n += 1
 func _baue_aus(id: String) -> void:
 	if st.fort.baue_aus(id): Klang.spiele("amboss"); _puls = 1.0; _puls_ort = felder[wahl].r.get_center(); st.sichere(); return
@@ -46,10 +49,10 @@ func _male(ci: CanvasItem) -> void:
 		ci.draw_circle(c, 13, Color("ffb24a") if an else Color(0.12, 0.15, 0.18, 0.9), true, -1.0, true)
 		ci.draw_arc(Vector2(li + 40 + i * 40, ob + 40), 15, 0, TAU, 24, Stil.GOLD if i < f.glut_max() else Color(0.4, 0.42, 0.45, 0.6), 2.0, true)
 	Stil.zeile(ci, Vector2(li + 24, ob + 82), "Glut %d von %d" % [f.glut.size(), f.glut_max()] + ("" if f.glut_max() >= Geaeder.GLUT.size() else ", mehr ab %d Adern" % Geaeder.GLUT[f.glut_max()]), 17, Stil.BEIN, "text", -1, 5)
-	for id: String in Geaeder.D:
+	for id: String in _knotenliste():
 		var d: Dictionary = Geaeder.D[id]; if d.stufe == 0: continue
 		var ziele := [Geaeder.davor(id)] if not d.stufe - 1 in [2, 4] else [Geaeder.davor(id) + "a", Geaeder.davor(id) + "b"]; for v: String in ziele: _ader(ci, _platz(v), _platz(id), farbe(d.ast), f.hat(id), f.aktiver(id), f.offen(id))
-	for ast: String in Geaeder.AESTE: var p: Vector2 = Vector2(640, 392) + RICHTUNG[ast] * Vector2(300, 258); Stil.zeile(ci, p + Vector2(0, 10), Geaeder.ASTNAME[ast], 34, farbe(ast), "titel", 0, 9)
+	for ast: String in Geaeder.aeste(f.held): var p: Vector2 = Vector2(640, 392) + _ecke(ast) * Vector2(300, 258); Stil.zeile(ci, p + Vector2(0, 10), Geaeder.ASTNAME[ast], 34, farbe(ast), "titel", 0, 9)
 	for q in felder:
 		if q.id.begins_with("kaue_"): _ausbau(ci, q)
 		else: _knoten(ci, q)

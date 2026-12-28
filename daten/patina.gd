@@ -87,6 +87,30 @@ const EINS := {
 	"schlagwetter_zeiger": {"text": "Der erste Brocken jeder Sohle hat ein Viertel weniger Leben.", "lauf": {"erster_brocken": 25}},
 	"streichholz": {"text": "Beim Fund: Es steckt an deinem Gürtel und beendet einen Kampf. Nur gegen Wächter hilft es nicht. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
 	"loch_tasche": {"text": "Vor jedem Kampf auf dem Plan liegt ein Trank darin. Nach jedem Kampf: 3 Lohn weniger.", "lauf": {"trank_vor_kampf": 1, "lohn_nach_kampf": -3}},
+	"topflappen": {"text": "Zu Beginn deines Zuges: Deine kälteste Handkarte wird 1 Stufe heißer. Im ersten Zug: 3 Deckung.", "haken": [["gezogen", [["fache_heisseste", 1]]], ["erster_zug", [["deckung", 3]]]]},
+	"wetzstahl": {"text": "Spielst du eine weißglühende Karte: 5 Deckung.", "haken": [["weiss_gespielt", [["deckung", 5]]]]},
+	"schmiedehammer": {"text": "Spielst du eine weißglühende Karte gegen einen Gegner: 8 Schaden extra.", "haken": [["weiss_gespielt", [["schade", 8]]]]},
+	"zunderschachtel": {"text": "Spielst du eine weißglühende Karte: 4 Schaden an alle.", "haken": [["weiss_gespielt", [["schaden_alle", 4]]]]},
+	"wachskerze": {"text": "Jede dritte weißglühende Karte eines Kampfes gibt 1 Licht und 3 Deckung.", "haken": [["weiss_gespielt", [["je", 3, ["licht", 1]], ["je", 3, ["deckung", 3]]]]]},
+	"ofenkachel": {"text": "Hast du am Zugende 3 heiße Handkarten: 7 Deckung.", "haken": [["zugende", [["wenn", "drei_heiss", ["deckung", 7]]]]]},
+	"kupferkessel": {"text": "Deine Handkarten im ersten Zug glimmen schon. Dazu 4 Deckung.", "haken": [["erste_hand", [["fache_alle", 1], ["deckung", 4]]]]},
+	"glutschale": {"text": "In jedem dritten Zug: Alle Handkarten werden 1 Stufe heißer, 3 Deckung.", "haken": [["gezogen", [["zug_je", 3, ["fache_alle", 1]], ["zug_je", 3, ["deckung", 3]]]]]},
+	"spaten": {"text": "Im ersten Zug: Die oberste Karte deines Ziehstapels kommt in den Meiler. 3 Deckung.", "haken": [["erster_zug", [["nachtwache", 1], ["deckung", 3]]]]},
+	"holzkiepe": {"text": "In den Meiler passt 1 Karte mehr. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
+	"moospolster": {"text": "Kommt eine Karte in den Meiler: 4 Deckung.", "haken": [["eingelegt", [["deckung", 4]]]]},
+	"koehlerglocke": {"text": "Kommt eine Karte aus dem Meiler: 7 Schaden an alle.", "haken": [["meiler_fertig", [["schaden_alle", 7]]]]},
+	"kohlenkorb": {"text": "Kommt eine Karte aus dem Meiler: 5 Deckung.", "haken": [["meiler_fertig", [["deckung", 5]]]]},
+	"kiefernzapfen": {"text": "Jede dritte Karte, die aus dem Meiler kommt, gibt 1 Licht und 3 Deckung.", "haken": [["meiler_fertig", [["je", 3, ["licht", 1]], ["je", 3, ["deckung", 3]]]]]},
+	"windrad": {"text": "In jedem dritten Zug: Alles im Meiler ist 1 Zug früher fertig, 3 Deckung.", "haken": [["zugstart", [["zug_je", 3, ["luftloch", 1]], ["zug_je", 3, ["deckung", 3]]]]]},
+	"strohballen": {"text": "Liegen am Zugende 3 Karten im Meiler: 7 Deckung.", "haken": [["zugende", [["wenn", "drei_meiler", ["deckung", 7]]]]]},
+	"raeucheraal": {"text": "Zu Kampfbeginn: 7 Rauch.", "haken": [["erster_zug", [["rauch", 7]]]]},
+	"nasser_lappen": {"text": "Hast du am Zugende 4 Rauch: 5 Deckung.", "haken": [["zugende", [["wenn", "rauch4", ["deckung", 5]]]]]},
+	"russkruste": {"text": "Jede verbrannte Karte gibt 1 Rauch mehr. Im ersten Zug: 3 Deckung.", "haken": [["erster_zug", [["deckung", 3]]]]},
+	"kaminbesen": {"text": "Räumst du mindestens 4 Rauch auf einmal weg: ziehe 2 Karten, 3 Deckung.", "haken": [["rauch_weg", [["ab", 4, ["ziehen", 2]], ["ab", 4, ["deckung", 3]]]]]},
+	"schnupftabak": {"text": "Beginnst du den Zug mit mindestens 4 Rauch: 1 Licht, 2 Deckung.", "haken": [["zugstart", [["wenn", "rauch4", ["licht", 1]], ["wenn", "rauch4", ["deckung", 2]]]]]},
+	"fliegengitter": {"text": "Du siehst auch durch dichten Rauch, was Gegner vorhaben. Zu Kampfbeginn: 5 Rauch.", "haken": [["erster_zug", [["rauch", 5]]]]},
+	"aschekasten": {"text": "Für jede zweite verbrannte Karte: Ziehe im nächsten Zug 1 Karte mehr. Dazu 3 Deckung.", "haken": [["verbrannt", [["je", 2, ["morgen", 0, 1]], ["je", 2, ["deckung", 3]]]]]},
+	"zunderschwamm": {"text": "Verbrennt eine deiner Karten: 6 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 6]]]]},
 }
 ## Eigenheiten: N steht fuer den Wert, auf Stufe 3 verdoppelt er sich
 const EIGEN := {
@@ -100,8 +124,13 @@ const EIGEN := {
 	"russig": {"name": "Rußig", "text": "Verpufft Staub: {n} Deckung.", "n": 1, "haken": [["verpufft", [["deckung", "N"]]]]},
 	"hungrig": {"name": "Hungrig", "text": "Fällt ein Gegner: heile {n} Leben.", "n": 1, "haken": [["gegner_tot", [["heilen", "N"]]]]},
 	"durstig": {"name": "Durstig", "text": "Trinkst du einen Trank: {n} Deckung.", "n": 3, "haken": [["trank", [["deckung", "N"]]]]},
+	"glimmend": {"name": "Glimmend", "text": "Im ersten Zug: Deine kälteste Handkarte wird {n} heißer.", "n": 1, "haken": [["erste_hand", [["fache_heisseste", "N"]]]]},
+	"qualmend": {"name": "Qualmend", "text": "Im ersten Zug: {n} Rauch.", "n": 2, "haken": [["erster_zug", [["rauch", "N"]]]]},
 	"schwer": {"name": "Erzschwer", "text": "{n} Erz mehr von Brocken und Wächtern.", "n": 3, "lauf": {"erz_brocken": "N"}},
 }
+## Relikte fuer alle koennen Eigenheiten haben, die nur Marthe nuetzen. Andere Figuren lesen dort ihre eigenen
+const ERSATZ := {"jost": {"spitz": "glimmend", "harzig": "glimmend", "russig": "qualmend"}}
+static func eigen_von(id: String, wahl: int, held: String) -> String: var q: String = ZWEI[id][wahl]; return ERSATZ.get(held, {}).get(q, q)
 const ZWEI := {
 	"meissel": ["spitz", "scharf"], "stimmgabel": ["warm", "spitz"], "lupe": ["spitz", "klingend"], "bernstein": ["hungrig", "spitz"],
 	"fichte": ["harzig", "warm"], "eisenschuh": ["harzig", "zaeh"], "zollstock": ["zaeh", "schwer"], "diele": ["scharf", "harzig"],
@@ -118,16 +147,19 @@ const ZWEI := {
 	"wanderstab": ["lebendig", "warm"], "blechschwein": ["klingend", "schwer"], "visitenkarte": ["klingend", "durstig"], "feile": ["scharf", "schwer"], "goldzahn": ["klingend", "hungrig"], "schwarzbrot": ["lebendig", "hungrig"],
 	"gluecksgroschen": ["klingend", "lebendig"], "guertel": ["durstig", "zaeh"], "destille": ["durstig", "schwer"], "messbecher": ["durstig", "scharf"], "korkenzieher": ["durstig", "klingend"], "feldflasche": ["durstig", "lebendig"],
 	"fernrohr": ["warm", "spitz"], "sieb": ["scharf", "klingend"], "grubenbuch": ["warm", "schwer"], "kesselstein": ["zaeh", "warm"], "talisman": ["lebendig", "zaeh"], "aschenbecher": ["scharf", "hungrig"], "schwarze_kohle": ["zaeh", "russig"], "schlagwetter_zeiger": ["schwer", "scharf"], "streichholz": ["warm", "scharf"], "loch_tasche": ["durstig", "schwer"],
+	"topflappen": ["glimmend", "warm"], "wetzstahl": ["zaeh", "scharf"], "schmiedehammer": ["scharf", "schwer"], "zunderschachtel": ["scharf", "hungrig"], "wachskerze": ["lebendig", "klingend"], "ofenkachel": ["warm", "zaeh"], "kupferkessel": ["durstig", "glimmend"], "glutschale": ["glimmend", "scharf"],
+	"spaten": ["schwer", "warm"], "holzkiepe": ["zaeh", "schwer"], "moospolster": ["warm", "lebendig"], "koehlerglocke": ["scharf", "klingend"], "kohlenkorb": ["zaeh", "warm"], "kiefernzapfen": ["klingend", "lebendig"], "windrad": ["warm", "scharf"], "strohballen": ["zaeh", "hungrig"],
+	"raeucheraal": ["lebendig", "qualmend"], "nasser_lappen": ["warm", "qualmend"], "russkruste": ["qualmend", "zaeh"], "kaminbesen": ["klingend", "qualmend"], "schnupftabak": ["durstig", "lebendig"], "fliegengitter": ["qualmend", "warm"], "aschekasten": ["schwer", "klingend"], "zunderschwamm": ["scharf", "hungrig"],
 }
 static func stufe(n: int) -> int:
 	var s := 0
 	for g: int in SCHWELLE: if n >= g: s += 1
 	return s
 static func eigen_text(id: String, st: int) -> String: var q: Dictionary = EIGEN[id]; return q.text.format({"n": q.n * (2 if st >= 3 else 1)})
-static func reif(id: String, st: int, wahl: int) -> Dictionary:
+static func reif(id: String, st: int, wahl: int, held := "marthe") -> Dictionary:
 	var d: Dictionary = Relikte.D[id].merged(EINS[id], true).duplicate(true)
 	if st < 2 or wahl < 0: return d
-	var q: Dictionary = EIGEN[ZWEI[id][wahl]]; var n: int = q.n * (2 if st >= 3 else 1); d.text += "\n%s: %s" % [q.name, eigen_text(ZWEI[id][wahl], st)]
+	var welche := eigen_von(id, wahl, held); var q: Dictionary = EIGEN[welche]; var n: int = q.n * (2 if st >= 3 else 1); d.text += "\n%s: %s" % [q.name, eigen_text(welche, st)]
 	if q.has("haken"):
 		var l: Array = d.get("haken", [])
 		for h: Array in q.haken: l.append([h[0], h[1].map(func(t: Array) -> Array: return t.map(func(x: Variant) -> Variant: return n if x is String and x == "N" else x))])

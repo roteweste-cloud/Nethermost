@@ -30,7 +30,7 @@ func _marke(o: String) -> int:
 	match o:
 		"reden": return 1 if _neu_gesagt else 0
 		"buch": return f.ungelesen.size()
-		"geaeder": return Geaeder.D.keys().filter(func(k: String) -> bool: return f.kaufbar(k) and not k.ends_with("b")).size() + (1 if f.glut.size() < mini(f.glut_max(), f.gekauft.size() - 1) else 0)
+		"geaeder": return Geaeder.D.keys().filter(func(k: String) -> bool: return f.kaufbar(k) and Geaeder.passt(f.held, k) and not k.ends_with("b")).size() + (1 if f.glut.size() < mini(f.glut_max(), f.eigene_adern() - 1) else 0)
 		"sammlung": return f.reife.keys().filter(func(r: String) -> bool: return Patina.stufe(f.reife[r]) >= 2 and not f.eigen.has(r)).size()
 	return 0
 func _male_hinten(ci: CanvasItem) -> void:

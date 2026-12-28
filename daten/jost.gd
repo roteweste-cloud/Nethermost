@@ -1,5 +1,5 @@
 class_name Jost
-## Jost Aschenbrenner, Koehler: 79 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 10 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
+## Jost Aschenbrenner, Koehler: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Seine Hand bleibt liegen, und jede Karte darauf wird heisser (siehe glut.gd). Aufbau der Eintraege wie in marthe.gd.
 ## hastig = wird je Zug zwei Stufen heisser, kuehl = wird nie heiss, waermer = kostet auch mit Hauptwert je Stufe 1 weniger, in_meiler = legt sich nach dem Ausspielen selbst in den Meiler.
 const LEBEN := 74
@@ -30,7 +30,6 @@ const KARTEN := {
 	"feuerprobe": {"name": "Feuerprobe", "art": "angriff", "kosten": 3, "ader": ["glut"], "rang": "k", "ziel": "einer", "waermer": true, "w": {"s": 20}, "plus": {"s": 27}, "tun": [["schaden", "s"]], "text": "{s} Schaden. Kostet je Stufe 1 weniger."},
 	"weissglut": {"name": "Weißglut", "art": "handgriff", "kosten": 2, "ader": ["glut"], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"g": 3}, "plus": {"kosten": 1}, "tun": [["fache_alle", "g"]], "text": "Alle Handkarten werden weißglühend."},
 	"zwei_feuer": {"name": "Zwei Eisen im Feuer", "art": "schicht", "kosten": 2, "ader": ["glut"], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "zwei_feuer", "n"]], "text": "Die erste weißglühende Karte jedes Zuges wirkt zweimal."},
-	"handwaerme": {"name": "Hände am Feuer", "art": "handgriff", "kosten": 1, "ader": ["glut"], "rang": "h", "ziel": "selbst", "w": {"d": 6, "n": 1}, "plus": {"d": 9}, "tun": [["deckung", "d"], ["fache_heisseste", "n"]], "text": "{d} Deckung. Deine kälteste Handkarte wird {n} Stufe heißer."},
 
 	# --- Meiler ---
 	"einschichten": {"name": "Einschichten", "art": "handgriff", "kosten": 0, "ader": ["meiler"], "rang": "h", "ziel": "selbst", "w": {"d": 4, "n": 1}, "plus": {"d": 7}, "tun": [["deckung", "d"], ["einlegen", "n"]], "text": "{d} Deckung. Lege {n} Handkarte in den Meiler."},
@@ -87,6 +86,7 @@ const KARTEN := {
 	"meilerbrand": {"name": "Meilerbrand", "art": "angriff", "kosten": 2, "ader": ["meiler", "rauch"], "rang": "k", "ziel": "alle", "w": {"s": 13}, "plus": {"s": 18}, "tun": [["meilerbrand", "s"]], "text": "Alles im Meiler verbrennt: je Karte {s} Schaden an alle."},
 
 	# --- Allgemein ---
+	"handwaerme": {"name": "Hände am Feuer", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 6, "n": 1}, "plus": {"d": 9}, "tun": [["deckung", "d"], ["fache_heisseste", "n"]], "text": "{d} Deckung. Deine kälteste Handkarte wird {n} Stufe heißer."},
 	"kienspan": {"name": "Kienspan", "art": "handgriff", "kosten": 0, "ader": [], "rang": "h", "ziel": "selbst", "einmalig": true, "w": {"n": 2}, "plus": {"n": 3}, "tun": [["licht", "n"]], "text": "{n} Licht."},
 	"weg_da": {"name": "Weg da", "art": "angriff", "kosten": 2, "ader": [], "rang": "h", "ziel": "einer", "w": {"s": 12, "n": 1}, "plus": {"s": 16}, "tun": [["schaden", "s"], ["g_blendung", "n"]], "text": "{s} Schaden. Blendet das Ziel {n}-mal."},
 	"zweiter_mantel": {"name": "Zweiter Mantel", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "kuehl": true, "w": {"d": 10}, "plus": {"d": 14}, "tun": [["deckung", "d"]], "text": "{d} Deckung. Wird nicht heiß."},

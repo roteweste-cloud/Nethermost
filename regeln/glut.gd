@@ -18,13 +18,15 @@ var geopfert: Array = []      # Nummern der Karten, die fuer den ganzen Abstieg 
 var jetzt := {}               # die Karte, die gerade wirkt
 
 func schnappschuss() -> Dictionary: var d := super(); d["meiler"] = meiler.duplicate(); return d
-func blind() -> bool: return m("blind", false) or h.rauch >= DICHT
+func blind() -> bool: return m("blind", false) or (h.rauch >= DICHT and not m("klarsicht", false))
 static func stufe(k: Dictionary) -> int: return int(k.get("glut", 0))
 static func brennbar(k: Dictionary) -> bool: return not Blatt.D[k.id].get("kuehl", false)
 ## Ohne alles, was nur auf der Hand gilt
 static func kalt(k: Dictionary) -> Dictionary:
-	if not (k.has("glut") or k.has("doppelt") or k.has("einmal")): return k
-	var c := k.duplicate(); c.erase("glut"); c.erase("doppelt"); c.erase("einmal"); return c
+	if not (k.has("glut") or k.has("doppelt") or k.has("einmal") or k.has("ernte")): return k
+	var c := k.duplicate(); if c.has("einmal") or c.has("ernte"): c.erase("frei")
+	for n: String in ["glut", "lang", "doppelt", "einmal", "ernte"]: c.erase(n)
+	return c
 
 # --- Glut ---
 func heize(platz: int, n: int) -> void:
@@ -83,8 +85,7 @@ func meiler_reift(n: int) -> void:
 	while i < meiler.size() and ausgang == "":
 		if meiler[i].zuege > 0 or hand.size() >= HAND_MAX: i += 1; continue
 		var k: Dictionary = meiler[i].karte.duplicate(); meiler.remove_at(i); k["glut"] = WEISS; k["frei"] = true
-		if not (m("meiler_zweimal", false) and not k.has("nochmal")): k["einmal"] = true
-		k["nochmal"] = true; k.erase("eis"); hand.append(k); e("meiler_fertig", {"karte": k, "platz": i}); loese("meiler_fertig")
+		k["ernte" if m("meiler_zweimal", false) and not k.has("nochmal") else "einmal"] = true; k["nochmal"] = true; k.erase("eis"); hand.append(k); e("meiler_fertig", {"karte": k, "platz": i}); zaehl["meiler_fertig"] = int(zaehl.get("meiler_fertig", 0)) + 1; loese("meiler_fertig", -1, zaehl.meiler_fertig)
 	
 # --- Auswahl auf der Hand (siehe kampf.gd) ---
 const HANDWAHL := ["anfachen", "zange", "abschrecken", "einlegen", "langer_brand", "verbrenne", "meisterstueck"]

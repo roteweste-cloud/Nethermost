@@ -1,9 +1,10 @@
 class_name Geaeder
-## Der Baum des dauerhaften Fortschritts: Mitte und vier Aeste zu je sechs Knoten, bezahlt mit Erz.
+## Der Baum des dauerhaften Fortschritts: Mitte und je Figur vier Aeste zu sechs Knoten, die Lampe teilen sich alle, bezahlt mit Erz.
 ## Auf Stufe 2 und 4 gabelt sich jeder Ast, eine Gabel kauft man als Ganzes. Was gekauft ist, bleibt fuer immer, aber nur wenige Adern
 ## gluehen zugleich. Vor jedem Abstieg waehlt man, welche. So waechst die Auswahl schnell und die Staerke sanft.
-const AESTE := ["risse", "stuetzen", "staub", "lampe"]
-const ASTNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "lampe": "Lampe"}
+const ASTNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "lampe": "Lampe"}
+## Die vier Aeste einer Figur, die Lampe gehoert allen
+static func aeste(held: String) -> Array: return Helden.D[held].adern + ["lampe"]
 const PREIS := {0: 15, 1: 45, 2: 140, 3: 320, 4: 600}
 const GLUT := [2, 8, 17]                  # so viele freigelegte Adern (mit der Mitte) geben Platz 1, 2 und 3
 const D := {
@@ -29,6 +30,27 @@ const D := {
 	"staub_3": {"ast": "staub", "stufe": 3, "name": "Schwarzes Erbe", "text": "Ein „Hauen“ in deinem Startdeck wird zu „Schrämen“.", "tausch": [["hauen", "schraemen"]]},
 	"staub_4a": {"ast": "staub", "stufe": 4, "name": "Kohlenkeller", "text": "Im ersten Zug: 1 Staub auf die Hand, ziehe 1 Karte mehr.", "haken": [["erster_zug", [["staub_hand", 1], ["ziehen", 1]]]]},
 	"staub_4b": {"ast": "staub", "stufe": 4, "name": "Rußmantel", "text": "Am Zugende: 1 Deckung je Staub auf deiner Hand.", "haken": [["zugende", [["russmantel", 1]]]]},
+
+	"glut_1": {"ast": "glut", "stufe": 1, "name": "Warme Stube", "text": "Im ersten Zug: Deine kälteste Handkarte wird 2 Stufen heißer.", "haken": [["erste_hand", [["fache_heisseste", 2]]]]},
+	"glut_2a": {"ast": "glut", "stufe": 2, "name": "Hitzeschild", "text": "Spielst du eine weißglühende Karte: 2 Deckung.", "haken": [["weiss_gespielt", [["deckung", 2]]]]},
+	"glut_2b": {"ast": "glut", "stufe": 2, "name": "Funkenschlag", "text": "Spielst du eine weißglühende Karte: 3 Schaden an einem zufälligen Gegner.", "haken": [["weiss_gespielt", [["spaene", 3]]]]},
+	"glut_3": {"ast": "glut", "stufe": 3, "name": "Langer Haken", "text": "Die Karte „Schürhaken“ in deinem Startdeck ist geschärft.", "scharf": ["schuerhaken"]},
+	"glut_4a": {"ast": "glut", "stufe": 4, "name": "Zweite Zange", "text": "Die Brusttasche fasst eine Karte mehr.", "mod": {"taschen": 1}},
+	"glut_4b": {"ast": "glut", "stufe": 4, "name": "Angeheizt", "text": "Deine Handkarten im ersten Zug glimmen schon.", "haken": [["erste_hand", [["fache_alle", 1]]]]},
+
+	"meiler_1": {"ast": "meiler", "stufe": 1, "name": "Trockene Scheite", "text": "Kommt eine Karte in den Meiler: 2 Deckung.", "haken": [["eingelegt", [["deckung", 2]]]]},
+	"meiler_2a": {"ast": "meiler", "stufe": 2, "name": "Guter Zug", "text": "Kommt eine Karte aus dem Meiler: 3 Deckung.", "haken": [["meiler_fertig", [["deckung", 3]]]]},
+	"meiler_2b": {"ast": "meiler", "stufe": 2, "name": "Fliegende Späne", "text": "Kommt eine Karte aus dem Meiler: 4 Schaden an einem zufälligen Gegner.", "haken": [["meiler_fertig", [["spaene", 4]]]]},
+	"meiler_3": {"ast": "meiler", "stufe": 3, "name": "Sauber geschichtet", "text": "Die Karte „Einschichten“ in deinem Startdeck ist geschärft.", "scharf": ["einschichten"]},
+	"meiler_4a": {"ast": "meiler", "stufe": 4, "name": "Vierter Platz", "text": "In den Meiler passt 1 Karte mehr.", "mod": {"meiler_mehr": 1}},
+	"meiler_4b": {"ast": "meiler", "stufe": 4, "name": "Vorgeschichtet", "text": "Im ersten Zug: Die oberste Karte deines Ziehstapels kommt in den Meiler.", "haken": [["erster_zug", [["nachtwache", 1]]]]},
+
+	"rauch_1": {"ast": "rauch", "stufe": 1, "name": "Kalter Rauch", "text": "Im ersten Zug: 3 Rauch.", "haken": [["erster_zug", [["rauch", 3]]]]},
+	"rauch_2a": {"ast": "rauch", "stufe": 2, "name": "Rußschicht", "text": "Verbrennt eine deiner Karten: 3 Deckung.", "haken": [["verbrannt", [["deckung", 3]]]]},
+	"rauch_2b": {"ast": "rauch", "stufe": 2, "name": "Brennholz", "text": "Verbrennt eine deiner Karten: 2 Schaden an alle.", "haken": [["verbrannt", [["schaden_alle", 2]]]]},
+	"rauch_3": {"ast": "rauch", "stufe": 3, "name": "Feuchtes Erbe", "text": "Ein „Mantel zu“ in deinem Startdeck wird zu „Nasses Laub“.", "tausch": [["mantel_zu", "nasses_laub"]]},
+	"rauch_4a": {"ast": "rauch", "stufe": 4, "name": "Zäher Qualm", "text": "Machst du Rauch, ist es 1 mehr.", "mod": {"rauch_plus": 1}},
+	"rauch_4b": {"ast": "rauch", "stufe": 4, "name": "Alte Asche", "text": "Verbrennt deine erste Karte im Kampf: im nächsten Zug 1 Licht und 1 Karte mehr.", "haken": [["verbrannt", [["genau", 1, ["morgen", 1, 1]]]]]},
 
 	"lampe_1": {"ast": "lampe", "stufe": 1, "name": "Langer Atem", "text": "Höchstes Leben +6.", "lauf": {"max": 6}},
 	"lampe_2a": {"ast": "lampe", "stufe": 2, "name": "Dicker Docht", "text": "Im ersten Zug: 7 Deckung.", "haken": [["erster_zug", [["deckung", 7]]]]},

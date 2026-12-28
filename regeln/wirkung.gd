@@ -112,6 +112,9 @@ func gilt(was: String) -> bool:
 		"drei_stuetzen": return stuetzen.size() >= 3
 		"gross": return m("gross", false)
 		"licht_uebrig": return h.licht > 0
+		"drei_heiss": return heisse() >= 3
+		"drei_meiler": return meiler.size() >= 3
+		"rauch4": return h.rauch >= 4
 	push_error("Unbekannte Bedingung " + was); return false
 
 # --- Fuer alle Figuren: Zustaende, Tempo, Vorrat ---
@@ -263,6 +266,7 @@ func w_je_stufe_deckung(t: Array, w: Dictionary, _i: int) -> void: decke(int(w.g
 func w_amboss(t: Array, w: Dictionary, i: int) -> void: for q in 2 if stufe(jetzt) >= WEISS else 1: treffe(i, _v(t, 1, w))
 func w_nicht_anfassen(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) * weisse())
 func w_geduld(t: Array, w: Dictionary, _i: int) -> void: if gespielt <= GEDULD_KARTEN: h.morgen_licht += _v(t, 1, w)
+func w_funkenwasser(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) * heisse())
 # --- Jost: Meiler ---
 func w_einlegen(t: Array, w: Dictionary, i: int) -> void: _frage("einlegen", _v(t, 1, w), w, i)
 func w_erdmantel(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) + _v(t, 2, w) * meiler.size())

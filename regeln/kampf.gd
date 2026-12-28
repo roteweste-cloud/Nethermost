@@ -13,7 +13,7 @@ var sohle := 1
 static func beginne(o: Dictionary) -> Kampf:
 	var k := Kampf.new(); k.held = o.get("held", "marthe"); k.z.seed = o.saat; k.h.leben = o.leben; k.h.max = o.max; k.stumm = o.get("stumm", false); k.sohle = o.sohle; k.traenke = o.get("traenke", []).duplicate(); k.mod["gross"] = o.get("art", "kampf") != "kampf"; k.mod["waechter"] = o.get("art", "") == "waechter"; k.h.stein = o.get("stein", 0); k.h.brand = o.get("brand", 0)
 	k.f_leben = Tiefe.leben(o.sohle) * o.get("leben_f", 1.0); k.f_schaden = Tiefe.schaden(o.sohle) * o.get("schaden_f", 1.0)
-	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1])), r)
+	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1]), k.held), r)
 	for q: Dictionary in o.get("quellen", []): k._quelle(q)
 	if o.get("funke", false): k.mod.erase("funke")
 	if o.get("schluss", "") != "": k._quelle(Relikte.SCHLUSSSTEINE[o.schluss], "ss_" + o.schluss)
@@ -136,8 +136,10 @@ var zug_offen := false
 func _ziehe_hand() -> void:
 	zug_offen = false
 	var warm: bool = m("warm", false); var n: int = (ZIEHEN_JOST if held == "jost" and zug > 1 else ZIEHEN) + int(m("ziehen_mehr")) + h.morgen_karten + (int(m("start_ziehen")) if zug == 1 else 0) - (0 if warm else h.klamm); h.klamm = 0; h.morgen_karten = 0
-	ziehe(maxi(n, 1)); if h.frost > 0 and not warm: _friere(h.frost)
-	if zug == 1 and h.brand > 0: _brandhand()
+	var lag := hand.size(); ziehe(maxi(n, 1)); if h.frost > 0 and not warm: _friere(h.frost)
+	if m("ziehen_glimmt", false): for i in range(lag, hand.size()): if not Blatt.hindernis(hand[i].id): heize(i, 1)
+	if zug == 1: if h.brand > 0: _brandhand()
+	if zug == 1: loese("erste_hand")
 	h.frost = 0; loese("gezogen"); _zeige_auf_karten(); oeffne_wahl()
 ## Je Brandmal glueht eine Karte der ersten Hand schon
 func _brandhand() -> void:
@@ -190,7 +192,7 @@ func spiele(n: int, ziel := -1) -> bool:
 		if k.has("doppelt"): mal += 1
 		if k.get("glut", 0) == WEISS:
 			if schichten.has("zwei_feuer") and h.eisen < schichten.zwei_feuer: h.eisen += 1; mal += 1
-			loese("weiss_gespielt", ziel)
+			zaehl["weiss_gespielt"] = int(zaehl.get("weiss_gespielt", 0)) + 1; loese("weiss_gespielt", ziel, zaehl.weiss_gespielt)
 		if d.art == "angriff" and h.echo > 0: h.echo -= 1; mal += 1
 		for q in mal: for t: Array in d.tun if not kohle else [["deckung", 8]]: if ausgang == "": call("w_" + t[0], t, w, ziel)
 		if d.art == "angriff": zaehl.angriffe += 1; zaehl.angriffe_zug += 1; loese("angriff", ziel if lebt(ziel) else zufallsziel(), zaehl.angriffe)
@@ -209,6 +211,7 @@ func spiele(n: int, ziel := -1) -> bool:
 	if k.has("opfer"): geopfert.append(k.nr); h.feuer_weg = 1; zaehl["geopfert"] = int(zaehl.get("geopfert", 0)) + 1; e("geopfert", {"karte": k}); brandmal(1)
 	elif d.art == "schicht" or Blatt.einmalig(k) or kohle or k.has("einmal"):
 		raus.append(kalt(k)); if d.art != "schicht": zaehl.verbraucht += 1; loese("verbraucht", -1, zaehl.verbraucht)
+	elif k.has("ernte"): k = kalt(k).duplicate(); k["einmal"] = true; ablage.append(k)      # Zwei Ernten: beim naechsten Mal ist sie verbraucht
 	elif not (d.get("in_meiler", false) and ausgang == "" and schichte(k)): ablage.append(kalt(k))
 	jetzt = {}; oeffne_wahl(); return true
 ## Ins Feuer: siehe glut.gd
@@ -340,7 +343,7 @@ func _hiebe(i: int, s: int) -> void:
 	if h.nein > 0: h.nein -= 1; e("nein", {"von": i, "schaden": s}); schade(i, s); return
 	e("hieb", {"von": i, "schaden": s}); getroffen(i, s)
 ## Der Felsarm faengt einmal je Kampf den naechsten Hieb eines Gegners. Noch einmal derselbe Gegner nimmt den Arm wieder herunter, bis dahin kostet es nichts.
-func kann_arm() -> bool: return ausgang == "" and wahl.is_empty() and h.arm_weg == 0 and h.stein < STEIN_MAX
+func kann_arm() -> bool: return held == "marthe" and ausgang == "" and wahl.is_empty() and h.arm_weg == 0 and h.stein < STEIN_MAX
 func hebe_arm(i: int) -> bool:
 	if not kann_arm() or not lebt(i): return false
 	h.arm = -1 if h.arm == i else i; e("arm", {"ziel": h.arm}); return true

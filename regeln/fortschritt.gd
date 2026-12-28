@@ -105,7 +105,7 @@ func ausbau() -> Dictionary:
 ## Traegt einen beendeten Abstieg ein. Gibt zurueck, was neu ist: erz, faehrten, seiten, reif (Relikte), gepraegt (Karten)
 func verbuche(l: Lauf) -> Dictionary:
 	var neu := {"erz": l.erz, "faehrten": [], "seiten": [], "reif": [], "gepraegt": []}; held = l.held(); var siege := l.kaempfe - (1 if l.ausgang == "gefallen" and l.letzter != "" else 0)
-	erz += l.erz; l.zaehle("runs"); l.zaehle("erz", l.erz)
+	erz += l.erz; l.zaehle("runs"); l.zaehle("runs_" + held); l.stat["sohle_%s_hoch" % held] = l.sohle; l.zaehle("erz", l.erz)
 	for n: String in l.stat: gesamt[n] = maxi(wert(n), l.stat[n]) if n.ends_with("_hoch") else wert(n) + int(l.stat[n])
 	for r: String in l.relikte:
 		if not Relikte.D.has(r): continue      # Herzstuecke reifen nicht

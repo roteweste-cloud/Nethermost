@@ -131,9 +131,9 @@ func _schichten() -> void:
 	k = lage(); karte(k, "anlauf"); karte(k, "hauen", false, 1); gleich(200 - k.gegner[1].leben, 10, "Anlauf"); k.beende_zug(); gleich(k.h.wucht_zug, 0, "Anlauf vergeht"); k = lage(); k.hand.append(Blatt.neu("roter_schal", 77)); k.beende_zug(); ok(k.hand.any(func(c: Dictionary) -> bool: return c.nr == 77), "Roter Schal bleibt")
 
 func _relikte() -> void:
-	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [82, 12, 6], "Zahl der Relikte"); var je := {}
+	gleich([Relikte.D.size(), Relikte.HERZ.size(), Relikte.SCHLUSSSTEINE.size()], [106, 12, 12], "Zahl der Relikte"); var je := {}
 	for r: String in Relikte.D: je[Relikte.D[r].ader] = je.get(Relikte.D[r].ader, 0) + 1; ok(Relikte.D[r].has("haken") or Relikte.D[r].has("mod") or Relikte.D[r].has("lauf"), r + " tut etwas")
-	gleich([je.risse, je.stuetzen, je.staub, je[""]], [8, 8, 8, 58], "Relikte je Ader")
+	gleich(je, {"risse": 8, "stuetzen": 8, "staub": 8, "glut": 8, "meiler": 8, "rauch": 8, "": 58}, "Relikte je Ader")
 	var deck := []; for i in 12: deck.append(Blatt.neu("ducken", i))
 	var k := kampf({"relikte": ["meissel"]}); gleich(k.gegner[1].risse, 3, "Meissel")
 	k = lage({"relikte": ["stimmgabel"]}); karte(k, "durchbruch"); gleich(k.h.deckung, 6, "Stimmgabel")
@@ -184,6 +184,7 @@ func _grenzen() -> void:
 func _texte() -> void:
 	for id: String in Flueche.D: var t := Blatt.text(Blatt.neu(id, 0)); ok(t.length() < 125 and not "{" in t and Flueche.D[id].rang == "f", "Fluch " + id)
 	var alle: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN)
+	alle = alle.merged(Jost.KARTEN)
 	for id: String in alle:
 		for p in [false, true]: var t := Blatt.text(Blatt.neu(id, 0, p)); ok(not "{" in t and t.length() > 5, "Text " + id); ok(t.length() < 125, "Text zu lang: " + id)
 		var d: Dictionary = alle[id]; ok(d.art in ["angriff", "handgriff", "schicht"] and d.ziel in ["einer", "alle", "selbst"], id + " Art und Ziel"); ok(not d.plus.is_empty(), id + " laesst sich schaerfen")
