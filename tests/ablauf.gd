@@ -32,6 +32,8 @@ func _los() -> void:
 			if held == "jost" and n % 3 == 0 and k.zug == 2 and k.h.feuer_weg == 0 and range(k.hand.size()).any(func(q: int) -> bool: return k.kann_feuer(q)): await _feuer()
 			elif not schritt.is_empty() and schritt[0].begins_with("!"): await _trink(k.traenke.find(schritt[0].substr(1)), schritt[2])
 			elif not schritt.is_empty() and schritt[0] == "feuer": await _feuer()
+			elif held == "hedwig" and k.kann_irren() and (n % 3 == 0 or (not schritt.is_empty() and schritt[0] == "irrt")): await _irre()
+			elif held == "hedwig" and k.kann_oben() and (n % 2 == 0 or (not schritt.is_empty() and schritt[0] == "oben")): await _oben(schritt[2] if not schritt.is_empty() and schritt[0] == "oben" else k.lebende()[-1])
 			elif not schritt.is_empty() and schritt[0] == "arm": await _arm(schritt[2])
 			elif i < 0: await _ende(); zuege += 1
 			else: await _spiele(i, schritt[2])
@@ -116,6 +118,24 @@ func _feuer() -> void:
 		var p: Vector2 = s.hand.platz(i) + Vector2(0, -20); var hin: Vector2 = s.figuren[ziel].mitte() if einer else Vector2(640, 300)
 		await _maus(p); await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
 	ok(c.nr in k.geopfert and k.h.brand == mal + 1 and not s.feuer, "%s ging nicht ins Feuer" % c.id); _arme += 1
+func _druecke_knopf(b: int, p: Vector2) -> void:
+	if _pad: await _knopf(b)
+	else: await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false)
+## Hedwigs Eigenkraft: Lot nehmen, weglegen, wieder nehmen, bestaetigen
+func _irre() -> void:
+	var war: int = k.h.abweichung; await _druecke_knopf(JOY_BUTTON_Y, s._armort()); ok(s.modus == s.ARM and s.armtat == "irrt" and k.h.irrt_weg == 0, "Lot nicht genommen")
+	if _pad: await _knopf(JOY_BUTTON_B)
+	else: await _maus(Vector2(640, 300), MOUSE_BUTTON_LEFT); await _maus(Vector2(640, 300), MOUSE_BUTTON_LEFT, false)
+	ok(s.modus == s.WAHL and k.h.irrt_weg == 0, "Lot nicht weggelegt"); await _druecke_knopf(JOY_BUTTON_Y, s._armort()); await _druecke_knopf(JOY_BUTTON_A, s._armort())
+	ok(k.h.irrt_weg == 1 and k.h.abweichung == war + 1, "Der Berg hat sich nicht geirrt"); _arme += 1
+## Ich weiss, was kommt: die oberste Karte vom Stapel spielen
+func _oben(ziel: int) -> void:
+	var c: Dictionary = k.zieh[-1]; var einer: bool = Blatt.daten(c.id).ziel == "einer"; var war := k.gespielt; await _druecke_knopf(JOY_BUTTON_LEFT_SHOULDER, s.hedwig.ort(0)); ok(s.modus == s.ARM and s.armtat == "oben", "Oberste Karte nicht genommen")
+	if _pad:
+		var t := 0; while einer and s.ziel != ziel and t < 6: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		await _knopf(JOY_BUTTON_A)
+	else: var hin: Vector2 = s.figuren[ziel].mitte() if einer else Vector2(640, 300); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(k.gespielt == war + 1 or k.ausgang != "", "Oberste Karte %s nicht gespielt" % c.id); _arten["(oben)"] = true
 func _spiele(i: int, ziel: int) -> void:
 	_letzte = k.hand[i].id
 	var c: Dictionary = k.hand[i]; var vorher := k.gespielt; var z := k.zug; var einer: bool = Blatt.daten(c.id).ziel == "einer"
@@ -132,6 +152,7 @@ func _spiele(i: int, ziel: int) -> void:
 	ok(k.gespielt == vorher + 1 or k.zug != z or k.ausgang != "", "Karte %s wurde nicht gespielt (Zug %d, Ziel %d, Saat %d)" % [c.id, k.zug, ziel, k.z.seed])
 func _vergleiche() -> void:
 	ok(str(s.hand.karten.map(func(c: Node2D) -> String: return c.karte.id)) == str(k.hand.map(func(c: Dictionary) -> String: return c.id)), "Hand stimmt nicht: %s statt %s" % [s.hand.karten.map(func(c: Node2D) -> String: return c.karte.id), k.hand.map(func(c: Dictionary) -> String: return c.id)])
+	if k.misst(): ok(s.b.obere == k.obere() and s.b.dann == k.naechstes_soll(), "Offene Karten oder naechstes Soll stimmen nicht")
 	ok(s.b.meiler == k.meiler, "Meiler stimmt nicht"); ok(s._pf.size() == k.stuetzen.size(), "Stuetzen: %d statt %d" % [s._pf.size(), k.stuetzen.size()]); ok(s.figuren.filter(func(f: Variant) -> bool: return f != null).size() == k.lebende().size(), "Figuren stimmen nicht: Saat %d Zug %d, offen %s, letzte %s" % [k.z.seed, k.zug, k.ereignisse.map(func(e: Dictionary) -> String: return e.art), _letzte])
 	ok(s.b.h == k.h and s.b.gegner == k.gegner and s.b.zieh == k.zieh.size(), "Anzeigestand stimmt nicht")
 	ok(s.droht >= 0, "Drohung")

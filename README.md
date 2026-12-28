@@ -1,6 +1,6 @@
 # Nethermost
 
-Ein düsteres Deckbau-Roguelike fürs Steam Deck und für Windows. Die Hauerin Marthe Kolk und der Köhler Jost Aschenbrenner steigen in die Zeche Hollern hinab. Unter der letzten Sohle ist noch eine, und darunter wieder eine.
+Ein düsteres Deckbau-Roguelike fürs Steam Deck und für Windows. Die Hauerin Marthe Kolk, der Köhler Jost Aschenbrenner und die Markscheiderin Hedwig Lot steigen in die Zeche Hollern hinab. Unter der letzten Sohle ist noch eine, und darunter wieder eine.
 
 ![Titelbild von Nethermost](docs/titel.jpg)
 
@@ -18,8 +18,8 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 ## Was drin ist
 - Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
 - Vier Gebiete mit 70 Gegnern und Wächtern
-- Zwei Figuren, die sich ganz verschieden spielen, jede mit drei Adern, die ineinandergreifen, und vier Aspekten mit eigenem Startdeck: Marthe (Risse, Stützen, Staub) und Jost (Glut, Meiler, Rauch)
-- 210 Karten, 106 Relikte, 37 Tränke und 61 Funde
+- Drei Figuren, die sich ganz verschieden spielen, jede mit drei Adern, die ineinandergreifen, und vier Aspekten mit eigenem Startdeck: Marthe (Risse, Stützen, Staub), Jost (Glut, Meiler, Rauch) und Hedwig (Maß, Peilung, Festpunkte)
+- 302 Karten, 130 Relikte, 47 Tränke und 61 Funde
 - Ein Grubenplan mit Kämpfen, Truhen, Schreinen, Füllorten und einem Trödler
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Neues freischalten

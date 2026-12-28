@@ -14,6 +14,10 @@ const ABW_SCHADEN := 2        # je Abweichung an alle, bei jeder Punktlandung
 var landet := false           # die Karte, die gerade wirkt, ist eine Punktlandung
 var bezahlt := 0              # Zahl, mit der sie gelegt wurde
 
+func schnappschuss() -> Dictionary:
+	var d := super()
+	if misst(): d["obere"] = obere(); d["dann"] = naechstes_soll()
+	return d
 func misst() -> bool: return held == "hedwig"
 func lichtwert() -> int: return LICHT if misst() else 1
 func gelegt() -> int: return int(h.soll) - int(h.licht)

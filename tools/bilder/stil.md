@@ -44,6 +44,14 @@ Neun Bilder wie bei Marthe (`jost[_schlag|_abwehr][_2|_3].png`), geschnitten von
 - Die Stufen sind Hitze: 1 der Ofen brennt, 2 glimmende Risse in Handschuhen und Eisen, 3 Bart und Haar brennen, Klinge weißglühend. Das Gesicht bleibt immer erkennbar.
 - Reihenfolge, die gut ging: erst das Standbild fertig malen, dann im selben Chat Schlag und Abwehr, dann je Haltung „genau dieses Bild, nur heißer“.
 
+### Hedwig = Entwurf 1 „Lotschwinge“ (vom Nutzer gewählt am 28.12.2026)
+Neun Bilder wie bei Jost, geschnitten von `helden.py`.
+- **Die Faust rechts im Bild hält immer die Kette.** Der Arm links mit dem großen Messingpanzer auf der Schulter bleibt frei und leer.
+- Ultramarinblauer Mantel mit cremefarbenem Saum und Maßstrichen, schwarzes Haar mit weißer Strähne, Messing-Einglas, riesiges goldenes Lot an der Kette als Flegel.
+- Die Stufen sind die Schwerkraft: 1 alles hängt nach unten, 2 Mantel und Haar zieht es zur Seite, dünne hellblaue Risse, 3 alles steigt nach oben, breite Risse, Augen leuchten. Das Gesicht bleibt immer erkennbar.
+- Kartenfarben: Maß ultramarin, Peilung gold, Festpunkte signalrot.
+- Hängt Gemini sich an einem Bogen aus einer Textdatei auf, hilft derselbe Bogen als getippte Beschreibung.
+
 ## Nachtrag zu Etappe 5
 - **Wächterhalle** (`ort/waechter`, 1920 × 1200): gewölbte Halle, Gerüste links und rechts, in der Mitte leuchtet die Ader rot durch den Fels. Boden frei, weil dort die Figuren stehen.
 - **App-Zeichen** (`kunst/app.png`, `kunst/app.ico`): Marthes Felsfaust hält die Grubenlampe, dahinter der Schacht als Ringe. Zuschnitt und Ecken macht `app.py`.

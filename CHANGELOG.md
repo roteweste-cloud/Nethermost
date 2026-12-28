@@ -1,5 +1,12 @@
 # Neuigkeiten
 
+## 0.6.0 – Probe
+Die dritte Figur, und die erste, bei der man rechnen darf. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Hedwig Lot, Markscheiderin:** Sie hat kein Licht. Ihre Karten tragen Zahlen, und jeder Zug hat ein Soll. Geht die Summe genau auf, wirkt die letzte Karte zweimal. Du bekommst sie ab Sohle 3, in der **Probeschicht** sofort.
+- **Drei neue Adern:** *Maß* lebt von der Punktlandung, *Peilung* ordnet, was als Nächstes kommt, *Festpunkte* stecken Gegner ab, damit ein Treffer alle trifft.
+- **Der Berg irrt sich:** Einmal je Kampf ist das Soll einfach das, was schon daliegt. Taste F, Y am Pad oder das Lot neben der Skala. Der Berg merkt sich das.
+- **80 Karten, 24 Relikte, 6 Schlusssteine, 9 Tränke** und 4 Aspekte nur für sie, dazu eigenes Geäder, eigene Fährten und eigene Gespräche mit Odilie.
+
 ## 0.5.0 – Probe
 Die zweite Figur. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 - **Jost Aschenbrenner, Köhler:** Er legt seine Hand nicht ab, und was wartet, wird heißer und stärker. Wartet es zu lange, verbrennt es. Du bekommst ihn nach dem ersten besiegten Wächter, in der **Probeschicht** sofort.

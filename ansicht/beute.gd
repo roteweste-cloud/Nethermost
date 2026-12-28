@@ -73,6 +73,6 @@ func _male(ci: CanvasItem) -> void:
 		elif f.id == "wuehlen": knopf(ci, f, "Neue Karten")
 	var i := wahl; if i < _karten.size() and zeit > 0.5: _erklaere(ci, _karten[i])
 func _erklaere(ci: CanvasItem, c: Kartenbild) -> void:
-	var l := []; for s: String in Stil.stichworte(c.karte): l.append([Stil.STICHWORT[s][0], Stil.STICHWORT[s][1], Stil.wortfarbe(Stil.STICHWORT[s][0], Stil.BEIN), ""])
+	var l := []; for s: String in Stil.stichworte(c.karte): l.append([Stil.wort(s)[0], Stil.wort(s)[1], Stil.wortfarbe(Stil.wort(s)[0], Stil.BEIN), ""])
 	if l.is_empty(): return
 	var frei: float = _kx(0) - 78.0 * _mass()[2] - 14.0 - li; var b := clampf(frei - 12.0, 170.0, 240.0); var links := c.ziel_ort.x < 640.0; Kampfbild.tafeln(ci, Vector2(li + maxf(frei - b - 6.0, 8.0) if links else re - maxf(frei - b - 6.0, 8.0) - b, 268), b, l)

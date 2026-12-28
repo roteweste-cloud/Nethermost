@@ -20,7 +20,7 @@ func _los() -> void:
 	st.fort.pruefe(); if _q.get("reif", "") != "": st.fort.gesamt["druck_frei_hoch"] = 12; st.fort.kaue.assign(["fuellort_plus", "laden_reroll"])
 	st.fort.pruefe(); if _q.get("reif", "") != "": for r: String in st.fort.reife.keys().slice(0, 6): st.fort.reife[r] = 100 + 60 * randi_range(0, 4)
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
-	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
+	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
 	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
 	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0
 	for t: String in _q.bilder.split(";"):

@@ -50,7 +50,7 @@ func _notification(w: int) -> void: if w == NOTIFICATION_WM_CLOSE_REQUEST and st
 func geh(w: String) -> void:
 	if wechselt: return
 	wechselt = true; if schirm: schirm.process_mode = PROCESS_MODE_DISABLED; await _blende(1.0, 0.16); schirm.queue_free(); schirm = null
-	wo = w; schirm = _bau(w); if not schirm is Kampfbild: schirm.tempo = tempo
+	wo = w; Stil.wer = st.lauf.held() if st.lauf != null and not MUSIK.has(w) else ""; schirm = _bau(w); if not schirm is Kampfbild: schirm.tempo = tempo
 	add_child(schirm); schirm.fertig.connect(_fertig, CONNECT_DEFERRED); Klang.musik(_stueck(w))
 	await get_tree().process_frame; wechselt = false; _blende(0.0, 0.24)
 ## Jedes Gebiet hat eine Musik fuer unterwegs und eine fuer Kaempfe, Brocken und Waechter teilen sich eine
@@ -106,7 +106,8 @@ func _bau(w: String) -> Node2D:
 			var darf := l.kann_rasten(); var o := {"titel": "Füllort", "unter": "Hier hält der Förderkorb seit Jahren nicht mehr. Das Feuer brennt trotzdem.", "ort": "ort/rast", "dunkel": 0.18, "h": 300.0, "wahl": [{"id": "raste", "titel": "Rasten", "an": darf, "text": "Du kommst nicht zur Ruhe. Etwas, das du trägst, lässt dich nicht." if not darf else "Du heilst %d Leben.\n%d von %d werden zu %d." % [n, l.leben, l.leben_max, l.leben + n] if n > 0 else "Du bist unverletzt. Es riecht trotzdem nach Suppe.", "farbe": Color("ff9a6a"), "bild": "weg/fuellort"}, {"id": "schaerfe", "titel": "Schärfen", "text": "Eine Karte deiner Wahl wird für diesen Abstieg besser." + ("\nDazu heilst du %d Leben." % sh if sh > 0 else ""), "farbe": Color("8fd0dc"), "bild": "relikt/schleifstein", "an": not l.waehlbar("schaerfen").is_empty()}]}
 			if l.hat_kaue("fuellort_plus"):
 				o.wahl.append({"id": "saeubere", "titel": "Säubern", "text": "Entferne eine Karte aus dem Deck. Geht einmal je Sohle.", "farbe": Color("c9a8f0"), "bild": "relikt/besen", "an": l.kann_saeubern()}); o.wahl.append({"id": "staehle", "titel": "Stählen", "text": "Im nächsten Kampf beginnst du mit 2 Wucht. Dazu heilst du %d Leben." % mini(5, l.leben_max - l.leben), "farbe": Color("ffc860"), "bild": "zeichen/wucht"}); o["b"] = 272.0
-			if l.kann_abschlagen() and l.stein <= 0: o.wahl.append({"id": "abschlagen", "titel": "Ausheilen", "text": "Ein Brandmal weniger, %d bleiben.\nHöchstes Leben +%d." % [l.brand - 1, Glut.BRAND_LEBEN], "farbe": Color("ffb48a"), "bild": "zeichen/brandmal"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+			if l.kann_abschlagen() and l.stein <= 0 and l.abweichung > 0: o.wahl.append({"id": "abschlagen", "titel": "Nachmessen", "text": "Eine Abweichung weniger, %d bleiben.\nDas Soll schwankt weniger, Punktlandungen treffen dafür schwächer." % (l.abweichung - 1), "farbe": Color("9fc4ff"), "bild": "ding/lot"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+			elif l.kann_abschlagen() and l.stein <= 0: o.wahl.append({"id": "abschlagen", "titel": "Ausheilen", "text": "Ein Brandmal weniger, %d bleiben.\nHöchstes Leben +%d." % [l.brand - 1, Glut.BRAND_LEBEN], "farbe": Color("ffb48a"), "bild": "zeichen/brandmal"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			elif l.kann_abschlagen(): o.wahl.append({"id": "abschlagen", "titel": "Abschlagen", "text": "Ein Stein weniger im Arm, %d bleiben.\nAngriffe −1, Heilung +%d %%." % [l.stein - 1, Ader.STEIN_HEIL], "farbe": Color("8fd0dc"), "bild": "ding/faust"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			if not darf: o["knopf"] = "Weitergehen"
 			return Wahlschirm.neu(st, o)

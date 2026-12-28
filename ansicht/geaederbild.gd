@@ -5,7 +5,7 @@ extends Schirm
 const ECKE := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 func _ecke(ast: String) -> Vector2: return ECKE[Geaeder.aeste(st.fort.held).find(ast)]
 func _knotenliste() -> Array: return Geaeder.D.keys().filter(func(id: String) -> bool: return Geaeder.passt(st.fort.held, id))
-const BILD := {"risse": "zeichen/risse", "stuetzen": "ding/stuetze_1", "staub": "ding/staub", "glut": "zeichen/glut", "meiler": "zeichen/meiler", "rauch": "zeichen/rauch", "lampe": "ding/lampe_an"}
+const BILD := {"risse": "zeichen/risse", "stuetzen": "ding/stuetze_1", "staub": "ding/staub", "glut": "zeichen/glut", "meiler": "zeichen/meiler", "rauch": "zeichen/rauch", "mass": "zeichen/mass", "peilung": "zeichen/peilung", "festpunkt": "zeichen/fest", "lampe": "ding/lampe_an"}
 static func farbe(ast: String) -> Color: return Stil.ADER.get(ast, Color("ffbf55")) if ast != "" else Stil.GOLD
 static func neu(st_: Stand) -> Geaederbild: var g := Geaederbild.new(); g.st = st_; return g
 func _ready() -> void: strecke = true; grund("ort/geaeder", 0.0); super(); waehle("mitte")
@@ -14,7 +14,7 @@ func _platz(id: String) -> Vector2:
 	var r := _ecke(d.ast); var s := 0.0 if not d.stufe in [2, 4] else -1.0 if id.ends_with("a") else 1.0
 	var x: float = [0.0, 118.0, 232.0, 356.0, 478.0][d.stufe]; var y: float = [0.0, 82.0, 142.0, 172.0, 196.0][d.stufe]; return Vector2(640, 392) + Vector2(x * r.x, y * r.y) + Vector2(-s * 12.0 * r.x * r.y, s * 44.0)
 func _baue() -> void:
-	figurenreihe(92, _nimm_figur, false)
+	Stil.wer = st.fort.held; var l := st.fort.figuren(); if l.size() > 1: for i in l.size(): feld("h_" + l[i], Rect2(li + 14, 392.0 - l.size() * 29.0 + i * 58.0, 206, 50), _nimm_figur.bind(l[i]))      # links zwischen den Aesten, oben stehen deren Namen
 	for id: String in _knotenliste(): var g := 62.0 if Geaeder.D[id].stufe == 0 else 50.0; feld(id, Rect2(_platz(id) - Vector2(g, g) * 0.5, Vector2(g, g)), _druecke.bind(id))
 	var n := 0; for id: String in Fortschritt.KAUE: feld("kaue_" + id, Rect2([24, 212, 892, 1080][n], 680, 180, 82), _baue_aus.bind(id)); n += 1
 func _nimm_figur(h: String) -> void: st.fort.held = h; Klang.spiele("seite"); st.sichere(); baue(); waehle("h_" + h)
@@ -60,7 +60,7 @@ func _male(ci: CanvasItem) -> void:
 	for id: String in _knotenliste():
 		var d: Dictionary = Geaeder.D[id]; if d.stufe == 0: continue
 		var ziele := [Geaeder.davor(id)] if not d.stufe - 1 in [2, 4] else [Geaeder.davor(id) + "a", Geaeder.davor(id) + "b"]; for v: String in ziele: _ader(ci, _platz(v), _platz(id), farbe(d.ast), f.hat(id), f.aktiver(id), f.offen(id))
-	for ast: String in Geaeder.aeste(f.held): var p: Vector2 = Vector2(640, 392) + _ecke(ast) * Vector2(300, 258); Stil.zeile(ci, p + Vector2(0, 10), Geaeder.ASTNAME[ast], 34, farbe(ast), "titel", 0, 9)
+	for ast: String in Geaeder.aeste(f.held): var p: Vector2 = Vector2(640, 392) + _ecke(ast) * Vector2(300 if _ecke(ast).y < 0 else 330, 258); Stil.zeile(ci, p + Vector2(0, 10), Geaeder.ASTNAME[ast], 34, farbe(ast), "titel", 0, 9)
 	for q in felder:
 		if q.id.begins_with("h_"): figurenschild(ci, q, q.id.substr(2) == f.held)
 		elif q.id.begins_with("kaue_"): _ausbau(ci, q)

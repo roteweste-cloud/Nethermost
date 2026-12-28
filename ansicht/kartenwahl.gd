@@ -20,7 +20,11 @@ const WORTE := {
 	"verbrenne": ["Verbrennen", "Diese Karte wird zu Asche und gibt Rauch.", "Verbrennen"],
 	"meisterstueck": ["Meisterstück", "Kopien dieser Karte füllen jeden freien Platz im Meiler.", "Schichten"],
 	"asche": ["Aus der Asche", "Such dir aus, was weißglühend auf deine Hand zurückkommt.", "Herausholen"],
-	"einspannen": ["Einspannen", "Bleibt am Zugende auf der Hand und kostet 1 Licht weniger.", "Einspannen"],
+	"einspannen": ["Einspannen", "Bleibt am Zugende auf der Hand und kostet weniger.", "Einspannen"],
+	"peilung": ["Peilung", "Das ziehst du als Nächstes, von links nach rechts. Klick sie in der Reihenfolge an, in der du sie haben willst.", "Ordnen"],
+	"vormerken": ["Vormerken", "Eine der offenen Karten kommt gleich auf deine Hand.", "Nehmen"],
+	"obenauf_ablage": ["Wiedervorlage", "Kommt aus der Ablage oben auf den Ziehstapel, offen.", "Obenauf"],
+	"obenauf_hand": ["Zurücklegen", "Kommt von der Hand oben auf den Ziehstapel, offen.", "Obenauf"],
 }
 var q := {}
 var an: Array = []                    # angehakte Stellen
@@ -85,16 +89,18 @@ func _male(ci: CanvasItem) -> void:
 	if versteckt: Stil.tafel(ci, Rect2(480, 118, 320, 40)); Stil.zeile(ci, Vector2(640, 145), "Klicken: zurück zur Auswahl" if Eingabe.maus else "Beliebige Taste: zurück zur Auswahl", 19, Stil.BEIN, "text", 0); return
 	if _karten.size() > JE: Schirm.verlauf(ci, Rect2(-1000, 60, 3300, 120), Color(0.02, 0.035, 0.05, 1), Color(0.02, 0.035, 0.05, 0)); Schirm.verlauf(ci, Rect2(-1000, 620, 3300, 180), Color(0.02, 0.035, 0.05, 0), Color(0.02, 0.035, 0.05, 1))
 	Stil.zeile(ci, Vector2(640, 122), w[0], 52, Stil.GOLD, "titel", 0, 10); Stil.zeile(ci, Vector2(640, 154), w[1], 20, Stil.BEIN, "kursiv", 0, 6)
-	for i in an: Stil.symbol(ci, "ding/ablage" if q.was == "vorausschau" else "ding/kosten", _karten[i].position + Vector2(62, -96), 46)
+	if q.was == "peilung":
+		for n in an.size(): var p: Vector2 = _karten[an[n]].position + Vector2(56, -92); ci.draw_circle(p, 21, Color("0b1218"), true, -1.0, true); ci.draw_circle(p, 18, Stil.ADER.peilung, true, -1.0, true); Stil.zeile(ci, p + Vector2(0, 10), str(n + 1), 28, Color("1a1410"), "zahl", 0)
+	else: for i in an: Stil.symbol(ci, "ding/ablage" if q.was == "vorausschau" else "ding/kosten", _karten[i].position + Vector2(62, -96), 46)
 	if Eingabe.maus: var b := blick(); Stil.tafel(ci, b, Stil.GOLD if b.has_point(Eingabe.maus_in(self)) else Color(0.5, 0.45, 0.35, 0.6)); Stil.zeile(ci, b.get_center() + Vector2(0, 6), "Bühne ansehen", 18, Stil.BEIN, "text", 0)
 	else: Schirm.taste(ci, Vector2(1070, 138), "zieh"); Stil.zeile(ci, Vector2(1092, 144), "Bühne ansehen", 18, Stil.BEIN, "text", -1, 4)
 	if wahl < _karten.size() and _zeit > 0.3: _erklaere(ci, _karten[wahl])
 	if einzeln(): return
 	var r := knopf(); var hier := wahl >= _karten.size(); if hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(_zeit * 4.0)))
-	ci.draw_texture_rect(Stil.bild("ding/knopf_an" if bereit() else "ding/knopf_aus"), r, false); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "%s (%d)" % [w[2], an.size()], 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
+	ci.draw_texture_rect(Stil.bild("ding/knopf_an" if bereit() else "ding/knopf_aus"), r, false); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "So lassen" if q.was == "peilung" and an.is_empty() else "%s (%d)" % [w[2], an.size()], 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
 ## Stichworte dort, wo sie keine andere Karte verdecken: rechts neben kurzen Reihen, unter langen. Bei mehreren Reihen fehlt der Platz
 func _erklaere(ci: CanvasItem, c: Kartenbild) -> void:
-	var l := []; for s: String in Stil.stichworte(c.karte): l.append([Stil.STICHWORT[s][0], Stil.STICHWORT[s][1], Stil.wortfarbe(Stil.STICHWORT[s][0], Stil.BEIN), ""])
+	var l := []; for s: String in Stil.stichworte(c.karte): l.append([Stil.wort(s)[0], Stil.wort(s)[1], Stil.wortfarbe(Stil.wort(s)[0], Stil.BEIN), ""])
 	if l.is_empty(): return
 	var n := _karten.size(); if n > JE: return
 	if n <= 4: Kampfbild.tafeln(ci, Vector2(640.0 + n * SCHRITT.x * 0.5 + 22.0, 290), 220.0, l.slice(0, 4)); return

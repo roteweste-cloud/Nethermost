@@ -7,8 +7,10 @@ const NACHT := Color("0b1218")
 const BLAU := Color("6fc3d8")
 const GRUEN := Color("9ed16a")
 const ROT := Color("ff6a4a")
-const ADER := {"risse": Color("ff6a3c"), "stuetzen": Color("a9cc55"), "staub": Color("cf86f0"), "glut": Color("ffc23a"), "meiler": Color("9aa04c"), "rauch": Color("a9b4d6"), "": Color("63c0c8")}
-const ADERNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "": "Allgemein"}
+const ADER := {"risse": Color("ff6a3c"), "stuetzen": Color("a9cc55"), "staub": Color("cf86f0"), "glut": Color("ffc23a"), "meiler": Color("9aa04c"), "rauch": Color("a9b4d6"), "mass": Color("7fb2ff"), "peilung": Color("ffd873"), "festpunkt": Color("ff7f98"), "": Color("63c0c8")}
+const ADERNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "glut": "Glut", "meiler": "Meiler", "rauch": "Rauch", "mass": "Maß", "peilung": "Peilung", "festpunkt": "Festpunkte", "": "Allgemein"}
+## Wessen Kampf oder Abstieg gerade zu sehen ist. Hedwig rechnet in Mass statt in Licht, ihre Karten und Texte sehen dann anders aus
+static var wer := ""
 const BESSER := Color("7ef28a")          # Zahl auf einer Karte, die gerade hoeher ist als aufgedruckt
 const SCHLECHTER := Color("ff6a5a")
 const KLEINSTE := 12
@@ -38,7 +40,7 @@ static func zeile(ci: CanvasItem, p: Vector2, s: String, gr: int, f := BEIN, art
 	ci.draw_string(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 
 # --- Textsatz mit farbigen Stichworten ---
-const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"], ["glüh", "glut"], ["weißglüh", "glut"], ["Weißglüh", "glut"], ["heiß", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["Asche", "rauch"], ["erbrenn", "rauch"], ["verbrenn", "rauch"], ["Verbrenn", "rauch"], ["verbrannt", "rauch"]]
+const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"], ["glüh", "glut"], ["weißglüh", "glut"], ["Weißglüh", "glut"], ["heiß", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["Asche", "rauch"], ["erbrenn", "rauch"], ["verbrenn", "rauch"], ["Verbrenn", "rauch"], ["verbrannt", "rauch"], ["Soll", "mass"], ["Maß", "mass"], ["Punktlandung", "mass"], ["Zahl", "mass"], ["peil", "peilung"], ["Peil", "peilung"], ["offen", "peilung"], ["Festpunkt", "festpunkt"], ["markiert", "festpunkt"], ["Markiert", "festpunkt"]]
 static func wortfarbe(w: String, sonst: Color) -> Color:
 	for q: Array in WORTFARBE: if w.begins_with(q[0]): return ADER[q[1]]
 	if w.begins_with("Deckung"): return BLAU
@@ -48,7 +50,7 @@ static func _betont(w: String, sonst: Color) -> bool: return (w.length() > 0 and
 static var _satz := {}
 ## Bricht den Text um. Gibt [[Breite, [[x, Wort, fett, live], ...]], ...] zurueck. live: 1 = [+7] im Text, -1 = [-7], sonst 0
 static func setze(s: String, gr: int, b: float) -> Array:
-	var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
+	s = Mass.sprich(s, wer); var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
 	var o := []; var z := []; var x := 0.0; var leer := breite(" ", gr)
 	for absatz: String in s.replace(" %", "\u00a0%").split("\n"):
 		for w: String in absatz.split(" ", false):
@@ -125,12 +127,26 @@ const STICHWORT := {
 	"rauch": ["Rauch", "Nimmt jedem Hieb so viel Schaden. Nach dem Zug der Gegner zieht die Hälfte ab. Ab 8 siehst du ihre Absichten nicht."],
 	"verbrennen": ["Verbrennen", "Die Karte wird zu Asche und gibt Rauch. Ist nichts mehr zu ziehen, kommt die Asche kalt zurück."],
 	"alles": ["Alles Licht", "Kostet so viel Licht, wie du noch hast, und wirkt je Licht einmal."],
+	"soll": ["Soll", "So viel darfst du in diesem Zug legen. Jede Karte zählt mit ihrer Zahl."],
+	"landung": ["Punktlandung", "Geht dein Soll genau auf, wirkt die letzte Karte zweimal."],
+	"peilung": ["Peilen", "Sieh dir so viele Karten oben auf dem Ziehstapel an und leg sie in die Reihenfolge, die du willst. Sie bleiben offen liegen."],
+	"offen": ["Offen", "Liegt oben auf dem Ziehstapel, und du weißt, was es ist. Die Zahl der obersten offenen Karte zählt."],
+	"fest": ["Festpunkt", "Triffst du einen Markierten, trifft jeder Markierte noch einmal %d %% davon je Festpunkt. Höchstens %d." % [Mass.FEST_P, Mass.FEST_MAX]],
+	"abweichung": ["Abweichung", "Je 1 schwankt dein Soll um 1 stärker, dafür macht jede Punktlandung %d Schaden an alle. Am Füllort kannst du nachmessen." % Mass.ABW_SCHADEN],
 }
+## Was fuer Hedwig anders heisst
+const STICHWORT_MASS := {
+	"dunkel": ["Dunkel", "Je 1 ist dein nächstes Soll um %d kleiner." % Mass.LICHT],
+	"morgen_licht": ["Vorarbeit", "Je 1 ist dein nächstes Soll um %d größer." % Mass.LICHT],
+	"alles": ["Füllt auf", "Zählt als alles, was am Soll noch fehlt, ist aber keine Punktlandung."],
+	"behalten": ["Brusttasche", "Diese Karte bleibt am Zugende auf deiner Hand. So rechnest du schon für das nächste Soll."],
+}
+static func wort(n: String) -> Array: return STICHWORT_MASS[n] if wer == "hedwig" and STICHWORT_MASS.has(n) else STICHWORT[n]
 static func stichworte(k: Dictionary) -> Array:
 	var d := Blatt.daten(k.id); var t := Blatt.text(k); var o := []
 	if d.art == "schicht": o.append("schicht")
 	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")
 	if d.get("alles", false): o.append("alles")
-	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"], ["eißglüh", "weiss"], ["heiß", "glut"], ["glüh", "glut"], ["Stufe", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["erbrenn", "verbrennen"], ["verbrannt", "verbrennen"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"], ["eißglüh", "weiss"], ["heiß", "glut"], ["glüh", "glut"], ["Stufe", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["erbrenn", "verbrennen"], ["verbrannt", "verbrennen"], ["Soll", "soll"], ["Punktlandung", "landung"], ["eilung", "peilung"], ["eile ", "peilung"], ["offen", "offen"], ["Festpunkt", "fest"], ["arkiert", "fest"], ["Abweichung", "abweichung"]]: if q[0] in t and not q[1] in o: o.append("soll" if wer == "hedwig" and q[1] == "licht" else q[1])
 	return o

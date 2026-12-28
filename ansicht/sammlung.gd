@@ -15,6 +15,7 @@ static func neu(st_: Stand) -> Sammlungsbild: var s := Sammlungsbild.new(); s.st
 func _ready() -> void: _wechsle("relikte" if _wartet_relikt() else "karten"); super()
 func _wartet_relikt() -> bool: return st.fort.reife.keys().any(func(r: String) -> bool: return Patina.stufe(st.fort.reife[r]) >= 2 and not st.fort.eigen.has(r))
 func _wechsle(t: String) -> void:
+	Stil.wer = st.fort.held
 	teil = t; _roll = 0.0; for c in _karten: c.queue_free()
 	_karten.clear()
 	if t == "karten":
@@ -29,6 +30,7 @@ func _hoch() -> float: return 208.0 if teil == "karten" else 68.0 if teil == "ch
 func _gr() -> Vector2: return Vector2(144, 202) if teil == "karten" else Vector2(860, 62) if teil == "chronik" else Vector2(130, 130)
 func _ort(i: int) -> Vector2: return Vector2(480, 168 + i * 68.0 - _roll) if teil == "chronik" else Vector2(112 + (i % JE_K) * 150.0, 250 + (i / JE_K) * 208.0 - _roll) if teil == "karten" else Vector2(104 + (i % JE_R) * 142.0, 206 + (i / JE_R) * 142.0 - _roll)
 func _baue() -> void:
+	Stil.wer = st.fort.held
 	for i in TEILE.size(): feld("t_" + TEILE[i], Rect2(li + 40 + i * 158, ob + 62, 150, 46), _wechsle.bind(TEILE[i]))
 	if _figur_da(): feld("figur", Rect2(li + 40 + TEILE.size() * 158, ob + 62, 150, 46), _andere_figur)
 	for i in _ids.size(): var g := _gr(); feld(_ids[i], Rect2(_ort(i) - g * 0.5, g), _druecke.bind(_ids[i]))

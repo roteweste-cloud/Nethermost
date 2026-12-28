@@ -69,6 +69,11 @@ func _kampf() -> void:
 			var f: int = weg[0][1]
 			var n := k.geopfert.size(); bild.tue("arm"); if bild.nimm(f): bild.ziel = weg[0][2] if weg[0][2] >= 0 else bild.ziel; bild.spiele()
 			ok(k.geopfert.size() == n + 1, "Karte ging nicht ins Feuer"); _gesehen["feuer"] = true
+		elif not weg.is_empty() and weg[0][0] == "irre":
+			bild.tue("arm"); ok(bild.modus == bild.ARM, "Lot nicht genommen"); bild.tue("ja"); ok(k.h.irrt_weg == 1 or k.ausgang != "", "Der Berg hat sich nicht geirrt"); _gesehen["irrt"] = true
+		elif not weg.is_empty() and weg[0][0] == "oben":
+			var n := k.gespielt; bild.greife_oben(); if weg[0][2] >= 0: bild.ziel = weg[0][2]
+			bild.tue("ja"); ok(k.gespielt == n + 1 or k.ausgang != "", "Oberste Karte nicht gespielt"); _gesehen["oben"] = true
 		elif i < 0: bild.beende_zug()
 		elif bild.nimm(i):
 			if weg[0][2] >= 0: bild.ziel = weg[0][2]
@@ -80,7 +85,7 @@ func _los() -> void:
 	_pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%s_%s/" % [a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
 	if a[2] == "alt": await _alte(a[3], a[4].split(",")); return
-	var st := Stand.new(); st.opt.vollbild = false; if _figur != "": st.fort.faehrten.append("erster_waechter"); st.fort.held = _figur
+	var st := Stand.new(); st.opt.vollbild = false; if _figur != "": st.fort.faehrten.append_array(["erster_waechter", "dritte_sohle"]); st.fort.held = _figur
 	for r in int(a[3]) if a.size() > 3 else 0: st.fort.verbuche(_bot.run(900 + r, 2, st.fort.ausbau(), r % 2 == 0))
 	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); var tief := 0; var schritte := 0
 	for n in int(a[2]):
@@ -145,7 +150,7 @@ func _schritt(l: Lauf) -> void:
 			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.an and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
 			if l.angebot.entfernen <= l.lohn: var d := l.deck.size(); await _druecke("entfernen"); if await _steht("entfernen"): await _druecke(s.schirm.felder[0].id); await _steht("handel"); ok(l.deck.size() == d - 1, "Karte nicht entfernt")
 			await _druecke("weiter")
-		"rast" when l.kann_abschlagen() and randi() % 2 == 0: var war := l.stein + l.brand; await _druecke("abschlagen"); ok(l.stein + l.brand == war - 1, "Stein nicht abgeschlagen"); _gesehen["abschlagen"] = true
+		"rast" when l.kann_abschlagen() and randi() % 2 == 0: var war := l.stein + l.brand + l.abweichung; await _druecke("abschlagen"); ok(l.stein + l.brand + l.abweichung == war - 1, "Stein nicht abgeschlagen"); _gesehen["abschlagen"] = true
 		"rast" when l.hat_kaue("fuellort_plus") and randi() % 2 == 0: var was := "saeubere" if l.kann_saeubern() and randi() % 2 == 0 else "staehle"; _gesehen[was] = true; await _druecke(was)
 		"rast": await _druecke("schaerfe" if randi() % 2 == 0 and not l.waehlbar("schaerfen").is_empty() else "raste" if l.kann_rasten() else "nein"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
 		"fund":

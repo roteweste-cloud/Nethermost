@@ -76,6 +76,12 @@ L["meiler"] = [(misch((holz(130 * q, .2), 0, .9), (pauke(R, 64, .3, .7), .01, .8
 L["aufbruch"] = [(raum(misch((schutt(.3, 14, 300, 2600), 0, .7), (pauke(R, 58, .6, .8), .03, .9), (zug(.6, 240, 1500), .05, 1.1), (knistern(.6, 18), .08, .6), (zup(hz("E3")), .12, .5), (zup(hz("G4")), .2, .5)), .8, .2), -22)]
 L["qualm"] = [(raum(zug(.55, 520 * q, 190, 1.2), .5, .16), -28) for q in (1, 1.12)]
 L["insfeuer"] = [(raum(misch((amboss(R, 300, .7, .4), 0, .7), (pauke(R, 40, 1.4, 1.2), .04, 1.3), (zug(1.3, 160, 1250, 1.1), .02, 1.7), (knistern(1.2, 46), .1, .8), (rausch(.9, 90, 900, 4, .05), .05, .8)), 1.1, .24), -17)]
+# Hedwig: das Lot an der Kette, ein Pflock im Fels, die Summe geht auf, der Berg irrt sich
+def kette(d, n, q=1): return misch(*[(amboss(R, f * q, .16, .3), o, l) for f, o, l in zip(R.uniform(1300, 2900, n), np.sort(R.uniform(0, d, n)), R.uniform(.25, .8, n))])
+L["lot"] = [(raum(misch((zug(.34, 260 * q, 900, 2), 0, 1.0), (kette(.3, 7, q), .02, .5), (glocke(S, hz("E3") * q, 1.1, .5), .12, .4)), .6, .16), -26) for q in (1, 1.06)]
+L["pflock"] = [(raum(misch((holz(190 * q, .2), 0, 1.0), (amboss(R, 520 * q, .35, .5), .004, .7), (pauke(R, 78, .3, .8), .01, .8), (schutt(.2, 7, 500, 3600), .03, .35)), .5, .14), -21) for q in (1, 1.08, .94)]
+L["landung"] = [(raum(misch((holz(420, .06), 0, .6), (glocke(S, hz("E5"), 1.3, .4), .02, .6), (glocke(S, hz("B5"), 1.5, .4), .09, .55), (amboss(R, 1320, .5, .35), .02, .3)), .8, .2), -24)]
+L["irrt"] = [(raum(misch((pauke(R, 41, 1.6, 1.0), 0, 1.3), (zug(1.2, 900, 170, 2.2), 0, 1.0), (ton(S, hz("E2"), 1.4, chor("o"), .1, .7, .02, 4), .05, .7), (ton(S, hz("A2") * 1.03, 1.4, chor("o"), .3, .7, .02, 4), .2, .5), (kette(1.0, 16, .8), .1, .5), (glocke(S, hz("B4"), 2.0, .4), .55, .45)), 1.3, .3), -18)]
 def main():
     for n, l in L.items():
         for i, (x, db) in enumerate(l):

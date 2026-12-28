@@ -8,6 +8,7 @@ extends Node2D
 const D := {
 	"marthe": {"hoch": 350, "fuss": 0.476, "farbe": "5a7f86", "weh1": [0.24, 0.10, 0.22, 0.14], "weh2": [0.10, 0.62, 0.24, 0.18], "kraft": [7, 5], "schlag": ["marthe_schlag", 0.489], "abwehr": ["marthe_abwehr", 0.476]},
 	"jost": {"hoch": 429, "fuss": 0.43, "farbe": "4a5a34", "schlag": ["jost_schlag", 0.416], "abwehr": ["jost_abwehr", 0.46], "wehrt": true, "licht": [87, -177], "schein": 0.4},
+	"hedwig": {"hoch": 446, "bunt": true, "fuss": 0.47, "farbe": "2f5fa8", "schlag": ["hedwig_schlag", 0.34], "abwehr": ["hedwig_abwehr", 0.45], "wehrt": true, "licht": [150, -330], "schein": 0.35},
 	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},
@@ -124,7 +125,7 @@ static func schattenbild() -> Texture2D:
 		var g := Gradient.new(); g.set_color(0, Color(0.01, 0.02, 0.04, 0.72)); g.set_color(1, Color(0.01, 0.02, 0.04, 0)); var t := GradientTexture2D.new(); t.gradient = g; t.width = 256; t.height = 64; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5); _gitter["schatten"] = t
 	return _gitter["schatten"]
 func _baue() -> void:
-	var d: Dictionary = D[id]; _mat.shader = load("res://ansicht/figur.gdshader"); _mat.set_shader_parameter("ab", _zeit); _mat.set_shader_parameter("hoch", hoch); _mat.set_shader_parameter("bunt", 1.0 if d.has("bunt") else 0.0); _mat.set_shader_parameter("lampe", 1.0 if held else 0.0)
+	var d: Dictionary = D[id]; _mat.shader = load("res://ansicht/figur.gdshader"); _mat.set_shader_parameter("ab", _zeit); _mat.set_shader_parameter("hoch", hoch); _mat.set_shader_parameter("bunt", 1.0 if d.has("bunt") else 0.0); _mat.set_shader_parameter("lampe", 1.0 if held and not d.has("bunt") else 0.0)
 	for w: String in ["weh1", "weh2"]: if d.has(w): _mat.set_shader_parameter(w, Vector4(d[w][0], d[w][1], d[w][2], d[w][3]))
 	if d.has("kraft"): _mat.set_shader_parameter("wehkraft", Vector2(d.kraft[0], d.kraft[1]) * mass)
 	_bild.material = _mat; _bild.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _schatten.texture = schattenbild(); add_child(_schatten); add_child(_bild); zeige(id, d.fuss)

@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 from freistellen import ROH, W, frei, lies, schreib
 import prompts_jost as jost
+import prompts_hedwig as hedwig
 G = ROH / "gemini/kampf"
 DINGE = ["stuetze_1", "stuetze_2", "stuetze_3", "lampe_an", "lampe_aus", "staub", "ziehstapel", "ablage", "lohn"]
 ZEICHEN = ["hieb", "nagen", "panzer", "wucht", "heilen", "staub", "muerbe", "blendung", "klamm", "dunkel", "ruf", "stiehlt", "flieht", "kitten", "frisst", "risse"]
@@ -31,11 +32,11 @@ KARTEN = {"a": "hauen ducken durchatmen anreissen haarriss durchbruch kurze_schl
     "l": "aderlass zwilling losglueck feinschliff erinnern kopfnuss kettenhemd ruecklage gegenwehr", "m": "vorrat festung geistesgegenwart tiefe_luft grubenlicht zorn eine_karte schutt -",
     "n": "gesteinsprobe spaltblick riss_ernte richtschnur einspannen bauplan staubsichtung flammenwahl asche_zu_glut", "o": "wuenschelblick stollen_echo ausmisten grubenplan spiegelstollen taubes_gestein rostiger_nagel klamme_angst schachtschuld",
     "p": "grubenzweifel gieriger_griff - - - - - - -"}
-# Jost: Namen und Reihenfolge stehen bei den Beschreibungen
-for _b, (_, _l) in jost.KARTEN.items(): KARTEN[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
-for _b, _l in jost.RELIKTE.items(): RELIKTE[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
-def dinge_jost():
-    for ziel, gr in (("trank", 160), ("zeichen", 128), ("ding", 256)): gitter(G / "jost_dinge.jpeg", [n.split("/")[1] if n.startswith(ziel + "/") else "-" for n, _ in jost.DINGE], ziel, gr)
+# Jost und Hedwig: Namen und Reihenfolge stehen bei den Beschreibungen
+for _b, (_, _l) in (jost.KARTEN | hedwig.KARTEN).items(): KARTEN[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
+for _b, _l in (jost.RELIKTE | hedwig.RELIKTE).items(): RELIKTE[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
+def dinge_figur(q, datei):
+    for ziel, gr in (("trank", 160), ("zeichen", 128), ("ding", 256)): gitter(G / datei, [n.split("/")[1] if n.startswith(ziel + "/") else "-" for n, _ in q.DINGE], ziel, gr)
 def zelle(datei, namen, n, ziel, gr, reihen=None):
     reihen = reihen or [i / n for i in range(n + 1)]   # Grenzen der Zeilen als Anteil der Hoehe
     im = lies(datei); c, a = frei(im); h, b = a.shape
@@ -61,6 +62,10 @@ def hof_weg(p):
     """Nimmt den hellen Lichthof um leuchtende Dinge weg: blasse, helle Flaechen, die vom Rand her erreichbar sind."""
     q = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_UNCHANGED); g = cv2.cvtColor(q[..., :3], cv2.COLOR_BGR2HSV); blass = ((q[..., 3] < 128) | ((g[..., 1] < 95) & (g[..., 2] > 150))).astype(np.uint8)
     n, l = cv2.connectedComponents(np.pad(blass, 1, constant_values=1)); weg = cv2.dilate((l[1:-1, 1:-1] == l[0, 0]).astype(np.uint8), np.ones((3, 3), np.uint8)); q[..., 3] = np.minimum(q[..., 3], cv2.GaussianBlur((1 - weg) * 255, (0, 0), .7)); schreib(p, q)
+def spitzenhof(p):
+    """Rosa Lichtscheibe um die gluehende Pflockspitze: blasses Rosa, das vom Rand her erreichbar ist. Die weissen Streifen haben keine Farbe und bleiben"""
+    q = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_UNCHANGED); g = cv2.cvtColor(q[..., :3], cv2.COLOR_BGR2HSV); rosa = ((g[..., 0] < 14) | (g[..., 0] > 160)) & (g[..., 1] > 14) & (g[..., 1] < 135) & (g[..., 2] > 170)
+    weg = ((q[..., 3] < 128) | rosa).astype(np.uint8); n, l = cv2.connectedComponents(np.pad(weg, 1, constant_values=1)); w = l[1:-1, 1:-1] == l[0, 0]; q[..., 3] = np.minimum(q[..., 3], cv2.GaussianBlur((~w).astype(np.float32) * 255, (0, 0), .7).astype(np.uint8)); schreib(p, q)
 def glas(bogen, p):
     """Durchsichtiges Glas verliert beim Freistellen seine Mitte: Loecher im Innern mit einem blassen Blau fuellen"""
     q = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32); a = q[..., 3]; r = np.zeros(np.add(a.shape, 2), np.uint8); f = np.pad((a > 60).astype(np.uint8), 0); g = f.copy(); cv2.floodFill(g, r, (0, 0), 2); voll = (g != 2).astype(np.float32)
@@ -102,7 +107,8 @@ if __name__ == "__main__":
     elif a == "relikte": [zelle(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), 3, "relikt", 160) for b in sys.argv[2:] if b in "abc"]; [gitter(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), "relikt", 160) for b in sys.argv[2:] if b not in "abc"]
     elif a == "traenke": [gitter(G / f"traenke_{b}.jpeg", TRAENKE[b].split(), "trank", 160) for b in sys.argv[2:]]
     elif a == "probe": probe()
-    elif a == "jost": dinge_jost()
+    elif a == "jost": dinge_figur(jost, "jost_dinge.jpeg")
+    elif a == "hedwig": dinge_figur(hedwig, "hedwig_dinge.jpeg"); [spitzenhof(W / f"kunst/{n}.png") for n in ("zeichen/fest", "ding/pflock")]
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
     elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
         gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"

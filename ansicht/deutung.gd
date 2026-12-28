@@ -36,7 +36,7 @@ const EIGEN := {
 	"stempelt": ["stempelt", "Stempelt", "Erklärt in jedem Zug eine deiner Karten für ungültig. Spielst du sie trotzdem, verlierst du {n} Leben."],
 }
 ## Zeichen neben dem Lebensbalken, Reihenfolge wie angezeigt. Ein eigenes Bild steht nur da, wo es nicht wie die Kennung heisst
-const ZUSTAND := {"rauch": "", "stein": "", "nein": "ding/faust", "wucht": "", "wucht_zug": "zeichen/wucht", "echo": "", "geist": "", "muerbe": "", "blendung": "", "starr": "", "klamm": "", "dunkel": "", "zehrung": "", "frost": "", "rost": "", "morgen_licht": "ding/lampe_an", "morgen_karten": "ding/ziehstapel", "dieb": "ding/lohn"}
+const ZUSTAND := {"rauch": "", "stein": "", "nein": "ding/faust", "wucht": "", "wucht_zug": "zeichen/wucht", "echo": "", "geist": "", "muerbe": "", "blendung": "", "starr": "", "klamm": "", "dunkel": "", "zehrung": "", "frost": "", "rost": "", "morgen_licht": "ding/lampe_an", "morgen_karten": "ding/ziehstapel", "dieb": "ding/lohn", "fest": "", "abweichung": ""}
 ## Worauf man sich beim Waechter einstellen sollte, ein Satz
 const WAECHTER := {
 	"foerdermaschine": "Schlägt oft und schwer, dazwischen sammelt sie Wucht. Unter der Hälfte schüttet sie dir Schutt ins Deck.",
@@ -77,7 +77,7 @@ static func tafel(q: Array, w: Dictionary, k: Kampf) -> Array:
 		return [EIGEN[e][1], EIGEN[e][2].format({"n": g, "r": maxi(g - int(w.get("heute", 0)), 0)}), Color("9fd4e6"), q[2]]
 	if n == "stein": return ["%s Stein im Arm" % q[1], Stil.STICHWORT.stein[1], f, q[2]]
 	if n == "nein": return [Stil.STICHWORT.nein[0], "Der nächste Hieb trifft den, der ihn führt." if q[1] == "1" else "Die nächsten %s Hiebe treffen den, der sie führt." % q[1], f, q[2]]
-	return ["%s %s" % [Stil.STICHWORT[n][0], q[1]], Stil.STICHWORT[n][1], f, q[2]]
+	return ["%s %s" % [Stil.wort(n)[0], q[1]], Stil.wort(n)[1], f, q[2]]
 ## Was beim Fallen geschieht, sonst eine leere Liste
 static func tod(w: Dictionary, k: Kampf) -> Array:
 	var t: Array = Gegner.D[w.id].get("tod", []); return [] if t.is_empty() else ["Wenn er fällt", taten(t, w, k) + ".", Color("ff9a86"), "zeichen/platzt"]
