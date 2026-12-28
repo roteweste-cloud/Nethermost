@@ -36,7 +36,7 @@ func zeige(ev: Dictionary) -> bool:
 		"irrt":
 			_stimmt = 1.0; a._titel = "Der Berg irrt sich"; a._titel_zeit = 1.3; a._blitz_rand(Color("4a86ff"), 0.95); fx.ring(scheibe, BLAU, 240, 0.5, 16); fx.ring(h.mitte(), Color("fff0b8"), 280, 0.5, 14)
 			for i in 5: fx.splitter(Vector2(200.0 + i * 220.0, 560.0), Color("5a6a86"), 5, 420, 30)
-			a.wackle(12.0); a._wucht(2, h.mitte()); a.sage(h, Sprueche.IRRTUM[mini(int(a.b.h.abweichung), Sprueche.IRRTUM.size() - 1)], 0.5); await a.warte(0.45)
+			a.wackle(12.0); a._wucht(2, h.mitte()); a.sage(h, Sprueche.IRRTUM[mini(int(a.b.h.abweichung), Sprueche.IRRTUM.size() - 1)], 1.35); await a.warte(0.45)
 		"abweichung": h.leuchte(BLAU, 0.7); fx.zahl(h.kopf() + Vector2(-40, 40), "%+d" % n, BLAU, 34, "zeichen/abweichung"); await a.warte(0.16)
 		_: return false
 	return true
@@ -115,8 +115,8 @@ func male_knopf(ci: CanvasItem) -> void:
 func male_ansage(ci: CanvasItem) -> void:
 	if a.armtat == "oben":
 		var c: Dictionary = a.k.zieh[-1]; if a._oben_einzeln(): a._bogen_zum_ziel(ci, ort(0) + Vector2(0, 26), Kartenbild.farbe(c))
-		Stil.zeile(ci, Vector2(640, 236), Blatt.name(c) + " vom Ziehstapel", 27, Color("ffe6a0"), "titel", 0, 8); return
-	Stil.zeile(ci, Vector2(640, 236), "Das Soll war eben immer schon %d. %s wirkt noch einmal." % [int(a.b.h.soll) - int(a.b.h.licht), Blatt.name(a.k.letzte)], 27, Color("cfe0ff"), "titel", 0, 8)
+		Stil.zeile(ci, Vector2(640, 76), Blatt.name(c) + " vom Ziehstapel", 27, Color("ffe6a0"), "titel", 0, 8); return
+	Stil.zeile(ci, Vector2(640, 76), "Das Soll war eben immer schon %d. %s wirkt noch einmal." % [int(a.b.h.soll) - int(a.b.h.licht), Blatt.name(a.k.letzte)], 27, Color("cfe0ff"), "titel", 0, 8)
 
 # --- Auf der Karte: ihre Zahl statt der Lampen. Gold, wenn sie genau aufgeht ---
 static func eigen(k: Dictionary) -> bool: return Stil.wer == "hedwig" or Hedwig.KARTEN.has(k.id)

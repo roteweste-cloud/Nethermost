@@ -21,7 +21,7 @@ const WORTE := {
 	"meisterstueck": ["Meisterstück", "Kopien dieser Karte füllen jeden freien Platz im Meiler.", "Schichten"],
 	"asche": ["Aus der Asche", "Such dir aus, was weißglühend auf deine Hand zurückkommt.", "Herausholen"],
 	"einspannen": ["Einspannen", "Bleibt am Zugende auf der Hand und kostet weniger.", "Einspannen"],
-	"peilung": ["Peilung", "Das ziehst du als Nächstes, von links nach rechts. Klick sie in der Reihenfolge an, in der du sie haben willst.", "Ordnen"],
+	"peilung": ["Peilung", "Das ziehst du als Nächstes, von links nach rechts. Wähle sie in der Reihenfolge, in der du sie haben willst.", "Ordnen"],
 	"vormerken": ["Vormerken", "Eine der offenen Karten kommt gleich auf deine Hand.", "Nehmen"],
 	"obenauf_ablage": ["Wiedervorlage", "Kommt aus der Ablage oben auf den Ziehstapel, offen.", "Obenauf"],
 	"obenauf_hand": ["Zurücklegen", "Kommt von der Hand oben auf den Ziehstapel, offen.", "Obenauf"],
