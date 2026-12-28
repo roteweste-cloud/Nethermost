@@ -10,7 +10,7 @@ static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN.merged(Fuer_alle.SCHICHTEN).
 static var _w := {}
 ## Praegung verstaerkt den Hauptwert beim ersten Ausspielen im Kampf, danach nimmt der Kampf sie von allen Karten dieses Namens (praeg = 0)
 const PRAEG := [0.0, 0.3, 0.5, 0.5]
-const GLUT_JE := 0.4                     # um so viel verstaerkt jede Glutstufe den Hauptwert (siehe glut.gd)
+const GLUT_JE := 0.3                     # um so viel verstaerkt jede Glutstufe den Hauptwert (siehe glut.gd)
 const PRAEG_DECKUNG := [0, 2, 3, 3]      # fuer Karten ohne Hauptwert
 
 static func neu(id: String, nr: int, plus := false) -> Dictionary: return {"id": id, "plus": plus, "nr": nr}

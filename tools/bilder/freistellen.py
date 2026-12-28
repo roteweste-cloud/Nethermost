@@ -5,6 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 W = Path(__file__).resolve().parents[2]; Z = W / "kunst/figur"
+ROH = W / "art_raw" if (W / "art_raw/gemini").exists() else W.parents[2] / "art_raw"      # die Rohbilder liegen nur im Hauptordner, nicht im Worktree
 def lies(p): return cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_COLOR)
 def schreib(p, a): Path(p).parent.mkdir(parents=True, exist_ok=True); cv2.imencode(".png", a, [cv2.IMWRITE_PNG_COMPRESSION, 9])[1].tofile(str(p))
 def reste(im, f):

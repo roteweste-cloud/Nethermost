@@ -1,11 +1,12 @@
 class_name Helden
 ## Wer hinabsteigt und womit. Ein Aspekt ist ein Startdeck derselben Figur: deck (ein + am Ende = geschaerft), leben, relikte.
 ## D: voll = ganzer Name, adern = die drei eigenen, aspekte = der erste ist der, mit dem man sie kennenlernt, anspruch = 1 bis 3 Punkte,
+## kopf = [x, y, Breite] des Gesichts im Standbild, als Anteil an Breite und Hoehe, schrift = Farbe des Namens im Gespraech,
 ## kraft = Eigenkraft (arm oder feuer, siehe kampf.gd), start = der Aspekt, den jede Faehrte zuerst oeffnet.
 ## Eine weitere Figur braucht: einen Eintrag hier, ihre Karten (daten/<name>.gd, eingehaengt in blatt.gd), ihre Regeln und ihre Bilder.
 const D := {
-	"marthe": {"name": "Marthe", "voll": "Marthe Kolk", "beruf": "Hauerin", "anspruch": 1, "kraft": "arm", "adern": ["risse", "stuetzen", "staub"], "aspekte": ["hauerin", "sprengmeisterin", "zimmerfrau", "wettergaengerin"]},
-	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
+	"marthe": {"name": "Marthe", "voll": "Marthe Kolk", "beruf": "Hauerin", "kopf": [0.28, 0.0, 0.40], "schrift": "ff9a78", "wer": "sie", "anspruch": 1, "kraft": "arm", "adern": ["risse", "stuetzen", "staub"], "aspekte": ["hauerin", "sprengmeisterin", "zimmerfrau", "wettergaengerin"]},
+	"jost": {"name": "Jost", "voll": "Jost Aschenbrenner", "beruf": "Köhler", "kopf": [0.30, 0.0, 0.40], "schrift": "ffc070", "wer": "er", "anspruch": 1, "kraft": "feuer", "adern": ["glut", "meiler", "rauch"], "aspekte": ["koehler", "glutwaechter", "meilerbauer", "rauchfaenger"]},
 }
 const ASPEKTE := {
 	"hauerin": {"name": "Hauerin", "held": "marthe", "ader": "", "leben": Marthe.LEBEN, "deck": Marthe.START, "relikte": [], "text": "Von allem ein wenig. Marthe, wie sie immer hinabsteigt."},
@@ -13,9 +14,9 @@ const ASPEKTE := {
 	"zimmerfrau": {"name": "Zimmerfrau", "held": "marthe", "ader": "stuetzen", "leben": 66, "deck": ["hauen", "hauen", "hauen", "ducken", "ducken", "durchatmen", "strebe", "strebe", "schulterstoss", "verzug"], "relikte": ["fichte"], "text": "Steht hinter eigenem Holz und schiebt."},
 	"wettergaengerin": {"name": "Wettergängerin", "held": "marthe", "ader": "staub", "leben": 66, "deck": ["hauen", "hauen", "hauen", "ducken", "ducken", "ducken", "durchatmen", "schraemen", "aufwirbeln", "kleine_flamme"], "relikte": ["halstuch"], "text": "Wirbelt Staub auf und hält die Flamme bereit."},
 	"koehler": {"name": "Köhler", "held": "jost", "ader": "", "leben": Jost.LEBEN, "deck": Jost.START, "relikte": [], "text": "Von allem ein wenig. Jost, wie er immer am Feuer sitzt."},
-	"glutwaechter": {"name": "Glutwächter", "held": "jost", "ader": "glut", "leben": 68, "deck": ["stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "mantel_zu", "abwarten", "schuerhaken+", "anfachen", "schmieden"], "relikte": [], "text": "Hält alles heiß und schlägt erst dann zu."},
-	"meilerbauer": {"name": "Meilerbauer", "held": "jost", "ader": "meiler", "leben": 68, "deck": ["stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "abwarten", "einschichten", "holzstoss", "kienholz", "stammholz"], "relikte": [], "text": "Schichtet heute, was er übermorgen braucht."},
-	"rauchfaenger": {"name": "Rauchfänger", "held": "jost", "ader": "rauch", "leben": 68, "deck": ["stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "mantel_zu", "abwarten", "nasses_laub", "verheizen", "husten"], "relikte": [], "text": "Steht im eigenen Qualm und hustet zurück."},
+	"glutwaechter": {"name": "Glutwächter", "held": "jost", "ader": "glut", "leben": 62, "deck": ["stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "mantel_zu", "abwarten", "schuerhaken+", "anfachen", "schmieden"], "relikte": [], "text": "Hält alles heiß und schlägt erst dann zu."},
+	"meilerbauer": {"name": "Meilerbauer", "held": "jost", "ader": "meiler", "leben": 62, "deck": ["stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "abwarten", "einschichten", "holzstoss", "kienholz", "stammholz"], "relikte": [], "text": "Schichtet heute, was er übermorgen braucht."},
+	"rauchfaenger": {"name": "Rauchfänger", "held": "jost", "ader": "rauch", "leben": 62, "deck": ["stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "mantel_zu", "abwarten", "nasses_laub", "verheizen", "husten"], "relikte": [], "text": "Steht im eigenen Qualm und hustet zurück."},
 }
 static func von(aspekt: String) -> String: return ASPEKTE[aspekt].held if ASPEKTE.has(aspekt) else "marthe"
 ## Passt etwas mit dieser Ader zu der Figur? "" gehoert allen

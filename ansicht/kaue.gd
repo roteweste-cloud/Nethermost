@@ -49,7 +49,7 @@ func _schild(ci: CanvasItem, q: Dictionary) -> void:
 	var m := _marke(q.id); if m > 0: var e := p + Vector2(b * 0.5 - 2, -18); ci.draw_circle(e, 13.0 + sin(zeit * 5.0), Color("d8432f"), true, -1.0, true); Stil.zeile(ci, e + Vector2(0, 7), "!" if q.id == "reden" else str(m), 19, Color.WHITE, "zahl", 0)
 func _sprich(ci: CanvasItem) -> void:
 	var z: String = _rede[0]; var o := z.begins_with("O:"); var r := Rect2(120, 590, 1040, 170); Stil.tafel(ci, r, Stil.GOLD, Color(0.045, 0.075, 0.10, 0.96), 14.0)
-	var t := Stil.bild("figur/odilie" if o else "figur/marthe"); var g := 168.0; var q := Rect2(t.get_width() * (0.13 if o else 0.30), 0, t.get_width() * 0.62, t.get_width() * 0.62) if o else Rect2(t.get_width() * 0.28, 0, t.get_width() * 0.40, t.get_width() * 0.40)
-	var bild := Rect2(r.position.x + 12 if o else r.end.x - g - 12, r.position.y - 42, g, g); ci.draw_colored_polygon(Stil.achteck(bild, 12), Color("16323a")); ci.draw_texture_rect_region(t, bild.grow(-4), q); ci.draw_polyline(_zu(Stil.achteck(bild, 12)), Stil.GOLD, 2.5, true)
-	var x := r.position.x + (204.0 if o else 30.0); Stil.zeile(ci, Vector2(x, r.position.y + 38), "Odilie Brand" if o else "Marthe Kolk", 27, Color("e8c25a") if o else Color("ff9a78"), "titel"); Stil.satz(ci, Rect2(x, r.position.y + 52, 800, 0), z.substr(3), 25)
+	var wer: String = "odilie" if o else {"M": "marthe", "J": "jost"}.get(z.left(1), "marthe"); var g := 168.0
+	var bild := Rect2(r.position.x + 12 if o else r.end.x - g - 12, r.position.y - 42, g, g); ci.draw_colored_polygon(Stil.achteck(bild, 12), Color("16323a")); kopfbild(ci, wer, bild.grow(-4)); ci.draw_polyline(_zu(Stil.achteck(bild, 12)), Stil.GOLD, 2.5, true)
+	var x := r.position.x + (204.0 if o else 30.0); Stil.zeile(ci, Vector2(x, r.position.y + 38), "Odilie Brand" if o else Helden.D[wer].voll, 27, Color("e8c25a") if o else Color(Helden.D[wer].schrift), "titel"); Stil.satz(ci, Rect2(x, r.position.y + 52, 800, 0), z.substr(3), 25)
 	if Eingabe.maus: Stil.zeile(ci, r.end - Vector2(18, 12), "Klicken", 16, Stil.MATT, "text", 1)

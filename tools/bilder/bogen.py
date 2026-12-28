@@ -4,8 +4,9 @@ import sys
 from pathlib import Path
 import cv2
 import numpy as np
-from freistellen import W, frei, lies, schreib
-G = W / "art_raw/gemini/kampf"
+from freistellen import ROH, W, frei, lies, schreib
+import prompts_jost as jost
+G = ROH / "gemini/kampf"
 DINGE = ["stuetze_1", "stuetze_2", "stuetze_3", "lampe_an", "lampe_aus", "staub", "ziehstapel", "ablage", "lohn"]
 ZEICHEN = ["hieb", "nagen", "panzer", "wucht", "heilen", "staub", "muerbe", "blendung", "klamm", "dunkel", "ruf", "stiehlt", "flieht", "kitten", "frisst", "risse"]
 TEILE = ["knopf_an", "knopf_aus", "ring", "kosten", "tafel", "tasche"]
@@ -30,6 +31,11 @@ KARTEN = {"a": "hauen ducken durchatmen anreissen haarriss durchbruch kurze_schl
     "l": "aderlass zwilling losglueck feinschliff erinnern kopfnuss kettenhemd ruecklage gegenwehr", "m": "vorrat festung geistesgegenwart tiefe_luft grubenlicht zorn eine_karte schutt -",
     "n": "gesteinsprobe spaltblick riss_ernte richtschnur einspannen bauplan staubsichtung flammenwahl asche_zu_glut", "o": "wuenschelblick stollen_echo ausmisten grubenplan spiegelstollen taubes_gestein rostiger_nagel klamme_angst schachtschuld",
     "p": "grubenzweifel gieriger_griff - - - - - - -"}
+# Jost: Namen und Reihenfolge stehen bei den Beschreibungen
+for _b, (_, _l) in jost.KARTEN.items(): KARTEN[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
+for _b, _l in jost.RELIKTE.items(): RELIKTE[_b] = " ".join("-" if k == "reserve" else k for k, _ in _l)
+def dinge_jost():
+    for ziel, gr in (("trank", 160), ("zeichen", 128), ("ding", 256)): gitter(G / "jost_dinge.jpeg", [n.split("/")[1] if n.startswith(ziel + "/") else "-" for n, _ in jost.DINGE], ziel, gr)
 def zelle(datei, namen, n, ziel, gr, reihen=None):
     reihen = reihen or [i / n for i in range(n + 1)]   # Grenzen der Zeilen als Anteil der Hoehe
     im = lies(datei); c, a = frei(im); h, b = a.shape
@@ -71,7 +77,7 @@ def marken():
         g = round(b * f); a = q[..., 3:] / 255; pm = cv2.resize(np.dstack([q[..., :3] * a, q[..., 3:]]), (g, g), interpolation=cv2.INTER_AREA); o = leer.copy(); y0 = (h - g) // 2; al = pm[..., 3:] / 255; o[y0:y0 + g, y0:y0 + g, :3] = pm[..., :3] + o[y0:y0 + g, y0:y0 + g, :3] * (1 - al); schreib(z / f"{neu}.png", np.clip(o, 0, 255).astype(np.uint8))
 def probe():
     """Boegen der Probe fuer 0.4.0: Kampfzeichen, vier Karten, zwei Relikte, ein Trank und der Felsarm auf dem Knopf"""
-    o = W / "art_raw/gemini/probe"
+    o = ROH / "gemini/probe"
     for d, (n, l) in PROBE.items(): gitter(o / f"{d}.jpeg", l.split(), "zeichen", 128, n)
     for z, l in (("relikt", "streichholz loch_tasche - -"), ("trank", "- - streichholz -"), ("ding", "- - - faust")): gitter(o / "dinge.jpeg", l.split(), z, 160 if z != "ding" else 256, 2)
     glas(o / "dinge.jpeg", W / "kunst/trank/streichholz.png"); marken()
@@ -96,9 +102,10 @@ if __name__ == "__main__":
     elif a == "relikte": [zelle(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), 3, "relikt", 160) for b in sys.argv[2:] if b in "abc"]; [gitter(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), "relikt", 160) for b in sys.argv[2:] if b not in "abc"]
     elif a == "traenke": [gitter(G / f"traenke_{b}.jpeg", TRAENKE[b].split(), "trank", 160) for b in sys.argv[2:]]
     elif a == "probe": probe()
+    elif a == "jost": dinge_jost()
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
     elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
         gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"
         if q.exists(): (W / "kunst/weg/schrein.png").write_bytes(q.read_bytes()); q.unlink(); hof_weg(W / "kunst/relikt/herz_urlicht.png")
-    elif a == "karten": [karten(b) for b in sys.argv[2:]]; "c" in sys.argv[2:] and einzel(lies(W / "art_raw/gemini/farbprobe/karte_stuetzen.jpeg"), "nachkeilen")
+    elif a == "karten": [karten(b) for b in sys.argv[2:]]; "c" in sys.argv[2:] and einzel(lies(ROH / "gemini/farbprobe/karte_stuetzen.jpeg"), "nachkeilen")
     elif a == "einzeln": [einzel(lies(G / f"{k}.jpeg"), k) for k in sys.argv[2:]]

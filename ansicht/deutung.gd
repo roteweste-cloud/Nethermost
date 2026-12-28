@@ -36,7 +36,7 @@ const EIGEN := {
 	"stempelt": ["stempelt", "Stempelt", "Erklärt in jedem Zug eine deiner Karten für ungültig. Spielst du sie trotzdem, verlierst du {n} Leben."],
 }
 ## Zeichen neben dem Lebensbalken, Reihenfolge wie angezeigt. Ein eigenes Bild steht nur da, wo es nicht wie die Kennung heisst
-const ZUSTAND := {"stein": "", "nein": "ding/faust", "wucht": "", "wucht_zug": "zeichen/wucht", "echo": "", "geist": "", "muerbe": "", "blendung": "", "starr": "", "klamm": "", "dunkel": "", "zehrung": "", "frost": "", "rost": "", "morgen_licht": "ding/lampe_an", "morgen_karten": "ding/ziehstapel", "dieb": "ding/lohn"}
+const ZUSTAND := {"rauch": "", "stein": "", "nein": "ding/faust", "wucht": "", "wucht_zug": "zeichen/wucht", "echo": "", "geist": "", "muerbe": "", "blendung": "", "starr": "", "klamm": "", "dunkel": "", "zehrung": "", "frost": "", "rost": "", "morgen_licht": "ding/lampe_an", "morgen_karten": "ding/ziehstapel", "dieb": "ding/lohn"}
 ## Worauf man sich beim Waechter einstellen sollte, ein Satz
 const WAECHTER := {
 	"foerdermaschine": "Schlägt oft und schwer, dazwischen sammelt sie Wucht. Unter der Hälfte schüttet sie dir Schutt ins Deck.",

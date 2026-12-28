@@ -25,4 +25,4 @@ func _male(ci: CanvasItem) -> void:
 		var f := felder[i]; var w: Dictionary = _d.wahl[i]; var q: Rect2 = f.r; var an := ist(f); q.position += _versatz(f) + Vector2(8 if an else 0, 0)
 		if an: ci.draw_texture_rect(Effekt.weich(), q.grow_individual(60, 34, 60, 34), false, Color(1.0, 0.6, 0.25, 0.32))
 		Stil.tafel(ci, q, Stil.GOLD if an else Color(0.6, 0.48, 0.28, 0.5), Color(0.08, 0.13, 0.16, 0.96) if an else Color(0.05, 0.08, 0.10, 0.92)); var mitte: bool = w.folge == ""; var fa := Stil.BEIN if f.an else Color(Stil.MATT, 0.6)
-		Stil.zeile(ci, q.position + Vector2(20, 47 if mitte else 32), w.text, 24, Color("ffe3ae") if an and f.an else fa, "titel"); if not mitte: Stil.satz(ci, Rect2(q.position.x + 20, q.position.y + 42, q.size.x - 40, 0), w.folge, 18, fa)
+		Stil.zeile(ci, q.position + Vector2(20, 47 if mitte else 32), w.text, 24, Color("ffe3ae") if an and f.an else fa, "titel"); if not mitte: Stil.satz(ci, Rect2(q.position.x + 20, q.position.y + 42, q.size.x - 40, 0), Funde.folge(w.folge, st.lauf.held()), 18, fa)

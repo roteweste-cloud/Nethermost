@@ -38,7 +38,7 @@ static func zeile(ci: CanvasItem, p: Vector2, s: String, gr: int, f := BEIN, art
 	ci.draw_string(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 
 # --- Textsatz mit farbigen Stichworten ---
-const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"]]
+const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"], ["glüh", "glut"], ["weißglüh", "glut"], ["Weißglüh", "glut"], ["heiß", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["Asche", "rauch"], ["erbrenn", "rauch"], ["verbrenn", "rauch"], ["Verbrenn", "rauch"], ["verbrannt", "rauch"]]
 static func wortfarbe(w: String, sonst: Color) -> Color:
 	for q: Array in WORTFARBE: if w.begins_with(q[0]): return ADER[q[1]]
 	if w.begins_with("Deckung"): return BLAU
@@ -119,6 +119,11 @@ const STICHWORT := {
 	"entdecke": ["Entdecken", "Such dir eine von mehreren zufälligen Karten aus. Sie kostet in diesem Kampf nichts."],
 	"verbrauche": ["Verbrauchen", "Die Karte ist für diesen Kampf weg."],
 	"fluch": ["Fluch", "Bleibt in deinem Deck, bis du ihn entfernen lässt. Beim Trödler, am Füllort oder am Schrein."],
+	"glut": ["Glut", "Was am Zugende auf der Hand liegt, wird heißer: glimmt, glüht, weißglühend. Je Stufe +%d %% auf den Hauptwert." % roundi(Blatt.GLUT_JE * 100.0)],
+	"weiss": ["Weißglühend", "Die heißeste Stufe. Bleibt die Karte danach noch einmal liegen, verbrennt sie."],
+	"meiler": ["Meiler", "Eingelegte Karten kommen nach 2 Zügen weißglühend und umsonst zurück, dann verbrennen sie. Platz ist für 3."],
+	"rauch": ["Rauch", "Nimmt jedem Hieb so viel Schaden. Nach dem Zug der Gegner zieht die Hälfte ab. Ab 8 siehst du ihre Absichten nicht."],
+	"verbrennen": ["Verbrennen", "Die Karte wird zu Asche und gibt Rauch. Ist nichts mehr zu ziehen, kommt die Asche kalt zurück."],
 	"alles": ["Alles Licht", "Kostet so viel Licht, wie du noch hast, und wirkt je Licht einmal."],
 }
 static func stichworte(k: Dictionary) -> Array:
@@ -127,5 +132,5 @@ static func stichworte(k: Dictionary) -> Array:
 	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")
 	if d.get("alles", false): o.append("alles")
-	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"], ["eißglüh", "weiss"], ["heiß", "glut"], ["glüh", "glut"], ["Stufe", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["erbrenn", "verbrennen"], ["verbrannt", "verbrennen"]]: if q[0] in t and not q[1] in o: o.append(q[1])
 	return o

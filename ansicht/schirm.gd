@@ -95,7 +95,7 @@ func _male_alles(ci: CanvasItem) -> void:
 func _kopfknoepfe() -> Array: return [[Rect2(re - 60, ob + 6, 52, 40), "menue", func() -> void: st.menue.emit()], [Rect2(re - 168, ob + 6, 102, 40), "Gepäck", zeige_gepaeck], [Rect2(re - 270, ob + 6, 96, 40), "Deck %d" % st.lauf.deck.size(), zeige_deck]]
 func _male_kopf(ci: CanvasItem) -> void:
 	var l := st.lauf; var y := ob + 32.0; var x := li + 18.0; verlauf(ci, Rect2(li, ob - 2, re - li, 78), Color(0.015, 0.03, 0.05, 0.94), Color(0.02, 0.04, 0.06, 0))
-	Stil.zeile(ci, Vector2(x, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
+	Stil.zeile(ci, Vector2(x, y + 1), Helden.D[l.held()].name, 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
 	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(l.lohn), 21, Color("ffd98a"), "zahl", -1, 5); Stil.symbol(ci, "weg/erz", Vector2(li + 306, y - 8), 26); Stil.zeile(ci, Vector2(li + 322, y), str(l.erz), 21, Color("ffc35a"), "zahl", -1, 5)
 	Stil.zeile(ci, Vector2(li + 372, y), "Sohle %d%s" % [l.sohle, "" if l.etage < 0 else " · Wächter" if l.etage >= Weg.ETAGEN else " · Etage %d" % (l.etage + 1)], 18, Stil.MATT, "fett", -1, 4)
 	var alle := l.steine().map(func(q: String) -> String: return "ss_" + q) + l.relikte; var gu := maxi(l.guertel(), l.traenke.size()); var x0 := li + 566.0 + gu * 31.0; var platz := re - 296.0 - x0; var trank := -1; var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
@@ -117,9 +117,23 @@ func taste_oder(ci: CanvasItem, r: Rect2, a: String, s: String) -> void:
 	if s == "☰": for i in 3: ci.draw_rect(Rect2(c.x - 10, c.y - 8 + i * 6.5, 20, 3), Stil.BEIN)
 	elif Eingabe.maus: Stil.zeile(ci, c + Vector2(0, 6), s, 18, Stil.BEIN, "fett", 0)
 	else: taste(ci, Vector2(r.position.x + 17, c.y), a); Stil.zeile(ci, c + Vector2(15, 6), s, 16, Stil.BEIN, "fett", 0)
-static func relikttext(id: String, l: Lauf) -> Array:
+## Wer zur Wahl steht, als Reihe kleiner Schilder. Anspruch = ein bis drei Punkte. felder: "h_<Figur>"
+func figurenreihe(y: float, tun: Callable, alle: bool) -> void:
+	var l: Array = Helden.D.keys().filter(func(h: String) -> bool: return alle or h in st.fort.figuren()); if l.size() < 2: return
+	for i in l.size(): feld("h_" + l[i], reihe(l.size(), i, 206, 50, y, 12), tun.bind(l[i]))
+## Eine Figur weiter: L1 und R1
+func naechste_figur(jetzt: String, v: int, alle: bool) -> String: var l: Array = Helden.D.keys().filter(func(h: String) -> bool: return alle or h in st.fort.figuren()); return l[posmod(l.find(jetzt) + v, l.size())]
+func figurenschild(ci: CanvasItem, q: Dictionary, hier: bool) -> void:
+	var id: String = q.id.substr(2); var d: Dictionary = Helden.D[id]; var frei: bool = id in st.fort.figuren(); var r: Rect2 = q.r; r.position += _versatz(q); var an := ist(q); if an or hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(40, 26, 40, 26), false, Color(1.0, 0.6, 0.25, 0.42 if hier else 0.25))
+	Stil.tafel(ci, r, Color.WHITE if an else Stil.GOLD if hier else Color(0.5, 0.45, 0.35, 0.6), Color(0.12, 0.20, 0.23, 0.97) if hier else Color(0.05, 0.08, 0.10, 0.94), 8.0); kopfbild(ci, id, Rect2(r.position + Vector2(5, 5), Vector2(40, 40)), Color.WHITE if frei else Color(0.02, 0.03, 0.05))
+	Stil.zeile(ci, r.position + Vector2(54, 25), d.name, 24, Color("ffe3ae") if hier or an else Stil.BEIN if frei else Stil.MATT, "titel"); Stil.zeile(ci, r.position + Vector2(54, 42), d.beruf, 15, Stil.MATT, "kursiv")
+	for i in 3: ci.draw_circle(Vector2(r.end.x - 42 + i * 13, r.position.y + 37), 4.2, Color("ffb24a") if i < int(d.anspruch) else Color(0.2, 0.24, 0.26), true, -1.0, true)
+## Kopf einer Figur aus ihrem Standbild, quadratisch
+static func kopfbild(ci: CanvasItem, id: String, r: Rect2, f := Color.WHITE) -> void:
+	var t := Stil.bild("figur/" + id); var g: Array = Helden.D[id].kopf if Helden.D.has(id) else [0.13, 0.0, 0.62]; var b: float = g[2] * t.get_width(); ci.draw_texture_rect_region(t, r, Rect2(g[0] * t.get_width(), g[1] * t.get_height(), b, b), f)
+static func relikttext(id: String, l: Lauf, held := "") -> Array:
 	if id.begins_with("ss_"): var s: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")]; return [s.name, s.text]
-	var d := Relikte.mit(id, l.patina(id) if l else [0, -1]); return [d.name, d.text]
+	var d := Relikte.mit(id, l.patina(id) if l else [0, -1], held if held != "" else l.held() if l else "marthe"); return [d.name, d.text]
 static func tranktext(id: String, l: Lauf) -> Array: return [Traenke.D[id].name, Traenke.text(id, l.sohle if l else 1, l.trank_mehr() if l else 0)]
 static func verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
 static func tastenbreite(a: String) -> float: return maxf(Stil.breite(Eingabe.name_von(a), 15, "fett") + 12.0, 24.0)

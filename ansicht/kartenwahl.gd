@@ -12,6 +12,14 @@ const WORTE := {
 	"ablage": ["Aus der Ablage", "Such dir aus, was du auf die Hand nimmst.", "Nehmen"],
 	"verbrauche_hand": ["Verbrauchen", "Diese Karte ist danach für den Kampf weg.", "Verbrauchen"],
 	"kopiere_hand": ["Spiegeln", "Von dieser Karte bekommst du eine Kopie. Sie kostet nichts.", "Kopieren"],
+	"anfachen": ["Anfachen", "Diese Karte wird heißer.", "Anfachen"],
+	"zange": ["Zange", "Was du hier auswählst, wird am Zugende nicht heißer.", "Festhalten"],
+	"abschrecken": ["Abschrecken", "Diese Karte wird kalt. Je Stufe bekommst du Deckung.", "Abschrecken"],
+	"einlegen": ["In den Meiler", "Kommt nach zwei Zügen weißglühend und umsonst zurück.", "Einlegen"],
+	"langer_brand": ["Langer Brand", "Kommt erst nach drei Zügen zurück, wirkt dafür zweimal.", "Einlegen"],
+	"verbrenne": ["Verbrennen", "Diese Karte wird zu Asche und gibt Rauch.", "Verbrennen"],
+	"meisterstueck": ["Meisterstück", "Kopien dieser Karte füllen jeden freien Platz im Meiler.", "Schichten"],
+	"asche": ["Aus der Asche", "Such dir aus, was weißglühend auf deine Hand zurückkommt.", "Herausholen"],
 	"einspannen": ["Einspannen", "Bleibt am Zugende auf der Hand und kostet 1 Licht weniger.", "Einspannen"],
 }
 var q := {}

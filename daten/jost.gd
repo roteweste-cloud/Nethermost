@@ -2,14 +2,14 @@ class_name Jost
 ## Jost Aschenbrenner, Koehler: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Seine Hand bleibt liegen, und jede Karte darauf wird heisser (siehe glut.gd). Aufbau der Eintraege wie in marthe.gd.
 ## hastig = wird je Zug zwei Stufen heisser, kuehl = wird nie heiss, waermer = kostet auch mit Hauptwert je Stufe 1 weniger, in_meiler = legt sich nach dem Ausspielen selbst in den Meiler.
-const LEBEN := 74
+const LEBEN := 66
 const START := ["stochern", "stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "mantel_zu", "abwarten", "schuerhaken", "einschichten"]
 
 const KARTEN := {
 	# --- Grundkarten ---
-	"stochern": {"name": "Stochern", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 6}, "plus": {"s": 9}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
-	"mantel_zu": {"name": "Mantel zu", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 6}, "plus": {"d": 9}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
-	"abwarten": {"name": "Abwarten", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 4, "n": 1}, "plus": {"d": 7}, "tun": [["deckung", "d"], ["ziehen", "n"]], "text": "{d} Deckung. Ziehe {n} Karte."},
+	"stochern": {"name": "Stochern", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 5}, "plus": {"s": 8}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"mantel_zu": {"name": "Mantel zu", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 5}, "plus": {"d": 8}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"abwarten": {"name": "Abwarten", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 3, "n": 1}, "plus": {"d": 6}, "tun": [["deckung", "d"], ["ziehen", "n"]], "text": "{d} Deckung. Ziehe {n} Karte."},
 
 	# --- Glut ---
 	"schuerhaken": {"name": "Schürhaken", "art": "angriff", "kosten": 1, "ader": ["glut"], "rang": "h", "ziel": "einer", "w": {"s": 7}, "plus": {"s": 10}, "tun": [["schuerhaken", "s"]], "text": "{s} Schaden. Weißglühend: an alle Gegner."},
@@ -52,14 +52,14 @@ const KARTEN := {
 	"meisterstueck": {"name": "Meisterstück", "art": "handgriff", "kosten": 1, "ader": ["meiler"], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 1}, "plus": {"kosten": 0}, "tun": [["meisterstueck", "n"]], "text": "Wähle {n} Handkarte: Kopien davon füllen jeden freien Platz im Meiler."},
 
 	# --- Rauch ---
-	"nasses_laub": {"name": "Nasses Laub", "art": "handgriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "selbst", "w": {"d": 4, "q": 3}, "plus": {"d": 6, "q": 4}, "tun": [["deckung", "d"], ["rauch", "q"]], "text": "{d} Deckung. {q} Rauch."},
-	"husten": {"name": "Husten", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "alle", "w": {"j": 3}, "plus": {"j": 4}, "tun": [["husten", "j"]], "text": "Aller Rauch ist weg: je Rauch {j} Schaden an alle."},
+	"nasses_laub": {"name": "Nasses Laub", "art": "handgriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "selbst", "w": {"d": 4, "q": 2}, "plus": {"d": 6, "q": 3}, "tun": [["deckung", "d"], ["rauch", "q"]], "text": "{d} Deckung. {q} Rauch."},
+	"husten": {"name": "Husten", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "alle", "w": {"j": 2}, "plus": {"j": 3}, "tun": [["husten", "j"]], "text": "Aller Rauch ist weg: je Rauch {j} Schaden an alle."},
 	"pfeife_stopfen": {"name": "Pfeife stopfen", "art": "handgriff", "kosten": 0, "ader": ["rauch"], "rang": "h", "ziel": "selbst", "w": {"q": 1, "n": 1}, "plus": {"q": 3}, "tun": [["rauch", "q"], ["ziehen", "n"]], "text": "{q} Rauch. Ziehe {n} Karte."},
 	"aus_dem_qualm": {"name": "Aus dem Qualm", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "einer", "w": {"s": 6, "j": 1}, "plus": {"s": 7, "j": 2}, "tun": [["qualm", "s", "j"]], "text": "{s} Schaden, +{j} je Rauch."},
 	"verheizen": {"name": "Verheizen", "art": "handgriff", "kosten": 0, "ader": ["rauch"], "rang": "h", "ziel": "selbst", "w": {"v": 1, "n": 1}, "plus": {"n": 2}, "tun": [["verbrenne", "v", [["ziehen", "n"]]]], "text": "Verbrenne {v} Handkarte. Ziehe {n}."},
-	"rauchwand": {"name": "Rauchwand", "art": "handgriff", "kosten": 2, "ader": ["rauch"], "rang": "h", "ziel": "selbst", "w": {"d": 7, "q": 5}, "plus": {"d": 9, "q": 7}, "tun": [["deckung", "d"], ["rauch", "q"]], "text": "{d} Deckung. {q} Rauch."},
-	"rauchfahne": {"name": "Rauchfahne", "art": "handgriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "einer", "w": {"q": 3, "n": 1}, "plus": {"n": 2}, "tun": [["rauch", "q"], ["g_blendung", "n"]], "text": "{q} Rauch. Blendet das Ziel {n}-mal."},
-	"brandschlag": {"name": "Brandschlag", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "einer", "w": {"s": 8, "v": 1}, "plus": {"s": 12}, "tun": [["schaden", "s"], ["verbrenne", "v"]], "text": "{s} Schaden. Verbrenne {v} Handkarte."},
+	"rauchwand": {"name": "Rauchwand", "art": "handgriff", "kosten": 2, "ader": ["rauch"], "rang": "h", "ziel": "selbst", "w": {"d": 7, "q": 4}, "plus": {"d": 9, "q": 6}, "tun": [["deckung", "d"], ["rauch", "q"]], "text": "{d} Deckung. {q} Rauch."},
+	"rauchfahne": {"name": "Rauchfahne", "art": "handgriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "einer", "w": {"q": 2, "n": 1}, "plus": {"n": 2}, "tun": [["rauch", "q"], ["g_blendung", "n"]], "text": "{q} Rauch. Blendet das Ziel {n}-mal."},
+	"brandschlag": {"name": "Brandschlag", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "h", "ziel": "einer", "w": {"s": 7, "v": 1}, "plus": {"s": 10}, "tun": [["schaden", "s"], ["verbrenne", "v"]], "text": "{s} Schaden. Verbrenne {v} Handkarte."},
 	"was_ich_nicht_sehe": {"name": "Was ich nicht sehe", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "s", "ziel": "einer", "w": {"s": 8, "ab": 8}, "plus": {"s": 11}, "tun": [["nicht_sehe", "s", "ab"]], "text": "{s} Schaden. Ab {ab} Rauch doppelt."},
 	"aschehaufen": {"name": "Aschehaufen", "art": "angriff", "kosten": 1, "ader": ["rauch"], "rang": "s", "ziel": "einer", "w": {"s": 5, "j": 2}, "plus": {"s": 6, "j": 3}, "tun": [["aschehaufen", "s", "j"]], "text": "{s} Schaden, +{j} je Karte, die dir in diesem Kampf verbrannt ist."},
 	"raeuchern": {"name": "Räuchern", "art": "handgriff", "kosten": 1, "ader": ["rauch"], "rang": "s", "ziel": "alle", "w": {"q": 2, "n": 1}, "plus": {"n": 2}, "tun": [["rauch", "q"], ["g_muerbe", "n"]], "text": "{q} Rauch. Macht alle Gegner {n}-mal mürbe."},
@@ -68,7 +68,7 @@ const KARTEN := {
 	"stickluft": {"name": "Stickluft", "art": "angriff", "kosten": 2, "ader": ["rauch"], "rang": "s", "ziel": "einer", "w": {"j": 3}, "plus": {"j": 4}, "tun": [["stickluft", "j"]], "text": "{j} Schaden je Rauch. Der Rauch bleibt."},
 	"dicke_luft": {"name": "Dicke Luft", "art": "schicht", "kosten": 1, "ader": ["rauch"], "rang": "s", "ziel": "selbst", "w": {"n": 2}, "plus": {"n": 3}, "tun": [["schicht", "dicke_luft", "n"]], "text": "Zu Beginn deines Zuges: {n} Rauch."},
 	"asche_im_bart": {"name": "Asche im Bart", "art": "schicht", "kosten": 1, "ader": ["rauch"], "rang": "s", "ziel": "selbst", "w": {"n": 4}, "plus": {"n": 6}, "tun": [["schicht", "asche_im_bart", "n"]], "text": "Verbrennt eine deiner Karten: {n} Deckung."},
-	"schwefel": {"name": "Schwefel", "art": "schicht", "kosten": 2, "ader": ["rauch"], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "schwefel", "n"]], "text": "Am Zugende: {n} Schaden an alle je Rauch."},
+	"schwefel": {"name": "Schwefel", "art": "schicht", "kosten": 3, "ader": ["rauch"], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 2}, "tun": [["schicht", "schwefel", "n"]], "text": "Am Zugende: {n} Schaden an alle je Rauch."},
 	"aus_der_asche": {"name": "Aus der Asche", "art": "handgriff", "kosten": 1, "ader": ["rauch"], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 2}, "plus": {"n": 3}, "tun": [["aus_der_asche", "n"]], "text": "Hole bis zu {n} verbrannte Karten auf die Hand. Sie sind weißglühend."},
 
 	# --- Bruecken ---
@@ -79,11 +79,11 @@ const KARTEN := {
 	"feuerschlucker": {"name": "Feuerschlucker", "art": "angriff", "kosten": 1, "ader": ["glut", "rauch"], "rang": "s", "ziel": "einer", "w": {"v": 1, "s": 6, "j": 6}, "plus": {"s": 8, "j": 8}, "tun": [["verbrenne", "v", [["feuerschlucker", "s", "j"]]]], "text": "Verbrenne {v} Handkarte: {s} Schaden, +{j} je Stufe, die sie heiß war."},
 	"ueberhitzt": {"name": "Überhitzt", "art": "handgriff", "kosten": 0, "ader": ["glut", "rauch"], "rang": "s", "ziel": "selbst", "w": {"l": 1, "q": 1}, "plus": {"q": 3}, "tun": [["ueberhitzt", "l", "q"]], "text": "Alle weißglühenden Handkarten verbrennen: je Karte {l} Licht und noch {q} Rauch."},
 	"funken_im_qualm": {"name": "Funken im Qualm", "art": "schicht", "kosten": 1, "ader": ["glut", "rauch"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["schicht", "funken_im_qualm", "n"]], "text": "Verbrennt eine deiner Karten: {n} zufällige Handkarte wird weißglühend."},
-	"brandgeruch": {"name": "Brandgeruch", "art": "angriff", "kosten": 1, "ader": ["glut", "rauch"], "rang": "s", "ziel": "einer", "w": {"s": 7, "q": 2}, "plus": {"s": 9, "q": 3}, "tun": [["schaden", "s"], ["brandgeruch", "q"]], "text": "{s} Schaden. Je Stufe, die sie heiß ist, {q} Rauch."},
+	"brandgeruch": {"name": "Brandgeruch", "art": "angriff", "kosten": 1, "ader": ["glut", "rauch"], "rang": "s", "ziel": "einer", "w": {"s": 7, "q": 1}, "plus": {"s": 9, "q": 2}, "tun": [["schaden", "s"], ["brandgeruch", "q"]], "text": "{s} Schaden. Je Stufe, die sie heiß ist, {q} Rauch."},
 	"schwelbrand": {"name": "Schwelbrand", "art": "schicht", "kosten": 1, "ader": ["meiler", "rauch"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 0}, "tun": [["schicht", "schwelbrand", "n"]], "text": "Am Zugende: {n} Rauch je Karte im Meiler."},
-	"rauchfang": {"name": "Rauchfang", "art": "handgriff", "kosten": 1, "ader": ["meiler", "rauch"], "rang": "s", "ziel": "selbst", "w": {"q": 3, "n": 1, "k": 1}, "plus": {"q": 5}, "tun": [["rauch", "q"], ["ziehen", "k"], ["einlegen", "n"]], "text": "{q} Rauch. Ziehe {k} Karte. Lege {n} Handkarte in den Meiler."},
+	"rauchfang": {"name": "Rauchfang", "art": "handgriff", "kosten": 1, "ader": ["meiler", "rauch"], "rang": "s", "ziel": "selbst", "w": {"q": 2, "n": 1, "k": 1}, "plus": {"q": 4}, "tun": [["rauch", "q"], ["ziehen", "k"], ["einlegen", "n"]], "text": "{q} Rauch. Ziehe {k} Karte. Lege {n} Handkarte in den Meiler."},
 	"zugedeckt": {"name": "Zugedeckt", "art": "handgriff", "kosten": 1, "ader": ["meiler", "rauch"], "rang": "s", "ziel": "selbst", "w": {"d": 6, "q": 1}, "plus": {"d": 8, "q": 2}, "tun": [["deckung", "d"], ["zugedeckt", "q"]], "text": "{d} Deckung. {q} Rauch je Karte im Meiler."},
-	"meilerbrand": {"name": "Meilerbrand", "art": "angriff", "kosten": 2, "ader": ["meiler", "rauch"], "rang": "k", "ziel": "alle", "w": {"s": 13}, "plus": {"s": 18}, "tun": [["meilerbrand", "s"]], "text": "Alles im Meiler verbrennt: je Karte {s} Schaden an alle."},
+	"meilerbrand": {"name": "Meilerbrand", "art": "angriff", "kosten": 2, "ader": ["meiler", "rauch"], "rang": "k", "ziel": "alle", "w": {"s": 11}, "plus": {"s": 15}, "tun": [["meilerbrand", "s"]], "text": "Alles im Meiler verbrennt: je Karte {s} Schaden an alle."},
 
 	# --- Allgemein ---
 	"handwaerme": {"name": "Hände am Feuer", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 6, "n": 1}, "plus": {"d": 9}, "tun": [["deckung", "d"], ["fache_heisseste", "n"]], "text": "{d} Deckung. Deine kälteste Handkarte wird {n} Stufe heißer."},

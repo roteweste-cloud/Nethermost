@@ -92,6 +92,8 @@ func frei(was: String) -> Array:
 	var o: Array = Faehrten.ANFANG[was].duplicate()
 	for f in faehrten: o.append_array(Faehrten.D[f].gibt.get(was, []))
 	return o
+## Welche Figuren schon hinabsteigen duerfen
+func figuren() -> Array: var a := frei("aspekte"); return Helden.D.keys().filter(func(h: String) -> bool: return Helden.D[h].aspekte.any(func(q: String) -> bool: return q in a))
 func ausbau() -> Dictionary:
 	var q := []; var scharf := []; var tausch := []
 	for id: String in Geaeder.D:

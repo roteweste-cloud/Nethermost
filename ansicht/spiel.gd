@@ -26,6 +26,10 @@ func _ready() -> void:
 	elif "--update-fehler" in a: _meldung = "Das Update hat nicht geklappt, die bisherige Version ist unverändert. Läuft Nethermost vielleicht noch ein zweites Mal?"
 	elif st.opt.suchen: Update.suche()
 	geh("titel" if _meldung == "" else "neuigkeiten")
+## Jede Figur in drei Haltungen und drei Stufen ihrer Eigenkraft
+func _heldenbilder() -> Array:
+	var o := []; for h: String in Helden.D: for q: String in ["", "_schlag", "_abwehr"]: for s: String in ["", "_2", "_3"]: o.append(h + q + s)
+	return o
 ## Selbstprobe eines Pakets: jedes Bild und jede Schrift muss da sein, dann Ende
 func _pruefe() -> void:
 	var fehlt := []; for id: String in Blatt.D: if id != "verdeckt" and Stil.bild("karte/" + id) == null: fehlt.append("karte/" + id)
@@ -36,7 +40,7 @@ func _pruefe() -> void:
 	for v: String in Tiefe.VERWERFUNGEN.keys() + Tiefe.ENDLOS.keys(): if not Deutung.VERWERFUNG.has(v): fehlt.append("Verwerfung " + v)
 	for z: String in Zonen.LISTE: for g: Array in Zonen.gruppen(z, "waechter"): if not Deutung.WAECHTER.has(g[0]): fehlt.append("Hinweis " + g[0])
 	for id: String in Funde.D: if Stil.bild("fund/" + id) == null: fehlt.append("fund/" + id)
-	for id: String in Figur.D.keys() + ["haustuer_offen", "marthe_2", "marthe_3", "marthe_schlag", "marthe_schlag_2", "marthe_schlag_3", "marthe_abwehr", "marthe_abwehr_2", "marthe_abwehr_3"]: for q: String in ["", "_glut"]: if Stil.bild("figur/" + id + q) == null: fehlt.append("figur/" + id + q)
+	for id: String in Figur.D.keys() + ["haustuer_offen"] + _heldenbilder(): for q: String in ["", "_glut"]: if Stil.bild("figur/" + id + q) == null: fehlt.append("figur/" + id + q)
 	for id: String in ["plan", "kaue", "troedler", "rast", "geaeder", "buch", "wende"] + Zonen.LISTE + Zonen.LISTE.map(func(q: String) -> String: return _waechterort(q)): if Stil.bild("ort/" + id) == null: fehlt.append("ort/" + id)
 	fehlt.append_array(Klang.fehlt()); print("START %s %s %s" % ["ok" if fehlt.is_empty() else "FEHLT " + ", ".join(fehlt), ProjectSettings.get_setting("application/config/version"), Engine.get_architecture_name()]); get_tree().quit(0 if fehlt.is_empty() else 1)
 func _process(_d: float) -> void: if menue == null and not wechselt and wo != "" and Eingabe.gedrueckt("menue"): oeffne_menue()
@@ -193,8 +197,12 @@ func _fertig(was: Variant) -> void:
 func beginne(w := {}) -> void:
 	if st.lauf == null:
 		var le := st.fort.letzter; var tag := int(w.get("tag", 0)); var start := {"aspekt": w.get("aspekt", "hauerin"), "tiefendruck": int(w.get("tiefendruck", 0)), "tag": tag, "mods": w.get("mods", []), "probe": w.get("probe", false), "segen": true, "warm": tag == 0 and le.get("ausgang", "") == "gefallen" and le.get("gegner", "") != "" and int(le.sohle) == 1 and int(le.etage) < 6}
-		var sa := int(w.get("saat", 0)); st.lauf = Lauf.neu(sa if sa > 0 else saat if saat else randi(), {} if tag > 0 else st.fort.ausbau(), start); st.kampf = {}; Klang.spiele("klopfzeichen", 0.92, -4.0)
+		var sa := int(w.get("saat", 0)); st.lauf = Lauf.neu(sa if sa > 0 else saat if saat else randi(), {} if tag > 0 else _ausbau(Helden.von(start.aspekt), start.probe), start); st.kampf = {}; Klang.spiele("klopfzeichen", 0.92, -4.0)
 	weiter()
+## Geaeder und Praegungen gelten je Figur. Wer in der Probeschicht jemanden ausprobiert, der noch nicht frei ist, bleibt sonst bei der alten Figur
+func _ausbau(h: String, probe: bool) -> Dictionary:
+	var vor := st.fort.held; st.fort.held = h; var a := st.fort.ausbau(); if probe: st.fort.held = vor
+	return a
 func _zeige_ergebnis(titel: String, text: String, bild: String) -> void:
 	st.sichere(); if text.strip_edges() == "": weiter()
 	else: _ergebnis = [titel, text.strip_edges(), bild]; geh("ergebnis")

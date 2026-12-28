@@ -7,6 +7,7 @@ extends Node2D
 ## bunt = leuchtet in den Farben des Bilds statt orange (Glutkarten aus tools/bilder/leuchten.py)
 const D := {
 	"marthe": {"hoch": 350, "fuss": 0.476, "farbe": "5a7f86", "weh1": [0.24, 0.10, 0.22, 0.14], "weh2": [0.10, 0.62, 0.24, 0.18], "kraft": [7, 5], "schlag": ["marthe_schlag", 0.489], "abwehr": ["marthe_abwehr", 0.476]},
+	"jost": {"hoch": 372, "fuss": 0.5, "farbe": "4a5a34", "schlag": ["jost_schlag", 0.5], "abwehr": ["jost_abwehr", 0.5], "licht": [-40, -230]},
 	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},
@@ -115,7 +116,7 @@ var _tw: Tween
 var _zeit := 0.0
 
 static func neu(id_: String, mass_ := 1.0) -> Figur:
-	var f := Figur.new(); var d: Dictionary = D[id_]; f.id = id_; f.held = id_ == "marthe"; f.mass = mass_; f.hoch = d.hoch * mass_; f.schwebt = d.get("schwebt", 0) * mass_; f.farbe = Color(d.farbe); f._zeit = randf() * 9.0; f._baue(); return f
+	var f := Figur.new(); var d: Dictionary = D[id_]; f.id = id_; f.held = Helden.D.has(id_); f.mass = mass_; f.hoch = d.hoch * mass_; f.schwebt = d.get("schwebt", 0) * mass_; f.farbe = Color(d.farbe); f._zeit = randf() * 9.0; f._baue(); return f
 ## Steinstufe 1, 2 oder 3 zu 0 bis 5 Stein im Arm
 static func steinstufe(n: int) -> int: return 1 if n < 2 else 2 if n < 4 else 3
 static func schattenbild() -> Texture2D:
@@ -130,7 +131,8 @@ func _baue() -> void:
 	_schatten.scale = Vector2(breit * 0.95 / 256.0, breit * 0.95 / 256.0 * 0.8); _schatten.modulate.a = 1.0 if schwebt == 0.0 else 0.55
 ## Wechselt das Bild, zum Beispiel in die Schlaghaltung
 func zeige(n: String, fuss: float) -> void:
-	if held and stufe > 1: n += "_%d" % stufe
+	if held and stufe > 1 and Stil.gibt("figur/%s_%d" % [n, stufe]): n += "_%d" % stufe
+	if not Stil.gibt("figur/" + n): n = id; fuss = D[id].fuss
 	var t := Stil.bild("figur/" + n); var b := hoch * t.get_width() / t.get_height(); if n == id: breit = b; _mat.set_shader_parameter("masse", Vector2(b, hoch))
 	var k := "%s|%d" % [n, roundi(hoch)]; if not _gitter.has(k): _gitter[k] = _netz(b, fuss)
 	_bild.mesh = _gitter[k]; _bild.texture = t; _mat.set_shader_parameter("glut", Stil.bild("figur/" + n + "_glut"))

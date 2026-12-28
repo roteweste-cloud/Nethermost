@@ -42,4 +42,4 @@ func _male(ci: CanvasItem) -> void:
 		if f.id in ["weiter", "titel", "aufgeben", "neustart"]: Stil.zeile(ci, r.get_center() + Vector2(0, 8), f.text, 25, Color("ffb0a0") if rot else fa, "titel", 0); continue
 		Stil.zeile(ci, c, f.text, 25, fa, "titel"); var rx := r.end.x - 24.0
 		if f.id in ["musik", "klang"]: for i in 10: ci.draw_rect(Rect2(rx - 180 + i * 18, r.position.y + 17, 14, 16), Color("ffb24a") if i < o[f.id] / 10 else Color(0.16, 0.2, 0.22))
-		else: Stil.zeile(ci, Vector2(rx, c.y), {"schnell": ["normal", "schnell", "blitzschnell"][int(o.schnell)], "vollbild": "an" if o.vollbild else "aus", "ruettel": "an" if o.ruettel else "aus", "buehne": "geht mit Marthes Glut aus" if o.buehne else "immer hell", "bilder": "40, schont den Akku" if o.bilder == 40 else "60"}[f.id], 22, Color("ffd98a"), "fett", 1)
+		else: Stil.zeile(ci, Vector2(rx, c.y), {"schnell": ["normal", "schnell", "blitzschnell"][int(o.schnell)], "vollbild": "an" if o.vollbild else "aus", "ruettel": "an" if o.ruettel else "aus", "buehne": "geht mit der Glut aus" if o.buehne else "immer hell", "bilder": "40, schont den Akku" if o.bilder == 40 else "60"}[f.id], 22, Color("ffd98a"), "fett", 1)
