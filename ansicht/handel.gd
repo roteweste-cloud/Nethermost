@@ -14,7 +14,8 @@ func _voll() -> bool: return st.lauf.traenke.size() >= st.lauf.guertel()
 func _baue() -> void:
 	var a := st.lauf.angebot; var n := 0
 	for i in a.waren.size(): var w: Dictionary = a.waren[i]; var q: int = w.platz; var o := _ort(w); feld("w%d" % q, Rect2(o - Vector2(58, 46), Vector2(116, 128)) if w.was == "trank" else Rect2(o - Vector2(77, 108), Vector2(154, 236)), _kaufe.bind(q), _geht(w), {"ware": w}); n += 1
-	if a.entfernen < 9000: feld("entfernen", Rect2(_platz(7) - Vector2(77, 108), Vector2(154, 236)), func() -> void: ende("entfernen"), a.entfernen <= st.lauf.lohn and st.lauf.deck.size() > 5)
+	if a.entfernen < 9000: feld("entfernen", Rect2(_platz(7) - Vector2(77, 108), Vector2(154, 236)), func() -> void: ende("entfernen"), a.entfernen <= st.lauf.lohn and not st.lauf.waehlbar("entfernen").is_empty())
+	if st.lauf.preis_neu() >= 0: feld("neu", Rect2(re - 250, 640, 220, 58), _lege_neu, st.lauf.preis_neu() <= st.lauf.lohn)
 	feld("weiter", Rect2(re - 250, 706, 220, 58), ende.bind("weiter")); _lege()
 	if zeit <= 0.0: wahl = 0
 func _lege() -> void:
@@ -23,6 +24,9 @@ func _lege() -> void:
 		da[f.id] = true; if _karten.has(f.id): continue
 		var c := Kartenbild.neu({"id": f.ware.id, "plus": f.ware.plus, "nr": -20 - f.ware.platz, "praeg": st.lauf.ausbau.get("praegung", {}).get(f.ware.id, 0)}); _karten[f.id] = c; add_child(c); c.setze(_ort(f.ware), 0.0, 0.98)
 	for id: String in _karten.keys(): if not da.has(id): _karten[id].queue_free(); _karten.erase(id)
+func _lege_neu() -> void:
+	if st.lauf.lege_neu_aus(): Klang.spiele("vorausschau"); for id: String in _karten.keys(): _karten[id].queue_free(); _karten.erase(id)
+	baue(); waehle("neu"); st.sichere()
 func _kaufe(q: int) -> void:
 	var l: Array = st.lauf.angebot.waren
 	for i in l.size():
@@ -47,8 +51,9 @@ func _male(ci: CanvasItem) -> void:
 			if w.was == "relikt":
 				if an: ci.draw_texture_rect(Effekt.weich(), Rect2(c - Vector2(110, 110), Vector2(220, 220)), false, Color(Stil.GOLD, 0.5))
 				Stil.tafel(ci, Rect2(c - Vector2(72, 86), Vector2(144, 172)), Stil.GOLD if an else Color(0.6, 0.48, 0.28, 0.6)); Stil.symbol(ci, "relikt/" + w.id, c - Vector2(0, 22), 106.0 if an else 96.0, Color.WHITE if f.an else Color(0.6, 0.62, 0.66)); Stil.satz(ci, Rect2(c.x - 68, c.y + 34, 136, 44), Relikte.daten(w.id).name, 18, Stil.BEIN, true, true)
-			_preis(ci, c + Vector2(0, 122), w.preis, f.an, an)
+			_preis(ci, c + Vector2(0, 122), w.preis, f.an, an); if w.get("halb", false): var hp := c + Vector2(76, 122); ci.draw_colored_polygon(Stil.achteck(Rect2(hp.x - 32, hp.y - 14, 64, 28), 7), Color("c23a28")); Stil.zeile(ci, hp + Vector2(0, 7), "−50 %", 19, Color.WHITE, "zahl", 0)
 		elif f.id == "entfernen": var c := r.position + Vector2(77, 108) + _versatz(f); Stil.tafel(ci, Rect2(c - Vector2(72, 86), Vector2(144, 172)), Color("ff8a6a") if an else Color(0.6, 0.35, 0.28, 0.7)); Stil.symbol(ci, "ding/ablage", c - Vector2(0, 22), 84, Color.WHITE if f.an else Color(0.55, 0.58, 0.62)); Stil.satz(ci, Rect2(c.x - 64, c.y + 34, 128, 44), "Eine Karte loswerden", 18, Stil.BEIN, true, true); _preis(ci, c + Vector2(0, 122), st.lauf.angebot.entfernen, f.an, an)
+		elif f.id == "neu": knopf(ci, f, "Neue Ware: %d" % st.lauf.preis_neu(), 22)
 		else: knopf(ci, f, "Weiterziehen", 23)
 	var f: Dictionary = felder[wahl]; if zeit < 0.4 or not f.has("ware"): return
 	var l := []

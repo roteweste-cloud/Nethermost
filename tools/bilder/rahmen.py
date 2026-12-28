@@ -23,7 +23,7 @@ yy, xx = np.mgrid[:H, :B] / F; weiss = (c.min(-1) > 205) & (yy > 38) & (yy < 134
 hsv = cv2.cvtColor(np.clip(c, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); feld = (yy > 134) & (yy < 209.5) & (xx > 9) & (xx < 147); band = (yy > 18.6) & (yy < 37.4) & (xx > 8.4) & (xx < 147.6)
 email = (hsv[..., 0] > 82) & (hsv[..., 0] < 125) & ~feld; email = cv2.GaussianBlur(email.astype(np.float32), (0, 0), 1.0)[..., None]
 def farbe(ton, satt, hell): q = hsv.copy(); q[..., 0] = (ton + (hsv[..., 0] - 101) * .5) % 180; q[..., 1] = np.clip(q[..., 1] * satt, 0, 255); q[..., 2] = np.clip(q[..., 2] * hell, 0, 255); return cv2.cvtColor(q.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32) * email + c * (1 - email)
-ADER = {"risse": farbe(5, 1.22, 1.72), "stuetzen": farbe(40, 1.0, 1.28), "staub": farbe(142, .92, 1.36), "allgemein": farbe(97, .95, 1.12), "muell": farbe(150, .3, .72)}
+ADER = {"risse": farbe(5, 1.22, 1.72), "stuetzen": farbe(40, 1.0, 1.28), "staub": farbe(142, .92, 1.36), "allgemein": farbe(97, .95, 1.12), "muell": farbe(150, .3, .72), "fluch": farbe(168, 1.0, .62)}
 # Name auf dunklem Grund: das Messingband wird je nach Rang gefaerbt
 def rang(q, ton, satt, hell):
     z = cv2.cvtColor(np.clip(q, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); z[..., 0] = np.where(ton < 0, z[..., 0], ton); z[..., 1] = np.clip(z[..., 1] * satt, 0, 255); z[..., 2] = np.clip(z[..., 2] * hell, 0, 255); z = cv2.cvtColor(z.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32); return np.where(band[..., None], z, q)
@@ -32,7 +32,7 @@ def ab(n, q): schreib(W / f"kunst/karte/rahmen_{n}.png", np.clip(np.dstack([q, a
 zack = xx - 78 + (yy - 109) * -.22 + np.abs((yy / 13) % 2 - 1) * 9 - 4.5; teil = np.clip(zack * 2 + .5, 0, 1)[..., None]
 for n, q in [(k, v) for k, v in ADER.items()] + [(f"{l}_{r_}", ADER[l] * (1 - teil) + ADER[r_] * teil) for l, r_ in [("risse", "stuetzen"), ("stuetzen", "staub"), ("risse", "staub")]]:
     for g, w in RANG.items():
-        if n == "muell" and g != "h": continue
+        if n in ("muell", "fluch") and g != "h": continue
         ab(f"{n}_{g}", rang(q, *w))
 # Schein hinter spielbaren Karten: weicher Umriss mit 24 Einheiten Rand, halbe Aufloesung
 s = np.pad(cv2.resize(np.maximum(a, ((xx > 9) & (xx < 147) & (yy > 19) & (yy < 209)).astype(np.float32)), (B // 2, H // 2), interpolation=cv2.INTER_AREA), 24 * F // 2); s = np.clip(cv2.GaussianBlur(s, (0, 0), 6) * .75 + cv2.GaussianBlur(s, (0, 0), 14) * .75, 0, 1); schreib(W / "kunst/karte/schein.png", np.dstack([np.full(s.shape + (3,), 255), s * 255]).astype(np.uint8))

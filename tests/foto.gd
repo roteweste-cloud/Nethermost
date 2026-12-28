@@ -9,7 +9,7 @@ func _los() -> void:
 	for id: String in Marthe.START + ["schlagwetter", "rauben", "keil", "gewoelbe"]: deck.append(Blatt.neu(id, nr)); nr += 1
 	for i in range(l.size() - 1, -1, -1): deck.append(Blatt.neu((l[i] as String).trim_suffix("+"), nr, (l[i] as String).ends_with("+"))); nr += 1
 	var rel: Array = _q.relikte.split(",") if _q.has("relikte") else []
-	var k := Kampf.beginne({"leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7))})
+	var k := Kampf.beginne({"leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7)), "brennt": _q.get("brennt", ""), "schluss": _q.get("schluss", "")})
 	if not l.is_empty(): # Wunschhand: die gezogene Hand gegen die gewuenschte tauschen
 		k.zieh.append_array(k.hand); k.hand = []
 		for i in l.size(): for c: Dictionary in k.zieh + k.ablage: if c.nr >= deck.size() - l.size() and c.id == (l[i] as String).trim_suffix("+") and not c in k.hand: k.hand.append(c); k.zieh.erase(c); k.ablage.erase(c); break
@@ -19,7 +19,7 @@ func _los() -> void:
 	k.h.licht = int(_q.get("licht", 3)); k.h.deckung = int(_q.get("deckung", 0))
 	if _q.has("schichten"): for s: String in _q.schichten.split(","): k.schichten[s] = 2
 	k.ereignisse = k.ereignisse.filter(func(e: Dictionary) -> bool: return e.art == "gegner")
-	var info := {"sohle": int(_q.get("sohle", 1)), "etage": 4, "lohn": 87, "relikte": rel, "schluss": _q.get("schluss", ""), "bild": _q.get("bild", "ort/" + Zonen.von(_q.gegner.split(",")[0]))}
+	var info := {"sohle": int(_q.get("sohle", 1)), "etage": 4, "lohn": 87, "relikte": rel, "schluss": _q.get("schluss", ""), "verwerfungen": Array((_q.get("berg", "") as String).split(",", false)), "bild": _q.get("bild", "ort/" + Zonen.von(_q.gegner.split(",")[0]))}
 	var ein := root.get_node("Eingabe"); ein.pad = _q.get("geraet", "pad") == "pad"; ein.maus = _q.get("geraet", "pad") == "maus"
 	var s: Node2D = load("res://ansicht/kampf.gd").neu(k, info); root.add_child(s); while s.beschaeftigt: await process_frame
 	await create_timer(0.7).timeout
@@ -28,6 +28,9 @@ func _los() -> void:
 		var w := t.split(":")
 		match w[0]:
 			"foto": await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s.jpg" % [ordner, w[1]], 0.9)
+			"raus":
+				for i in int(w[1]): k.raus.append(k.zieh[i])
+				s._stand(k.schnappschuss())
 			"warte": await create_timer(float(w[1])).timeout
 			"ruhe":
 				while s.beschaeftigt: await process_frame

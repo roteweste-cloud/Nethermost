@@ -28,7 +28,7 @@ func _allgemein() -> void:
 func _herzen() -> void:
 	gleich([kampf({"relikte": ["herz_maschine"]}).h.licht, kampf({"relikte": ["herz_maschine"]}).gegner[0].wucht], [4, 1], "Maschinenherz"); ok(kampf({"relikte": ["herz_blind"]}).m("blind", false), "Blindes Herz")
 	var deck := []; for i in 20: deck.append(Blatt.neu("ducken", i))
-	var k := kampf({"relikte": ["herz_flink"], "deck": deck}); gleich([k.hand.size(), k.m("duenne_luft")], [7, 9], "Flatterndes Herz"); k = kampf({"relikte": ["herz_wut"]}); gleich([k.h.wucht, k.h.muerbe], [3, 2], "Kochendes Herz"); k = kampf({"relikte": ["herz_feuer"]}); gleich([200 - k.gegner[1].leben, k.h.zehrung], [6, 4], "Brennendes Herz")
+	var k := kampf({"relikte": ["herz_flink"], "deck": deck}); gleich(k.hand.size(), 7, "Flatterndes Herz"); k = kampf({"relikte": ["herz_wut"]}); gleich([k.h.wucht, k.h.muerbe], [3, 2], "Kochendes Herz"); k = kampf({"relikte": ["herz_feuer"]}); gleich([200 - k.gegner[1].leben, k.h.zehrung], [6, 4], "Brennendes Herz")
 	k = kampf({"relikte": ["herz_glatt"]}); gleich((k.hand + k.zieh).count(Ader.SCHUTT), 3, "Geschliffenes Herz")
 func _trink(id: String, o := {}) -> Kampf: var k := lage(o.merged({"traenke": [id]})); ok(k.trinke(0, 0), id + " laesst sich trinken"); gleich([k.traenke.size(), k.h.licht >= 3], [0, true], id + " kostet kein Licht"); return k
 func _traenke() -> void:

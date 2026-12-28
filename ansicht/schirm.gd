@@ -98,7 +98,7 @@ func _male_kopf(ci: CanvasItem) -> void:
 	Stil.zeile(ci, Vector2(x, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
 	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(l.lohn), 21, Color("ffd98a"), "zahl", -1, 5); Stil.symbol(ci, "weg/erz", Vector2(li + 306, y - 8), 26); Stil.zeile(ci, Vector2(li + 322, y), str(l.erz), 21, Color("ffc35a"), "zahl", -1, 5)
 	Stil.zeile(ci, Vector2(li + 372, y), "Sohle %d%s" % [l.sohle, "" if l.etage < 0 else " · Wächter" if l.etage >= Weg.ETAGEN else " · Etage %d" % (l.etage + 1)], 18, Stil.MATT, "fett", -1, 4)
-	var alle := ([] if l.schluss == "" else ["ss_" + l.schluss]) + l.relikte; var gu := maxi(l.guertel(), l.traenke.size()); var x0 := li + 566.0 + gu * 31.0; var platz := re - 296.0 - x0; var trank := -1; var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
+	var alle := l.steine().map(func(q: String) -> String: return "ss_" + q) + l.relikte; var gu := maxi(l.guertel(), l.traenke.size()); var x0 := li + 566.0 + gu * 31.0; var platz := re - 296.0 - x0; var trank := -1; var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
 	for i in gu:
 		var c := Vector2(li + 552 + i * 31, y - 8); if Eingabe.maus and Rect2(c - Vector2(15, 20), Vector2(30, 40)).has_point(Eingabe.maus_in(self)) and i < l.traenke.size(): trank = i
 		if i < l.traenke.size(): Stil.symbol(ci, "trank/" + l.traenke[i], c, 42.0 if trank == i else 33.0)

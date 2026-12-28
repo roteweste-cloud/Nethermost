@@ -2,10 +2,18 @@ class_name Fortschritt
 extends RefCounted
 ## Alles, was ueber einen Abstieg hinaus bleibt: Erz, Geaeder, Patina, Praegung, Faehrten, Schichtbuch und Erinnerungen.
 ## ausbau() gibt daraus dem naechsten Lauf mit, verbuche() traegt einen beendeten Lauf ein.
-const PRAEG := [30, 120, 300]              # so oft gespielt gibt Stufe 1, 2, 3
+const PRAEG := [8, 25, 60]              # so oft gespielt gibt Stufe 1, 2, 3
 const PRAEGNAME := ["", "Eingegriffen", "Eingespielt", "Meisterhaft"]
 const PLAETZE := 1
-const PLAETZE_MAX := 3
+const PLAETZE_MAX := 4
+## Ausbau der Kaue: einmal mit Erz bezahlt, wirkt immer
+const KAUE := {
+	"odilie_plus": {"name": "Odilies Großzügigkeit", "text": "Odilie bietet dir vor dem Abstieg auch ein Herzstück an.", "preis": 60, "bild": "relikt/herz_warm"},
+	"laden_reroll": {"name": "Stammkundin", "text": "Krummholz legt gegen Lohn neue Ware aus, bis zu dreimal.", "preis": 90, "bild": "weg/troedler"},
+	"fuellort_plus": {"name": "Werkzeug am Füllort", "text": "Am Füllort kannst du auch eine Karte entfernen oder dich stählen.", "preis": 120, "bild": "weg/fuellort"},
+	"schrein_sinn": {"name": "Gespür für Schreine", "text": "Öfter ein Schrein auf dem Plan, und ein Brocken mehr brennt.", "preis": 150, "bild": "weg/schrein"},
+}
+const CHRONIK := 40                       # so viele Abstiege merkt sich die Chronik
 
 var erz := 0
 var gekauft: Array[String] = []           # Geaeder: Kaufkennungen
@@ -20,6 +28,9 @@ var seiten: Array[String] = []            # gefundene Seiten in der Reihenfolge,
 var ungelesen: Array[String] = []
 var merk := {}
 var gesagt: Array[String] = []            # Gespraeche, die schon gefuehrt sind
+var kaue: Array[String] = []              # bezahlte Ausbauten
+var chronik: Array = []                   # die letzten Abstiege, der neueste zuerst
+var tage := {}                            # Tages-Abstieg: Datum -> tiefste Sohle, Etage und Erz
 var letzter := {}                         # Kurzfassung des letzten Abstiegs fuer die Gespraeche
 
 func wert(n: String) -> int: return int(gesamt.get(n, 0))
@@ -46,6 +57,11 @@ func schuere(id: String) -> bool:
 	if glut.size() >= glut_max(): return false
 	glut.append(id); return true
 func aktiver(id: String) -> bool: return hat(id) and (Geaeder.D[id].stufe == 0 or id in glut)
+func baue_aus(id: String) -> bool:
+	if id in kaue or erz < int(KAUE[id].preis): return false
+	erz -= int(KAUE[id].preis); kaue.append(id); return true
+## Hoechste waehlbare Stufe. Wer Sohle 3 bezwingt, darf eine Stufe hoeher als zuvor
+func druck_max() -> int: return clampi(maxi(wert("druck_frei_hoch"), 1 if wert("sohle_hoch") > 3 else 0), 0, Tiefe.DRUCK.size())
 # --- Patina und Praegung ---
 func patina(r: String) -> Array: return [Patina.stufe(int(reife.get(r, 0))), int(eigen.get(r, -1))]
 func praegstufe(k: String) -> int:
@@ -74,7 +90,7 @@ func ausbau() -> Dictionary:
 		if d.has("haken") or d.has("mod") or d.has("lauf"): q.append({"haken": d.get("haken", []), "mod": d.get("mod", {}), "lauf": d.get("lauf", {})})
 	var pa := {}; for r: String in reife: if Patina.stufe(int(reife[r])) > 0: pa[r] = patina(r)
 	var pr := {}; for k in aktiv.slice(0, plaetze()): if praegstufe(k) > 0: pr[k] = praegstufe(k)
-	return {"quellen": q, "scharf": scharf, "tausch": tausch, "patina": pa, "praegung": pr, "karten": frei("karten"), "relikte": frei("relikte"), "funde": frei("funde"), "traenke": frei("traenke"), "schluss": frei("schluss"), "merk": merk.duplicate()}
+	return {"quellen": q, "scharf": scharf, "tausch": tausch, "patina": pa, "praegung": pr, "karten": frei("karten"), "relikte": frei("relikte"), "funde": frei("funde"), "traenke": frei("traenke"), "schluss": frei("schluss"), "kaue": kaue.duplicate(), "merk": merk.duplicate()}
 
 ## Traegt einen beendeten Abstieg ein. Gibt zurueck, was neu ist: erz, faehrten, seiten, reif (Relikte), gepraegt (Karten)
 func verbuche(l: Lauf) -> Dictionary:
@@ -86,12 +102,28 @@ func verbuche(l: Lauf) -> Dictionary:
 		var vor := Patina.stufe(int(reife.get(r, 0))); reife[r] = int(reife.get(r, 0)) + int(l.reife.get(r, 0))
 		if Patina.stufe(reife[r]) > vor: neu.reif.append(r)
 	for k: String in l.gespielt:
-		if k == "staub": continue
+		if not Blatt.D.has(k) or Blatt.hindernis(k): continue
 		var vor := praegstufe(k); gespielt[k] = int(gespielt.get(k, 0)) + int(l.gespielt[k])
 		if praegstufe(k) > vor: neu.gepraegt.append(k)
 		if vor == 0 and praegstufe(k) > 0 and aktiv.size() < plaetze(): aktiv.append(k)
-	merk = l.merk.duplicate(); letzter = {"ausgang": l.ausgang, "sohle": l.sohle, "gegner": l.letzter, "kaempfe": l.kaempfe, "siege": siege, "schluss": l.schluss}
+	var tag := int(l.start.get("tag", 0)); if tag > 0: merk.merge(l.merk, true)      # der Tages-Abstieg kennt die alten Erinnerungen nicht
+	else: merk = l.merk.duplicate()
+	letzter = {"ausgang": l.ausgang, "sohle": l.sohle, "etage": l.etage, "gegner": l.letzter, "kaempfe": l.kaempfe, "siege": siege, "schluss": l.schluss}
+	chronik.push_front({"datum": Time.get_date_string_from_system(), "saat": l.saat, "aspekt": l.aspekt(), "druck": l.druck(), "tag": tag, "sohle": l.sohle, "etage": l.etage, "ausgang": l.ausgang, "gegner": l.letzter, "erz": l.erz, "kaempfe": l.kaempfe, "schluss": l.steine(), "relikte": l.relikte.duplicate(), "deck": l.deck.map(func(c: Dictionary) -> Array: return [c.id, c.plus])}); chronik.resize(mini(chronik.size(), CHRONIK))
+	if tag > 0 and (not tage.has(tag) or [l.sohle, l.etage, l.erz] > tage[tag]): tage[tag] = [l.sohle, l.etage, l.erz]
 	neu.merge(pruefe(), true); return neu
+## Was mitten im Abstieg gerade gelungen ist, jedes nur einmal: [["faehrte" | "patina" | "praegung", Kennung], ...]. Rechnet nur zusammen, gebucht wird erst in verbuche.
+func pruefe_live(l: Lauf, k: Kampf = null) -> Array:
+	var o := []; var zaehl: Dictionary = {} if k == null else k.zaehl; var verlauf: Dictionary = {} if k == null else k.verlauf
+	var stand := func(n: String) -> int:
+		var teile := [wert(n), int(l.stat.get(n, 0)), int(zaehl.get(n, 0)) if not n.ends_with("_zug") else 0]; return teile.max() if n.ends_with("_hoch") else teile[0] + teile[1] + teile[2]
+	for f: String in Faehrten.D: if not f in faehrten and stand.call(Faehrten.D[f].was) >= int(Faehrten.D[f].n): o.append(["faehrte", f])
+	for r: String in l.reife: if Relikte.D.has(r) and r in l.relikte and Patina.stufe(int(reife.get(r, 0)) + int(l.reife[r])) > Patina.stufe(int(reife.get(r, 0))): o.append(["patina", r])
+	for c: String in Blatt.pool():
+		var n: int = int(l.gespielt.get(c, 0)) + int(verlauf.get(c, 0)); if n == 0: continue
+		var alt := int(gespielt.get(c, 0)); if PRAEG.any(func(g: int) -> bool: return alt < g and alt + n >= g): o.append(["praegung", c])
+	o = o.filter(func(q: Array) -> bool: return not "%s %s" % q in l.gemeldet); for q: Array in o: l.gemeldet.append("%s %s" % q)
+	return o
 ## Erledigt alle erfuellten Faehrten und findet Seiten. Auch nach Kaeufen im Geaeder aufrufen.
 func pruefe() -> Dictionary:
 	gesamt["geaeder"] = gekauft.size(); var o := {"faehrten": [], "seiten": []}
@@ -100,7 +132,7 @@ func pruefe() -> Dictionary:
 	for s: String in Schichtbuch.D: if not s in seiten and wert(Schichtbuch.D[s].was) >= int(Schichtbuch.D[s].n): seiten.append(s); ungelesen.append(s); o.seiten.append(s)
 	return o
 
-const FELDER := ["erz", "gekauft", "glut", "reife", "eigen", "gespielt", "aktiv", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter"]
+const FELDER := ["erz", "gekauft", "glut", "reife", "eigen", "gespielt", "aktiv", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage"]
 func sichern() -> Dictionary:
 	var d := {}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v

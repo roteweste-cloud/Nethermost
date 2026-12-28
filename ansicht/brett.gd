@@ -29,6 +29,7 @@ static func lohn(f: String) -> String:
 	if g.has("funde"): t.append("%d neue Funde" % g.funde.size() if g.funde.size() > 1 else "ein neuer Fund")
 	if g.has("traenke"): t.append(("Tränke " if g.traenke.size() > 1 else "Trank ") + ", ".join(g.traenke.map(func(k: String) -> String: return Traenke.D[k].name)))
 	if g.has("schluss"): t.append(("Schlusssteine " if g.schluss.size() > 1 else "Schlussstein ") + ", ".join(g.schluss.map(func(k: String) -> String: return Relikte.SCHLUSSSTEINE[k].name)))
+	if g.has("aspekte"): t.append("Aspekt " + ", ".join(g.aspekte.map(func(k: String) -> String: return Helden.ASPEKTE[k].name)))
 	if g.has("plaetze"): t.append("ein Platz mehr für Prägungen")
 	if g.has("erz"): t.append("%d Erz" % g.erz)
 	return ", ".join(t)

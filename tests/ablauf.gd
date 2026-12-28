@@ -20,22 +20,40 @@ func _ruhe() -> void:
 	await process_frame
 func _los() -> void:
 	root.size = Vector2i(1280, 800); await process_frame; var a := OS.get_cmdline_user_args(); _pad = a[0] == "pad"; var ein := root.get_node("Eingabe"); ein.pad = _pad; ein.maus = not _pad; var bot := Bot.new(); bot.art = "gierig"; var zuege := 0
-	var gruppen := []; var karten := Blatt.pool(); var rel: Array = Relikte.D.keys() + Relikte.HERZ.keys(); var tr: Array = Traenke.D.keys()
+	var gruppen := []; var karten := Blatt.pool(); var rel: Array = Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys(); var tr: Array = Traenke.D.keys()
 	for z: String in Zonen.LISTE: for q: String in ["leicht", "schwer", "brocken", "waechter"]: gruppen.append_array(Zonen.gruppen(z, q))
 	for n in int(a[2]):
 		var saat := int(a[1]) + n; seed(saat); var deck := []; for i in 16: deck.append(Blatt.neu(karten[randi() % karten.size()], i, randf() < 0.3))
-		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [rel[saat * 5 % rel.size()], rel[(saat * 7 + 3) % rel.size()]], "traenke": [tr[saat * 3 % tr.size()], tr[(saat * 11 + 1) % tr.size()]], "gegner": gruppen[saat * 37 % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe()
+		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [rel[saat * 5 % rel.size()], rel[(saat * 7 + 3) % rel.size()]], "traenke": [tr[saat * 3 % tr.size()], tr[(saat * 11 + 1) % tr.size()]], "gegner": gruppen[saat * 37 % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe(); await _antworte(bot)
 		while k.ausgang == "" and k.zug < 14 and _bad < 30:
 			var weg: Array = bot._suche(k); var schritt: Array = weg[0] if not weg.is_empty() else []; var i := -1
 			for j in k.hand.size(): if not schritt.is_empty() and k.hand[j].id == schritt[0] and k.hand[j].plus == schritt[1] and k.kann(j): i = j
 			if not schritt.is_empty() and schritt[0].begins_with("!"): await _trink(k.traenke.find(schritt[0].substr(1)), schritt[2])
 			elif i < 0: await _ende(); zuege += 1
 			else: await _spiele(i, schritt[2])
-			if k.ausgang == "": await _ruhe(); _vergleiche()
+			if k.ausgang == "": await _ruhe(); await _antworte(bot); _vergleiche()
 		var q := 0; while k.ausgang != "" and not k.ereignisse.is_empty() and q < 400: await process_frame; q += 1
 		if k.ausgang != "": ok(s.figuren.filter(func(f: Variant) -> bool: return f != null and is_instance_valid(f)).size() == k.lebende().size(), "Saat %d: gefallene Gegner stehen noch" % saat)
 		s.queue_free(); await process_frame
-	print("TESTS ablauf_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege)" % [a[0], _n, _bad, int(a[2]), zuege]); quit(1 if _bad else 0)
+	print("TESTS ablauf_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege, Auswahlen: %s)" % [a[0], _n, _bad, int(a[2]), zuege, ", ".join(_arten.keys())]); quit(1 if _bad else 0)
+var _arten := {}
+## Beantwortet offene Auswahlen ueber die Oberflaeche
+func _antworte(bot: Bot) -> void:
+	while k.ausgang == "" and not k.wahl.is_empty():
+		var q: Dictionary = k.wahl[0]; var a := bot.antwort(q); var w: Node = s._auswahl; var war := k.wahl.size(); var was := str(q); _arten[q.was] = true
+		ok(s.modus == s.AUSWAHL and w != null, "Auswahl %s nicht offen" % q.was); if w == null: return
+		for i: int in a:
+			if _pad:
+				var t := 0; while w.wahl != i and t < 60: await _knopf(JOY_BUTTON_DPAD_DOWN if i / 6 > w.wahl / 6 else JOY_BUTTON_DPAD_UP if i / 6 < w.wahl / 6 else JOY_BUTTON_DPAD_RIGHT if i > w.wahl else JOY_BUTTON_DPAD_LEFT); t += 1
+				ok(w.wahl == i, "Auswahl: Karte %d nicht erreicht" % i); await _knopf(JOY_BUTTON_A)
+			else:
+				w._roll = clampf(w._ort(i).y + w._roll - 400.0, 0.0, w._bis()); var p: Vector2 = w._ort(i); await _maus(p, MOUSE_BUTTON_LEFT); if is_instance_valid(w): await _maus(p, MOUSE_BUTTON_LEFT, false)
+		if is_instance_valid(w) and not w.is_queued_for_deletion() and not w.einzeln():
+			ok(w.an.size() == a.size(), "%d statt %d angehakt" % [w.an.size(), a.size()])
+			if _pad: await _knopf(JOY_BUTTON_X)
+			else: await _maus(w.knopf().get_center(), MOUSE_BUTTON_LEFT); await _maus(Vector2(640, 620), MOUSE_BUTTON_LEFT, false)
+		ok(k.wahl.size() < war or k.wahl.is_empty() or str(k.wahl[0]) != was, "Auswahl %s nicht beantwortet" % q.was); if _bad > 20: return
+		await _ruhe()
 func _ende() -> void:
 	var z := k.zug
 	if _pad:

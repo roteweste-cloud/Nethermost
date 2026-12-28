@@ -23,13 +23,16 @@ var raus: Array = []                     # fuer diesen Kampf verbraucht
 var traenke: Array = []                  # Kennungen am Guertel
 var letzte := {}                         # zuletzt gespielte Karte
 var schichten := {}                      # Kennung -> Staerke
-var haken := {}                          # Ausloeser -> Liste aus [Wirkungen, Schicht oder ""]
+var haken := {}                          # Ausloeser -> Liste aus [Wirkungen, Schicht oder "", Relikt oder ""]
 var mod := {}                            # Dauerwerte aus Relikten, Schlussstein und Verwerfungen
 var zaehl := {"angriffe": 0, "treffer_genommen": 0, "staub_zug": 0, "brueche": 0, "tot": 0, "stuetzen": 0, "staub_kampf": 0, "verpufft": 0, "staub_hoch": 0, "schlag_hoch": 0, "karten_hoch": 0, "risse_hoch": 0, "stuetzen_hoch": 0, "schichten_hoch": 0,
-	"karten": 0, "handgriffe": 0, "angriffe_zug": 0, "traenke": 0, "verbraucht": 0}
+	"karten": 0, "handgriffe": 0, "angriffe_zug": 0, "traenke": 0, "verbraucht": 0, "aussortiert": 0}
 var frische_nr := 100000                 # Nummern fuer Karten, die erst im Kampf entstehen
 var zug := 0
 var gespielt := 0                        # Karten in diesem Zug
+var ruht: Array = []                     # Nummern der in diesem Zug gespielten Karten. Sie kommen erst nach dem Zug wieder in den Ziehstapel
+var zug_schaden := 0                     # Schaden an Gegnern seit Zugbeginn
+var wahl: Array = []                     # Auswahlen, die auf eine Antwort warten, die vorderste ist offen (siehe kampf.gd)
 var verlauf := {}                        # Kennung -> wie oft in diesem Kampf gespielt
 var f_leben := 1.0
 var f_schaden := 1.0
@@ -42,7 +45,7 @@ func e(art: String, d := {}) -> void:
 	if not stumm: d["art"] = art; d["bild"] = schnappschuss(); ereignisse.append(d)
 ## Alles Sichtbare in diesem Augenblick. Die Anzeige spielt die Ereignisse nacheinander ab und stimmt so nach jedem einzelnen.
 func schnappschuss() -> Dictionary:
-	return {"h": h.duplicate(), "stuetzen": stuetzen.duplicate(), "gegner": gegner.duplicate(true), "hand": hand.duplicate(), "zieh": zieh.size(), "ablage": ablage.size(), "raus": raus.size(), "traenke": traenke.duplicate(), "schichten": schichten.duplicate(), "zug": zug}
+	return {"h": h.duplicate(), "stuetzen": stuetzen.duplicate(), "gegner": gegner.duplicate(true), "hand": hand.duplicate(), "zieh": zieh.size(), "ablage": ablage.size(), "raus": raus.size(), "traenke": traenke.duplicate(), "schichten": schichten.duplicate(), "zug": zug, "gespielt": gespielt, "zug_schaden": zug_schaden}
 func m(n: String, sonst: Variant = 0) -> Variant: return mod.get(n, sonst)
 ## Eigenheit eines Gegners, die immer gilt (siehe gegner.gd)
 func eigen(i: int, n: String) -> int: return int(Gegner.D[gegner[i].id].get("eigen", {}).get(n, 0))
@@ -57,18 +60,25 @@ func zufallsziel() -> int: var l := lebende(); return -1 if l.is_empty() else l[
 func loese(bei: String, ziel := -1, menge := 0) -> void:
 	if ausgang != "" or not haken.has(bei): return
 	for q: Array in haken[bei]:
-		var w := {"x": schichten.get(q[1], 0) if q[1] != "" else 0, "menge": menge}
+		var w := {"x": schichten.get(q[1], 0) if q[1] != "" else 0, "menge": menge}; var vor := ereignisse.size()
 		for t: Array in q[0]: call("w_" + t[0], t, w, ziel)
-func haenge_an(bei: String, tun: Array, schicht := "") -> void:
-	var l: Array = haken.get(bei, []).duplicate(); l.append([tun, schicht]); haken = haken.duplicate(); haken[bei] = l
+		# Hat sich dadurch etwas getan, zeigt die Anzeige zuerst, wer es war
+		var von: String = q[1] if q[1] != "" else q[2] if q.size() > 2 else ""
+		if von != "" and ereignisse.size() > vor: ereignisse.insert(vor, {"art": "ausgeloest", "von": von, "schicht": q[1] != "", "bild": ereignisse[vor].bild})
+func haenge_an(bei: String, tun: Array, schicht := "", von := "") -> void:
+	var l: Array = haken.get(bei, []).duplicate(); l.append([tun, schicht, von]); haken = haken.duplicate(); haken[bei] = l
 
 # --- Schaden an Gegnern ---
-## Ein Treffer durch eine Angriffskarte. Risse und Wucht zaehlen mit.
+## So viel macht ein Treffer durch eine Angriffskarte gerade, vor der Deckung des Ziels. Risse und Wucht zaehlen mit. Ohne Ziel (-1) zaehlt nur, was an der Heldin liegt.
+func trefferwert(i: int, n: int) -> int:
+	n += h.wucht + h.wucht_zug + (riss_plus(i) if lebt(i) else 0)
+	if h.blendung > 0: n = n / 2
+	return n * 3 / 2 if lebt(i) and gegner[i].muerbe > 0 else n
 func treffe(i: int, n: int) -> int:
 	if not lebt(i) or ausgang != "": return 0
-	var g := gegner[i]; n += h.wucht + h.wucht_zug + riss_plus(i)
-	if h.blendung > 0: h.blendung -= 1; n = n / 2
-	if g.muerbe > 0: g.muerbe -= 1; n = n * 3 / 2
+	var g := gegner[i]; n = trefferwert(i, n)
+	if h.blendung > 0: h.blendung -= 1
+	if g.muerbe > 0: g.muerbe -= 1
 	var weg := schade(i, n); var d := eigen(i, "dornen"); if d > 0 and ausgang == "": e("dornen", {"ziel": i}); getroffen(i, roundi(d * f_schaden))
 	return weg
 ## Schaden ohne Zuschlaege, Deckung hilft trotzdem
@@ -78,7 +88,7 @@ func schade(i: int, n: int) -> int:
 	if eigen(i, "nebel") > 0 and lebende().size() > 1: n = ceili(n / 2.0)
 	var ab := mini(g.deckung, n); g.deckung -= ab; n -= ab; var weg := mini(n, g.leben); var grenze := eigen(i, "hoechstens")
 	if grenze > 0: weg = mini(weg, maxi(roundi(grenze * f_leben) - int(g.heute), 0)); g.heute += weg
-	g.leben -= weg; zaehl.schlag_hoch = maxi(zaehl.schlag_hoch, weg)
+	g.leben -= weg; zug_schaden += weg; zaehl.schlag_hoch = maxi(zaehl.schlag_hoch, weg)
 	e("treffer", {"ziel": i, "schaden": weg, "geblockt": ab})
 	if g.leben <= 0: _stirbt(i)
 	return weg
@@ -111,9 +121,10 @@ func bruch(i: int, je: int, teil := 100) -> int:
 	zaehl.brueche += 1; e("bruch", {"ziel": i, "n": n}); schade(i, (je + int(m("bruch_je"))) * n); loese("bruch", i, n); return n
 
 # --- Deckung und Stuetzen ---
+func deckwert(n: int) -> int: return ceili(n / 2.0) if h.rost > 0 else n
 func decke(n: int) -> void:
 	if n <= 0: return
-	if h.rost > 0: h.rost -= 1; n = ceili(n / 2.0)
+	n = deckwert(n); if h.rost > 0: h.rost -= 1
 	h.deckung += n; e("deckung", {"n": n})
 func stuetze(n: int) -> void:
 	n += int(m("stuetze_plus")) + (int(m("erste_stuetze")) if zaehl.stuetzen == 0 else 0); zaehl.stuetzen += 1
@@ -172,12 +183,15 @@ func ziehe(n: int) -> int:
 	for i in n:
 		if hand.size() >= HAND_MAX: break
 		if zieh.is_empty():
-			if ablage.is_empty(): break
-			zieh = ablage; ablage = []; mische(zieh); e("gemischt"); loese("gemischt")
+			var frei := ablage.filter(func(q: Dictionary) -> bool: return not q.nr in ruht); if frei.is_empty(): break
+			ablage = ablage.filter(func(q: Dictionary) -> bool: return q.nr in ruht); zieh = frei; mische(zieh); e("gemischt"); loese("gemischt")
 		var k: Dictionary = zieh.pop_back()
 		if k.id == "schutt" and m("schutt_weg", false): e("schutt_weg"); ziehe(1); continue
 		hand.append(k); e("gezogen", {"karte": k})
 		if k.id == "staub": staub += 1; zaehl.staub_zug += 1; zaehl.staub_kampf += 1; loese("staub_gezogen", -1, zaehl.staub_zug)
+		elif k.id == "schutt" or Flueche.D.has(k.id):
+			for t: Array in Flueche.D.get(k.id, {}).get("beim_ziehen", []): call("w_" + t[0], t, {}, -1)
+			loese("last_gezogen")
 		if ausgang != "": break
 	return staub
 

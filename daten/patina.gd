@@ -1,7 +1,7 @@
 class_name Patina
 ## Relikte reifen, je mehr gewonnene Kaempfe sie mitmachen. Stufe 1: ihr Wert steigt. Stufe 2: die Spielerin waehlt eine von zwei
 ## Eigenheiten. Stufe 3: die Eigenheit wirkt doppelt.
-const SCHWELLE := [20, 90, 300]
+const SCHWELLE := [5, 18, 50]
 const STUFENNAME := ["blank", "angelaufen", "gereift", "alt wie der Berg"]
 ## Was sich auf Stufe 1 aendert. Fehlende Felder bleiben wie im Relikt.
 const EINS := {
@@ -77,6 +77,14 @@ const EINS := {
 	"messbecher": {"text": "Tränke wirken um zwei Drittel stärker.", "mod": {"trank_mehr": 67}},
 	"korkenzieher": {"text": "Trinkst du einen Trank: 8 Deckung, ziehe 1 Karte.", "haken": [["trank", [["deckung", 8], ["ziehen", 1]]]]},
 	"feldflasche": {"text": "Trinkst du einen Trank: heile 5 Leben.", "haken": [["trank", [["heilen", 5]]]]},
+	"fernrohr": {"text": "Zu Beginn deines Zuges: Vorausschau 3.", "haken": [["zugstart", [["vorausschau", 3]]]]},
+	"sieb": {"text": "Für jede Karte, die du bei der Vorausschau ablegst: 4 Schaden an alle.", "haken": [["aussortiert", [["je_staub_schaden", 4]]]]},
+	"grubenbuch": {"text": "Beim Entdecken hast du 2 Karten mehr zur Wahl.", "mod": {"entdecken_mehr": 2}},
+	"kesselstein": {"text": "Verbrauchst du eine Karte: 5 Deckung.", "haken": [["verbraucht", [["deckung", 5]]]]},
+	"talisman": {"text": "Wehrt die nächsten 3 Flüche ab.", "lauf": {"fluch_schutz": 3}},
+	"aschenbecher": {"text": "Ziehst du einen Fluch oder Schutt: 1 Wucht und 2 Deckung.", "haken": [["last_gezogen", [["wucht", 1], ["deckung", 2]]]]},
+	"schwarze_kohle": {"text": "Flüche lassen sich für 1 Licht spielen: 8 Deckung, dann sind sie für diesen Kampf verbraucht. Im ersten Zug: 4 Deckung.", "haken": [["erster_zug", [["deckung", 4]]]]},
+	"schlagwetter_zeiger": {"text": "Der erste Brocken jeder Sohle hat ein Viertel weniger Leben.", "lauf": {"erster_brocken": 25}},
 }
 ## Eigenheiten: N steht fuer den Wert, auf Stufe 3 verdoppelt er sich
 const EIGEN := {
@@ -107,6 +115,7 @@ const ZWEI := {
 	"murmel": ["klingend", "zaeh"], "laternenglas": ["warm", "zaeh"], "waermflasche": ["warm", "lebendig"], "besen": ["warm", "schwer"], "steckbrief": ["schwer", "scharf"], "kompass": ["klingend", "schwer"],
 	"wanderstab": ["lebendig", "warm"], "blechschwein": ["klingend", "schwer"], "visitenkarte": ["klingend", "durstig"], "feile": ["scharf", "schwer"], "goldzahn": ["klingend", "hungrig"], "schwarzbrot": ["lebendig", "hungrig"],
 	"gluecksgroschen": ["klingend", "lebendig"], "guertel": ["durstig", "zaeh"], "destille": ["durstig", "schwer"], "messbecher": ["durstig", "scharf"], "korkenzieher": ["durstig", "klingend"], "feldflasche": ["durstig", "lebendig"],
+	"fernrohr": ["warm", "spitz"], "sieb": ["scharf", "klingend"], "grubenbuch": ["warm", "schwer"], "kesselstein": ["zaeh", "warm"], "talisman": ["lebendig", "zaeh"], "aschenbecher": ["scharf", "hungrig"], "schwarze_kohle": ["zaeh", "russig"], "schlagwetter_zeiger": ["schwer", "scharf"],
 }
 static func stufe(n: int) -> int:
 	var s := 0

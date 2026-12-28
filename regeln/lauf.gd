@@ -1,7 +1,7 @@
 class_name Lauf
 extends RefCounted
 ## Ein ganzer Abstieg: Deck, Relikte, Lohn, Grubenplan, Beute und die Wahl zwischen Auffahren und Tiefer.
-## phase sagt, welche Entscheidung ansteht: schlussstein, weg, kampf, beute, truhe, rast, handel, fund, auswahl, wende, herzstueck, verwerfung, ende
+## phase sagt, welche Entscheidung ansteht: schlussstein, weg, kampf, beute, truhe, rast, handel, fund, auswahl, wende, herzstueck, verwerfung, segen, schrein, ende
 ## ausbau = was der dauerhafte Fortschritt mitgibt (siehe fortschritt.gd). Leer = alles freigeschaltet, nichts verstaerkt.
 
 const KARTENRANG := {"kampf": [64, 30, 6], "brocken": [42, 44, 14], "waechter": [0, 0, 100]}   # haeufig, selten, kostbar
@@ -9,12 +9,14 @@ const LOHN := {"kampf": [12, 20], "brocken": [28, 38], "waechter": [60, 75]}
 const ERZ := {"kampf": 2, "brocken": 7, "waechter": 18}
 const TRANK := 35              # Prozent, zu denen nach einem Kampf ein Trank liegen bleibt. Steigt nach jedem Kampf ohne, faellt nach jedem mit
 const TRANK_SCHRITT := 12
+const NEU_AUSLEGEN := [40, 70, 100]      # so viel kostet es, wenn Krummholz seine Ware austauscht
+const AUFWAERMEN := 3          # so viele Kaempfe weit reicht Odilies Schlafpulver
 const FALLEN := 0.6           # so viel Erz bleibt, wenn sie unten faellt
 
 var saat := 0
 var z := RandomNumberGenerator.new()
-var leben := Marthe.LEBEN
-var leben_max := Marthe.LEBEN
+var leben := 0
+var leben_max := 0
 var deck: Array = []
 var relikte: Array[String] = []
 var schluss := ""
@@ -43,18 +45,55 @@ var merk := {}                 # was sich Funde ueber den Abstieg hinaus merken
 var gesehen: Array[String] = []   # Funde dieses Abstiegs
 var wuehlen := 0               # so oft darf sie auf dieser Sohle noch neue Karten aufdecken
 var funke := false             # Letzter Funke schon verbraucht
+var start := {}                # wie es losging: aspekt, tiefendruck, tag (Datum als Zahl, 0 = keiner), mods (Tagesregeln), segen, warm
+var schluss_mehr: Array[String] = []      # weitere Schlusssteine neben dem ersten
+var ohne_stein := false        # Schlussstein der ersten Sohle gegen ein Herzstueck getauscht
+var warm := 0                  # so viele Kaempfe beginnen Gegner noch mit 1 Leben
+var gestaehlt := false         # am Fuellort gestaehlt: 2 Wucht im naechsten Kampf
+var gesaeubert := 0            # Sohle, auf der sie am Fuellort zuletzt eine Karte entfernt hat
+var schutz := 0                # so viele Flueche wehrt der Talisman noch ab
+var brocken_sohle := 0         # besiegte Brocken dieser Sohle
+var gemeldet: Array[String] = []          # Erfolge, die waehrend dieses Abstiegs schon gezeigt wurden
 var letzter := ""              # Kennung des Gegners, der sie zuletzt besiegt hat
 
-static func neu(saat_: int, ausbau_ := {}) -> Lauf:
-	var l := Lauf.new(); l.saat = saat_; l.z.seed = saat_; l.ausbau = ausbau_; l.merk = ausbau_.get("merk", {}).duplicate()
-	var start: Array = Marthe.START.duplicate(); var scharf: Array = ausbau_.get("scharf", []).duplicate()
-	for t: Array in ausbau_.get("tausch", []): start[start.find(t[0])] = t[1]
-	for id: String in start: l.nimm_karte(id, id in scharf); scharf.erase(id)
+## start_ leer = Hauerin ohne Segen und Druck, so wie Tests und Messungen sie brauchen
+static func neu(saat_: int, ausbau_ := {}, start_ := {}) -> Lauf:
+	var l := Lauf.new(); l.saat = saat_; l.z.seed = saat_; l.ausbau = ausbau_; l.start = start_.duplicate(true); l.merk = ausbau_.get("merk", {}).duplicate()
+	var a: Dictionary = Helden.ASPEKTE[l.aspekt()]; l.leben = a.leben; l.leben_max = a.leben
+	var deck_: Array = a.deck.duplicate(); var scharf: Array = ausbau_.get("scharf", []).duplicate()
+	for t: Array in ausbau_.get("tausch", []): if t[0] in deck_: deck_[deck_.find(t[0])] = t[1]
+	for k: String in deck_: var id := k.trim_suffix("+"); l.nimm_karte(id, k != id or id in scharf); scharf.erase(id)
 	var n := l.lauf_wert("max"); l.leben_max += n; l.leben += n; l.lohn += l.lauf_wert("start_lohn"); l.wuehlen = l.lauf_wert("wuehlen")
-	l.plan = Weg.neu(l.z); return l
+	for r: String in a.relikte: l.nimm_relikt(r)
+	l.schaerfe_zufaellig(l.lauf_wert("start_scharf")); for i in l.lauf_wert("start_taub"): l.nimm_karte("taubes_gestein")
+	for i in l.lauf_wert("start_fluch"): l.nimm_karte(l._fluch())
+	for i in l.lauf_wert("start_relikt"): var r := l._relikt(); if r != "": l.nimm_relikt(r)
+	for i in l.lauf_wert("start_stein"): l._noch_ein_stein()
+	l.leben = maxi(l.leben * (100 + l.lauf_wert("start_leben_p")) / 100, 1); l._neuer_plan()
+	if start_.get("segen", false): l.phase = "segen"; l.angebot = {"wahl": l._segen()}
+	return l
+func aspekt() -> String: return start.get("aspekt", "hauerin")
+func druck() -> int: return int(start.get("tiefendruck", 0))
+## Ist ein Ausbau der Kaue da? Ohne Fortschritt (Tests, Tages-Abstieg) gilt alles als ausgebaut
+func hat_kaue(id: String) -> bool: return ausbau.is_empty() or id in ausbau.get("kaue", [])
+## Zufall fuer Dinge, die feststehen sollen, ohne den Hauptzufall zu verschieben
+func _eigener(was: String) -> RandomNumberGenerator: var q := RandomNumberGenerator.new(); q.seed = hash([saat, sohle, was]); return q
+func _neuer_plan() -> void:
+	plan = Weg.neu(z, lauf_wert("brocken_mehr")); var q := _eigener("schrein"); if q.randi_range(1, 100) <= (95 if hat_kaue("schrein_sinn") else 60): Weg.schrein(plan, q)
+	_entzuende()
+func _entzuende() -> void: Weg.entzuende(plan, _eigener("feuer"), 99 if lauf_wert("alle_brennen") > 0 else 1 + lauf_wert("brenner") + (1 if hat_kaue("schrein_sinn") else 0))
+## Was am Ende dieser Sohle wartet. Steht von Anfang an fest, mit Tiefendruck 20 sind es zwei
+func waechter() -> Array:
+	var l := Zonen.gruppen(zone, "waechter").duplicate(); var q := _eigener("waechter"); var o := []
+	for n in mini(2 if sohle >= 3 and lauf_wert("zwei_waechter") > 0 else 1, l.size()): var i := q.randi_range(0, l.size() - 1); o.append(l[i]); l.remove_at(i)
+	return o
+## Alles, was ausserhalb von Relikten, Geaeder und Verwerfungen noch gilt: Tagesregeln und Tiefendruck
+func _regeln() -> Array: return start.get("mods", []).map(func(m: String) -> Dictionary: return Segen.TAG[m]) + Tiefe.DRUCK.slice(0, druck())
 
 func zaehle(n: String, w := 1) -> void: stat[n] = maxi(stat.get(n, 0), w) if n.ends_with("_hoch") else int(stat.get(n, 0)) + w
+## Flueche wehrt der Talisman ab, solange er kann
 func nimm_karte(id: String, plus := false) -> void:
+	if Blatt.fluch(id): zaehle("flueche"); if schutz > 0: schutz -= 1; zaehle("fluch_abgewehrt"); return
 	var k := Blatt.neu(id, naechste_nr, plus); naechste_nr += 1; var p: int = ausbau.get("praegung", {}).get(id, 0); if p > 0: k["praeg"] = p
 	deck.append(k)
 func patina(r: String) -> Array: return ausbau.get("patina", {}).get(r, [0, -1])
@@ -63,18 +102,61 @@ func lauf_wert(n: String) -> int:
 	var s := 0
 	for r in relikte: s += int(_mit(r).get("lauf", {}).get(n, 0))
 	for q: Dictionary in ausbau.get("quellen", []): s += int(q.get("lauf", {}).get(n, 0))
-	for v in verwerfungen: s += int(Tiefe.VERWERFUNGEN[v].get("lauf", {}).get(n, 0))
+	for v in verwerfungen: s += int(Tiefe.verwerfung(v).get("lauf", {}).get(n, 0))
+	for q: Dictionary in _regeln(): s += int(q.get("lauf", {}).get(n, 0))
 	return s
 func nimm_relikt(id: String) -> void:
-	relikte.append(id); var d: Dictionary = _mit(id).get("lauf", {}); var n: int = d.get("max", 0); leben_max += n; leben = clampi(leben + n, 1, leben_max); zaehle("relikte_hoch", relikte.size())
-	lohn += int(d.get("lohn_jetzt", 0)); heile(d.get("heile_jetzt", 0)); _schaerfe_zufaellig(d.get("schaerfe_jetzt", 0))
+	relikte.append(id); var d: Dictionary = _mit(id).get("lauf", {}); var n: int = d.get("max", 0); leben_max = maxi(leben_max + n, 10); leben = clampi(leben + n, 1, leben_max); zaehle("relikte_hoch", relikte.size())
+	lohn += int(d.get("lohn_jetzt", 0)); heile(d.get("heile_jetzt", 0)); schaerfe_zufaellig(d.get("schaerfe_jetzt", 0))
 	for i in int(d.get("trank_jetzt", 0)): nimm_trank(zufallstrank())
+	schutz += int(d.get("fluch_schutz", 0)); for i in int(d.get("schluss_jetzt", 0)): _noch_ein_stein()
+	for i in int(d.get("fluch_jetzt", 0)): nimm_karte(_fluch())
 	for i in int(d.get("relikte_jetzt", 0)): var r := _relikt(); if r != "": nimm_relikt(r)
-func _schaerfe_zufaellig(wie_oft: int) -> void:
+func schaerfe_zufaellig(wie_oft: int) -> void:
 	for n in wie_oft:
-		var l := []; for i in deck.size(): if not deck[i].plus: l.append(i)
+		var l := []; for i in deck.size(): if not deck[i].plus and not Blatt.hindernis(deck[i].id): l.append(i)
 		if l.is_empty(): return
 		deck[l[z.randi_range(0, l.size() - 1)]].plus = true
+
+func _fluch() -> String: var l := Flueche.D.keys(); return l[z.randi_range(0, l.size() - 1)]
+## Alle Schlusssteine, die sie traegt
+func steine() -> Array: return ([schluss] if schluss != "" else []) + schluss_mehr
+func _steine_frei() -> Array: return Relikte.SCHLUSSSTEINE.keys().filter(func(s: String) -> bool: return not s in steine())
+func _noch_ein_stein() -> void: var l := _steine_frei(); if not l.is_empty(): schluss_mehr.append(l[z.randi_range(0, l.size() - 1)])
+
+# --- Odilies Segen und der Schrein ---
+## Drei Angebote: ohne Preis, fuer das Deck, mit Preis. Mit Ausbau dazu ein Herzstueck. Wer zuletzt frueh gefallen ist, bekommt statt des ersten ihr Schlafpulver.
+func _segen() -> Array:
+	var q := _eigener("segen"); var o := []
+	for art: String in ["sicher", "deck", "gier"]: var l := Segen.D.keys().filter(func(s: String) -> bool: return Segen.D[s].art == art); o.append(Segen.D[l[q.randi_range(0, l.size() - 1)]].duplicate(true))
+	if start.get("warm", false): o[0] = {"art": "warm", "name": "Odilies Schlafpulver", "text": "In den ersten %d Kämpfen beginnen alle Gegner mit 1 Leben." % AUFWAERMEN, "tun": [["warm", AUFWAERMEN]], "bild": "relikt/waermflasche"}
+	if hat_kaue("odilie_plus"): var h: String = Relikte.HERZ.keys()[q.randi_range(0, Relikte.HERZ.size() - 1)]; o.append({"art": "herz", "name": Relikte.HERZ[h].name, "text": Relikte.HERZ[h].text + " Dafür gibt es auf der ersten Sohle keinen Schlussstein.", "tun": [["herz", h]], "bild": "relikt/" + h})
+	return o
+## Gibt zurueck, was sie bekommen hat, soweit es nicht im Angebot stand
+func nimm_segen(i: int) -> String:
+	assert(phase == "segen"); var tun: Array = angebot.wahl[i].tun; phase = "weg"; angebot = {}; zaehle("segen"); for t: Array in tun: _f(t)
+	var s := _bekommen(); if phase == "weg": angebot = {}
+	return s
+func _bekommen() -> String:
+	var s := ""
+	for q: String in angebot.get("fund_relikte", []): s += "\n" + ("Du findest: %s." % Relikte.daten(q).name if q != "" else "Aber die Kiste ist leer. 40 Lohn.")
+	for t: String in angebot.get("fund_traenke", []): s += "\nAn deinem Gürtel hängt jetzt: %s." % Traenke.D[t].name
+	if angebot.has("fund_karte"): s += "\nDu nimmst mit: %s." % Blatt.daten(angebot.fund_karte).name
+	if angebot.has("fund_fluch"): s += "\nEin Fluch heftet sich an dich: %s." % Blatt.daten(angebot.fund_fluch).name if angebot.fund_fluch != "" else "\nDein Talisman wehrt den Fluch ab."
+	return s
+## Der Schrein der Tiefe: verdoppeln, opfern oder fluch. "" = weitergehen. Was er nimmt und gibt, steht vorher da.
+func _lade_schrein() -> void:
+	var l := relikte.filter(func(r: String) -> bool: return not Relikte.herz(r)); var k := pool("k"); if k.is_empty(): k = pool("s")
+	angebot = {"opfer": "" if l.is_empty() else l[z.randi_range(0, l.size() - 1)], "fluch": _fluch(), "karte": k[z.randi_range(0, k.size() - 1)]}
+func nimm_schrein(was: String) -> String:
+	assert(phase == "schrein"); var a := angebot; phase = "weg"; angebot = {}
+	match was:
+		"verdoppeln": _f(["wahl", "verdoppeln"])
+		"opfern": _f(["relikt"]); _f(["relikt"]); relikte.erase(a.opfer)      # erst danach weg, sonst kaeme es gleich zurueck
+		"fluch": _f(["fluch", a.fluch]); nimm_karte(a.karte, true); angebot["fund_karte"] = a.karte
+	if was != "": zaehle("schreine")
+	var s := _bekommen(); if phase == "weg": angebot = {}
+	return s
 
 # --- Traenke ---
 ## Zuschlag in Prozent auf alles, was Traenke bewirken
@@ -109,13 +191,15 @@ func gehe(s: int) -> void:
 	assert(s in moeglich()); etage += 1; spalte = s; spur.append(s); var k := knoten(); angebot = {}
 	zaehle("ort_" + zone); if k.dunkel: zaehle("dunkel"); lohn += lauf_wert("dunkel_lohn")
 	match k.art:
-		"kampf", "brocken", "waechter": phase = "kampf"; angebot = {"gegner": _gruppe(k.art)}
-		"truhe": phase = "schlussstein" if sohle == 1 else "truhe"; angebot = {"wahl": _schlusswahl()} if sohle == 1 else {"relikt": _relikt()}
+		"kampf", "brocken": phase = "kampf"; angebot = {"gegner": _gruppe(k.art)}
+		"waechter": phase = "kampf"; angebot = {"gegner": waechter()[0]}
+		"truhe": var stein := sohle == 1 and not ohne_stein; phase = "schlussstein" if stein else "truhe"; angebot = {"wahl": _schlusswahl()} if stein else {"relikt": _relikt()}
+		"schrein": phase = "schrein"; _lade_schrein()
 		"fuellort": phase = "rast"
 		"troedler": phase = "handel"; _lade_laden()
 		"fund":
 			var id := _fund(); phase = "fund"; angebot = {"id": id}; gesehen.append(id); zaehle("funde")
-			lohn += lauf_wert("fund_lohn") + (15 if k.dunkel else 0); heile(lauf_wert("fund_heil"))
+			lohn += lauf_wert("fund_lohn") + (15 if k.dunkel else 0); leben = clampi(leben + lauf_wert("fund_heil"), 1, leben_max)
 ## Je Ader ein Schlussstein, bei mehreren entscheidet das Los
 func _schlusswahl() -> Array:
 	var je := {}; var o := []
@@ -130,26 +214,43 @@ func _gruppe(art: String) -> Array:
 	set_meta("letzte", g); return g
 ## Welche Art Kampf gerade ansteht: kampf, brocken oder waechter
 func kampfart() -> String: return angebot.get("als", knoten().art)
+func brennt() -> String: return knoten().get("brennt", "") if kampfart() == "brocken" and not angebot.has("aus_fund") else ""
 func beginne_kampf(stumm := false) -> Kampf:
-	return Kampf.beginne({"leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": ausbau.get("quellen", []), "funke": funke, "gegner": angebot.gegner, "art": kampfart(), "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte]), "stumm": stumm})
+	var art := kampfart(); var q: Array = ausbau.get("quellen", []) + _regeln().filter(func(d: Dictionary) -> bool: return d.has("mod") or d.has("haken")); var zweiter: bool = angebot.get("zweiter", false)
+	if gestaehlt: q.append({"haken": [["kampfstart", [["wucht", 2]]]]})
+	if art == "brocken" and lauf_wert("brocken_wucht") > 0: q.append({"mod": {"gegner_wucht": lauf_wert("brocken_wucht")}})
+	if art == "waechter" and lauf_wert("waechter_panzer") > 0: q.append({"mod": {"waechter_panzer": lauf_wert("waechter_panzer")}})
+	var lf := 1.0 + lauf_wert("leben_p") / 100.0; var sf := 1.0 + lauf_wert("schaden_p") / 100.0
+	if art == "brocken": lf *= (1.0 + lauf_wert("brocken_p") / 100.0) * (1.0 - (lauf_wert("erster_brocken") / 100.0 if brocken_sohle == 0 else 0.0))
+	elif art == "waechter": lf *= 1.0 + lauf_wert("waechter_p") / 100.0; sf *= 1.0 + lauf_wert("waechter_p") / 100.0
+	return Kampf.beginne({"leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "schluss_mehr": schluss_mehr, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": q, "funke": funke, "gegner": angebot.gegner, "art": art, "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte] + ([2] if zweiter else [])), "stumm": stumm,
+		"brennt": brennt(), "leben_f": lf, "schaden_f": sf, "schwach": warm > 0})
 
 # --- Nach dem Kampf ---
 func beende_kampf(k: Kampf) -> void:
 	kaempfe += 1; funke = funke or int(k.h.get("funke", 0)) > 0; zaehle("kaempfe"); zaehle("sohle_hoch", sohle)
 	for q: String in k.zaehl: if not q.ends_with("_zug"): zaehle(q, k.zaehl[q])
 	for id: String in k.verlauf: gespielt[id] = int(gespielt.get(id, 0)) + int(k.verlauf[id])
-	if k.ausgang == "sieg" and k.zaehl.treffer_genommen == 0: zaehle("unversehrt")
+	var geschenkt := warm > 0; warm = maxi(warm - 1, 0); gestaehlt = false      # Kaempfe unter dem Schlafpulver zaehlen weder als unversehrt noch fuer die Patina
+	if k.ausgang == "sieg" and k.zaehl.treffer_genommen == 0 and not geschenkt: zaehle("unversehrt")
 	leben = k.h.leben; leben_max = k.h.max; traenke.assign(k.traenke)
 	if k.ausgang == "tod": letzter = angebot.gegner[0]; _falle(); return
 	var kn := knoten(); var art: String = angebot.get("als", kn.art); zaehle("sieg_" + art); if art != "kampf": zaehle("sieg_" + angebot.gegner[0])
-	for r in relikte: reife[r] = int(reife.get(r, 0)) + 1
-	heile(lauf_wert("heil_nach_kampf")); var fund_erz := roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) + (lauf_wert("erz_brocken") if art != "kampf" else 0); erz += fund_erz
+	var feuer := brennt() != ""; if feuer: zaehle("sieg_brennend")
+	if art == "brocken": brocken_sohle += 1
+	if deck.any(func(c: Dictionary) -> bool: return Blatt.fluch(c.id)): zaehle("sieg_fluch")
+	if not geschenkt: for r in relikte: reife[r] = int(reife.get(r, 0)) + 1
+	heile(lauf_wert("heil_nach_kampf"))
+	if art == "waechter" and not angebot.get("zweiter", false) and waechter().size() > 1: angebot = {"gegner": waechter()[1], "zweiter": true}; return      # gleich weiter zum zweiten
+	if art == "waechter" and sohle == 3: zaehle("druck_frei_hoch", mini(druck() + 1, Tiefe.DRUCK.size())); if druck() > 0: zaehle("tiefendruck_hoch", druck())
+	var fund_erz := roundi((roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) * (2 if feuer else 1) + (lauf_wert("erz_brocken") if art != "kampf" else 0)) * (1.0 + 0.05 * druck()) * (1.0 + lauf_wert("erz_p") / 100.0)); erz += fund_erz
 	var g: Array = LOHN[art]; var n := z.randi_range(g[0], g[1]) * maxi(100 + lauf_wert("lohn_p"), 0) / 100 + (lauf_wert("lohn_nach_kampf") if lauf_wert("lohn_p") > -500 else 0)
 	if kn.dunkel: n = n * 3 / 2
 	lohn = maxi(lohn + n + int(k.h.beute), 0)
 	var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0))}
 	if art == "brocken" or aus_fund: angebot["relikt"] = _relikt()
-	var chance := trank_glueck + lauf_wert("trank_p"); var hat := z.randi_range(1, 100) <= chance; trank_glueck += -TRANK_SCHRITT if hat else TRANK_SCHRITT; if hat: angebot["trank"] = zufallstrank()
+	var chance := trank_glueck + lauf_wert("trank_p"); var hat := z.randi_range(1, 100) <= chance or feuer; trank_glueck += -TRANK_SCHRITT if hat else TRANK_SCHRITT; if hat: angebot["trank"] = zufallstrank()
+	if feuer: var vor := deck.map(func(c: Dictionary) -> bool: return c.plus); schaerfe_zufaellig(1); for i in deck.size(): if deck[i].plus != vor[i]: angebot["geschaerft"] = deck[i].id
 	phase = "beute"
 ## Freiwillig umkehren zaehlt wie fallen
 func gib_auf() -> void: letzter = ""; _falle()
@@ -169,14 +270,14 @@ func _karten(art: String, n: int) -> Array:
 		if l.is_empty(): l = alle
 		if l.is_empty() or versuche > 24: l = pool()      # anfangs sind manche Raenge noch fast leer
 		var id: String = l[z.randi_range(0, l.size() - 1)]
-		if not o.any(func(k: Dictionary) -> bool: return k.id == id): o.append({"id": id, "plus": z.randf() < minf(0.08 * (sohle - 1), 0.5)})
+		if not o.any(func(k: Dictionary) -> bool: return k.id == id): o.append({"id": id, "plus": z.randf() < minf(0.08 * (sohle - 1), 0.5) * (100 + lauf_wert("scharf_p")) / 100.0})
 	return o
 ## Die Karten fuer alle sind viele. Damit sie die eigenen nicht verdraengen, wuerfelt erst, aus welchem Topf die Karte kommt
 func _mische_alle(l: Array) -> Array: var fuer := z.randi_range(1, 100) <= 32; return l.filter(func(x: String) -> bool: return Blatt.fuer_alle(x) == fuer)
 ## Adern des Decks, staerkste zuerst, der Schlussstein zaehlt wie drei Karten. Nur was mindestens zwei Karten hat.
 func adern() -> Array:
 	var n := {}
-	if schluss != "": n[Relikte.SCHLUSSSTEINE[schluss].ader] = 3
+	for s: String in steine(): var a: String = Relikte.SCHLUSSSTEINE[s].ader; n[a] = n.get(a, 0) + 3
 	for k: Dictionary in deck: for a: String in Blatt.daten(k.id).ader: n[a] = n.get(a, 0) + 1
 	var l := n.keys().filter(func(a: String) -> bool: return n[a] > 1); l.sort_custom(func(a: String, b: String) -> bool: return n[a] > n[b] if n[a] != n[b] else a < b); return l
 ## Karten, die schon entdeckt sind
@@ -191,7 +292,7 @@ func _relikt() -> String:
 func nimm_beute(karte: int) -> void:
 	if angebot.get("relikt", "") != "": nimm_relikt(angebot.relikt)
 	if karte >= 0: nimm_karte(angebot.karten[karte].id, angebot.karten[karte].plus)
-	phase = "wende" if knoten().art == "waechter" else "weg"; angebot = {}
+	phase = "wende" if etage >= Weg.ETAGEN else "weg"; angebot = {}
 func nimm_schlussstein(id: String) -> void: schluss = id; phase = "weg"; angebot = {}
 func nimm_truhe() -> void:
 	if angebot.relikt != "": nimm_relikt(angebot.relikt)
@@ -201,6 +302,9 @@ func nimm_truhe() -> void:
 func rastwert() -> int: return leben_max * (45 if etage >= 0 and knoten().dunkel else 30) * maxi(100 + lauf_wert("rast_p"), 0) / 10000 + lauf_wert("rast_plus")
 func kann_rasten() -> bool: return lauf_wert("keine_rast") == 0
 func geh_weiter() -> void: assert(phase == "rast"); phase = "weg"
+func kann_saeubern() -> bool: return hat_kaue("fuellort_plus") and gesaeubert != sohle and not waehlbar("entfernen").is_empty()
+func saeubere() -> void: assert(phase == "rast" and kann_saeubern()); gesaeubert = sohle; phase = "auswahl"; angebot = {"tun": "entfernen"}
+func staehle() -> void: assert(phase == "rast" and hat_kaue("fuellort_plus")); gestaehlt = true; heile(5); phase = "weg"
 func raste() -> void: assert(kann_rasten()); heile(rastwert()); phase = "weg"
 func schaerfe(platz: int) -> void: deck[platz].plus = true; heile(lauf_wert("schaerf_heil")); phase = "weg"
 func _preis(n: int) -> int: return n * maxi(100 + lauf_wert("preis_p") - (20 if etage >= 0 and knoten().dunkel else 0), 30) / 100
@@ -210,7 +314,13 @@ func _lade_laden() -> void:
 	for i in 2: var r := _relikt(); if r != "" and not w.any(func(x: Dictionary) -> bool: return x.id == r): w.append({"was": "relikt", "id": r, "plus": false, "preis": _preis(z.randi_range(135, 160))})
 	for i in 3: var t := zufallstrank(); if not w.any(func(x: Dictionary) -> bool: return x.id == t): w.append({"was": "trank", "id": t, "plus": false, "preis": _preis(z.randi_range(38, 52))})
 	var je := {}; for i in w.size(): w[i]["platz"] = i; w[i]["reihe"] = je.get(w[i].was, 0); je[w[i].was] = w[i].reihe + 1      # bleibt beim Kauf der anderen, damit die Auslage nicht verrutscht
-	angebot = {"waren": w, "entfernen": _preis(60 + 25 * entfernt)}
+	var l := w.filter(func(x: Dictionary) -> bool: return x.was == "karte"); var halb: Dictionary = l[_eigener("halb%d_%d" % [etage, angebot.get("neu", 0)]).randi_range(0, l.size() - 1)]; halb["halb"] = true; halb.preis = maxi(halb.preis / 2, 1)
+	angebot = {"waren": w, "entfernen": angebot.get("entfernen", _preis(60 + 25 * entfernt)), "neu": angebot.get("neu", 0)}
+## Krummholz raeumt alles ein und legt anderes aus. Das kostet jedes Mal mehr. -1 = geht nicht (mehr)
+func preis_neu() -> int: return NEU_AUSLEGEN[angebot.neu] if hat_kaue("laden_reroll") and angebot.get("neu", 99) < NEU_AUSLEGEN.size() else -1
+func lege_neu_aus() -> bool:
+	var p := preis_neu(); if p < 0 or p > lohn: return false
+	lohn -= p; angebot.neu += 1; _lade_laden(); return true
 func kaufe(n: int) -> bool:
 	var w: Dictionary = angebot.waren[n]; if w.preis > lohn or (w.was == "trank" and traenke.size() >= guertel()): return false
 	lohn -= w.preis; angebot.waren.remove_at(n)
@@ -220,7 +330,7 @@ func kaufe(n: int) -> bool:
 		_: nimm_relikt(w.id)
 	return true
 func entferne(platz: int) -> bool:
-	if angebot.get("entfernen", 9999) > lohn or deck.size() <= 5: return false
+	if angebot.get("entfernen", 9999) > lohn or not platz in waehlbar("entfernen"): return false
 	lohn -= angebot.entfernen; deck.remove_at(platz); entfernt += 1; zaehle("entfernt"); angebot.entfernen = 9999; return true
 func verlasse() -> void: phase = "weg"; angebot = {}
 
@@ -244,9 +354,7 @@ func waehle_fund(i: int) -> String:
 	assert(phase == "fund" and fund_geht(i)); var w: Dictionary = fund().wahl[i]; phase = "weg"; angebot = {"glueck": true, "aus_fund": true}
 	for t: Array in w.tun: _f(t)
 	var s: String = w.dann if angebot.get("glueck", true) else w.get("sonst", w.dann)
-	for q: String in angebot.get("fund_relikte", []): s += "\n" + ("Du findest: %s." % Relikte.daten(q).name if q != "" else "Aber die Kiste ist leer. 40 Lohn.")
-	for t: String in angebot.get("fund_traenke", []): s += "\nAn deinem Gürtel hängt jetzt: %s." % Traenke.D[t].name
-	if angebot.has("fund_karte"): s += "\nDu nimmst mit: %s." % Blatt.daten(angebot.fund_karte).name
+	s += _bekommen()
 	if phase == "weg": angebot = {}
 	return s
 func _f(t: Array) -> void:
@@ -263,7 +371,7 @@ func _f(t: Array) -> void:
 			else: lohn += 40
 		"karte": nimm_karte(t[1]); angebot["fund_karte"] = t[1]
 		"karte_rang": var l := pool(t[1]); var id: String = l[z.randi_range(0, l.size() - 1)]; nimm_karte(id); angebot["fund_karte"] = id
-		"schaerfe": _schaerfe_zufaellig(t[1])
+		"schaerfe": schaerfe_zufaellig(t[1])
 		"trank":      # kein Platz am Guertel: Der Trank wird verkauft
 			for n: int in t[1]:
 				var id := zufallstrank()
@@ -271,9 +379,12 @@ func _f(t: Array) -> void:
 				else: lohn += 25
 		"trank_weg": if not traenke.is_empty(): traenke.remove_at(z.randi_range(0, traenke.size() - 1))
 		"relikt_weg":
-			var l := relikte.filter(func(q: String) -> bool: return not Relikte.HERZ.has(q)); if not l.is_empty(): relikte.erase(l[z.randi_range(0, l.size() - 1)])
+			var l := relikte.filter(func(q: String) -> bool: return not Relikte.herz(q)); if not l.is_empty(): relikte.erase(l[z.randi_range(0, l.size() - 1)])
 		"karten": phase = "beute"; angebot.merge({"lohn": 0, "karten": _karten("brocken", t[1])}, true)
-		"wahl": if not waehlbar(t[1]).is_empty(): phase = "auswahl"; angebot["tun"] = t[1]
+		"wahl": if not waehlbar(t[1]).is_empty(): phase = "auswahl"; angebot["tun"] = t[1]; angebot["noch"] = int(t[2]) if t.size() > 2 else 1
+		"fluch": var id: String = t[1] if t.size() > 1 else _fluch(); var vor := deck.size(); nimm_karte(id); angebot["fund_fluch"] = id if deck.size() > vor else ""
+		"herz": nimm_relikt(t[1]); ohne_stein = true
+		"warm": warm = int(t[1])
 		"kampf": phase = "kampf"; angebot.merge({"gegner": t[1], "als": "brocken" if Zonen.gross(t[1][0]) else "kampf"}, true)
 		"glueck":
 			var gut := z.randi_range(1, 100) <= int(t[1]); angebot["glueck"] = gut
@@ -285,8 +396,9 @@ func _f(t: Array) -> void:
 func waehlbar(tun: String) -> Array:
 	var o := []
 	for i in deck.size():
-		if tun == "schaerfen" and deck[i].plus: continue
-		if tun in ["entfernen", "tauschen"] and deck.size() <= 5: continue
+		var fluch := Blatt.hindernis(deck[i].id)
+		if tun == "schaerfen" and (deck[i].plus or fluch) or tun == "verdoppeln" and fluch: continue
+		if tun in ["entfernen", "tauschen"] and deck.size() <= 5 and not fluch: continue      # Flueche darf man immer loswerden
 		o.append(i)
 	return o
 func waehle_karte(platz: int) -> void:
@@ -296,15 +408,22 @@ func waehle_karte(platz: int) -> void:
 		"entfernen": deck.remove_at(platz); zaehle("entfernt")
 		"verdoppeln": nimm_karte(k.id, k.plus)
 		"tauschen": deck.remove_at(platz); var l := pool("s"); nimm_karte(l[z.randi_range(0, l.size() - 1)])
+	if int(angebot.get("noch", 1)) > 1 and not waehlbar(angebot.tun).is_empty(): angebot.noch -= 1; return
 	phase = "weg"; angebot = {}
 
 # --- Auffahren oder tiefer ---
+## So viel Erz bringt die naechste Sohle ungefaehr: sechs Kaempfe, ein Brocken, der Waechter
+func erz_erwartung() -> int: return roundi((ERZ.kampf * 6 + ERZ.brocken + ERZ.waechter) * (1.0 + 0.5 * sohle) * (1.0 + 0.05 * druck()) * (1.0 + lauf_wert("erz_p") / 100.0))
+## [Gebiet, Waechter] der naechsten Sohle, solange die Reihenfolge der Gebiete noch feststeht. Sonst leer
+func ausblick() -> Array:
+	if sohle >= Zonen.LISTE.size(): return []
+	var alt := [sohle, zone]; sohle += 1; zone = Zonen.LISTE[sohle - 1]; var o := [zone, waechter()]; sohle = alt[0]; zone = alt[1]; return o
 func fahre_auf() -> void: assert(phase == "wende"); zaehle("aufgefahren"); ausgang = "aufgefahren"; phase = "ende"
 func tiefer() -> void:
-	assert(phase == "wende"); sohle += 1; zone = Zonen.naechste(sohle, zone, z); etage = -1; spalte = -1; spur.clear(); plan = Weg.neu(z); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
-	var h: Array = Relikte.HERZ.keys().filter(func(q: String) -> bool: return not q in relikte); _mische(h)
-	if h.is_empty(): _verwerfe()
-	else: angebot = {"wahl": h.slice(0, 3)}; phase = "herzstueck"
+	assert(phase == "wende"); sohle += 1; zone = Zonen.naechste(sohle, zone, z); etage = -1; spalte = -1; spur.clear(); brocken_sohle = 0; _neuer_plan(); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
+	var h: Array = Relikte.HERZ.keys().filter(func(q: String) -> bool: return not q in relikte)
+	if sohle >= 5 or h.size() < 3: h.append_array(Relikte.TIEFEN_HERZ.keys().filter(func(q: String) -> bool: return (q != "herz_zweiter_stein" or not _steine_frei().is_empty()) and (q != "herz_tiefengier" or leben_max > 30)))
+	_mische(h); angebot = {"wahl": h.slice(0, 3)}; phase = "herzstueck"
 func _mische(l: Array) -> void: for i in range(l.size() - 1, 0, -1): var j := z.randi_range(0, i); var t: Variant = l[i]; l[i] = l[j]; l[j] = t
 ## "" = keines nehmen
 func nimm_herzstueck(id: String) -> void:
@@ -312,12 +431,13 @@ func nimm_herzstueck(id: String) -> void:
 	_verwerfe()
 func _verwerfe() -> void:
 	var frei: Array = Tiefe.VERWERFUNGEN.keys().filter(func(v: String) -> bool: return not v in verwerfungen); var o := []
+	if frei.size() < 2: frei = Tiefe.ENDLOS.keys()
 	while o.size() < mini(2, frei.size()): var v: String = frei[z.randi_range(0, frei.size() - 1)]; if not v in o: o.append(v)
-	angebot = {"wahl": o}; phase = "verwerfung" if not o.is_empty() else "weg"
-func nimm_verwerfung(id: String) -> void: verwerfungen.append(id); phase = "weg"; angebot = {}
+	angebot = {"wahl": o}; phase = "verwerfung"
+func nimm_verwerfung(id: String) -> void: verwerfungen.append(id); phase = "weg"; angebot = {}; _entzuende()
 
 # --- Speichern ---
-const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "zone", "traenke", "trank_glueck", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter"]
+const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "zone", "traenke", "trank_glueck", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter", "start", "schluss_mehr", "ohne_stein", "warm", "gestaehlt", "gesaeubert", "schutz", "brocken_sohle", "gemeldet"]
 func sichern() -> Dictionary:
 	var d := {"stand": z.state, "letzte": get_meta("letzte", [])}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
@@ -329,11 +449,11 @@ static func laden(d: Dictionary) -> Lauf:
 		if not d.has(f): continue
 		if l.get(f) is Array and f != "deck": (l.get(f) as Array).assign(d[f].duplicate(true))
 		else: l.set(f, d[f].duplicate(true) if d[f] is Array or d[f] is Dictionary else d[f])
-	l.verwerfungen.assign(l.verwerfungen.filter(func(v: String) -> bool: return Tiefe.VERWERFUNGEN.has(v))); l.relikte.assign(l.relikte.filter(func(r: String) -> bool: return Relikte.gibt_es(r)))
+	l.verwerfungen.assign(l.verwerfungen.filter(func(v: String) -> bool: return Tiefe.gibt_es(v))); l.relikte.assign(l.relikte.filter(func(r: String) -> bool: return Relikte.gibt_es(r)))
 	if l.phase == "handel" and l.angebot.has("waren"):      # Waren aus einer Fassung vor 0.2 kennen ihren Platz in der Reihe noch nicht
 		var reihen := {}
 		for q: Dictionary in l.angebot.waren: var nr: int = reihen.get(q.was, 0); reihen[q.was] = nr + 1; if not q.has("reihe"): q["reihe"] = nr
 	if l.phase == "verwerfung":
-		l.angebot.wahl = (l.angebot.wahl as Array).filter(func(v: String) -> bool: return Tiefe.VERWERFUNGEN.has(v)); if l.angebot.wahl.is_empty(): l.angebot.wahl = ["harter_berg", "alte_rechnung"].filter(func(v: String) -> bool: return not v in l.verwerfungen)
+		l.angebot.wahl = (l.angebot.wahl as Array).filter(func(v: String) -> bool: return Tiefe.gibt_es(v)); if l.angebot.wahl.is_empty(): l.angebot.wahl = ["harter_berg", "alte_rechnung"].filter(func(v: String) -> bool: return not v in l.verwerfungen)
 		if l.angebot.wahl.is_empty(): l.phase = "weg"
 	l.z.seed = l.saat; l.z.state = d.stand; l.set_meta("letzte", d.letzte); return l

@@ -4,7 +4,7 @@ extends RefCounted
 ## Geschrieben wird immer erst eine neue Datei, dann getauscht. Die vorige bleibt als .alt liegen und springt ein, wenn die neue nicht lesbar ist.
 signal menue
 const NAME := "stand.dat"
-const OPTIONEN := {"musik": 70, "klang": 80, "vollbild": true, "bilder": 60, "schnell": false, "ruettel": true, "suchen": true, "gesehen": ""}
+const OPTIONEN := {"musik": 70, "klang": 80, "vollbild": true, "bilder": 60, "schnell": 0, "ruettel": true, "suchen": true, "gesehen": ""}
 static var ordner := "user://"
 var fort := Fortschritt.new()
 var lauf: Lauf
@@ -30,7 +30,7 @@ static func lade() -> Stand:
 	var s := Stand.new(); var da := false
 	for n: String in [NAME, NAME + ".neu", NAME + ".alt"]:
 		da = da or FileAccess.file_exists(ordner + n); var d := _lies(ordner + n); if d.is_empty(): continue
-		s.fort = Fortschritt.laden(d.fort); s.opt.merge(d.get("opt", {}), true); if not d.get("lauf", {}).is_empty(): s.lauf = Lauf.laden(d.lauf); s.kampf = d.get("kampf", {}); if not s.kampf.has("traenke"): s.kampf = {}      # Kampf aus einer Fassung vor 0.2: Er beginnt von vorn
+		s.fort = Fortschritt.laden(d.fort); s.opt.merge(d.get("opt", {}), true); s.opt.schnell = int(s.opt.schnell); if not d.get("lauf", {}).is_empty(): s.lauf = Lauf.laden(d.lauf); s.kampf = d.get("kampf", {}); if not s.kampf.has("traenke"): s.kampf = {}      # Kampf aus einer Fassung vor 0.2: Er beginnt von vorn
 		return s
 	s.kaputt = da; return s
 func patina(r: String) -> Array: return fort.patina(r)

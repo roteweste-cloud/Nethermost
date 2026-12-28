@@ -33,8 +33,11 @@ func risse(p: Vector2, n: int, lang := 80.0, d := 0.55) -> void:
 		var w := TAU * i / n + randf_range(-0.35, 0.35); var l := PackedVector2Array([Vector2.ZERO]); var q := Vector2.ZERO
 		for k in 5: w += randf_range(-0.6, 0.6); q += Vector2.from_angle(w) * lang / 5.0 * randf_range(0.7, 1.2); l.append(q)
 		hell.dazu({"art": "riss", "p": p, "v": Vector2.ZERO, "g": 0.0, "d": d * randf_range(0.8, 1.2), "f": Color(1.0, 0.36, 0.12), "form": l})
-func zahl(p: Vector2, s: String, f: Color, gr := 34, bild := "", ab := 0.0) -> void:
-	dazu({"art": "zahl", "p": p + Vector2(randf_range(-10, 10), 0), "v": Vector2(randf_range(-22, 22), -150), "g": 230.0, "d": 0.95, "f": f, "gr": gr, "s": s, "bild": bild, "ab": ab})
+## stufe 1 bis 3 = schwerer Treffer: springt weiter auf, federt nach und bleibt laenger stehen
+func zahl(p: Vector2, s: String, f: Color, gr := 34, bild := "", ab := 0.0, stufe := 0) -> void:
+	dazu({"art": "zahl", "p": p + Vector2(randf_range(-10, 10), 0), "v": Vector2(randf_range(-22, 22), -150 + stufe * 14), "g": 230.0 - stufe * 30, "d": 0.95 + stufe * 0.16, "stufe": stufe, "f": f, "gr": gr, "s": s, "bild": bild, "ab": ab})
+## Lichtbuendel nach oben, fuer Truhen und frisch Geschaerftes
+func strahl(p: Vector2, f: Color, d := 0.9) -> void: for i in 7: hell.dazu({"art": "strahl", "p": p, "v": Vector2.ZERO, "g": 0.0, "d": d * randf_range(0.8, 1.2), "f": f, "gr": randf_range(240, 420), "w": randf_range(-0.75, 0.75), "ab": randf_range(0.0, 0.12)})
 ## Zerlegt ein Bild in Scherben, die auseinanderfallen. r = Feld auf der Buehne
 func scherben(t: Texture2D, r: Rect2, richtung := 1.0, nx := 7, ny := 8, kraft := 1.0) -> void:
 	var e := []; for y in ny + 1: for x in nx + 1: e.append(Vector2(clampf((x + (randf_range(-0.32, 0.32) if x > 0 and x < nx else 0.0)) / nx, 0, 1), clampf((y + (randf_range(-0.32, 0.32) if y > 0 and y < ny else 0.0)) / ny, 0, 1)))
@@ -63,6 +66,7 @@ func _draw() -> void:
 			"scherbe": f.a = 1.0 - k * k * k; f = f.darkened(k * 0.5); draw_polygon(q.form, PackedColorArray([f]), q.uv, q.tex)
 			"funke": f.a *= 1.0 - k; draw_line(Vector2.ZERO, -q.v * 0.035, f, q.gr, true)
 			"wolke": var g: float = q.gr * (0.6 + k * 0.9); f.a *= sin(minf(k * 1.25 + 0.12, 1.0) * PI) * 0.55; draw_texture_rect(weich(), Rect2(-g, -g, g * 2, g * 2), false, f)
+			"strahl": var g: float = q.gr * minf(k * 4.0, 1.0); f.a *= (1.0 - k) * 0.5; var r := Vector2.from_angle(-PI * 0.5 + q.w); var s := r.orthogonal() * g * 0.13; draw_polygon(PackedVector2Array([Vector2.ZERO, r * g + s, r * g - s]), PackedColorArray([f, Color(f, 0.0), Color(f, 0.0)]))
 			"glanz": var g: float = q.gr * (0.75 + k * 0.4); f.a *= (1.0 - k) * (1.0 - k); draw_texture_rect(weich(), Rect2(-g, -g, g * 2, g * 2), false, f)
 			"ring":
 				var g: float = q.gr * (1.0 - pow(1.0 - k, 3.0)); f.a *= 1.0 - k; var l := PackedVector2Array(); for i in 10: l.append(Vector2.from_angle(TAU * i / 9.0) * g * (1.0 if i % 2 else 0.9))
@@ -70,7 +74,7 @@ func _draw() -> void:
 			"riss":
 				var bis := clampi(ceili(k * 14.0) + 1, 2, q.form.size()); var l: PackedVector2Array = q.form.slice(0, bis); f.a *= 1.0 - k * k; draw_polyline(l, f, 7.0 * (1.0 - k * 0.6), true); draw_polyline(l, Color(1.0, 0.85, 0.45, f.a), 2.5 * (1.0 - k * 0.5), true)
 			"zahl":
-				var s := 1.0 + 0.7 * maxf(1.0 - q.t * 9.0, 0.0); f.a *= 1.0 - smoothstep(0.65, 1.0, k); draw_set_transform(q.p, 0.0, Vector2(s, s)); var x := 0.0
+				var s: float = 1.0 + (0.7 + 0.45 * q.stufe) * maxf(1.0 - q.t * 9.0, 0.0) + (0.10 * q.stufe * sin(q.t * 34.0) * exp(-q.t * 7.0)); f.a *= 1.0 - smoothstep(0.65, 1.0, k); draw_set_transform(q.p, 0.0, Vector2(s, s)); var x := 0.0
 				if q.bild != "": x = q.gr * 0.42; Stil.symbol(self, q.bild, Vector2(-Stil.breite(q.s, q.gr, "zahl") * 0.5 - q.gr * 0.18, -q.gr * 0.3), q.gr * 1.0, Color(1, 1, 1, f.a))
 				Stil.zeile(self, Vector2(x, 0), q.s, q.gr, f, "zahl", 0, maxi(q.gr / 5, 5))
 	draw_set_transform(Vector2.ZERO)

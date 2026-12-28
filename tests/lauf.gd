@@ -1,6 +1,6 @@
-extends Pruefer
+extends Kampfpruefer
 ## Grubenplan, Gleichlauf, Speichern und Laden, Wirtschaft des Runs
-func _init() -> void: _plaene(10000); _gleichlauf(); _wirtschaft(); _funde(); _alter_stand(); fertig("lauf")
+func _init() -> void: _plaene(10000); _gleichlauf(); _wirtschaft(); _funde(); _alter_stand(); puppen(); _segen(); _schrein(); _feuer(); _druck(); _tag(); _tief(); fertig("lauf")
 
 func _plaene(zahl: int) -> void:
 	var z := RandomNumberGenerator.new(); var arten := {}; var knoten := 0; var gabeln := 0; var schlimm := {}
@@ -24,8 +24,8 @@ func _plaene(zahl: int) -> void:
 	gleich(schlimm, {}, "Grubenplaene"); print("   je Plan %.1f Knoten, %.1f Gabelungen, Arten %s" % [float(knoten) / zahl, float(gabeln) / zahl, arten])
 
 ## Zufaelliger Spieler. sprung = nach so vielen Schritten wird einmal gespeichert und neu geladen
-func _spiele(saat: int, sprung := -1) -> Array:
-	var l := Lauf.neu(saat); var w := RandomNumberGenerator.new(); w.seed = saat * 31 + 5; var spur := []; var schritt := 0
+func _spiele(saat: int, sprung := -1, start := {}) -> Array:
+	var l := Lauf.neu(saat, {}, start); var w := RandomNumberGenerator.new(); w.seed = saat * 31 + 5; var spur := []; var schritt := 0
 	while l.phase != "ende" and schritt < 4000:
 		schritt += 1; if schritt == sprung: l = Lauf.laden(bytes_to_var(var_to_bytes(l.sichern())))
 		match l.phase:
@@ -33,6 +33,8 @@ func _spiele(saat: int, sprung := -1) -> Array:
 			"kampf":
 				var k := l.beginne_kampf(true); k.h.leben = mini(k.h.leben * 3, 200)
 				while k.ausgang == "" and schritt < 4000:
+					if not k.wahl.is_empty(): var q: Dictionary = k.wahl[0]; k.loese_wahl(range(q.karten.size()).slice(0, w.randi_range(q.min, q.max)))
+					if k.ausgang != "": break
 					schritt += 1; if schritt == sprung: k = Kampf.laden(bytes_to_var(var_to_bytes(k.sichern()))); l = Lauf.laden(bytes_to_var(var_to_bytes(l.sichern())))
 					if not k.traenke.is_empty() and w.randf() < 0.1: k.trinke(0, k.lebende()[0]); if k.ausgang != "": break
 					var o := []; for i in k.hand.size(): if k.kann(i): o.append(i)
@@ -44,11 +46,15 @@ func _spiele(saat: int, sprung := -1) -> Array:
 			"schlussstein": l.nimm_schlussstein(l.angebot.wahl[w.randi_range(0, 2)])
 			"herzstueck": l.nimm_herzstueck((l.angebot.wahl + [""])[w.randi_range(0, l.angebot.wahl.size())])
 			"truhe": l.nimm_truhe()
-			"rast": if w.randf() < 0.5: l.schaerfe(w.randi_range(0, l.deck.size() - 1))
+			"segen": l.nimm_segen(w.randi_range(0, l.angebot.wahl.size() - 1))
+			"schrein": var o := ["verdoppeln", "fluch", ""] + (["opfern"] if l.angebot.opfer != "" else []); l.nimm_schrein(o[w.randi_range(0, o.size() - 1)])
+			"rast": if w.randf() < 0.2 and l.kann_saeubern(): l.saeubere()
+			elif w.randf() < 0.2: l.staehle()
+			elif w.randf() < 0.5: l.schaerfe(w.randi_range(0, l.deck.size() - 1))
 			elif l.kann_rasten(): l.raste()
 			else: l.geh_weiter()
-			"handel": l.kaufe(0); l.kaufe(l.angebot.waren.size() - 1); l.entferne(0); l.verlasse()
-			"fund": var m: int = l.fund().wahl.size() - 1; var i := w.randi_range(0, m); l.waehle_fund(i if l.fund_geht(i) else m)
+			"handel": l.kaufe(0); l.lege_neu_aus(); l.kaufe(l.angebot.waren.size() - 1); l.entferne(0); l.verlasse()
+			"fund": var o := range(l.fund().wahl.size()).filter(func(i: int) -> bool: return l.fund_geht(i)); l.waehle_fund(o[w.randi_range(0, o.size() - 1)])
 			"auswahl": var o := l.waehlbar(l.angebot.tun); l.waehle_karte(o[w.randi_range(0, o.size() - 1)])
 			"wende": l.tiefer()
 			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[0])
@@ -59,6 +65,9 @@ func _gleichlauf() -> void:
 	for s in 40:
 		var a := _spiele(s); gleich(_spiele(s), a, "Run %d zweimal" % s); tief = maxi(tief, a[0]); ok(a[2] == "gefallen", "Run %d endet" % s)
 		for t in 6: gleich(_spiele(s, 3 + (t * 37 + s * 11) % maxi(a[4], 4)), a, "Run %d mit Speichern" % s)
+	for s in 24:
+		var st := {"segen": true, "warm": s % 2 == 0, "aspekt": Helden.ASPEKTE.keys()[s % 4], "tiefendruck": s % 21, "mods": Segen.tag(20260101 + s) if s % 3 == 0 else []}; var a := _spiele(500 + s, -1, st); gleich(_spiele(500 + s, -1, st), a, "Start %d zweimal" % s); ok(a[2] == "gefallen", "Start %d endet" % s)
+		for t in 4: gleich(_spiele(500 + s, 2 + (t * 41 + s * 7) % maxi(a[4], 4), st), a, "Start %d mit Speichern" % s)
 	print("   tiefster Zufallsrun: Sohle ", tief)
 
 func _wirtschaft() -> void:
@@ -106,3 +115,97 @@ func _alter_stand() -> void:
 	var l := Lauf.neu(5); l.sohle = 2; l.verwerfungen.assign(["nasses_holz", "harter_berg"]); l.relikte.assign(["korb", "gibtesnicht"]); var d := l.sichern(); for f in ["zone", "traenke", "trank_glueck"]: d.erase(f)
 	var m := Lauf.laden(d); gleich([m.verwerfungen, m.relikte, m.zone, m.traenke, m.trank_glueck], [["harter_berg"], ["korb"], "alter_mann", [], 35], "Alter Stand")
 	l.phase = "verwerfung"; l.angebot = {"wahl": ["sinterwasser", "nasses_holz"]}; m = Lauf.laden(l.sichern()); ok(m.phase == "weg" or not m.angebot.wahl.is_empty(), "Alte Verwerfungen zur Wahl")
+
+## Stellt sie vor einen Kampf. Wer noch nirgends steht, steht dann auf dem ersten Knoten
+func _kampf(l: Lauf, gegner: Array) -> void:
+	l.phase = "kampf"; l.angebot = {"gegner": gegner}; if l.etage < 0: l.etage = 0; l.spalte = l.plan[0].keys()[0]
+func _segen() -> void:
+	for id: String in Segen.D:
+		var d: Dictionary = Segen.D[id]; ok(d.text != "" and Stil.gibt(d.bild), "Segen " + id)
+		for saat in 8:
+			var l := Lauf.neu(saat, {}, {"segen": true}); gleich(l.phase, "segen", "Beginnt mit dem Segen"); l.angebot = {"wahl": [d.duplicate(true)]}; var vor := l.deck.size(); l = Lauf.laden(l.sichern()); l.nimm_segen(0); var n := 0
+			while l.phase == "auswahl" and n < 5: n += 1; l.waehle_karte(l.waehlbar(l.angebot.tun)[0])
+			if l.phase == "beute": l.nimm_beute(0); n = 1
+			gleich(l.phase, "weg", id + " fuehrt auf den Weg"); gleich(l.angebot, {}, id + " raeumt auf"); ok(l.lohn >= 0 and l.leben > 0 and l.leben <= l.leben_max, id + " Zustand")
+			var soll: int = {"aufraeumen": -1, "auslegen": 1, "pfand": 1, "schwur": 1, "leichtsinn": -1}.get(id, 0); gleich(l.deck.size() - vor, soll, id + " Deck"); if id in ["pfand", "schwur", "letztes_hemd"]: ok(l.relikte.size() >= (2 if id == "pfand" else 1), id + " Relikte")
+			gleich(n, {"aufraeumen": 1, "umlernen": 2, "schaerfen": 1, "auslegen": 1, "leichtsinn": 2}.get(id, 0), id + " Zahl der Wahlen")
+	var arten := {}; for s in 200: var o: Array = Lauf.neu(s, {}, {"segen": true}).angebot.wahl; arten[o.map(func(x: Dictionary) -> String: return x.art)] = true
+	gleich(arten.keys(), [["sicher", "deck", "gier", "herz"]], "Vier Angebote"); gleich(Lauf.neu(1, {"kaue": []}, {"segen": true}).angebot.wahl.size(), 3, "Ohne Ausbau drei")
+	var l := Lauf.neu(3, {}, {"segen": true}); l.nimm_segen(3); ok(Relikte.herz(l.relikte[0]) and l.ohne_stein, "Herzstueck statt Schlussstein"); l.etage = Weg.TRUHE - 1; l.spalte = l.plan[l.etage].keys()[0]; l.gehe(l.moeglich()[0]); ok(l.phase == "truhe" and l.schluss == "", "Truhe gibt dann ein Relikt")
+	# Schlafpulver: drei leichte Kaempfe, die weder Patina noch Unversehrt zaehlen
+	l = Lauf.neu(3, {}, {"segen": true, "warm": true}); gleich(l.angebot.wahl[0].art, "warm", "Schlafpulver"); l.nimm_segen(0); l.relikte.assign(["glocke"])
+	for i in 4:
+		l.phase = "kampf"; l.etage = 0; l.spalte = l.plan[0].keys()[0]; l.angebot = {"gegner": ["puppe"]}; var k := l.beginne_kampf(true); gleich(k.gegner[0].leben, 1 if i < 3 else 200, "Kampf %d" % i); k.ausgang = "sieg"; l.beende_kampf(k); l.nimm_beute(-1)
+	gleich([l.stat.get("unversehrt", 0), l.reife.get("glocke", 0)], [1, 1], "Geschenktes zaehlt nicht")
+
+func _schrein() -> void:
+	var da := 0; for s in 400: var l := Lauf.neu(s); for e: Dictionary in l.plan: for k: Dictionary in e.values(): if k.art == "schrein": da += 1; ok(not k.dunkel, "Schrein ist zu sehen")
+	ok(da > 340 and da <= 400, "Fast immer ein Schrein: %d" % da)
+	for was: String in ["verdoppeln", "opfern", "fluch", ""]:
+		for s in 20:
+			var l := Lauf.neu(s); l.relikte.assign(["glocke", "korb"]); l.phase = "schrein"; l._lade_schrein(); var a := l.angebot.duplicate(); l = Lauf.laden(l.sichern()); gleich(l.angebot, a, "Schrein gespeichert"); var vor := l.deck.size(); var t := l.nimm_schrein(was)
+			if was == "verdoppeln": gleich([l.phase, l.angebot.tun], ["auswahl", "verdoppeln"], "Verdoppeln"); l.waehle_karte(0)
+			gleich([l.phase, l.deck.size() - vor], ["weg", {"verdoppeln": 1, "fluch": 2}.get(was, 0)], "Schrein " + was); if was == "opfern": ok(not a.opfer in l.relikte and l.relikte.size() >= 3 and t != "", "Opfer")
+			if was == "fluch": ok(l.deck[-1].plus and l.deck[-1].id == a.karte and l.deck[-2].id == a.fluch and Blatt.daten(a.fluch).name in t, "Fluch und Karte")
+	var l := Lauf.neu(1); l.nimm_relikt("talisman"); var n := l.deck.size(); l.nimm_karte("schachtschuld"); gleich([l.deck.size(), l.schutz], [n, Relikte.D.talisman.lauf.fluch_schutz - 1], "Talisman"); l.schutz = 0; l.nimm_karte("schachtschuld"); gleich(l.deck.size(), n + 1, "Talisman ist verbraucht")
+	while l.deck.size() > 5: l.deck.remove_at(0)
+	gleich([l.waehlbar("entfernen"), l.waehlbar("tauschen"), 4 in l.waehlbar("verdoppeln"), 4 in l.waehlbar("schaerfen")], [[4], [4], false, false], "Flueche: immer zu entfernen, nie zu schaerfen oder zu verdoppeln"); l.lohn = 500; l._lade_laden(); ok(not l.entferne(0) and l.entferne(4), "Auch beim Troedler")
+
+func _feuer() -> void:
+	for s in 150:
+		var l := Lauf.neu(s); var b := 0; var f := 0; for e: Dictionary in l.plan: for k: Dictionary in e.values(): b += int(k.art == "brocken"); f += int(k.has("brennt")); ok(not k.has("brennt") or k.art == "brocken" and Kampf.BRENNT.has(k.brennt), "Nur Brocken brennen")
+		gleich(f, mini(2, b), "Zwei brennen"); l.nimm_verwerfung("glimmende_brocken"); f = 0; for e: Dictionary in l.plan: for k: Dictionary in e.values(): f += int(k.has("brennt"))
+		gleich(f, b, "Glimmende Brocken: alle"); var w := l.waechter(); gleich(Lauf.laden(l.sichern()).waechter(), w, "Der Waechter steht fest"); l.etage = Weg.ETAGEN - 1; l.spalte = l.plan[l.etage].keys()[0]; l.gehe(-1 if l.moeglich().is_empty() else l.moeglich()[0]); gleich(l.angebot.gegner, w[0], "Vorschau stimmt")
+	var l := Lauf.neu(4); var wo := []; for e in l.plan.size(): for s: int in l.plan[e]: if l.plan[e][s].has("brennt"): wo = [e, s]
+	l.etage = wo[0]; l.spalte = wo[1]; _kampf(l, ["puppe"]); l.nimm_relikt("schlagwetter_zeiger"); var k := l.beginne_kampf(true); ok(k.gegner[0].leben in [160, 200], "Schlagwetter-Zeiger: %d" % k.gegner[0].leben); k.ausgang = "sieg"; var g := l.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(); l.beende_kampf(k)
+	ok(l.angebot.has("relikt") and l.angebot.get("trank", "") != "" and l.angebot.has("geschaerft"), "Beute vom Feuer"); gleich([l.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(), l.stat.sieg_brennend, l.brocken_sohle], [g + 1, 1, 1], "geschaerft und gezaehlt")
+	# Troedler und Fuellort
+	l = Lauf.neu(5); l.lohn = 1000; l._lade_laden(); gleich(l.angebot.waren.filter(func(x: Dictionary) -> bool: return x.get("halb", false)).size(), 1, "Ein halber Preis"); for p: int in [40, 70, 100]: var vor := l.lohn; gleich(l.preis_neu(), p, "Preis"); ok(l.lege_neu_aus(), "neu ausgelegt"); gleich(vor - l.lohn, p, "bezahlt")
+	ok(l.preis_neu() == -1 and not l.lege_neu_aus(), "Dreimal ist Schluss"); l = Lauf.neu(5, {"kaue": []}); l._lade_laden(); gleich([l.preis_neu(), l.kann_saeubern()], [-1, false], "Ohne Ausbau nicht")
+	l = Lauf.neu(5); l.phase = "rast"; l.leben = 40; l.staehle(); gleich([l.phase, l.leben, l.gestaehlt], ["weg", 45, true], "Staehlen"); _kampf(l, ["puppe"]); k = l.beginne_kampf(true); gleich(k.h.wucht, 2, "2 Wucht"); k.ausgang = "sieg"; l.beende_kampf(k); _kampf(l, ["puppe"]); gleich(l.beginne_kampf(true).h.wucht, 0, "nur einmal")
+	l.phase = "rast"; l.saeubere(); l.waehle_karte(0); ok(l.phase == "weg" and not l.kann_saeubern(), "Saeubern einmal je Sohle"); l.sohle = 2; ok(l.kann_saeubern(), "auf der naechsten wieder")
+
+func _druck() -> void:
+	gleich(Tiefe.DRUCK.size(), 20, "20 Stufen"); var brocken := [0, 0]
+	for d in 21:
+		var l := Lauf.neu(7, {}, {"tiefendruck": d}); gleich([l.druck(), l.leben_max, l.guertel(), l.deck.size()], [d, 72 if d < 14 else 66, 3 if d < 11 else 2, 10 if d < 10 else 11], "Druck %d Anfang" % d); gleich(l.leben, l.leben_max if d < 6 else l.leben_max * 90 / 100, "Druck %d Leben" % d); gleich(l._preis(100), 100 if d < 8 else 110, "Druck %d Preise" % d)
+		for a: Array in [["kampf", d >= 7, 0.0], ["brocken", d >= 7, 0.12 if d >= 3 else 0.0], ["waechter", d >= 7, 0.15 if d >= 4 else 0.0]]:
+			l.phase = "kampf"; l.etage = 0; l.spalte = l.plan[0].keys()[0]; l.angebot = {"gegner": ["schlaeger"]}; if a[0] == "waechter": l.etage = Weg.ETAGEN
+			elif a[0] == "brocken": l.plan[0][l.spalte].art = "brocken"
+			var k := l.beginne_kampf(true); var g: Dictionary = k.gegner[0]; ok(absf(g.leben - 200.0 * (1.1 if a[1] else 1.0) * (1.0 + a[2])) <= 1.0, "Druck %d %s Leben %d" % [d, a[0], g.leben]); gleich(g.wucht, 1 if a[0] == "brocken" and d >= 17 else 0, "Druck %d Wucht" % d); ok((g.deckung > 0) == (a[0] == "waechter" and d >= 19), "Druck %d Deckung" % d)
+			g.wucht = 0; ok(absf(k.hieb(g, 100) - 100.0 * (1.0 + (0.1 if d >= 2 else 0.0) + (0.1 if d >= 16 else 0.0)) * (1.15 if a[0] == "waechter" and d >= 4 else 1.0)) <= 1.0, "Druck %d %s Schaden %d" % [d, a[0], k.hieb(g, 100)])
+	for s in 300: for i in 2: for e: Dictionary in Lauf.neu(s, {}, {"tiefendruck": i}).plan: for k: Dictionary in e.values(): brocken[i] += int(k.art == "brocken")
+	ok(brocken[1] > brocken[0] * 1.2 and brocken[1] < brocken[0] * 1.5, "Mehr Brocken: %s" % [brocken])
+	# Erz, zwei Waechter, frei werdende Stufen
+	var l := Lauf.neu(7, {}, {"tiefendruck": 20}); l.sohle = 3; l.zone = Zonen.LISTE[2]; gleich(l.waechter().size(), 2, "Zwei Waechter"); l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": l.waechter()[0]}; var k := l.beginne_kampf(true); var saat := k.z.seed; k.ausgang = "sieg"; k.h.leben = 30; l.beende_kampf(k)
+	gleich([l.phase, l.angebot.gegner, l.leben], ["kampf", l.waechter()[1], 30], "Der zweite folgt sofort"); l = Lauf.laden(l.sichern()); k = l.beginne_kampf(true); ok(k.z.seed != saat, "eigener Zufall"); k.ausgang = "sieg"; l.beende_kampf(k); gleich([l.phase, l.stat.druck_frei_hoch, l.stat.tiefendruck_hoch], ["beute", 20, 20], "danach Beute"); l.nimm_beute(-1); gleich(l.phase, "wende", "dann der Schacht")
+	l = Lauf.neu(7, {}, {"tiefendruck": 4}); l.sohle = 3; l.etage = Weg.ETAGEN; _kampf(l, ["puppe"]); k = l.beginne_kampf(true); k.ausgang = "sieg"; var o := Lauf.neu(7); o.sohle = 3; o.etage = Weg.ETAGEN; o.phase = "kampf"; o.angebot = {"gegner": ["puppe"]}; l.beende_kampf(k); o.beende_kampf(k); gleich([l.erz, l.stat.druck_frei_hoch, o.stat.druck_frei_hoch], [roundi(o.erz * 1.2), 5, 1], "Mehr Erz, naechste Stufe frei")
+
+func _tag() -> void:
+	var alle := {}
+	for t in 400: var a := Segen.tag(20260101 + t); gleich(Segen.tag(20260101 + t), a, "Tag gleich"); ok(a.size() == 3 and a[0] != a[1] and a[1] != a[2] and a[0] != a[2], "drei verschiedene"); for m: String in a: alle[m] = true
+	gleich(alle.size(), Segen.TAG.size(), "Jede Tagesregel kommt vor")
+	for m: String in Segen.TAG:
+		var l := Lauf.neu(20261228, {}, {"tag": 20261228, "mods": [m]}); gleich(Lauf.neu(20261228, {}, {"tag": 20261228, "mods": [m]}).sichern(), l.sichern(), m + " zweimal gleich"); _kampf(l, ["puppe"]); var k := l.beginne_kampf(true); var n := Lauf.neu(20261228)
+		match m:
+			"zwei_steine": gleich(l.steine().size(), 1, m); l.nimm_schlussstein(l._steine_frei()[0]); gleich(l.steine().size(), 2, m)
+			"fliegendes_deck": gleich(k.hand.size(), 7, m)
+			"zahltag": gleich(l._preis(100), 150, m)
+			"frisch_geschliffen": ok(l.deck.all(func(c: Dictionary) -> bool: return c.plus), m)
+			"schwere_last": gleich([l.deck.size() >= n.deck.size() + 2, l.relikte.size() >= 2], [true, true], m)
+			"duenne_haut": gleich([l.leben_max, k.h.licht], [52, 4], m)
+			"alte_bekannte": gleich([k.gegner[0].leben, k.h.wucht], [240, 2], m)
+			"doppelte_brocken": ok(l.plan != n.plan, m)
+			"glutrot": ok(l.plan.all(func(e: Dictionary) -> bool: return e.values().all(func(q: Dictionary) -> bool: return q.art != "brocken" or q.has("brennt"))), m)
+			_: ok(false, "ungeprueft: " + m)
+	for a: String in Helden.ASPEKTE: var d: Dictionary = Helden.ASPEKTE[a]; var l := Lauf.neu(3, {"tausch": [["hauen", "schraemen"]], "scharf": ["strebe"]}, {"aspekt": a}); gleich([l.leben_max, l.deck.size()], [d.leben, d.deck.size()], "Aspekt " + a); ok(d.relikte.all(func(r: String) -> bool: return r in l.relikte), "Aspekt %s Relikte" % a)
+
+## Sehr tief: Herzstuecke und Verwerfungen gehen nie aus, Leben bleibt im Rahmen
+func _tief() -> void:
+	for s in 30:
+		var l := Lauf.neu(s); l.nimm_schlussstein("risse"); l.phase = "weg"
+		for i in 30:
+			l.phase = "wende"; l.tiefer(); gleich([l.phase, l.angebot.wahl.size()], ["herzstueck", 3], "Sohle %d Herzstuecke" % l.sohle); var h: String = l.angebot.wahl[s % 3]; ok(l.sohle >= 5 or not Relikte.TIEFEN_HERZ.has(h), "Tiefenherz erst spaeter"); l.nimm_herzstueck(h); if l.phase != "verwerfung": ok(false, "keine Verwerfung auf Sohle %d" % l.sohle); break
+			l.nimm_verwerfung(l.angebot.wahl[s % l.angebot.wahl.size()]); ok(l.leben_max >= 10 and l.leben >= 1 and l.leben <= l.leben_max, "Leben im Rahmen"); l = Lauf.laden(l.sichern()); _kampf(l, ["schlaeger", "puppe"]); var k := l.beginne_kampf(true); ok(k.h.licht >= 0 and k.gegner[0].leben > 0, "Kampf auf Sohle %d" % l.sohle)
+		ok(l.steine().size() <= Relikte.SCHLUSSSTEINE.size() and l.sohle == 31, "Sohle 31")
+

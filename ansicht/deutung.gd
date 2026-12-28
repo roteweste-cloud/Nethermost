@@ -22,6 +22,24 @@ const EIGEN := {
 }
 ## Zeichen neben dem Lebensbalken, Reihenfolge wie angezeigt. Ein eigenes Bild steht nur da, wo es nicht wie die Kennung heisst
 const ZUSTAND := {"wucht": "", "wucht_zug": "zeichen/wucht", "echo": "", "geist": "", "muerbe": "", "blendung": "", "starr": "", "klamm": "", "dunkel": "", "zehrung": "", "frost": "", "rost": "", "morgen_licht": "ding/lampe_an", "morgen_karten": "ding/ziehstapel", "dieb": "ding/lohn"}
+## Worauf man sich beim Waechter einstellen sollte, ein Satz
+const WAECHTER := {
+	"foerdermaschine": "Schlägt oft und schwer, dazwischen sammelt sie Wucht. Unter der Hälfte schüttet sie dir Schutt ins Deck.",
+	"alter_mann": "Ruft Tropflinge herbei. Wer viele auf einmal trifft, hat es leichter.",
+	"mundloch": "Nimmt dir Karten weg und saugt sich gesund. Lass ihm keine Zeit.",
+	"turmuhr": "Zählt deine Karten: Bei jeder zwölften schlägt sie zu.",
+	"buergermeister": "Versteckt sich hinter seinen Leuten und greift in deine Lohntüte.",
+	"letzte_bahn": "Klingelt, bevor sie dich überfährt. Dann hilft nur dicke Deckung.",
+	"krake": "Seine Fangarme wachsen nach, die Tinte nimmt dir die Sicht.",
+	"heimkehr": "Steht nach dem Untergang noch einmal auf. Heb dir etwas auf.",
+	"wal": "Verliert je Treffer höchstens 60 Leben. Viele Treffer schlagen einen großen.",
+	"sonne": "Glüht nach dem Erlöschen noch einmal auf und lässt dich brennen.",
+	"himmelsschmied": "Seine Schuppen schlucken kleine Treffer. Schlag hart zu.",
+	"klopferin": "Dreimal kurz, dann einmal lang. Zähl mit.",
+}
+## Verwerfungen und ihre Zeichen
+const VERWERFUNG := {"harter_berg": "zeichen/panzer", "wilder_berg": "zeichen/wucht", "schwere_brocken": "weg/brocken", "glimmende_brocken": "zeichen/brennend", "schwere_waechter": "weg/waechter", "loser_schutt": "zeichen/schutt", "giftige_wetter": "zeichen/zehrung", "kalte_sohle": "zeichen/frost", "rostige_nieten": "zeichen/rost", "enge_taschen": "ding/tasche",
+	"knappes_oel": "ding/lampe_aus", "alte_rechnung": "weg/troedler", "magerer_lohn": "ding/lohn", "truebes_licht": "weg/dunkel", "undichter_guertel": "trank/scherben", "tieferer_druck": "zeichen/takt", "rissiger_schacht": "zeichen/nagen", "zaeher_berg": "zeichen/heilen", "steigende_preise": "ding/lohn"}
 static func zeichen(n: String) -> String: return "zeichen/" + n if ZUSTAND.get(n, "") == "" else ZUSTAND[n]
 ## [Kennung, Zahl, Bild] fuer alles, was an einer Figur haengt. gegner = sie hat eine Kennung in Gegner.D
 static func zustaende(w: Dictionary) -> Array:

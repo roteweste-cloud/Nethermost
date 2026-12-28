@@ -11,10 +11,12 @@ var _tauscht := false
 static func neu(st_: Stand) -> Beutebild: var b := Beutebild.new(); b.st = st_; b.kopf = true; return b
 func _ready() -> void:
 	grund("ort/" + st.lauf.zone, 0.6); var a := st.lauf.angebot; _relikt = a.get("relikt", ""); _trank = a.get("trank", "")
+	if a.has("geschaerft"): Klang.spiele("brennend")
 	if _trank != "": _voll = not st.lauf.nimm_beutetrank(); if not _voll: st.sichere()
 	super(); _lege_aus()
 func _lege_aus() -> void:
-	for c in _karten: c.queue_free()
+	for i in _karten.size():      # die alten fliegen wie ein Faecher weg
+		var c := _karten[i]; c.frei = true; var t := c.create_tween().set_parallel(); t.tween_property(c, "position", Vector2(_kx(i) + (i - 1) * 260.0, 1080), 0.34 / tempo).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_property(c, "rotation", (i - 1) * 0.9 + 0.2, 0.34 / tempo); t.chain().tween_callback(c.queue_free)
 	_karten.clear(); for i in st.lauf.angebot.karten.size():
 		var q: Dictionary = st.lauf.angebot.karten[i]; var c := Kartenbild.neu({"id": q.id, "plus": q.plus, "nr": -5 - i, "praeg": st.lauf.ausbau.get("praegung", {}).get(q.id, 0)}); c.setze(Vector2(_kx(i), 950 + i * 60), 0.0, 1.42); c.tempo = 13.0 if tempo < 30.0 else 900.0; _karten.append(c); add_child(c)
 func _n() -> int: return st.lauf.angebot.karten.size()
@@ -58,6 +60,7 @@ func _male(ci: CanvasItem) -> void:
 	var a := st.lauf.angebot; var y := 112.0; Stil.zeile(ci, Vector2(640, y), "Nimm eine Karte mit" if a.lohn > 0 else "Eine davon kennst du schon", 50, Stil.GOLD, "titel", 0, 11)
 	var teile := []; if a.lohn > 0: teile.append("+%d Lohn" % a.lohn)
 	if a.get("erz", 0) > 0: teile.append("+%d Erz" % a.erz)
+	if a.has("geschaerft"): teile.append("Geschärft: " + Blatt.daten(a.geschaerft).name)
 	var s := "     ".join(teile); Stil.zeile(ci, Vector2(640, y + 34), s, 23, Color("ffd98a"), "zahl", 0, 6)
 	if _relikt != "":
 		var t := relikttext(_relikt, st.lauf); var satz: String = t[0] + ": " + t[1].replace("\n", " "); var r := _plakette(false); var br := r.size.x; Stil.tafel(ci, r, Stil.GOLD); Stil.symbol(ci, "relikt/" + _relikt, Vector2(r.position.x + 34, r.get_center().y), 54); Stil.satz(ci, Rect2(r.position.x + 68, r.position.y, br - 82, 56), satz, 18, Stil.BEIN, false, true)

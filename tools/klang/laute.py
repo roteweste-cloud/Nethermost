@@ -54,6 +54,15 @@ L["tief"] = [(raum(misch((pauke(R, 40, 1.8, .5), 0, 1.2), (zug(1.4, 500, 90), 0,
 L["trinken"] = [(raum(misch((holz(520, .1), 0, .6), *[(sinus(.12, 330 + 55 * i, 22, -.35, .008), .12 + i * .13, .9) for i in range(4)], (zug(.5, 500, 1500), .1, .22), (glocke(S, hz("B5"), .9, .5), .62, .22)), .5, .14), -23)]
 L["eis"] = [(raum(misch((rausch(.05, 3000, 9000, 70), 0, .8), *[(amboss(R, f, .5, .5), .02 + i * .05, .4) for i, f in enumerate((2600, 3100, 3700))], (zug(.5, 5200, 2400, 2.4), .04, .5)), .8, .25), -25)]
 L["feuer"] = [(raum(misch((zug(.7, 220, 900), 0, 1.3), (schutt(.6, 16, 900, 5200), .1, .3), (pauke(R, 60, .6, .7), 0, .6)), .6, .16), -22)]
+L["relikt_ping"] = [(raum(misch((amboss(R, 1760, .7, .35), 0, .6), (glocke(S, hz("E6"), 1.0, .4), .01, .35)), .5, .15), -28)]
+L["hitstop"] = [(misch((pauke(R, 38, .7, 1.6), 0, 1.4), (rausch(.12, 90, 900, 40), 0, .8)), -16)]
+L["combo"] = [(raum(misch(*[(glocke(S, hz(q), 1.1, .5), i * .05, .5) for i, q in enumerate(("E5", "G5", "B5"))]), .7, .2), -27)]
+L["fluch"] = [(raum(misch((zug(.9, 1500, 380, 2.4), 0, 1.0), (ton(S, hz("E2"), .9, chor("u"), .2, .5, .012, 4), 0, .7), (ton(S, hz("F2"), .9, chor("u"), .2, .5, .012, 4), .04, .6), (schutt(.6, 8, 1500, 6000), .1, .2)), 1.0, .3), -24)]
+L["vorausschau"] = [(raum(misch((zug(.2, 1500, 4800), 0, .8), (zug(.2, 1700, 5200), .12, .8), (glocke(S, hz("G5"), .9, .3), .16, .25)), .5, .16), -27)]
+L["truhe"] = [(raum(misch((holz(160, .3), 0, .9), (amboss(R, 900, .3, .5), .03, .5), (zug(.4, 240, 700), .14, .8), *[(glocke(S, hz(q), 1.8, .5), .42 + i * .08, .4) for i, q in enumerate(("B4", "E5", "G5"))]), 1.0, .24), -23)]
+L["toast"] = [(raum(misch(*[(ton(S, hz(q), .8, floete, .03, .5, .003, 2), i * .09, .6) for i, q in enumerate(("E4", "G4", "B4"))], (glocke(S, hz("E5"), 1.2, .4), .27, .25)), .8, .22), -27)]
+L["brennend"] = [(raum(misch((zug(.9, 300, 1300), 0, 1.0), (schutt(.8, 22, 1500, 7000), .05, .4), (pauke(R, 55, .7, .6), 0, .6)), .6, .16), -23)]
+L["amboss"] = [(raum(misch((amboss(R, 620, 1.3, 1.0), 0, 1.0), (pauke(R, 82, .4, .9), 0, .9), (amboss(R, 1240, .9, .5), .01, .4), (schutt(.3, 8, 2500, 8000), .03, .25)), .8, .2), -19)]
 def main():
     for n, l in L.items():
         for i, (x, db) in enumerate(l):

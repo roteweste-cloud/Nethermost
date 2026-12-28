@@ -4,30 +4,40 @@ extends Wirkung
 ## Gleiche Angaben und gleiche Eingaben ergeben immer denselben Kampf.
 
 const ZIEHEN := 5
-const DUENNE_LUFT := 14      # so viele Karten je Zug sind frei, jede weitere kostet 1 Leben
-const UNRUHE := 11           # so viele Zuege bleibt der Berg ruhig, danach +25 % Gegnerschaden je Zug
+const BRENNT := {"leben25": "Ein Viertel mehr Leben", "wucht2": "Beginnt mit 2 Wucht", "panzer12": "Beginnt mit Deckung", "regen": "Heilt sich in jedem Zug"}      # was ein Brennender Brocken kann
+const REGEN := 4             # Prozent des Hoechstwerts, die ein Brennender Brocken mit "regen" je Zug heilt
 
 ## o: leben, max, deck, relikte, schluss, verwerfungen, gegner (Kennungen), sohle, saat, traenke, art (kampf, brocken, waechter)
+## Dazu freiwillig: schluss_mehr (weitere Schlusssteine), brennt (siehe BRENNT), leben_f und schaden_f (Tiefendruck), schwach (Gegner beginnen mit 1 Leben)
 var sohle := 1
 static func beginne(o: Dictionary) -> Kampf:
 	var k := Kampf.new(); k.z.seed = o.saat; k.h.leben = o.leben; k.h.max = o.max; k.stumm = o.get("stumm", false); k.sohle = o.sohle; k.traenke = o.get("traenke", []).duplicate(); k.mod["gross"] = o.get("art", "kampf") != "kampf"
-	k.f_leben = Tiefe.leben(o.sohle); k.f_schaden = Tiefe.schaden(o.sohle)
-	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1])))
+	k.f_leben = Tiefe.leben(o.sohle) * o.get("leben_f", 1.0); k.f_schaden = Tiefe.schaden(o.sohle) * o.get("schaden_f", 1.0)
+	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1])), r)
 	for q: Dictionary in o.get("quellen", []): k._quelle(q)
 	if o.get("funke", false): k.mod.erase("funke")
-	if o.get("schluss", "") != "": k._quelle(Relikte.SCHLUSSSTEINE[o.schluss])
-	for v: String in o.get("verwerfungen", []): k._quelle(Tiefe.VERWERFUNGEN[v])
+	if o.get("schluss", "") != "": k._quelle(Relikte.SCHLUSSSTEINE[o.schluss], "ss_" + o.schluss)
+	for s: String in o.get("schluss_mehr", []): k._quelle(Relikte.SCHLUSSSTEINE[s], "ss_" + s)
+	for v: String in o.get("verwerfungen", []): k._quelle(Tiefe.verwerfung(v))
 	k.zieh = o.deck.duplicate(); k.mische(k.zieh)
-	k.h.lichtmax += int(k.m("licht")); if o.get("art", "") == "brocken": k.f_leben *= 1.0 + int(k.m("brocken_leben")) / 100.0
+	k.h.lichtmax += int(k.m("licht")); k.f_leben *= 1.0 + int(k.m("gegner_leben")) / 100.0; if o.get("art", "") == "brocken": k.f_leben *= 1.0 + int(k.m("brocken_leben")) / 100.0
+	if o.get("art", "") == "waechter": k.mod["gegner_wucht"] = int(k.m("gegner_wucht")) + int(k.m("waechter_wucht"))
+	var brennt: String = o.get("brennt", ""); if brennt != "": k.mod["brennt"] = brennt; if brennt == "leben25": k.f_leben *= 1.25
 	for id: String in o.gegner: k.rufe(id)
+	for g in k.gegner:
+		if o.get("art", "") == "waechter": g.deckung += int(g.max) * int(k.m("waechter_panzer")) / 100
+		match brennt:
+			"wucht2": g.wucht += 2
+			"panzer12": g.deckung += roundi(12 * k.f_leben)
+		if o.get("schwach", false): g.leben = 1
 	k.loese("kampfstart"); k._zugbeginn(); return k
-func _quelle(q: Dictionary) -> void:
+func _quelle(q: Dictionary, von := "") -> void:
 	for n: String in q.get("mod", {}):
 		var v: Variant = q.mod[n]
 		if v is bool: mod[n] = v
-		elif n in ["risse_je", "stuetzen_max", "erster_treffer", "duenne_luft", "unruhe"]: mod[n] = v   # Grenzwerte ersetzen, alles andere addiert sich
+		elif n in ["risse_je", "stuetzen_max", "erster_treffer"]: mod[n] = v   # Grenzwerte ersetzen, alles andere addiert sich
 		else: mod[n] = mod.get(n, 0) + v
-	for p: Array in q.get("haken", []): haenge_an(p[0], p[1])
+	for p: Array in q.get("haken", []): haenge_an(p[0], p[1], "", von)
 func rufe(id: String) -> void:
 	var g := Gegner.neu(id, z, f_leben); g.deckung += roundi((int(m("gegner_deckung")) + Gegner.D[id].get("eigen", {}).get("kruste", 0)) * f_leben); g.wucht += int(m("gegner_wucht")); gegner.append(g); Gegner.plane(g, z); e("gegner", {"ziel": gegner.size() - 1})
 
@@ -36,14 +46,49 @@ func kopie(saat: int) -> Kampf:
 	var k := Kampf.new(); k.h = h.duplicate(); k.stuetzen = stuetzen.duplicate(); k.gegner = gegner.duplicate(true)
 	k.zieh = zieh.duplicate(); k.hand = hand.duplicate(); k.ablage = ablage.duplicate(); k.raus = raus.duplicate()
 	k.schichten = schichten.duplicate(); k.praeg_weg = praeg_weg.duplicate(); k.haken = haken; k.mod = mod; k.zaehl = zaehl.duplicate(); k.zug = zug; k.gespielt = gespielt
-	k.traenke = traenke.duplicate(); k.frische_nr = frische_nr; k.letzte = letzte; k.sohle = sohle
+	k.traenke = traenke.duplicate(); k.frische_nr = frische_nr; k.letzte = letzte; k.sohle = sohle; k.wahl = wahl.duplicate(); k.ruht = ruht.duplicate(); k.zug_schaden = zug_schaden; k.zug_offen = zug_offen
 	k.f_leben = f_leben; k.f_schaden = f_schaden; k.ausgang = ausgang; k.stumm = true; k.z.seed = saat; return k
 
 # --- Vorschau fuer die Anzeige ---
 func schnappschuss() -> Dictionary:
-	var d := super(); d["absichten"] = []
+	var d := super(); d["absichten"] = []; d["zaehler"] = zaehlerstand()
 	for i in gegner.size(): d.absichten.append(absicht(i) if lebt(i) and gegner[i].absicht != "" else {"hiebe": [], "sonst": []})
 	return d
+## Wie weit zaehlende Relikte sind: Kennung -> [Stand, Ziel]. Einen Schritt vor dem Ziel sind sie bereit. Kommt aus den Haken, weil Patina die Ziele aendert.
+func zaehlerstand() -> Dictionary:
+	var o := {}
+	for bei: String in haken:
+		var zahl: int = {"karte": zaehl.karten, "karte_zug": gespielt, "angriff": zaehl.angriffe, "handgriff": zaehl.handgriffe, "trank": zaehl.traenke, "verbraucht": zaehl.verbraucht}.get(bei, -1)
+		for q: Array in haken[bei]:
+			if q.size() < 3 or q[2] == "" or o.has(q[2]): continue
+			for t: Array in q[0]:
+				match t[0]:
+					"je", "schleifstein": if zahl >= 0: o[q[2]] = [zahl % int(t[1]), int(t[1])]
+					"genau": if zahl >= 0 and zahl < int(t[1]): o[q[2]] = [zahl, int(t[1])]
+					"zug_je": o[q[2]] = [zug % int(t[1]), int(t[1])]
+					"jeder_dritte": o[q[2]] = [zug % 3, 3]
+					"zug_genau": if zug < int(t[1]): o[q[2]] = [zug, int(t[1])]
+	return o
+## Welche Werte einer Wirkung Schaden, Deckung oder Stuetzen sind. Alles andere bleibt auf der Karte, wie es ist.
+const LEBENDIG := {"schaden": "s", "treffer_alle": "s", "nachsetzen": "s", "schulterstoss": "s", "balkenwurf": "s", "faust": "s", "kerbschlag": "s", "zuendriss": "s", "ausnutzen": "s", "hinterhalt": "s", "schlussakkord": "s", "lehrgeld": "s", "alles_schaden": "s", "funken": "s", "flamme": "ss", "drei_kurz": "s", "felsfaust": "f",
+	"schaden_alle": "a", "deckung": "d", "staubtuch": "d", "gewoelbe": "dd", "wachsam": "d", "alles_deckung": "d", "stuetze": "p", "russbalken": "p"}
+## Die Werte der Karte, wie sie jetzt gegen dieses Ziel wirken wuerden. Nur was sich vom Aufdruck unterscheidet: Name -> Wert
+func live(k: Dictionary, ziel := -1) -> Dictionary:
+	var o := {}; var w := Blatt.werte(k); if Blatt.hindernis(k.id): return o
+	for t: Array in Blatt.daten(k.id).tun:
+		var arten: String = LEBENDIG.get(t[0], "")
+		for i in arten.length():
+			if t.size() <= i + 1 or not t[i + 1] is String or o.has(t[i + 1]): continue
+			var n := int(w[t[i + 1]]); var v := n
+			match arten[i]:
+				"s": v = trefferwert(ziel, n)
+				"f": v = trefferwert(ziel, n + 2 * (h.wucht + h.wucht_zug))
+				"a": v = n + (riss_plus(ziel) if lebt(ziel) else 0)
+				"d": v = deckwert(n)
+				"p": v = n + int(m("stuetze_plus")) + (int(m("erste_stuetze")) if zaehl.stuetzen == 0 else 0)
+			o[t[i + 1]] = v
+	for n: String in o.keys(): if o[n] == int(w[n]): o.erase(n)
+	return o
 ## So viel Leben kostet der angekuendigte Gegnerzug, wenn die Heldin jetzt aufhoert: Er wird an einer Kopie durchgespielt.
 func drohender_verlust() -> int:
 	var k := kopie(1); k._zugende(); if k.ausgang == "": k._gegnerzug()
@@ -57,15 +102,17 @@ func probe_trank(n: int, ziel: int) -> Kampf:
 	k.trinke(n, ziel); return k
 
 # --- Speichern ---
-const FELDER := ["h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "frische_nr", "traenke", "letzte", "sohle", "f_leben", "f_schaden", "ausgang"]
+const FELDER := ["h", "stuetzen", "gegner", "zieh", "hand", "ablage", "raus", "schichten", "haken", "mod", "zaehl", "zug", "gespielt", "verlauf", "praeg_weg", "frische_nr", "traenke", "letzte", "sohle", "f_leben", "f_schaden", "ausgang", "wahl", "ruht", "zug_schaden", "zug_offen"]
 func sichern() -> Dictionary:
 	var d := {"saat": z.seed, "stand": z.state}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
 	return d
+## Was ein aelterer Stand noch nicht kennt, behaelt seinen Anfangswert, auch einzelne Zaehler
 static func laden(d: Dictionary) -> Kampf:
 	var k := Kampf.new()
 	for f: String in FELDER:
-		var v: Variant = d[f]
+		if not d.has(f): continue
+		var v: Variant = d[f]; if f in ["h", "zaehl"]: v = (k.get(f) as Dictionary).merged(v, true)
 		if f == "stuetzen": k.stuetzen.assign(v)
 		elif f == "gegner": k.gegner.assign(v.map(func(g: Dictionary) -> Dictionary: return g.duplicate(true)))
 		else: k.set(f, v.duplicate(true) if v is Array or v is Dictionary else v)
@@ -73,15 +120,20 @@ static func laden(d: Dictionary) -> Kampf:
 
 # --- Zug der Heldin ---
 func _zugbeginn() -> void:
-	zug += 1; gespielt = 0; zaehl.staub_zug = 0; zaehl.angriffe_zug = 0; h.deckung = mini(h.deckung, int(schichten.get("festung", 0))); h.wucht_zug = 0; h.geist = 0
+	zug += 1; gespielt = 0; ruht = []; zug_schaden = 0; zaehl.staub_zug = 0; zaehl.angriffe_zug = 0; h.deckung = mini(h.deckung, int(schichten.get("festung", 0))); h.wucht_zug = 0; h.geist = 0
 	for g in gegner: g.heute = 0
 	if zug > 1: splittere()
 	h.licht = maxi(h.lichtmax - h.dunkel, 0) + h.morgen_licht; h.dunkel = 0; h.morgen_licht = 0; e("zug", {"n": zug})
 	if zug == 1: loese("erster_zug")
 	loese("zugstart"); if ausgang != "": return
+	zug_offen = true; oeffne_wahl(); if wahl.is_empty(): _ziehe_hand()
+## Zweite Haelfte des Zugbeginns. Eine Vorausschau davor wartet erst auf ihre Antwort.
+var zug_offen := false
+func _ziehe_hand() -> void:
+	zug_offen = false
 	var warm: bool = m("warm", false); var n: int = ZIEHEN + int(m("ziehen_mehr")) + h.morgen_karten + (int(m("start_ziehen")) if zug == 1 else 0) - (0 if warm else h.klamm); h.klamm = 0; h.morgen_karten = 0
 	ziehe(maxi(n, 1)); if h.frost > 0 and not warm: _friere(h.frost)
-	h.frost = 0; loese("gezogen")
+	h.frost = 0; loese("gezogen"); oeffne_wahl()
 ## Frost: so viele Karten der neuen Hand sind in diesem Zug nicht spielbar
 func _friere(n: int) -> void:
 	var l := []; for i in hand.size(): if Blatt.kosten(hand[i]) >= 0: l.append(i)
@@ -93,21 +145,22 @@ func _entpraege(id: String) -> void:
 	praeg_weg[id] = true
 	for l: Array in [zieh, hand, ablage, raus]:
 		for i in l.size(): if l[i].id == id and l[i].get("praeg", 0) > 0: l[i] = l[i].duplicate(); l[i].praeg = 0      # Kopie: Das Deck des Laufs bleibt unberuehrt
-func kosten(k: Dictionary) -> int: return Blatt.kosten(k)
+func _kohle(k: Dictionary) -> bool: return Flueche.D.has(k.id) and m("fluch_spielbar", false)
+func kosten(k: Dictionary) -> int: return 1 if _kohle(k) and not k.has("eis") else Blatt.kosten(k)
 func kann(n: int) -> bool:
-	if ausgang != "" or n < 0 or n >= hand.size(): return false
+	if ausgang != "" or not wahl.is_empty() or n < 0 or n >= hand.size(): return false
 	var c := kosten(hand[n]); return c >= 0 and c <= h.licht
 ## Spielt Karte n der Hand auf Gegner ziel. Karten ohne Ziel uebergeben -1.
 func spiele(n: int, ziel := -1) -> bool:
 	if not kann(n): return false
 	var k: Dictionary = hand[n]; var d := Blatt.daten(k.id)
 	if d.ziel == "einer" and not lebt(ziel): return false
-	var c := kosten(k); h.licht -= c; hand.remove_at(n); gespielt += 1; zaehl.karten += 1; zaehl.karten_hoch = maxi(zaehl.karten_hoch, gespielt); verlauf[k.id] = int(verlauf.get(k.id, 0)) + 1; e("gespielt", {"karte": k, "ziel": ziel})
-	if gespielt > int(m("duenne_luft", DUENNE_LUFT)): e("duenne_luft"); verliere(1)
+	var c := kosten(k); var kohle := _kohle(k); h.licht -= c; hand.remove_at(n); gespielt += 1; ruht.append(k.nr); zaehl.karten += 1; zaehl.karten_hoch = maxi(zaehl.karten_hoch, gespielt); verlauf[k.id] = int(verlauf.get(k.id, 0)) + 1; e("gespielt", {"karte": k, "ziel": ziel})
+	if k.has("halt") or k.has("billig"): k = k.duplicate(); k.erase("halt"); k.erase("billig")
 	if ausgang == "":
-		var w := Blatt.werte(k); var mal := 1
-		if d.art == "angriff" and h.echo > 0: h.echo -= 1; mal = 2
-		for q in mal: for t: Array in d.tun: if ausgang == "": call("w_" + t[0], t, w, ziel)
+		var w := Blatt.werte(k); var mal := 2 if gespielt <= int(m("erste_doppelt")) else 1
+		if d.art == "angriff" and h.echo > 0: h.echo -= 1; mal += 1
+		for q in mal: for t: Array in d.tun if not kohle else [["deckung", 8]]: if ausgang == "": call("w_" + t[0], t, w, ziel)
 		if d.art == "angriff": zaehl.angriffe += 1; zaehl.angriffe_zug += 1; loese("angriff", ziel if lebt(ziel) else zufallsziel(), zaehl.angriffe)
 		elif d.art == "handgriff": zaehl.handgriffe += 1; loese("handgriff", -1, zaehl.handgriffe)
 		elif d.art == "schicht": loese("schicht_gespielt")
@@ -120,10 +173,57 @@ func spiele(n: int, ziel := -1) -> bool:
 			if p >= 3 and ausgang == "" and not praeg_weg.has("*"): praeg_weg["*"] = true; ziehe(1)
 			k = k.duplicate(); k.praeg = 0
 	# Schichten bleiben im Kampf liegen, Einmaliges ist verbraucht
-	if k.id != "zwilling": letzte = k
-	if d.art == "schicht" or Blatt.einmalig(k):
+	if k.id != "zwilling" and not Blatt.hindernis(k.id): letzte = k
+	if d.art == "schicht" or Blatt.einmalig(k) or kohle:
 		raus.append(k); if d.art != "schicht": zaehl.verbraucht += 1; loese("verbraucht", -1, zaehl.verbraucht)
 	else: ablage.append(k)
+	oeffne_wahl(); return true
+
+# --- Auswahl mitten im Kampf ---
+## Oeffnet die vorderste Auswahl: legt fest, welche Karten zur Wahl stehen (karten, platz = wo sie liegen) und wie viele es sein duerfen (min, max).
+## Gibt es nichts auszuwaehlen, geschieht gleich, was danach kaeme.
+func oeffne_wahl() -> void:
+	while not wahl.is_empty():
+		if ausgang != "": wahl = []; return
+		if wahl[0].offen: return
+		var q: Dictionary = wahl[0].duplicate(); var platz := []; var karten := []; var n: int = q.n
+		match q.was:
+			"vorausschau": for i in mini(n, zieh.size()): platz.append(zieh.size() - 1 - i); karten.append(zieh[-1 - i])
+			"entdecken":
+				var l := Blatt.pool().filter(func(id: String) -> bool: return not Blatt.schafft(id) and (q.ader == "" or q.ader in Blatt.daten(id).ader)); mische(l)
+				for id: String in l.slice(0, 3 + int(m("entdecken_mehr"))): var k := Blatt.neu(id, _neue_nr()); k["frei"] = true; platz.append(platz.size()); karten.append(k)
+			"zieh", "ablage":
+				var l: Array = get(q.was); n = mini(n, HAND_MAX - hand.size())
+				for i in l.size(): if not Blatt.hindernis(l[i].id) and not (q.was == "ablage" and Blatt.schafft(l[i].id)): platz.append(i)
+				platz.sort_custom(func(a: int, b: int) -> bool: return [Blatt.name(l[a]), a] < [Blatt.name(l[b]), b]); karten = platz.map(func(i: int) -> Dictionary: return l[i])      # nach Namen, die Reihenfolge des Stapels bleibt geheim
+			_:
+				for i in hand.size(): if q.was == "verbrauche_hand" or not (Blatt.hindernis(hand[i].id) or (q.was == "kopiere_hand" and Blatt.schafft(hand[i].id))): platz.append(i); karten.append(hand[i])
+		n = mini(n, karten.size()); if n <= 0: wahl.pop_front(); _danach(q, []); continue
+		q.merge({"karten": karten, "platz": platz, "max": n, "min": 0 if q.was == "vorausschau" else 1 if q.was == "einspannen" else n, "offen": true}, true); wahl[0] = q; e("wahl", {"was": q.was}); return
+func _danach(q: Dictionary, karten: Array) -> void:
+	var w: Dictionary = q.w.merged({"last": karten.filter(func(k: Dictionary) -> bool: return Blatt.hindernis(k.id)).size()}, true)
+	for t: Array in q.dann: if ausgang == "": call("w_" + t[0], t, w, q.ziel)
+## Beantwortet die offene Auswahl. welche = Stellen in wahl[0].karten. false = so geht es nicht
+func loese_wahl(welche: Array) -> bool:
+	if ausgang != "" or wahl.is_empty(): return false
+	var q: Dictionary = wahl[0]; var da := {}
+	for i: int in welche:
+		if i < 0 or i >= q.karten.size() or da.has(i): return false
+		da[i] = true
+	if welche.size() < q.min or welche.size() > q.max: return false
+	wahl.pop_front(); var karten := welche.map(func(i: int) -> Dictionary: return q.karten[i]); var platz := welche.map(func(i: int) -> int: return q.platz[i]); platz.sort(); platz.reverse()
+	match q.was:
+		"vorausschau": for i: int in platz: ablage.append(zieh[i]); zieh.remove_at(i)
+		"entdecken": for k: Dictionary in karten: gib_karte(k)
+		"zieh", "ablage": for i: int in platz: hand.append(get(q.was)[i]); get(q.was).remove_at(i)
+		"verbrauche_hand": for i: int in platz: raus.append(hand[i]); hand.remove_at(i)
+		"kopiere_hand": for k: Dictionary in karten: var c := k.duplicate(); c.nr = _neue_nr(); c["frei"] = true; c["praeg"] = 0; c.erase("eis"); gib_karte(c)
+		"einspannen": for i: int in platz: hand[i] = hand[i].duplicate(); hand[i]["halt"] = true; hand[i]["billig"] = int(hand[i].get("billig", 0)) + 1
+	e("gewaehlt", {"was": q.was, "karten": karten})
+	if q.was == "vorausschau" and not karten.is_empty(): zaehl.aussortiert += karten.size(); loese("aussortiert", -1, karten.size())
+	if q.was == "verbrauche_hand": for k in karten: zaehl.verbraucht += 1; loese("verbraucht", -1, zaehl.verbraucht)
+	_danach(q, karten); oeffne_wahl()
+	if wahl.is_empty() and zug_offen and ausgang == "": _ziehe_hand()
 	return true
 ## Gegner, die Karten mitzaehlen: ["karten", n, [Handlungen]] unter "takt"
 func _takte() -> void:
@@ -132,35 +232,38 @@ func _takte() -> void:
 		gegner[i].takt += 1; if gegner[i].takt < int(t[0]): continue
 		gegner[i].takt = 0; e("takt", {"ziel": i}); for a: Array in t[1]: if ausgang == "" and lebt(i): _handle(i, gegner[i], a)
 ## Trinkt Trank n auf Gegner ziel. Kostet kein Licht und zaehlt nicht als Karte.
-func kann_trinken(n: int) -> bool: return ausgang == "" and n >= 0 and n < traenke.size() and not Traenke.D[traenke[n]].get("von_selbst", false)
+func kann_trinken(n: int) -> bool: return ausgang == "" and wahl.is_empty() and n >= 0 and n < traenke.size() and not Traenke.D[traenke[n]].get("von_selbst", false)
 func trinke(n: int, ziel := -1) -> bool:
 	if not kann_trinken(n): return false
 	var id: String = traenke[n]; var d: Dictionary = Traenke.D[id]; if d.ziel == "einer" and not lebt(ziel): return false
 	traenke.remove_at(n); zaehl.traenke += 1; e("trank", {"id": id, "ziel": ziel}); var w := Traenke.werte(id, sohle, int(m("trank_mehr")))
 	for t: Array in d.tun: if ausgang == "": call("w_" + t[0], t, w, ziel if d.ziel == "einer" else -1)
-	loese("trank", -1, zaehl.traenke); return true
+	loese("trank", -1, zaehl.traenke); oeffne_wahl(); return true
 func taschen() -> int: return maxi(1 + int(m("taschen")) + int(schichten.get("vorrat", 0)), 0)
 func _zugende() -> void:
-	loese("zugende"); if h.zehrung > 0 and ausgang == "": var n: int = h.zehrung; h.zehrung = n * 2 / 3; e("zehrt", {"n": n}); verliere(n)
+	loese("zugende")
+	for k: Dictionary in hand.duplicate():
+		for t: Array in Flueche.D.get(k.id, {}).get("zugende", []): if ausgang == "": e("fluch", {"karte": k}); call("w_" + t[0], t, {}, -1)
+	if h.zehrung > 0 and ausgang == "": var n: int = h.zehrung; h.zehrung = n * 2 / 3; e("zehrt", {"n": n}); verliere(n)
 ## behalten: Nummern (nr) der Karten, die in der Brusttasche bleiben
 func beende_zug(behalten: Array = []) -> void:
-	if ausgang != "": return
+	if ausgang != "" or not wahl.is_empty(): return
 	_zugende(); if ausgang != "": return
 	var bleibt := []; var frei := taschen(); var staub_bleibt: bool = m("staub_bleibt", false)
 	for q: Dictionary in hand:
 		var k := q; if k.has("eis"): k = k.duplicate(); k.erase("eis")
 		if k.id == "staub" and staub_bleibt: bleibt.append(k)
+		elif k.has("halt"): k = k.duplicate(); k.erase("halt"); bleibt.append(k)
 		elif Blatt.daten(k.id).get("bleibt", false): bleibt.append(k)
-		elif frei > 0 and Blatt.daten(k.id).art != "staub" and k.nr in behalten: bleibt.append(k); frei -= 1
+		elif frei > 0 and not Blatt.hindernis(k.id) and k.nr in behalten: bleibt.append(k); frei -= 1
 		else: ablage.append(k)
 	hand = bleibt; e("zugende"); _gegnerzug()
 	if ausgang == "": _zugbeginn()
 
 # --- Zug der Gegner ---
-func unruhe() -> float: return pow(1.25, maxi(zug - int(m("unruhe", UNRUHE)), 0))
 ## Schaden eines Hiebs, so wie er angezeigt wird und trifft
 func hieb(g: Dictionary, n: int) -> int:
-	var s := roundi((n + g.wucht) * f_schaden * unruhe()); return s / 2 if g.blendung > 0 else s
+	var s := roundi((n + g.wucht) * f_schaden); return s / 2 if g.blendung > 0 else s
 ## Wer alle anfeuert, wirkt erst nach dem Gegnerzug. Sonst traefen die Uebrigen haerter, als sie angekuendigt haben. Aus demselben Grund steht in den Daten der Hieb vor eigener Wucht und Muerbe.
 var _anfeuern := 0
 func _gegnerzug() -> void:
@@ -178,6 +281,7 @@ func _gegnerzug() -> void:
 			var mehr := eigen(i, "waechst"); if mehr > 0: g.wucht += mehr; e("staerker", {"ziel": i, "n": mehr})
 			Gegner.plane(g, z)
 		var kruste := eigen(i, "kruste"); if kruste > 0: g.deckung += roundi(kruste * f_leben); e("panzer", {"ziel": i})
+		if m("brennt", "") == "regen" and g.leben < g.max: g.leben = mini(g.leben + maxi(int(g.max) * REGEN / 100, 1), g.max); e("geheilt", {"ziel": i})
 	if _anfeuern > 0: for k in lebende(): gegner[k].wucht += _anfeuern; e("staerker", {"ziel": k, "n": _anfeuern})
 func _handle(i: int, g: Dictionary, t: Array) -> void:
 	match t[0]:
@@ -206,7 +310,7 @@ func _handle(i: int, g: Dictionary, t: Array) -> void:
 ## Schnappt eine Karte aus der Ablage, sonst vom Ziehstapel. Sie kommt zurueck, wenn er faellt.
 func _nimm(i: int, g: Dictionary) -> void:
 	for l: Array in [ablage, zieh]:
-		var o := []; for k in l.size(): if Blatt.daten(l[k].id).art != "staub": o.append(k)
+		var o := []; for k in l.size(): if not Blatt.hindernis(l[k].id): o.append(k)
 		if o.is_empty(): continue
 		var n: int = o[z.randi_range(0, o.size() - 1)]; g.karten.append(l[n]); e("geschnappt", {"ziel": i, "karte": l[n]}); l.remove_at(n); return
 ## Was Gegner i vorhat, fertig ausgerechnet: Hiebe als [Schaden, Zahl, saugt], dazu die uebrigen Absichten

@@ -148,20 +148,29 @@ func w_zwilling(_t: Array, _w: Dictionary, _i: int) -> void:
 	if letzte.is_empty(): return
 	var k := letzte.duplicate(); k.nr = _neue_nr(); k["frei"] = true; k["praeg"] = 0; gib_karte(k)
 func w_losglueck(t: Array, w: Dictionary, _i: int) -> void:
-	var l := Blatt.pool(); for q in _v(t, 1, w): var k := Blatt.neu(l[z.randi_range(0, l.size() - 1)], _neue_nr()); k["frei"] = true; gib_karte(k)
+	var l := Blatt.pool().filter(func(id: String) -> bool: return not Blatt.schafft(id)); for q in _v(t, 1, w): var k := Blatt.neu(l[z.randi_range(0, l.size() - 1)], _neue_nr()); k["frei"] = true; gib_karte(k)
 func w_schaerfe_hand(_t: Array, _w: Dictionary, _i: int) -> void:
-	for n in hand.size(): if Blatt.daten(hand[n].id).art != "staub": hand[n] = hand[n].duplicate(); hand[n].plus = true
+	for n in hand.size(): if not Blatt.hindernis(hand[n].id): hand[n] = hand[n].duplicate(); hand[n].plus = true
 	e("hand_neu")
 func w_hand_frei(_t: Array, _w: Dictionary, _i: int) -> void:
 	var l := []; for n in hand.size(): if Blatt.kosten(hand[n]) > 0: l.append(n)
 	if not l.is_empty(): var n: int = l[z.randi_range(0, l.size() - 1)]; hand[n] = hand[n].duplicate(); hand[n]["frei"] = true; e("hand_neu")
-## Holt die obersten Karten der Ablage zurueck, Hindernisse bleiben liegen
-func w_erinnere(t: Array, w: Dictionary, _i: int) -> void:
-	var n := _v(t, 1, w); var k := ablage.size() - 1
-	while k >= 0 and n > 0 and hand.size() < HAND_MAX:
-		if Blatt.daten(ablage[k].id).art != "staub": hand.append(ablage[k]); ablage.remove_at(k); n -= 1
-		k -= 1
-	e("hand_neu")
+
+# --- Auswahl: Die Spielerin sucht aus. Die Karte wird erst ganz abgehandelt, dann oeffnet kampf.gd die Auswahl. ---
+## dann = Wirkungen nach der Antwort, ader = nur Karten dieser Ader ("" = alle)
+func _frage(was: String, n: int, w: Dictionary, i: int, dann := [], ader := "") -> void: wahl.append({"was": was, "n": n, "w": w, "ziel": i, "dann": dann, "ader": ader, "offen": false})
+func w_vorausschau(t: Array, w: Dictionary, i: int) -> void: _frage("vorausschau", _v(t, 1, w), w, i)
+func w_entdecke(t: Array, w: Dictionary, i: int) -> void: _frage("entdecken", 1, w, i, [], t[1])
+func w_erinnere(t: Array, w: Dictionary, i: int) -> void: _frage("ablage", _v(t, 1, w), w, i)
+func w_suche(t: Array, w: Dictionary, i: int) -> void: _frage("zieh", _v(t, 1, w), w, i)
+func w_verbrauche(t: Array, w: Dictionary, i: int) -> void: _frage("verbrauche_hand", _v(t, 1, w), w, i, t[2] if t.size() > 2 else [])
+func w_kopiere(t: Array, w: Dictionary, i: int) -> void: _frage("kopiere_hand", _v(t, 1, w), w, i)
+func w_spanne(t: Array, w: Dictionary, i: int) -> void: _frage("einspannen", _v(t, 1, w), w, i)
+## Folge einer Auswahl: Deckung, wenn ein Hindernis dabei war
+func w_deckung_last(t: Array, w: Dictionary, _i: int) -> void: if int(w.get("last", 0)) > 0: decke(_v(t, 1, w))
+## Aller Staub auf der Hand verpufft, je Staub Deckung
+func w_asche(t: Array, w: Dictionary, _i: int) -> void: decke(verpuffe() * _v(t, 1, w))
+func w_schuld(t: Array, w: Dictionary, _i: int) -> void: verliere(_v(t, 1, w))
 func w_max(t: Array, w: Dictionary, _i: int) -> void: h.max += _v(t, 1, w); heile(_v(t, 1, w))
 func w_heile_p(t: Array, w: Dictionary, _i: int) -> void: heile(h.max * _v(t, 1, w) / 100)
 func w_geist(_t: Array, _w: Dictionary, _i: int) -> void: h.geist = 1; e("geist")
@@ -169,7 +178,6 @@ func w_reinige(_t: Array, _w: Dictionary, _i: int) -> void:
 	for n: String in ["muerbe", "blendung", "klamm", "dunkel", "zehrung", "frost", "rost"]: h[n] = 0
 	e("gereinigt")
 func _setze_mod(n: String, v: Variant) -> void: mod = mod.duplicate(); mod[n] = v
-func w_tiefe_luft(_t: Array, _w: Dictionary, _i: int) -> void: _setze_mod("duenne_luft", 999); e("licht", {"n": 0})
 func w_schutt_zieh(t: Array, w: Dictionary, _i: int) -> void: for q in _v(t, 1, w): zieh.insert(z.randi_range(0, zieh.size()), SCHUTT)
 func w_zustand(t: Array, w: Dictionary, _i: int) -> void: h[t[1]] += _v(t, 2, w); e("zustand", {"was": t[1], "n": _v(t, 2, w)})
 func w_spare_licht(t: Array, w: Dictionary, _i: int) -> void: if h.licht > 0: h.morgen_licht += _v(t, 1, w)

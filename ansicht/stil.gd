@@ -9,6 +9,8 @@ const GRUEN := Color("9ed16a")
 const ROT := Color("ff6a4a")
 const ADER := {"risse": Color("ff6a3c"), "stuetzen": Color("a9cc55"), "staub": Color("cf86f0"), "": Color("63c0c8")}
 const ADERNAME := {"risse": "Risse", "stuetzen": "Stützen", "staub": "Staub", "": "Allgemein"}
+const BESSER := Color("7ef28a")          # Zahl auf einer Karte, die gerade hoeher ist als aufgedruckt
+const SCHLECHTER := Color("ff6a5a")
 const KLEINSTE := 12
 
 static var _bilder := {}
@@ -44,16 +46,17 @@ static func wortfarbe(w: String, sonst: Color) -> Color:
 	return sonst
 static func _betont(w: String, sonst: Color) -> bool: return (w.length() > 0 and (w[0].is_valid_int() or (w.length() > 1 and w[0] == "+" and w[1].is_valid_int()))) or wortfarbe(w, sonst) != sonst
 static var _satz := {}
-## Bricht den Text um. Gibt {zeilen: [[Breite, [[x, Wort, fett], ...]], ...]} zurueck
+## Bricht den Text um. Gibt [[Breite, [[x, Wort, fett, live], ...]], ...] zurueck. live: 1 = [+7] im Text, -1 = [-7], sonst 0
 static func setze(s: String, gr: int, b: float) -> Array:
 	var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
 	var o := []; var z := []; var x := 0.0; var leer := breite(" ", gr)
 	for absatz: String in s.replace(" %", "\u00a0%").split("\n"):
 		for w: String in absatz.split(" ", false):
-			var fett := _betont(w, BEIN); var wb := breite(w, gr, "fett" if fett else "text")
+			var live := 0; var kl := w.find("["); if kl >= 0 and w.substr(kl + 1, 1) in ["+", "-"]: live = 1 if w[kl + 1] == "+" else -1; w = w.left(kl) + w.substr(kl + 2).replace("]", "")
+			var fett := live != 0 or _betont(w, BEIN); var wb := breite(w, gr, "fett" if fett else "text")
 			if not z.is_empty() and x + leer + wb > b: o.append([x, z]); z = []; x = 0.0
 			if not z.is_empty(): x += leer
-			z.append([x, w, fett]); x += wb
+			z.append([x, w, fett, live]); x += wb
 		o.append([x, z]); z = []; x = 0.0
 	if _satz.size() > 900: _satz.clear()
 	_satz[k] = o; return o
@@ -64,7 +67,7 @@ static func satz(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN, mittig
 	for z: Array in l:
 		var x: float = r.position.x + ((r.size.x - z[0]) * 0.5 if mittig else 0.0)
 		for w: Array in z[1]:
-			var wort: String = w[1]; var kern := wort.rstrip(".,:;"); var t := schrift("fett" if w[2] else "text"); ci.draw_string(t, Vector2(x + w[0], y), kern, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(wortfarbe(wort, f), f.a))
+			var wort: String = w[1]; var kern := wort.rstrip(".,:;"); var t := schrift("fett" if w[2] else "text"); ci.draw_string(t, Vector2(x + w[0], y), kern, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(BESSER if w[3] > 0 else SCHLECHTER if w[3] < 0 else wortfarbe(wort, f), f.a))
 			if kern != wort: ci.draw_string(t, Vector2(x + w[0] + breite(kern, gr, "fett" if w[2] else "text"), y), wort.substr(kern.length()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 		y += zh
 	return l.size() * zh
@@ -110,12 +113,17 @@ const STICHWORT := {
 	"morgen_karten": ["Atempause", "So viele Karten mehr ziehst du im nächsten Zug."],
 	"eis": ["Eingefroren", "In diesem Zug nicht spielbar. Taut am Zugende auf."],
 	"frei": ["Geschenkt", "Kostet in diesem Kampf nichts."],
+	"vorausschau": ["Vorausschau", "Sieh dir die nächsten Karten deines Ziehstapels an. Welche du willst, legst du ab."],
+	"entdecke": ["Entdecken", "Such dir eine von mehreren zufälligen Karten aus. Sie kostet in diesem Kampf nichts."],
+	"verbrauche": ["Verbrauchen", "Die Karte ist für diesen Kampf weg."],
+	"fluch": ["Fluch", "Bleibt in deinem Deck, bis du ihn entfernen lässt. Beim Trödler, am Füllort oder am Schrein."],
 	"alles": ["Alles Licht", "Kostet so viel Licht, wie du noch hast, und wirkt je Licht einmal."],
 }
 static func stichworte(k: Dictionary) -> Array:
 	var d := Blatt.daten(k.id); var t := Blatt.text(k); var o := []
 	if d.art == "schicht": o.append("schicht")
+	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")
 	if d.get("alles", false): o.append("alles")
-	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Einmalig", "einmalig"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"]]: if q[0] in t and not q[1] in o: o.append(q[1])
 	return o

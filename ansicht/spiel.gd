@@ -13,14 +13,14 @@ var _meldung := ""             # Ergebnis eines Updates, einmal gezeigt
 var _ende_lauf: Lauf
 var _ende_neu := {}
 var _schleier := ColorRect.new()
-const VERWERFUNGSBILD := {"harter_berg": "zeichen/panzer", "wilder_berg": "zeichen/wucht", "schwere_brocken": "weg/brocken", "matte_wetter": "zeichen/nagen", "unruhiger_berg": "zeichen/takt", "loser_schutt": "zeichen/schutt", "giftige_wetter": "zeichen/zehrung", "kalte_sohle": "zeichen/frost", "rostige_nieten": "zeichen/rost", "enge_taschen": "ding/tasche",
-	"knappes_oel": "ding/lampe_aus", "alte_rechnung": "weg/troedler", "magerer_lohn": "ding/lohn", "truebes_licht": "weg/dunkel", "undichter_guertel": "trank/scherben"}
-const MUSIK := {"titel": "kaue", "neuigkeiten": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "buch": "kaue", "abschluss": "kaue"}
+var _ergebnis := []            # [Titel, Text]: was Segen oder Schrein gebracht haben
+var meldungen := Meldungen.new()
+const MUSIK := {"titel": "kaue", "neuigkeiten": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "abstieg": "kaue", "buch": "kaue", "abschluss": "kaue"}
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if "--installiere" in a: return       # dieser Prozess tauscht nur die Dateien aus (kern/update.gd)
 	st = Stand.lade(); if "--pruefe" in a: _pruefe(); return
-	var cl := CanvasLayer.new(); cl.layer = 50; _schleier.color = Color("05080c"); _schleier.set_anchors_preset(Control.PRESET_FULL_RECT); _schleier.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(_schleier); add_child(cl)
+	var cl := CanvasLayer.new(); cl.layer = 50; _schleier.color = Color("05080c"); _schleier.set_anchors_preset(Control.PRESET_FULL_RECT); _schleier.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(_schleier); add_child(cl); add_child(meldungen)
 	st.menue.connect(oeffne_menue); Menuebild.wende_an(st); get_tree().auto_accept_quit = true
 	if "--aktualisiert" in a: _meldung = "Das Update ist fertig. Du spielst jetzt Version %s." % Update.version()
 	elif "--update-fehler" in a: _meldung = "Das Update hat nicht geklappt, die bisherige Version ist unverändert. Läuft Nethermost vielleicht noch ein zweites Mal?"
@@ -28,12 +28,13 @@ func _ready() -> void:
 	geh("titel" if _meldung == "" else "neuigkeiten")
 ## Selbstprobe eines Pakets: jedes Bild und jede Schrift muss da sein, dann Ende
 func _pruefe() -> void:
-	var fehlt := []; for id: String in Blatt.D: if Stil.bild("karte/" + id) == null: fehlt.append("karte/" + id)
-	for id: String in Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.SCHLUSSSTEINE.keys().map(func(a: String) -> String: return "ss_" + a): if Stil.bild("relikt/" + id) == null: fehlt.append("relikt/" + id)
+	var fehlt := []; for id: String in Blatt.D: if id != "verdeckt" and Stil.bild("karte/" + id) == null: fehlt.append("karte/" + id)
+	for id: String in Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys() + Relikte.SCHLUSSSTEINE.keys().map(func(a: String) -> String: return "ss_" + a): if Stil.bild("relikt/" + id) == null: fehlt.append("relikt/" + id)
 	for id: String in Traenke.D.keys() + ["leer", "trank", "scherben"]: if Stil.bild("trank/" + id) == null: fehlt.append("trank/" + id)
 	for id: String in Gegner.D: if not Figur.D.has(id): fehlt.append("Figur.D " + id)
-	for b: String in VERWERFUNGSBILD.values() + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
-	for v: String in Tiefe.VERWERFUNGEN: if not VERWERFUNGSBILD.has(v): fehlt.append("Verwerfung " + v)
+	for b: String in Deutung.VERWERFUNG.values() + Planbild.LEGENDE.map(func(q: String) -> String: return "weg/" + q) + ["zeichen/brennend", "zeichen/vorausschau", "zeichen/fluch"] + Segen.D.values().map(func(q: Dictionary) -> String: return q.bild) + Fortschritt.KAUE.values().map(func(q: Dictionary) -> String: return q.bild) + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
+	for v: String in Tiefe.VERWERFUNGEN.keys() + Tiefe.ENDLOS.keys(): if not Deutung.VERWERFUNG.has(v): fehlt.append("Verwerfung " + v)
+	for z: String in Zonen.LISTE: for g: Array in Zonen.gruppen(z, "waechter"): if not Deutung.WAECHTER.has(g[0]): fehlt.append("Hinweis " + g[0])
 	for id: String in Funde.D: if Stil.bild("fund/" + id) == null: fehlt.append("fund/" + id)
 	for id: String in Figur.D: if Stil.bild("figur/" + id) == null: fehlt.append("figur/" + id)
 	for id: String in ["plan", "kaue", "troedler", "rast", "geaeder", "buch", "wende"] + Zonen.LISTE + Zonen.LISTE.map(func(q: String) -> String: return _waechterort(q)): if Stil.bild("ort/" + id) == null: fehlt.append("ort/" + id)
@@ -65,6 +66,7 @@ func _menue_zu(was: Variant) -> void:
 	match was:
 		"titel": st.sichere(); geh("titel")
 		"aufgeben": st.lauf.gib_auf(); st.kampf = {}; weiter()
+		"neustart": var w: Dictionary = st.lauf.start.duplicate(true); st.lauf.gib_auf(); st.fort.verbuche(st.lauf); st.lauf = null; w["saat"] = w.tag if int(w.get("tag", 0)) > 0 else 0; beginne(w)
 
 # --- Bildschirme bauen ---
 func _bau(w: String) -> Node2D:
@@ -77,6 +79,10 @@ func _bau(w: String) -> Node2D:
 		"sammlung": return Sammlungsbild.neu(st)
 		"faehrten": return Brettbild.neu(st)
 		"buch": return Buchbild.neu(st)
+		"abstieg": return Abstiegsbild.neu(st)
+		"ergebnis": return Wahlschirm.neu(st, {"titel": _ergebnis[0], "ort": "ort/wende" if _ergebnis[0] == "Der Schrein" else "ort/kaue", "dunkel": 0.6, "b": 560.0, "h": 320.0, "y": 230.0, "strahl": true, "laut": "truhe", "wahl": [{"id": "weiter", "titel": "So geht es hinab", "text": _ergebnis[1], "bild": _ergebnis[2], "schrift": 22, "fuss": "Weiter"}]})
+		"segen": return _bau_segen()
+		"schrein": return _bau_schrein()
 		"abschluss": return Abschlussbild.neu(st, _ende_lauf, _ende_neu)
 		"weg": return Planbild.neu(st)
 		"kampf": return _bau_kampf()
@@ -90,22 +96,43 @@ func _bau(w: String) -> Node2D:
 		"herzstueck": return Wahlschirm.neu(st, {"titel": "Herzstücke", "unter": "Was der Wächter bewacht hat. Jedes gibt viel und nimmt etwas. Du kannst sie auch liegen lassen.", "ort": "ort/wende", "dunkel": 0.55, "knopf": "Liegen lassen", "wahl": (l.angebot.wahl as Array).map(func(a: String) -> Dictionary: var s := Relikte.daten(a); return {"id": a, "titel": s.name, "text": s.text, "farbe": Color("ff9a6a"), "bild": "relikt/" + a})})
 		"truhe":
 			var r: String = l.angebot.relikt; var t: Array = Schirm.relikttext(r, l) if r != "" else ["Leer", "Hier war schon jemand. Vielleicht du."]
-			return Wahlschirm.neu(st, {"titel": "Die Truhe", "unter": "Verschlossen war sie nicht. Nur gemieden.", "ort": "ort/rast", "dunkel": 0.5, "b": 360.0, "wahl": [{"id": "nimm", "titel": t[0], "text": t[1], "bild": "relikt/" + r if r != "" else "weg/truhe", "bildgroesse": 150.0, "schrift": 20, "fuss": "Mitnehmen" if r != "" else "Weiter"}]})
+			return Wahlschirm.neu(st, {"titel": "Die Truhe", "unter": "Verschlossen war sie nicht. Nur gemieden.", "ort": "ort/rast", "dunkel": 0.5, "b": 360.0, "strahl": r != "", "laut": "truhe", "wahl": [{"id": "nimm", "titel": t[0], "text": t[1], "bild": "relikt/" + r if r != "" else "weg/truhe", "bildgroesse": 150.0, "schrift": 20, "fuss": "Mitnehmen" if r != "" else "Weiter"}]})
 		"rast":
 			var n := mini(l.rastwert(), l.leben_max - l.leben); var sh := l.lauf_wert("schaerf_heil")
-			var darf := l.kann_rasten(); var o := {"titel": "Füllort", "unter": "Hier hält der Förderkorb seit Jahren nicht mehr. Das Feuer brennt trotzdem.", "ort": "ort/rast", "dunkel": 0.18, "h": 300.0, "wahl": [{"id": "raste", "titel": "Rasten", "an": darf, "text": "Du kommst nicht zur Ruhe. Etwas, das du trägst, lässt dich nicht." if not darf else "Du heilst %d Leben.\n%d von %d werden zu %d." % [n, l.leben, l.leben_max, l.leben + n] if n > 0 else "Du bist unverletzt. Es riecht trotzdem nach Suppe.", "farbe": Color("ff9a6a"), "bild": "weg/fuellort"}, {"id": "schaerfe", "titel": "Schärfen", "text": "Eine Karte deiner Wahl wird für diesen Abstieg besser." + ("\nDazu heilst du %d Leben." % sh if sh > 0 else ""), "farbe": Color("8fd0dc"), "bild": "relikt/wetzstein" if Stil.gibt("relikt/wetzstein") else "zeichen/wucht", "an": not l.waehlbar("schaerfen").is_empty()}]}
+			var darf := l.kann_rasten(); var o := {"titel": "Füllort", "unter": "Hier hält der Förderkorb seit Jahren nicht mehr. Das Feuer brennt trotzdem.", "ort": "ort/rast", "dunkel": 0.18, "h": 300.0, "wahl": [{"id": "raste", "titel": "Rasten", "an": darf, "text": "Du kommst nicht zur Ruhe. Etwas, das du trägst, lässt dich nicht." if not darf else "Du heilst %d Leben.\n%d von %d werden zu %d." % [n, l.leben, l.leben_max, l.leben + n] if n > 0 else "Du bist unverletzt. Es riecht trotzdem nach Suppe.", "farbe": Color("ff9a6a"), "bild": "weg/fuellort"}, {"id": "schaerfe", "titel": "Schärfen", "text": "Eine Karte deiner Wahl wird für diesen Abstieg besser." + ("\nDazu heilst du %d Leben." % sh if sh > 0 else ""), "farbe": Color("8fd0dc"), "bild": "relikt/schleifstein", "an": not l.waehlbar("schaerfen").is_empty()}]}
+			if l.hat_kaue("fuellort_plus"):
+				o.wahl.append({"id": "saeubere", "titel": "Säubern", "text": "Entferne eine Karte aus dem Deck. Geht einmal je Sohle.", "farbe": Color("c9a8f0"), "bild": "relikt/besen", "an": l.kann_saeubern()}); o.wahl.append({"id": "staehle", "titel": "Stählen", "text": "Im nächsten Kampf beginnst du mit 2 Wucht. Dazu heilst du %d Leben." % mini(5, l.leben_max - l.leben), "farbe": Color("ffc860"), "bild": "zeichen/wucht"}); o["b"] = 272.0
 			if not darf: o["knopf"] = "Weitergehen"
 			return Wahlschirm.neu(st, o)
 		"wende":
-			var s := l.sohle; var wohin := "Wohin der Berg dich diesmal führt, weiß niemand."; if s < Zonen.LISTE.size(): var q: String = Zonen.LISTE[s]; wohin = "Darunter: %s." % Zonen.D[q].name if st.fort.wert("ort_" + q) > 0 else "Was dort liegt, steht auf keinem Plan."
-			return Wahlschirm.neu(st, {"titel": "Der Schacht", "unter": "Der Wächter von Sohle %d ist still. Der Korb fährt nur nach oben." % s, "ort": "ort/wende", "dunkel": 0.12, "b": 350.0, "h": 400.0, "wahl": [{"id": "auf", "titel": "Auffahren", "text": "Der Abstieg endet hier, bei Tageslicht.\nDu nimmst alle %d Erz mit nach oben." % l.erz, "farbe": Color("ffd08a"), "bild": "weg/abstieg"}, {"id": "tiefer", "titel": "Tiefer", "text": "Sohle %d: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, das Erz wird mehr. Die Hälfte deiner Wunden heilt, dafür kommt eine Verwerfung dazu. Fällst du, bleiben dir 60 %% vom Erz.\n%s" % [s + 1, roundi((Tiefe.leben(s + 1) / Tiefe.leben(s) - 1.0) * 100), roundi((Tiefe.schaden(s + 1) / Tiefe.schaden(s) - 1.0) * 100), wohin], "farbe": Color("ff7a8a"), "bild": "weg/waechter", "schrift": 17}]})
-		"verwerfung": return Wahlschirm.neu(st, {"titel": "Eine Verwerfung", "unter": "Das Gestein ist hier verrutscht. Such dir aus, womit du leben kannst.", "ort": "ort/wende", "dunkel": 0.5, "wahl": (l.angebot.wahl as Array).map(func(v: String) -> Dictionary: var d: Dictionary = Tiefe.VERWERFUNGEN[v]; return {"id": v, "titel": d.name, "text": d.text, "farbe": Color("ff8a6a"), "bild": VERWERFUNGSBILD[v], "fuss": "bleibt bis zum Ende"})})
+			var s := l.sohle; var rekord := st.fort.wert("sohle_hoch"); var aus := l.ausblick(); var wohin := "Wohin der Berg dich diesmal führt, weiß niemand."
+			if not aus.is_empty(): wohin = "Darunter: %s. Dort wartet: %s." % [Zonen.D[aus[0]].name, " und ".join(aus[1].map(func(g: Array) -> String: return Gegner.D[g[0]].name))] if st.fort.wert("ort_" + aus[0]) > 0 else "Was dort liegt, steht auf keinem Plan."
+			return Wahlschirm.neu(st, {"titel": "Der Schacht", "unter": "Der Wächter von Sohle %d ist still. %s" % [s, "Tiefer als Sohle %d warst du noch nie." % rekord if s >= rekord else "Dein Rekord ist Sohle %d." % rekord], "ort": "ort/wende", "dunkel": 0.12, "b": 370.0, "h": 430.0, "y": 190.0, "wahl": [{"id": "auf", "titel": "Auffahren", "text": "Der Abstieg endet hier, bei Tageslicht.\nDu nimmst alle %d Erz mit nach oben." % l.erz, "farbe": Color("ffd08a"), "bild": "weg/abstieg", "fuss": "%d Erz sicher" % l.erz}, {"id": "tiefer", "titel": "Tiefer", "text": "Sohle %d: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden. Du heilst die Hälfte deiner Wunden, findest Herzstücke und bekommst eine Verwerfung dazu.\nFällst du, bleiben dir 60 %% vom Erz.\n%s" % [s + 1, roundi((Tiefe.leben(s + 1) / Tiefe.leben(s) - 1.0) * 100), roundi((Tiefe.schaden(s + 1) / Tiefe.schaden(s) - 1.0) * 100), wohin], "farbe": Color("ff7a8a"), "bild": "weg/waechter", "schrift": 17, "fuss": "etwa %d Erz mehr" % l.erz_erwartung()}]})
+		"verwerfung": return Wahlschirm.neu(st, {"titel": "Eine Verwerfung", "unter": "Das Gestein ist hier verrutscht. Such dir aus, womit du leben kannst.", "ort": "ort/wende", "dunkel": 0.5, "wahl": (l.angebot.wahl as Array).map(func(v: String) -> Dictionary: var d := Tiefe.verwerfung(v); return {"id": v, "titel": d.name, "text": d.text, "farbe": Color("ff8a6a"), "bild": Deutung.VERWERFUNG[v], "fuss": "bleibt bis zum Ende"})})
 	push_error("Unbekannter Ort " + w); return Titelbild.neu(st)
-func _kampftempo() -> float: return tempo * (1.7 if st.opt.schnell else 1.0)
+func _bau_segen() -> Node2D:
+	var l := st.lauf; var farben := {"sicher": Color("8fd0dc"), "deck": Stil.GOLD, "gier": Color("ff7a8a"), "warm": Color("ffb26a"), "herz": Color("ff9a6a")}; var fuss := {"sicher": "ohne Haken", "deck": "für dein Deck", "gier": "gegen einen Preis", "warm": "weil es zuletzt so kurz war", "herz": "statt des Schlusssteins"}; var n: int = l.angebot.wahl.size()
+	return Wahlschirm.neu(st, {"titel": "Odilies Segen", "unter": "„Nimm wenigstens etwas mit, Kind.“", "ort": "ort/kaue", "dunkel": 0.62, "b": 290.0 if n < 4 else 272.0, "wahl": range(n).map(func(i: int) -> Dictionary: var q: Dictionary = l.angebot.wahl[i]; return {"id": "s%d" % i, "titel": q.name, "text": q.text, "farbe": farben[q.art], "bild": q.bild, "fuss": fuss[q.art]})})
+func _bau_schrein() -> Node2D:
+	var l := st.lauf; var a := l.angebot; var opfer: String = a.opfer; var fluch: Dictionary = Blatt.daten(a.fluch); var karte := {"id": a.karte, "plus": true}
+	return Wahlschirm.neu(st, {"titel": "Schrein der Tiefe", "unter": "Jemand hat hier Kerzen hingestellt. Sie brennen nach unten.", "ort": "ort/wende", "dunkel": 0.5, "h": 370.0, "y": 200.0, "b": 310.0, "knopf": "Weitergehen", "wahl": [
+		{"id": "verdoppeln", "titel": "Verdoppeln", "text": "Nimm eine Karte aus deinem Deck ein zweites Mal mit.", "farbe": Stil.GOLD, "bild": "weg/schrein"},
+		{"id": "opfern", "titel": "Opfern", "text": "Gib „%s“ her und bekomme 2 andere Relikte." % Relikte.daten(opfer).name if opfer != "" else "Du hast kein Relikt, das er haben will.", "farbe": Color("8fd0dc"), "bild": "relikt/" + opfer if opfer != "" else "weg/truhe", "an": opfer != ""},
+		{"id": "fluch", "titel": "Auf dich nehmen", "text": "Du bekommst „%s“: %s
+Dafür kommt der Fluch „%s“ ins Deck: %s" % [Blatt.name(karte), Blatt.text(karte), fluch.name, Blatt.text({"id": a.fluch, "plus": false})], "schrift": 16, "farbe": Color("c98aff"), "bild": "zeichen/fluch"}]})
+## Was im laufenden Abstieg gerade gelungen ist, meldet sich oben rechts
+func _melde() -> void:
+	if st.lauf == null or st.lauf.phase == "ende": return
+	for q: Array in st.fort.pruefe_live(st.lauf, kampf if st.lauf.phase == "kampf" and not st.kampf.is_empty() else null):
+		match q[0]:
+			"faehrte": meldungen.zeige("weg/faehrten", "Fährte: " + Faehrten.D[q[1]].name, Brettbild.lohn(q[1]))
+			"patina": meldungen.zeige("relikt/" + q[1], Relikte.D[q[1]].name + " reift", "Eine neue Stufe Patina, ab dem nächsten Abstieg.", Color("ffbe7a"))
+			"praegung": meldungen.zeige("ding/kosten", "Prägung: " + Blatt.D[q[1]].name, "Ab dem nächsten Abstieg kannst du sie einsetzen.", Color("9fd6e0"))
+func _kampftempo() -> float: return tempo * [1.0, 1.8, 3.2][clampi(int(st.opt.schnell), 0, 2)]
 func _bau_kampf() -> Kampfbild:
 	var l := st.lauf; kampf = Kampf.laden(st.kampf) if not st.kampf.is_empty() else l.beginne_kampf(); if st.kampf.is_empty(): st.kampf = kampf.sichern(); st.sichere()
-	var b := Kampfbild.neu(kampf, {"sohle": l.sohle, "etage": l.etage + 1, "ort": "Wächter" if l.etage >= Weg.ETAGEN else "Etage %d" % (l.etage + 1), "lohn": l.lohn, "plaetze": l.guertel(), "relikte": l.relikte, "schluss": l.schluss, "patina": l.ausbau.get("patina", {}), "bild": "ort/" + (_waechterort(l.zone) if l.etage >= Weg.ETAGEN else l.zone), "lehre": st.fort.wert("runs") == 0 and l.kaempfe == 0})
-	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); st.sichere()); return b
+	var b := Kampfbild.neu(kampf, {"sohle": l.sohle, "etage": l.etage + 1, "ort": "Wächter" if l.etage >= Weg.ETAGEN else "Etage %d" % (l.etage + 1), "lohn": l.lohn, "plaetze": l.guertel(), "relikte": l.relikte, "schluss": l.schluss, "steine": l.steine(), "verwerfungen": l.verwerfungen, "patina": l.ausbau.get("patina", {}), "bild": "ort/" + (_waechterort(l.zone) if l.etage >= Weg.ETAGEN else l.zone), "lehre": st.fort.wert("runs") == 0 and l.kaempfe == 0})
+	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); _melde(); st.sichere()); return b
 
 # --- Was nach einem Bildschirm geschieht ---
 func _fertig(was: Variant) -> void:
@@ -120,8 +147,17 @@ func _fertig(was: Variant) -> void:
 		"neuigkeiten": geh("titel")
 		"kaue":
 			if was != "abstieg": geh(was)
-			else: beginne()
-		"geaeder", "sammlung", "faehrten", "buch", "abschluss": geh("kaue")
+			elif st.lauf != null: weiter()
+			elif st.fort.wert("runs") == 0: beginne()      # beim ersten Mal gibt es noch nichts zu waehlen
+			else: geh("abstieg")
+		"abstieg":
+			if was is String: geh("kaue")
+			else: beginne(was)
+		"abschluss": geh(was)
+		"ergebnis": weiter()
+		"segen": _zeige_ergebnis("Odilies Segen", l.nimm_segen(int(was.substr(1))), "zeichen/fluch" if l.deck.any(func(k: Dictionary) -> bool: return Blatt.fluch(k.id)) else "weg/truhe")
+		"schrein": Klang.spiele("fluch" if was == "fluch" else "ja"); _zeige_ergebnis("Der Schrein", l.nimm_schrein("" if was == "nein" else was), "weg/schrein")
+		"geaeder", "sammlung", "faehrten", "buch": geh("kaue")
 		"weg": l.gehe(was); weiter()
 		"kampf": l.beende_kampf(was); st.kampf = {}; weiter()
 		"beute": l.nimm_beute(was); weiter()
@@ -129,6 +165,8 @@ func _fertig(was: Variant) -> void:
 		"truhe": l.nimm_truhe(); weiter()
 		"rast":
 			if was == "raste": Klang.spiele("heilen"); l.raste(); weiter()
+			elif was == "saeubere": l.saeubere(); weiter()
+			elif was == "staehle": Klang.spiele("amboss"); l.staehle(); weiter()
 			elif was == "nein": l.geh_weiter(); weiter()
 			else: geh("schaerfen")
 		"schaerfen":
@@ -144,14 +182,21 @@ func _fertig(was: Variant) -> void:
 		"auswahl": l.waehle_karte(was); weiter()
 		"wende":
 			if was == "auf": l.fahre_auf()
-			else: l.tiefer()
+			else:
+				l.tiefer(); if l.sohle > st.fort.wert("sohle_hoch"): meldungen.zeige("weg/abstieg", "Neuer Rekord: Sohle %d" % l.sohle, "So tief warst du noch nie.", Color("ffd25a"), "sieg")
 			weiter()
 		"herzstueck": l.nimm_herzstueck("" if was == "nein" else was); weiter()
 		"verwerfung": l.nimm_verwerfung(was); weiter()
-func beginne() -> void:
-	if st.lauf == null: st.lauf = Lauf.neu(saat if saat else randi(), st.fort.ausbau()); st.kampf = {}
+## w = was am Schacht gewaehlt wurde: {aspekt, tiefendruck, saat, tag, mods}. Der Tages-Abstieg beginnt ohne eigenen Ausbau, damit fuer alle dasselbe gilt.
+func beginne(w := {}) -> void:
+	if st.lauf == null:
+		var le := st.fort.letzter; var tag := int(w.get("tag", 0)); var start := {"aspekt": w.get("aspekt", "hauerin"), "tiefendruck": int(w.get("tiefendruck", 0)), "tag": tag, "mods": w.get("mods", []), "segen": true, "warm": tag == 0 and le.get("ausgang", "") == "gefallen" and le.get("gegner", "") != "" and int(le.sohle) == 1 and int(le.etage) < 6}
+		var sa := int(w.get("saat", 0)); st.lauf = Lauf.neu(sa if sa > 0 else saat if saat else randi(), {} if tag > 0 else st.fort.ausbau(), start); st.kampf = {}
 	weiter()
+func _zeige_ergebnis(titel: String, text: String, bild: String) -> void:
+	st.sichere(); if text.strip_edges() == "": weiter()
+	else: _ergebnis = [titel, text.strip_edges(), bild]; geh("ergebnis")
 ## Zum Bildschirm, der zur Phase des Abstiegs passt. Ein beendeter Abstieg wird genau einmal verbucht.
 func weiter() -> void:
 	if st.lauf.phase == "ende": _ende_lauf = st.lauf; _ende_neu = st.fort.verbuche(st.lauf); st.lauf = null; st.kampf = {}; st.sichere(); geh("abschluss"); return
-	st.sichere(); geh(st.lauf.phase)
+	_melde(); st.sichere(); geh(st.lauf.phase)

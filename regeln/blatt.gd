@@ -1,8 +1,9 @@
 class_name Blatt
 ## Spielkarten. Eine Karte im Deck ist nur {id, plus, nr}, alles Weitere steht in daten/.
 ## nr ist im ganzen Run eindeutig, damit sich gleiche Karten unterscheiden lassen.
-static var D: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN).merged({"staub": {"name": "Staub", "art": "staub", "kosten": -1, "ader": ["staub"], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
-	"schutt": {"name": "Schutt", "art": "staub", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."}})
+static var D: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN).merged(Flueche.D).merged({"staub": {"name": "Staub", "art": "staub", "kosten": -1, "ader": ["staub"], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
+	"schutt": {"name": "Schutt", "art": "staub", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Nicht spielbar. Verschwindet nach dem Kampf."},
+	"verdeckt": {"name": "Unbekannte Karte", "art": "verdeckt", "kosten": -1, "ader": [], "rang": "-", "ziel": "keins", "w": {}, "plus": {}, "tun": [], "text": "Noch nicht gezogen."}})      # Platzhalter in Vorschauen
 static var SCHICHTEN: Dictionary = Marthe.SCHICHTEN.merged(Fuer_alle.SCHICHTEN)
 static var _w := {}
 ## Praegung verstaerkt den Hauptwert beim ersten Ausspielen im Kampf, danach nimmt der Kampf sie von allen Karten dieses Namens (praeg = 0)
@@ -11,6 +12,12 @@ const PRAEG_DECKUNG := [0, 2, 3, 3]      # fuer Karten ohne Hauptwert
 
 static func neu(id: String, nr: int, plus := false) -> Dictionary: return {"id": id, "plus": plus, "nr": nr}
 static func daten(id: String) -> Dictionary: return D[id]
+## Staub, Schutt und Flueche liegen im Weg: Sie lassen sich weder behalten noch schaerfen, kopieren oder stehlen
+static func hindernis(id: String) -> bool: return D[id].art in ["staub", "fluch", "verdeckt"]
+static func fluch(id: String) -> bool: return D[id].art == "fluch"
+## Karten, die Karten erschaffen oder zurueckholen. Sie lassen sich selbst nicht erschaffen oder zurueckholen, sonst entstuenden endlose Ketten.
+const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut"]
+static func schafft(id: String) -> bool: return id in SCHAFFT
 static func werte(k: Dictionary) -> Dictionary:
 	var pr: int = k.get("praeg", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr)
 	if not _w.has(s):
@@ -23,16 +30,24 @@ static func haupt(k: Dictionary) -> String:
 	var w: Dictionary = D[k.id].w
 	for n: String in w: if n in ["s", "d", "n", "r"] and int(w[n]) >= 4 and D[k.id].art != "schicht": return n
 	return ""
-## -1 = nicht spielbar. eis = in diesem Zug gefroren, frei = kostet in diesem Kampf nichts
+## -1 = nicht spielbar. eis = in diesem Zug gefroren, frei = kostet in diesem Kampf nichts, billig = so viel weniger, bis sie gespielt ist
 static func kosten(k: Dictionary) -> int:
 	if k.has("eis"): return -1
 	if k.has("frei"): return 0
-	var d: Dictionary = D[k.id]; return d.plus.get("kosten", d.kosten) if k.plus else d.kosten
+	var d: Dictionary = D[k.id]; var c: int = d.plus.get("kosten", d.kosten) if k.plus else d.kosten; return maxi(c - int(k.get("billig", 0)), 0) if c > 0 else c
 static func einmalig(k: Dictionary) -> bool:
 	var d: Dictionary = D[k.id]; return d.plus.get("einmalig", d.get("einmalig", false)) if k.plus else d.get("einmalig", false)
 static func name(k: Dictionary) -> String: return D[k.id].name + ("+" if k.plus else "")
-static func text(k: Dictionary) -> String:
-	var s: String = D[k.id].text.format(werte(k)).replace(" +0,", ","); return s + (" Bleibt auf der Hand." if D[k.id].get("bleibt", false) else "") + (" Einmalig." if einmalig(k) else "")
+## live = Werte, wie sie gerade wirken (aus Kampf.live). Sie stehen als [+7] oder [-7] im Text, stil.gd malt sie gruen oder rot
+static func text(k: Dictionary, live := {}) -> String:
+	var w := werte(k); if not live.is_empty(): w = w.duplicate(); for n: String in live: w[n] = "[%s%d]" % ["+" if live[n] > int(w[n]) else "-", live[n]]
+	return _text(k, w)
+static func _text(k: Dictionary, w: Dictionary) -> String:
+	var s: String = D[k.id].text.format(w).replace(" +0,", ","); return s + (" Bleibt auf der Hand." if D[k.id].get("bleibt", false) else "") + (" Einmalig." if einmalig(k) else "")
+## Text der geschaerften Karte, was sich dadurch aendert ist wie ein verstaerkter Wert markiert
+static func text_neu(k: Dictionary) -> String:
+	var alt := werte(k.merged({"plus": false}, true)); var w := werte(k).duplicate(); for n: String in w: if alt.get(n, w[n]) != w[n]: w[n] = "[+%s]" % w[n]
+	return _text(k, w)
 ## Alle Karten, die als Beute vorkommen koennen
 static func pool(rang := "") -> Array[String]:
 	var o: Array[String] = []

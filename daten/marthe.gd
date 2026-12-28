@@ -30,6 +30,9 @@ const KARTEN := {
 	"ausbreiten": {"name": "Ausbreiten", "art": "handgriff", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "einer", "w": {"r": 4}, "plus": {"r": 7}, "tun": [["risse", "r"], ["ausbreiten"]], "text": "{r} Risse. Alle anderen Gegner bekommen dann so viele Risse, wie dieser hat."},
 	"nachbeben": {"name": "Nachbeben", "art": "schicht", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 0}, "tun": [["schicht", "nachbeben", "n"]], "text": "Am Zugende nimmt der Gegner mit den meisten Rissen halb so viel Schaden, wie er Risse hat."},
 	"ins_mark": {"name": "Bis ins Mark", "art": "angriff", "kosten": 2, "ader": ["risse"], "rang": "k", "ziel": "einer", "w": {"j": 2}, "plus": {"j": 3}, "tun": [["kernriss", "j"]], "text": "{j} Schaden je Riss. Die Risse bleiben."},
+	"gesteinsprobe": {"name": "Gesteinsprobe", "art": "handgriff", "kosten": 1, "ader": ["risse"], "rang": "h", "ziel": "einer", "w": {"r": 5, "n": 3}, "plus": {"r": 7}, "tun": [["risse", "r"], ["vorausschau", "n"]], "text": "{r} Risse. Vorausschau {n}."},
+	"spaltblick": {"name": "Spaltblick", "art": "handgriff", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 0}, "tun": [["entdecke", "risse"]], "text": "Entdecke eine Karte mit Rissen. Sie kostet nichts."},
+	"riss_ernte": {"name": "Riss-Ernte", "art": "handgriff", "kosten": 1, "ader": ["risse"], "rang": "s", "ziel": "einer", "w": {"n": 1, "r": 8}, "plus": {"r": 11}, "tun": [["risse", "r"], ["verbrauche", "n"]], "text": "{r} Risse. Verbrauche {n} Karte deiner Hand."},
 
 	# --- Stuetzen ---
 	"strebe": {"name": "Strebe", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"n": 7}, "plus": {"n": 10}, "tun": [["stuetze", "n"]], "text": "Stütze mit {n}."},
@@ -50,6 +53,9 @@ const KARTEN := {
 	"junge_triebe": {"name": "Junge Triebe", "art": "schicht", "kosten": 1, "ader": ["stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 4}, "plus": {"n": 6}, "tun": [["schicht", "junge_triebe", "n"]], "text": "Am Zugende: deine schwächste Stütze +{n}."},
 	"ramme": {"name": "Stützenramme", "art": "angriff", "kosten": 2, "ader": ["stuetzen"], "rang": "s", "ziel": "einer", "w": {"p": 60}, "plus": {"p": 85}, "tun": [["ramme", "p"]], "text": "Trifft einmal je Stütze mit {p} % ihrer Stärke. Die Stützen bleiben stehen."},
 	"bollwerk": {"name": "Bollwerk", "art": "handgriff", "kosten": 2, "ader": ["stuetzen"], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 1}, "tun": [["bollwerk"]], "text": "Verdoppelt alle Stützen."},
+	"richtschnur": {"name": "Richtschnur", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"s": 6, "n": 2}, "plus": {"s": 9}, "tun": [["stuetze", "s"], ["vorausschau", "n"]], "text": "Stütze mit {s}. Vorausschau {n}."},
+	"bauplan": {"name": "Bauplan", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 0}, "tun": [["entdecke", "stuetzen"]], "text": "Entdecke eine Karte mit Stützen. Sie kostet nichts."},
+	"einspannen": {"name": "Einspannen", "art": "handgriff", "kosten": 0, "ader": ["stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["spanne", "n"]], "text": "Wähle bis zu {n} deiner Handkarten: Sie bleiben am Zugende auf der Hand und kosten 1 weniger."},
 
 	# --- Staub ---
 	"schraemen": {"name": "Schrämen", "art": "angriff", "kosten": 1, "ader": ["staub"], "rang": "h", "ziel": "einer", "w": {"s": 13, "a": 2}, "plus": {"s": 17}, "tun": [["schaden", "s"], ["staub_ablage", "a"]], "text": "{s} Schaden. {a} Staub in die Ablage."},
@@ -70,6 +76,9 @@ const KARTEN := {
 	"russwolke": {"name": "Rußwolke", "art": "handgriff", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "alle", "w": {"n": 2, "a": 1}, "plus": {"n": 3}, "tun": [["g_blendung", "n"], ["staub_hand", "a"]], "text": "Blendet alle Gegner {n}-mal. {a} Staub auf die Hand."},
 	"staubteufel": {"name": "Staubteufel", "art": "schicht", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "staubteufel", "n"]], "text": "Am Zugende: {n} Schaden an alle je Staub auf deiner Hand."},
 	"grubenbrand": {"name": "Grubenbrand", "art": "schicht", "kosten": 2, "ader": ["staub"], "rang": "k", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "grubenbrand", "n"]], "text": "Verpufft Staub: {n} Schaden an alle je Staub. Die Hälfte davon rieselt in die Ablage zurück."},
+	"staubsichtung": {"name": "Staubsichtung", "art": "handgriff", "kosten": 0, "ader": ["staub"], "rang": "h", "ziel": "selbst", "w": {"n": 4, "a": 1}, "plus": {"n": 6}, "tun": [["staub_hand", "a"], ["vorausschau", "n"]], "text": "Vorausschau {n}. {a} Staub auf die Hand."},
+	"flammenwahl": {"name": "Flammenwahl", "art": "handgriff", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "selbst", "w": {"v": 1, "n": 2, "a": 1}, "plus": {"n": 3}, "tun": [["verbrauche", "v", [["ziehen", "n"], ["staub_hand", "a"]]]], "text": "Verbrauche {v} Karte deiner Hand. Ziehe {n} Karten, {a} Staub auf die Hand."},
+	"asche_zu_glut": {"name": "Asche zu Glut", "art": "handgriff", "kosten": 1, "ader": ["staub"], "rang": "s", "ziel": "selbst", "w": {"d": 3, "n": 1}, "plus": {"d": 4}, "tun": [["asche", "d"], ["erinnere", "n"]], "text": "Aller Staub auf der Hand verpufft: je Staub {d} Deckung. Hole {n} Karte aus der Ablage."},
 
 	# --- Bruecken ---
 	"gebirgsdruck": {"name": "Gebirgsdruck", "art": "schicht", "kosten": 1, "ader": ["risse", "stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "gebirgsdruck", "n"]], "text": "Wer eine deiner Stützen trifft, bekommt {n} Risse."},

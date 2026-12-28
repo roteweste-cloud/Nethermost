@@ -1,5 +1,5 @@
 class_name Relikte
-## 72 Relikte (8 je Ader, 48 fuer alle), 12 Herzstuecke der Waechter und Marthes sechs Schlusssteine.
+## 80 Relikte (8 je Ader, 56 fuer alle), 12 Herzstuecke der Waechter, 6 stapelbare Tiefenherzen und Marthes sechs Schlusssteine.
 ## haken = [Ausloeser, Wirkungen], mod = Dauerwerte, beide liest kampf.gd. lauf = Wirkung ausserhalb des Kampfes, liest lauf.gd.
 const D := {
 	# --- Risse ---
@@ -79,6 +79,15 @@ const D := {
 	"messbecher": {"name": "Messbecher", "ader": "", "text": "Tränke wirken um die Hälfte stärker.", "mod": {"trank_mehr": 50}},
 	"korkenzieher": {"name": "Korkenzieher", "ader": "", "text": "Trinkst du einen Trank: 5 Deckung, ziehe 1 Karte.", "haken": [["trank", [["deckung", 5], ["ziehen", 1]]]]},
 	"feldflasche": {"name": "Feldflasche", "ader": "", "text": "Trinkst du einen Trank: heile 4 Leben.", "haken": [["trank", [["heilen", 4]]]]},
+	# --- Vorausschau, Entdecken, Flueche ---
+	"fernrohr": {"name": "Fernrohr", "ader": "", "text": "Zu Beginn deines Zuges: Vorausschau 2.", "haken": [["zugstart", [["vorausschau", 2]]]]},
+	"sieb": {"name": "Erzsieb", "ader": "", "text": "Für jede Karte, die du bei der Vorausschau ablegst: 3 Schaden an alle.", "haken": [["aussortiert", [["je_staub_schaden", 3]]]]},
+	"grubenbuch": {"name": "Altes Grubenbuch", "ader": "", "text": "Beim Entdecken hast du eine Karte mehr zur Wahl.", "mod": {"entdecken_mehr": 1}},
+	"kesselstein": {"name": "Kesselstein", "ader": "", "text": "Verbrauchst du eine Karte: 4 Deckung.", "haken": [["verbraucht", [["deckung", 4]]]]},
+	"talisman": {"name": "Talisman", "ader": "", "text": "Wehrt die nächsten 2 Flüche ab.", "lauf": {"fluch_schutz": 2}},
+	"aschenbecher": {"name": "Aschenbecher", "ader": "", "text": "Ziehst du einen Fluch oder Schutt: 1 Wucht.", "haken": [["last_gezogen", [["wucht", 1]]]]},
+	"schwarze_kohle": {"name": "Schwarze Kohle", "ader": "", "text": "Flüche lassen sich für 1 Licht spielen: 8 Deckung, dann sind sie für diesen Kampf verbraucht.", "mod": {"fluch_spielbar": true}},
+	"schlagwetter_zeiger": {"name": "Schlagwetterzeiger", "ader": "", "text": "Der erste Brocken jeder Sohle hat ein Fünftel weniger Leben.", "lauf": {"erster_brocken": 20}},
 }
 ## Was die Waechter in der Brust tragen: sehr stark, aber jedes hat seinen Preis. Man bekommt sie nur beim Tiefergehen, sie reifen nicht.
 const HERZ := {
@@ -86,7 +95,7 @@ const HERZ := {
 	"herz_ruhlos": {"name": "Ruheloses Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du kannst am Füllort nicht mehr rasten.", "mod": {"licht": 1}, "lauf": {"keine_rast": 1}},
 	"herz_gold": {"name": "Goldenes Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Nach Kämpfen gibt es keinen Lohn mehr.", "mod": {"licht": 1}, "lauf": {"lohn_p": -1000}},
 	"herz_blind": {"name": "Blindes Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du siehst nicht mehr, was Gegner vorhaben.", "mod": {"licht": 1, "blind": true}},
-	"herz_flink": {"name": "Flatterndes Herz", "ader": "", "text": "In jedem Zug 2 Karten mehr. Dünne Luft beginnt schon nach 9 Karten.", "mod": {"ziehen_mehr": 2, "duenne_luft": 9}},
+	"herz_flink": {"name": "Flatterndes Herz", "ader": "", "text": "In jedem Zug 2 Karten mehr. Dafür 6 höchstes Leben weniger.", "mod": {"ziehen_mehr": 2}, "lauf": {"max": -6}},
 	"herz_stein": {"name": "Steinernes Herz", "ader": "", "text": "30 höchstes Leben mehr. Am Füllort heilst du nur noch halb so viel.", "lauf": {"max": 30, "rast_p": -50}},
 	"herz_wut": {"name": "Kochendes Herz", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht, aber auch du bist 2-mal mürbe.", "haken": [["kampfstart", [["wucht", 3], ["zustand", "muerbe", 2]]]]},
 	"herz_hohl": {"name": "Hohles Herz", "ader": "", "text": "Beim Fund: 3 Relikte. Dafür 14 höchstes Leben weniger.", "lauf": {"relikte_jetzt": 3, "max": -14}},
@@ -94,6 +103,15 @@ const HERZ := {
 	"herz_feuer": {"name": "Brennendes Herz", "ader": "", "text": "Zu Beginn deines Zuges: 6 Schaden an alle. Zu Kampfbeginn: 4 Zehrung.", "haken": [["zugstart", [["schaden_alle", 6]]], ["kampfstart", [["zustand", "zehrung", 4]]]]},
 	"herz_glatt": {"name": "Geschliffenes Herz", "ader": "", "text": "Beim Fund: Schärfe alle Karten. Zu Kampfbeginn: 3 Schutt in den Ziehstapel.", "haken": [["kampfstart", [["schutt_zieh", 3]]]], "lauf": {"schaerfe_jetzt": 99}},
 	"herz_trunken": {"name": "Trunkenes Herz", "ader": "", "text": "Am Gürtel ist Platz für 3 Tränke mehr, und nach jedem Kampf findest du einen. Eine Karte weniger zur Wahl.", "lauf": {"guertel": 3, "trank_p": 100, "auswahl": -1}},
+}
+## Ganz unten schlagen aeltere Herzen. Ab Sohle 5 oder wenn die anderen vergeben sind. Man kann sie mehrfach tragen, dann wirken sie mehrfach.
+const TIEFEN_HERZ := {
+	"herz_zweiter_stein": {"name": "Herz aus zweitem Stein", "ader": "", "text": "Beim Fund: noch ein Schlussstein.", "lauf": {"schluss_jetzt": 1}},
+	"herz_urlicht": {"name": "Urlicht", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 2 Wucht mehr.", "mod": {"licht": 1, "gegner_wucht": 2}},
+	"herz_bergecho": {"name": "Echo des Berges", "ader": "", "text": "Die erste Karte jedes Zuges wirkt zweimal. Beim Fund: 1 Fluch.", "mod": {"erste_doppelt": 1}, "lauf": {"fluch_jetzt": 1}},
+	"herz_tiefengier": {"name": "Tiefengier", "ader": "", "text": "In jedem Zug 1 Karte mehr. Dafür 10 höchstes Leben weniger.", "mod": {"ziehen_mehr": 1}, "lauf": {"max": -10}},
+	"herz_schachtkern": {"name": "Schachtkern", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht. Alle Gegner haben 15 % mehr Leben.", "mod": {"gegner_leben": 15}, "haken": [["kampfstart", [["wucht", 3]]]]},
+	"herz_erzherz": {"name": "Erzherz", "ader": "", "text": "Die Hälfte mehr Erz und Lohn. Der Trödler verlangt 30 % mehr.", "lauf": {"erz_p": 50, "lohn_p": 50, "preis_p": 30}},
 }
 const SCHLUSSSTEINE := {
 	"risse": {"name": "Alter Bruch", "ader": "risse", "text": "Ein Bruch verbraucht nur die Hälfte der Risse.", "mod": {"bruch_halb": true}},
@@ -106,10 +124,11 @@ const SCHLUSSSTEINE := {
 
 ## Relikt samt Patina. p = [Stufe 0 bis 3, gewaehlte Eigenheit 0 oder 1, -1 = noch keine]
 static var _mit := {}
-static func daten(id: String) -> Dictionary: return HERZ[id] if HERZ.has(id) else D[id]
-static func gibt_es(id: String) -> bool: return D.has(id) or HERZ.has(id)
+static func herz(id: String) -> bool: return HERZ.has(id) or TIEFEN_HERZ.has(id)
+static func daten(id: String) -> Dictionary: return HERZ[id] if HERZ.has(id) else TIEFEN_HERZ[id] if TIEFEN_HERZ.has(id) else D[id]
+static func gibt_es(id: String) -> bool: return D.has(id) or herz(id)
 static func mit(id: String, p: Array) -> Dictionary:
-	if int(p[0]) <= 0 or HERZ.has(id): return daten(id)
+	if int(p[0]) <= 0 or herz(id): return daten(id)
 	var kn := "%s%d%d" % [id, p[0], p[1]]
 	if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1])
 	return _mit[kn]

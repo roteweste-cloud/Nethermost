@@ -97,6 +97,10 @@ var blitz := 0.0:
 	set(v): blitz = v; _mat.set_shader_parameter("blitz", v)
 var gluehen := 1.0:
 	set(v): gluehen = v; _mat.set_shader_parameter("gluehen", v)
+var risse := 0.0                      # Ziele, denen der Shader weich nachlaeuft: 0 bis 1
+var wut := 0.0
+var brennend := 0.0
+var _zustand := {"risse": 0.0, "wut": 0.0, "brennend": 0.0}
 var _mat := ShaderMaterial.new()
 var _bild := MeshInstance2D.new()
 var _schatten := Sprite2D.new()
@@ -128,7 +132,9 @@ func _netz(b: float, fuss: float) -> ArrayMesh:
 		if x < NX and y < NY: var i := y * (NX + 1) + x; ix.append_array([i, i + 1, i + NX + 2, i, i + NX + 2, i + NX + 1])
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = p; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_INDEX] = ix
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
-func _process(d: float) -> void: _zeit += d; if schwebt > 0.0: _setze()
+func _process(d: float) -> void:
+	_zeit += d; if schwebt > 0.0: _setze()
+	for n: String in _zustand: var soll: float = get(n); if _zustand[n] != soll: _zustand[n] = move_toward(_zustand[n], soll, d * 2.2); _mat.set_shader_parameter(n, _zustand[n])
 func _setze() -> void:
 	var s := schwebt + (sin(_zeit * 1.7) * 9.0 * mass if schwebt > 0.0 else 0.0); position = ort + Vector2(versatz.x, 0); _bild.position = Vector2(0, versatz.y - s); _schatten.scale.y = _schatten.scale.x * 0.8
 func mitte() -> Vector2: return position + Vector2(0, versatz.y - schwebt - hoch * 0.5)

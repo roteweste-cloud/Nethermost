@@ -7,7 +7,7 @@ var s: Node
 var _z := ""
 func _initialize() -> void: _los.call_deferred()
 func _taste(c: String) -> void:
-	var b: int = {"l": JOY_BUTTON_DPAD_LEFT, "r": JOY_BUTTON_DPAD_RIGHT, "h": JOY_BUTTON_DPAD_UP, "u": JOY_BUTTON_DPAD_DOWN, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "s": JOY_BUTTON_START, "z": JOY_BUTTON_LEFT_SHOULDER, "g": JOY_BUTTON_RIGHT_SHOULDER}[c]
+	var b: int = {"l": JOY_BUTTON_DPAD_LEFT, "r": JOY_BUTTON_DPAD_RIGHT, "h": JOY_BUTTON_DPAD_UP, "u": JOY_BUTTON_DPAD_DOWN, "x": JOY_BUTTON_X, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "s": JOY_BUTTON_START, "z": JOY_BUTTON_LEFT_SHOULDER, "g": JOY_BUTTON_RIGHT_SHOULDER}[c]
 	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
 	await create_timer(0.25).timeout
 func _foto(n: String) -> void: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_z, n], 0.9)
@@ -17,6 +17,7 @@ func _los() -> void:
 	var st := Stand.new(); st.opt.vollbild = false; var bot := Bot.new(); bot.art = "gierig"
 	for r in int(_q.runs): var l: Lauf = bot.run(100 + r, 2, st.fort.ausbau(), r % 2 == 0); st.fort.verbuche(l)
 	if int(_q.runs) > 0: st.fort.erz += 400; for id: String in ["mitte", "risse_1", "risse_2a", "stuetzen_1", "lampe_1", "lampe_2b"]: if st.fort.kaufbar(id): st.fort.kaufe(id)
+	st.fort.pruefe(); if _q.get("reif", "") != "": st.fort.gesamt["druck_frei_hoch"] = 12; st.fort.kaue.assign(["fuellort_plus", "laden_reroll"])
 	st.fort.pruefe(); if _q.get("reif", "") != "": for r: String in st.fort.reife.keys().slice(0, 6): st.fort.reife[r] = 100 + 60 * randi_range(0, 4)
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
 	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau()); st.sichere()
@@ -24,7 +25,7 @@ func _los() -> void:
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
 		var zone := t.get_slice("@", 1) if "@" in t else "alter_mann"; var w := t.get_slice("@", 0).split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau()); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
-		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss", "neuigkeiten"]:
+		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss", "abstieg", "neuigkeiten"]:
 			for r: String in ["bernstein", "korb", "lupe", "pfeife"]: l.nimm_relikt(r)
 			l.zone = zone; l.sohle = Zonen.LISTE.find(zone) + 1; l.traenke.assign(["kaffee", "scheidewasser"] + (["leim"] if tasten == "v" else []))
 			l.lohn = 187; l.erz = 34; l.schluss = "risse"; l.leben = 41
@@ -32,6 +33,7 @@ func _los() -> void:
 				"weg":
 					if tasten.is_valid_int(): for i in int(tasten): l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "weg"
 					if tasten.is_valid_int(): tasten = ""
+					l.verwerfungen.assign(["harter_berg", "tieferer_druck", "tieferer_druck"] if l.sohle > 2 else [])
 				"fund": l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "fund"; l.angebot = {"id": tasten.get_slice(",", 0)}; tasten = tasten.get_slice(",", 1) if "," in tasten else ""
 				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "stimmgabel" if tasten != "k" else "", "trank": "mondmilch" if Traenke.D.has("mondmilch") else "eisenbier"}; l.wuehlen = 1
 				"waechter": l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": Zonen.gruppen(zone, "waechter")[nr % Zonen.gruppen(zone, "waechter").size()]}; was = "kampf"
@@ -40,6 +42,9 @@ func _los() -> void:
 				"truhe": l.gehe(l.moeglich()[0]); l.phase = was; l.angebot = {"relikt": "taschenuhr"}
 				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"
 				"wende": l.phase = was
+				"segen": l = Lauf.neu(int(_q.saat) + nr, st.fort.ausbau().merged({"kaue": ["odilie_plus"]}, true), {"segen": true, "warm": tasten == "w"}); s.st.lauf = l; s.st.fort.kaue.assign(["odilie_plus"])
+				"schrein": l.phase = was; l._lade_schrein()
+				"ergebnis": s._ergebnis = ["Odilies Segen", "Du findest: Taschenuhr.\nEin Fluch heftet sich an dich: Grubenzweifel.", "weg/truhe"]
 				"herzstueck": l.phase = was; l.angebot = {"wahl": ["herz_gold", "herz_feuer", "herz_hohl"]}
 				"gepaeck": was = "weg"; tasten = "g" + tasten; for r: String in Relikte.D.keys().slice(20, 44): l.nimm_relikt(r)
 				"gepaeck2": was = "weg"; tasten = "g" + tasten; l.verwerfungen.assign(Tiefe.VERWERFUNGEN.keys().slice(0, 5))
@@ -49,7 +54,7 @@ func _los() -> void:
 		else: s.st.lauf = null
 		while s.wechselt: await process_frame
 		s.geh(was); await process_frame; while s.wechselt: await process_frame
-		await create_timer(1.5).timeout; for c in tasten: if c in "lrhuabszg": await _taste(c)
+		await create_timer(1.5).timeout; for c in tasten: if c in "lrhuabszgx": await _taste(c)
 		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])
 		if s.menue: s.menue._zurueck(); await process_frame; await process_frame
 	quit()

@@ -17,11 +17,16 @@ func _ready() -> void:
 	for n in 2:
 		var c := Kartenbild.neu(st.lauf.deck[_platz[0]]); add_child(c); c.setze(Vector2(1050 + n * 10, 330 + n * 40), 0.0, 1.42); c.z_index = 30
 		if n == 0: _gross = c
-		else: _neu = c
-	super()
+		else: _neu = c; c.vergleich = tun == "schaerfen"
+	_fx.z_index = 70; add_child(_fx); super()
 func _ort(i: int) -> Vector2: return Vector2(130 + (i % JE) * 160.0, 262 + (i / JE) * 220.0 - _roll)
 func _baue() -> void: for i in _platz.size(): feld("p%d" % _platz[i], Rect2(_ort(i) - Vector2(75, 105), Vector2(150, 210)), _nimm.bind(i))
-func _nimm(i: int) -> void: Klang.spiele("schaerfen" if tun == "schaerfen" else "karte"); ende(_platz[i])
+## Schaerfen bekommt seinen Schlag auf den Amboss, alles andere geht sofort
+func _nimm(i: int) -> void:
+	if tun != "schaerfen": Klang.spiele("karte"); ende(_platz[i]); return
+	if gesperrt: return
+	gesperrt = true; Klang.spiele("amboss"); var p := Vector2(1050, 562); _fx.funken(p, 46, 760, Color("ffc860")); _fx.ring(p, Color("ffd98a"), 280, 0.4); _fx.glanz(p, Color("ffd98a"), 380, 0.45); _fx.strahl(p, Color("ffc860"), 0.6); _neu.blitze(); await warte(0.5); fertig.emit(_platz[i])
+var _fx := Effekt.neu()
 func _zurueck() -> void: if zurueck: ende(-1)
 func _hinweise() -> Array: return ([["nein", "Zurück"]] if zurueck else []) + [["ja", TITEL[tun][1]]]
 func _unhandled_input(e: InputEvent) -> void:
