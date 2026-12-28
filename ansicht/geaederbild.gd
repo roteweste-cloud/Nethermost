@@ -17,6 +17,10 @@ func _baue() -> void:
 	Stil.wer = st.fort.held; var l := st.fort.figuren(); if l.size() > 1: for i in l.size(): feld("h_" + l[i], Rect2(li + 14, 392.0 - l.size() * 29.0 + i * 58.0, 206, 50), _nimm_figur.bind(l[i]))      # links zwischen den Aesten, oben stehen deren Namen
 	for id: String in _knotenliste(): var g := 62.0 if Geaeder.D[id].stufe == 0 else 50.0; feld(id, Rect2(_platz(id) - Vector2(g, g) * 0.5, Vector2(g, g)), _druecke.bind(id))
 	var n := 0; for id: String in Fortschritt.KAUE: feld("kaue_" + id, Rect2([24, 212, 892, 1080][n], 680, 180, 82), _baue_aus.bind(id)); n += 1
+## Von den vier innersten Knoten fuehrt der Weg waagerecht zur Mitte, sonst kaeme man ohne Maus nicht mehr hin
+func nachbar(i: int, v: Vector2) -> int:
+	var id: String = felder[i].id if i < felder.size() else ""; if v.y == 0.0 and Geaeder.D.has(id) and Geaeder.D[id].stufe == 1 and v.x * (640.0 - _platz(id).x) > 0.0: for j in felder.size(): if felder[j].id == "mitte": return j
+	return super(i, v)
 func _nimm_figur(h: String) -> void: st.fort.held = h; Klang.spiele("seite"); st.sichere(); baue(); waehle("h_" + h)
 func _baue_aus(id: String) -> void:
 	if st.fort.baue_aus(id): Klang.spiele("amboss"); _puls = 1.0; _puls_ort = felder[wahl].r.get_center(); st.sichere(); return

@@ -23,13 +23,16 @@ func _klick(n: Node2D, p: Vector2, b := MOUSE_BUTTON_LEFT) -> void:
 func _steht(w: String) -> bool:
 	var t := Time.get_ticks_msec(); while (s.wechselt or s.wo != w) and Time.get_ticks_msec() - t < 5000: await process_frame
 	await create_timer(0.14).timeout; await process_frame; ok(s.wo == w, "Bildschirm %s erwartet, da ist %s" % [w, s.wo]); return s.wo == w
-## Jedes Feld muss vom ersten aus erreichbar sein, sonst kommt man mit dem Controller nicht hin
+## Jedes Feld muss von ueberall aus erreichbar sein, sonst kommt man mit dem Controller nicht hin
 func _erreichbar(b: Node) -> void:
-	var da := {b.wahl: true}; var offen := [b.wahl]
-	while not offen.is_empty():
-		var i: int = offen.pop_back()
-		for v: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]: var j: int = b.nachbar(i, v); if not da.has(j): da[j] = true; offen.append(j)
-	ok(da.size() == b.felder.size(), "%s: nur %d von %d Feldern erreichbar" % [s.wo, da.size(), b.felder.size()])
+	for start: int in [b.wahl, 0, b.felder.size() - 1]:
+		var da := {start: true}; var offen := [start]
+		while not offen.is_empty():
+			var i: int = offen.pop_back()
+			for v: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				var j: int = b.nachbar(i, v); if not da.has(j): da[j] = true; offen.append(j)
+		var fehlt := range(b.felder.size()).filter(func(i: int) -> bool: return not da.has(i)).map(func(i: int) -> String: return b.felder[i].id)
+		ok(fehlt.is_empty(), "%s: von %s aus nicht erreichbar: %s" % [s.wo, b.felder[start].id if start < b.felder.size() and start >= 0 else "?", ", ".join(fehlt)])
 ## Waehlt ein Feld aus und drueckt. Mit dem Controller geht es wirklich ueber das Steuerkreuz
 func _druecke(id: String) -> void:
 	var b: Node = s.schirm; var ziel := -1; for i in b.felder.size(): if b.felder[i].id == id: ziel = i
