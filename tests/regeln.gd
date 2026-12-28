@@ -62,7 +62,7 @@ func _arm() -> void:
 	k = lage(); karte(k, "schicht_schacht"); gleich(k.ausgang, "", "Zu viel Leben fuer Feierabend"); k = lage(); k.gegner[0].leben = 15; k.gegner[1].leben = 3; karte(k, "schicht_schacht"); gleich([k.ausgang, k.zaehl.tot], ["sieg", 2], "Schicht im Schacht")
 	k = lage({"traenke": ["streichholz"], "art": "waechter"}); ok(not k.kann_trinken(0), "Ein Waechter pustet das Streichholz aus")
 	# Im Abstieg
-	var l := Lauf.neu(1); l.stein = 3; l.leben = 10; l.heile(20); gleich(l.leben, 24, "Heilung mit drei Steinen"); l.phase = "rast"; ok(l.kann_abschlagen(), "abschlagen"); l.schlage_ab(); gleich([l.stein, l.phase, Lauf.laden(l.sichern()).stein], [2, "weg", 2], "Ein Stein weniger")
+	var l := Lauf.neu(1); l.stein = 3; l.leben = 10; l.heile(20); gleich(l.leben, 21, "Heilung mit drei Steinen"); l.phase = "rast"; ok(l.kann_abschlagen(), "abschlagen"); l.schlage_ab(); gleich([l.stein, l.phase, Lauf.laden(l.sichern()).stein], [2, "weg", 2], "Ein Stein weniger")
 	l = Lauf.neu(1); l.nimm_relikt("streichholz"); gleich(l.traenke, ["streichholz"], "Streichholz am Guertel"); l = Lauf.neu(1); l.nimm_relikt("loch_tasche"); l.gehe(l.moeglich()[0]); gleich([l.traenke.size(), l.lauf_wert("lohn_nach_kampf")], [1, -5], "Loch in der Tasche")
 	for t in 50: ok(l.zufallstrank() != "streichholz", "Streichholz liegt nirgends herum")
 	# Probeschicht: Alle sechs kommen vor

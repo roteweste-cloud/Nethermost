@@ -35,7 +35,7 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 
 ## So läuft es
 - **Kampf:** Karten kosten Licht. Über jedem Gegner steht, was er als Nächstes tut. Deckung hält bis zu deinem nächsten Zug.
-- **Der Felsarm:** Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Bis zum Zugende kannst du es dir anders überlegen. Danach sitzt ein *Stein* mehr im Arm, höchstens fünf, und er bleibt für den ganzen Abstieg: je Stein 1 Schaden mehr bei jedem Angriff und 10 % weniger Heilung. Mit fünf Steinen fängt der Arm nichts mehr. Am Füllort kannst du einen abschlagen.
+- **Der Felsarm:** Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Bis zum Zugende kannst du es dir anders überlegen. Danach sitzt ein *Stein* mehr im Arm, höchstens fünf, und er bleibt für den ganzen Abstieg: je Stein 1 Schaden mehr bei jedem Angriff und 15 % weniger Heilung. Mit fünf Steinen fängt der Arm nichts mehr. Am Füllort kannst du einen abschlagen.
 - **Licht:** Die Glut in Marthes Arm ist dein Licht. Je weniger übrig ist, desto dunkler wird die Bühne. Zahlen und Karten bleiben hell, und unter Einstellungen → *Bühnenlicht* lässt es sich abschalten.
 - **Probeschicht:** Ein kurzer Abstieg über zwei Sohlen, zu finden am Schacht. Dort triffst du sicher auf alle sechs Gegner mit eigener Regel.
 - **Adern:** Marthe hat drei. *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, *Stützen* fangen Schaden ab und splittern langsam, *Staub* ist im Weg, bis du ihn verpuffen lässt. Viele Karten verbinden zwei davon.

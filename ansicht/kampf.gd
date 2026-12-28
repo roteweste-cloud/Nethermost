@@ -240,7 +240,7 @@ func _zeige(ev: Dictionary) -> void:
 		"gehorcht": if g: _satz(ev.ziel, "gehorcht")
 		"ungueltig": if g: g.rege("stempel"); _satz(ev.ziel, "ungueltig"); _fx.zahl(held.kopf() + Vector2(20, 60), "Ungültig", Color("ff8a78"), 30, "zeichen/stempelt"); await warte(0.12)
 		"dreht":
-			if g: g.rege("drehen", 1, 0.24); if ev.ziel < b.absichten.size() and b.absichten[ev.ziel].hiebe.is_empty() and b.absichten[ev.ziel].sonst.is_empty(): _satz(ev.ziel, "leer", true)
+			if g: g.rege("drehen", 1, 0.24); if ev.ziel < b.absichten.size() and b.absichten[ev.ziel].hiebe.is_empty(): _satz(ev.ziel, "leer", true)
 			await warte(0.05)
 		"panzer": if g: _schild(g, 0); await warte(0.16)
 		"staerker": if g: g.wirke(); g.leuchte(Color("ff9a3c")); _fx.zahl(g.mitte(), "+%d" % n, Color("ffb05a"), 32, "zeichen/wucht"); await warte(0.2)
@@ -740,7 +740,7 @@ func _absicht(ci: CanvasItem, i: int, f: Figur) -> void:
 		return
 	for q: Array in a.hiebe: var s := str(q[0]) + ("×%d" % q[1] if q[1] > 1 else ""); var gr := 38.0 + clampf(q[0], 0.0, 28.0) * 0.4; t.append([Deutung.hiebbild(id, q[2], q[0]), s, gr]); w += gr + Stil.breite(s, 30, "zahl") + 13.0
 	for q: String in a.sonst: t.append(["zeichen/" + Deutung.ABSICHT[q][0], "", 34.0]); w += 38.0
-	if t.is_empty() and a.has("dann"): t.append(["", "leer", 0.0]); w += 60.0
+	if a.hiebe.is_empty() and a.has("dann"): t.push_front(["", "leer", 0.0]); w += 64.0
 	if t.is_empty(): return
 	if arm: t.push_front(["ding/faust", "", 40.0]); w += 44.0
 	var p := f.kopf() + Vector2(0, -22 + sin(_zeit * 2.2 + i) * 3.0); p.y = maxf(p.y, ob + 84.0); p.x = clampf(p.x, li + w * 0.5 + 8, re - w * 0.5 - 8); ci.draw_texture_rect(Effekt.weich(), Rect2(p.x - w * 0.7, p.y - 38, w * 1.4, 76), false, Color(0.02, 0.04, 0.06, 0.75)); var x := p.x - w * 0.5

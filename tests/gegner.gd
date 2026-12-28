@@ -42,7 +42,7 @@ func _besondere() -> void:
 	k = lage({"gegner": ["igel"]}); k.stuetzen.clear(); karte(k, "hauen"); gleich(k.h.leben, 47, "Dornen je Treffer"); karte(k, "schlagwetter"); gleich(k.h.leben, 47, "Dornen nur bei Treffern, nicht bei Druckwellen")
 	k = lage({"gegner": ["steiger"]}); var vor: int = k.gegner[0].leben; k.schade(0, 10); k.schade(0, 1); gleich(vor - k.gegner[0].leben, 9, "Schuppen nehmen 2 weg, mindestens 1 bleibt")
 	k = lage({"gegner": ["sinterkriecher"]}); gleich(k.gegner[0].deckung, 4, "Kruste zu Beginn"); k.gegner[0].absicht = "stich"; k.beende_zug(); gleich(k.gegner[0].deckung, 4, "Kruste waechst nach, haeuft sich aber nicht an")
-	k = lage({"gegner": ["karussell"]}); k.beende_zug(); gleich(k.gegner[0].wucht, 1, "Karussell wird schneller"); k = lage({"gegner": ["dachkatze", "dachkatze"]}); k.schade(0, 99); gleich(k.gegner[1].wucht, 2, "Katzen trauern")
+	k = lage({"gegner": ["karussell"]}); k.beende_zug(); gleich(k.gegner[0].wucht, 2, "Karussell wird schneller"); k = lage({"gegner": ["dachkatze", "dachkatze"]}); k.schade(0, 99); gleich(k.gegner[1].wucht, 2, "Katzen trauern")
 	k = lage({"gegner": ["wolkenschaf", "puppe"]}); vor = k.gegner[0].leben; k.schade(0, 9); gleich(vor - k.gegner[0].leben, 5, "Nebel halbiert"); k.gegner[1].leben = 0; k.schade(0, 9); gleich(vor - k.gegner[0].leben, 14, "Allein hilft der Nebel nicht")
 	k = lage({"gegner": ["hauskrabbe"]}); vor = k.gegner[0].leben; k.gegner[0].leben = 60; vor = 60; k.schade(0, 39); k.schade(0, 5); gleich(vor - k.gegner[0].leben, 36, "Hoechstens 36 je Zug"); k.beende_zug(); k.gegner[0].deckung = 0; k.schade(0, 5); gleich(vor - k.gegner[0].leben, 41, "im naechsten Zug wieder")
 	_stars()
@@ -60,19 +60,19 @@ func _stars() -> void:
 	var k := lage({"gegner": ["haustuer", "puppe"]}); k.gegner[0].leben = 100; k.gegner[0].max = 100; k.schade(0, 30); k.schade(0, 3); gleich([100 - k.gegner[0].leben, k.gegner[0].klopf, k.gegner[0].offen], [7, 2, false], "Zweimal geklopft"); k.schade(0, 10); gleich([100 - k.gegner[0].leben, k.gegner[0].offen], [27, true], "Beim dritten Mal offen, doppelter Schaden"); k.beende_zug(); gleich([k.gegner[0].klopf, k.gegner[0].offen], [0, false], "Sie faellt wieder zu")
 	k = lage({"gegner": ["haustuer", "puppe"]}); k.schade(0, 9); k.beende_zug(); gleich(k.gegner[0].klopf, 1, "Klopfen zaehlt ueber den Zug hinaus")
 	# Kittel: traegt die letzte Karte
-	k = lage({"gegner": ["leerer_kittel", "puppe"]}); k.stuetzen.clear(); k.gegner[0].absicht = "aermel"; gleich(k.absicht(0), {"hiebe": [], "sonst": ["panzer"]}, "Ohne Karte nur Panzer"); karte(k, "hauen", false, 1); gleich(k.absicht(0).hiebe, [[7, 1, "hieb"]], "Hauen passt"); karte(k, "eine_karte", false, 1); k.h.licht = 3; karte(k, "eine_karte", false, 1); gleich(k.absicht(0).hiebe[0][0], 12, "hoechstens 12"); karte(k, "wegducken"); gleich(k.absicht(0).sonst, ["panzer"], "Handgriff wird Panzer"); k.beende_zug(); gleich([k.h.leben, k.gegner[0].deckung], [50, 8], "und so geschieht es")
+	k = lage({"gegner": ["leerer_kittel", "puppe"]}); k.stuetzen.clear(); k.gegner[0].absicht = "aermel"; gleich(k.absicht(0), {"hiebe": [], "sonst": ["panzer"]}, "Ohne Karte nur Panzer"); karte(k, "hauen", false, 1); gleich(k.absicht(0).hiebe, [[7, 1, "hieb"]], "Hauen passt"); karte(k, "eine_karte", false, 1); k.h.licht = 3; karte(k, "eine_karte", false, 1); gleich(k.absicht(0).hiebe[0][0], 14, "hoechstens 14"); karte(k, "wegducken"); gleich(k.absicht(0).sonst, ["panzer"], "Handgriff wird Panzer"); k.beende_zug(); gleich([k.h.leben, k.gegner[0].deckung], [50, 8], "und so geschieht es")
 	# Grubenpferd: hoert jede Karte
-	k = lage({"gegner": ["grubenpferd"]}); k.stuetzen.clear(); k.gegner[0].absicht = "durchgehen"; gleich(k.absicht(0).hiebe[0][0], 10, "Stille"); karte(k, "steinwurf"); karte(k, "steinwurf"); gleich([k.absicht(0).hiebe[0][0], k.drohender_verlust()], [14, 14], "Zwei Karten, vier Schaden mehr"); k.beende_zug(); gleich(k.h.leben, 36, "Durchgehen")
+	k = lage({"gegner": ["grubenpferd"]}); k.stuetzen.clear(); k.gegner[0].absicht = "durchgehen"; gleich(k.absicht(0).hiebe[0][0], 14, "Stille"); karte(k, "steinwurf"); karte(k, "steinwurf"); gleich([k.absicht(0).hiebe[0][0], k.drohender_verlust()], [18, 18], "Zwei Karten, vier Schaden mehr"); k.beende_zug(); gleich(k.h.leben, 32, "Durchgehen")
 	# Steiger: zeigt auf eine Karte
 	for folgt in [true, false]:
 		k = kampf({"gegner": ["steiger"], "deck": [Blatt.neu("ducken", 1), Blatt.neu("hauen", 2), Blatt.neu("steinwurf", 3)]}); var n := -1; for i in k.hand.size(): if k.hand[i].has("befehl"): n = i
-		ok(n >= 0 and not k.gegner[0].gehorcht and k.absicht(0).hiebe == [[7, 3, "hieb"]], "Er zeigt auf eine Karte"); if folgt: k.spiele(n, 0); gleich(k.absicht(0).hiebe, [[7, 1, "hieb"]], "Gehorcht")
-		k.h.deckung = 0; k.beende_zug(); gleich([k.h.leben, (k.hand + k.zieh + k.ablage).filter(func(c: Dictionary) -> bool: return c.has("befehl")).size()], [43 if folgt else 29, 1], "Steiger " + str(folgt))
+		ok(n >= 0 and not k.gegner[0].gehorcht and k.absicht(0).hiebe == [[10, 3, "hieb"]], "Er zeigt auf eine Karte"); if folgt: k.spiele(n, 0); gleich(k.absicht(0).hiebe, [[10, 1, "hieb"]], "Gehorcht")
+		k.h.deckung = 0; k.beende_zug(); gleich([k.h.leben, (k.hand + k.zieh + k.ablage).filter(func(c: Dictionary) -> bool: return c.has("befehl")).size()], [40 if folgt else 20, 1], "Steiger " + str(folgt))
 	k = lage({"gegner": ["steiger"]}); k.gegner[0].gehorcht = false; k.zieh = []; k.ablage = []; k.hand = []; k._zeige_auf_karten(); ok(k.gegner[0].gehorcht, "Ohne Karte kein Befehl")
 	# Karussell: jede Karte dreht
 	k = lage({"gegner": ["karussell"]}); var folge := []; for i in 4: folge.append(k.gegner[0].absicht); karte(k, "wegducken")
 	gleich([folge, k.gegner[0].absicht], [["drehen", "schneller", "abwurf", "leer"], "drehen"], "Vier Pferde"); k = lage({"gegner": ["karussell"]}); for i in 3: karte(k, "wegducken")
-	gleich([k.drohender_schaden(), k.absicht(0)], [0, {"hiebe": [], "sonst": []}], "Ein Pferd ist leer"); k.beende_zug(); gleich([k.h.leben, k.gegner[0].wucht], [50, 1], "Es dreht sich weiter und wird schneller")
+	gleich([k.drohender_schaden(), k.absicht(0)], [0, {"hiebe": [], "sonst": ["wucht"]}], "Ein Pferd ist leer"); k.beende_zug(); gleich([k.h.leben, k.gegner[0].wucht], [50, 6], "Es dreht sich weiter und holt Schwung")
 	# Buergermeister: stempelt je Zug eine Karte
 	k = kampf({"gegner": ["buergermeister"], "deck": [Blatt.neu("ducken", 1), Blatt.neu("ducken", 2)]}); var n := -1; for i in k.hand.size(): if k.hand[i].has("stempel"): n = i
 	ok(n >= 0, "Eine Karte ist ungueltig"); k.spiele(1 - n); gleich(k.h.leben, 50, "Die andere kostet nichts"); k.spiele(0); gleich([k.h.leben, k.ablage.any(func(c: Dictionary) -> bool: return c.has("stempel"))], [46, false], "Ungueltig gespielt")

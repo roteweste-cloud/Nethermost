@@ -281,6 +281,7 @@ func beende_zug(behalten: Array = []) -> void:
 		else: ablage.append(k)
 	hand = bleibt; _ohne_marken(); e("zugende"); _gegnerzug()
 	if ausgang == "": _zugbeginn()
+	if ausgang != "": wahl = []      # der Kampf ist vorbei, es gibt nichts mehr zu waehlen
 
 # --- Zug der Gegner ---
 ## Schaden eines Hiebs, so wie er angezeigt wird und trifft
@@ -372,7 +373,7 @@ func naechste(i: int, n: int) -> Array:
 	var g := gegner[i]; var d: Dictionary = Gegner.D[g.id]; var f: Array = d.wut if g.wut else d.folge; var o := []
 	for j in n:
 		var t: Array = d.zuege[f[(int(g.schritt) + j) % f.size()]].tun; var h_: Array = t.filter(func(q: Array) -> bool: return q[0] in Gegner.HIEBE)
-		if t.is_empty(): o.append(["", ""])
+		if t.all(func(q: Array) -> bool: return q[0] == "wucht"): o.append(["", ""])
 		elif h_.is_empty(): o.append(["zeichen/panzer", ""])
 		else: o.append(["zeichen/pferd", str(hieb(g, h_[0][1])) + ("×%d" % h_[0][2] if h_[0].size() > 2 else "")])
 	return o

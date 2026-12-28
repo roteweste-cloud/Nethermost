@@ -32,7 +32,7 @@ const EIGEN := {
 	"kehrt_wieder": ["kehrt_wieder", "Kehrt wieder", "Steht nach dem ersten Fall mit {n} % seines Lebens noch einmal auf."],
 	"klopfen": ["klopfen", "Anklopfen", "Jeder deiner Treffer ist ein Klopfen. Solange sie zu ist, lässt sie höchstens {n} Schaden durch. Beim dritten Klopfen geht sie auf: Bis zum Ende deines Zugs macht alles doppelten Schaden."],
 	"gehoer": ["gehoer", "Gehör", "Es sieht nichts, aber es hört dich: Jede Karte, die du spielst, macht seinen nächsten Hieb um {n} härter. Es vergisst nach jedem Zug."],
-	"dreht": ["dreht", "Dreht sich", "Jede Karte, die du spielst, dreht es ein Pferd weiter. Was das vordere vorhat, gilt. Ein Platz ist leer."],
+	"dreht": ["dreht", "Dreht sich", "Jede Karte, die du spielst, dreht es ein Pferd weiter. Was das vordere vorhat, gilt. Ein Platz ist leer: Dann holt es nur Schwung."],
 	"stempelt": ["stempelt", "Stempelt", "Erklärt in jedem Zug eine deiner Karten für ungültig. Spielst du sie trotzdem, verlierst du {n} Leben."],
 }
 ## Zeichen neben dem Lebensbalken, Reihenfolge wie angezeigt. Ein eigenes Bild steht nur da, wo es nicht wie die Kennung heisst
