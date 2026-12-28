@@ -52,7 +52,9 @@ func kopie(saat: int) -> Kampf:
 # --- Vorschau fuer die Anzeige ---
 func schnappschuss() -> Dictionary:
 	var d := super(); d["absichten"] = []; d["zaehler"] = zaehlerstand()
-	for i in gegner.size(): d.absichten.append(absicht(i) if lebt(i) and gegner[i].absicht != "" else {"hiebe": [], "sonst": []})
+	for i in gegner.size():
+		d.absichten.append(absicht(i) if lebt(i) and gegner[i].absicht != "" else {"hiebe": [], "sonst": []})
+		if lebt(i) and eigen(i, "dreht") > 0 and gegner[i].starr == 0: d.absichten[-1]["dann"] = naechste(i, 2)
 	return d
 ## Wie weit zaehlende Relikte sind: Kennung -> [Stand, Ziel]. Einen Schritt vor dem Ziel sind sie bereit. Kommt aus den Haken, weil Patina die Ziele aendert.
 func zaehlerstand() -> Dictionary:
@@ -364,6 +366,15 @@ func absicht(i: int) -> Dictionary:
 	for t: Array in tun_von(i):
 		if t[0] in Gegner.HIEBE: o.hiebe.append([hieb(g, t[1]), t[2] if t.size() > 2 else 1, t[0]])
 		else: o.sonst.append(t[0])
+	return o
+## Was nach dem jetzigen Vorhaben kaeme, wenn Karten das Karussell weiterdrehen: [Bild, Zahl], leer fuer den freien Platz
+func naechste(i: int, n: int) -> Array:
+	var g := gegner[i]; var d: Dictionary = Gegner.D[g.id]; var f: Array = d.wut if g.wut else d.folge; var o := []
+	for j in n:
+		var t: Array = d.zuege[f[(int(g.schritt) + j) % f.size()]].tun; var h_: Array = t.filter(func(q: Array) -> bool: return q[0] in Gegner.HIEBE)
+		if t.is_empty(): o.append(["", ""])
+		elif h_.is_empty(): o.append(["zeichen/panzer", ""])
+		else: o.append(["zeichen/pferd", str(hieb(g, h_[0][1])) + ("×%d" % h_[0][2] if h_[0].size() > 2 else "")])
 	return o
 ## Summe aller angekuendigten Hiebe, eigene Muerbe schon eingerechnet. Was der Arm oder der Berg abfaengt, zaehlt nicht mit
 func drohender_schaden() -> int:

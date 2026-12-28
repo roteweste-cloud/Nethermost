@@ -55,10 +55,14 @@ func _kampf() -> void:
 		if k.zug > 40: _gesehen["patt"] = true; k.verliere(9999); bild._spiele_ab(); await process_frame; continue      # zwei, die sich nur noch heilen
 		if schutz == mitte: ok(str(s.st.lade().kampf) == str(k.sichern()), "Kampf nicht gespeichert"); await _neustart(); bild = s.schirm; k = bild.k; continue
 		var weg: Array = _bot._suche(k); var i := -1
-		for j in k.hand.size(): if not weg.is_empty() and k.hand[j].id == weg[0][0] and k.hand[j].plus == weg[0][1] and k.kann(j): i = j
+		for j in k.hand.size(): if not weg.is_empty() and _bot._kenn(k.hand[j]) == str(weg[0][1]) and k.kann(j): i = j
 		if not weg.is_empty() and weg[0][0].begins_with("!"):
 			var vor := k.traenke.size(); bild.greife(k.traenke.find(weg[0][0].substr(1))); if bild.modus == bild.WURF: bild.ziel = weg[0][2]; bild.trinke()
 			ok(k.traenke.size() == vor - 1 or k.ausgang != "", "Trank %s nicht getrunken" % weg[0][0]); _gesehen["trank"] = true
+		elif not weg.is_empty() and weg[0][0] == "arm":
+			if k.h.arm >= 0: bild.tue("arm"); while bild.beschaeftigt: await process_frame
+			bild.tue("arm"); if bild.modus == bild.ARM: bild.ziel = weg[0][2]; bild.tue("ja")
+			ok(k.h.arm == weg[0][2], "Arm nicht gehoben"); _gesehen["arm"] = true
 		elif i < 0: bild.beende_zug()
 		elif bild.nimm(i):
 			if weg[0][2] >= 0: bild.ziel = weg[0][2]

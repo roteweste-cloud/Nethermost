@@ -1,6 +1,6 @@
 extends Node
 ## Geraeusche und Musik. Alles stammt aus tools/klang/*.py. Mehrere Fassungen eines Geraeuschs heissen name, name_2, name_3.
-const LAUTE := ["tick", "ja", "nein", "karte", "spiel", "seite", "schritte", "lohn", "schaerfen", "fund", "ader", "heilen", "hieb", "schwer", "block", "deckung", "riss", "bruch", "stuetze", "splitter", "staub", "verpufft", "licht", "zug", "schmerz", "gegner", "zauber", "tot", "sieg", "fall", "tief", "trinken", "eis", "feuer", "relikt_ping", "hitstop", "combo", "fluch", "vorausschau", "truhe", "toast", "brennend", "amboss"]
+const LAUTE := ["fang", "klopf", "tuer", "stempel", "klopfzeichen", "tick", "ja", "nein", "karte", "spiel", "seite", "schritte", "lohn", "schaerfen", "fund", "ader", "heilen", "hieb", "schwer", "block", "deckung", "riss", "bruch", "stuetze", "splitter", "staub", "verpufft", "licht", "zug", "schmerz", "gegner", "zauber", "tot", "sieg", "fall", "tief", "trinken", "eis", "feuer", "relikt_ping", "hitstop", "combo", "fluch", "vorausschau", "truhe", "toast", "brennend", "amboss"]
 const STUECKE := ["kaue", "abstieg", "kampf", "waechter", "unterhollern", "kampf_unterhollern", "meer", "kampf_meer", "himmel", "kampf_himmel"]
 const ANDERS := {"treffer": "hieb"}
 const STILL := -50.0

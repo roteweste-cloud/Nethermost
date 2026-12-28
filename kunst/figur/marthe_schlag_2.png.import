@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmwj42khiphyc"
-path="res://.godot/imported/kitten.png-dadbfb3fab7acad2322b383010e2a270.ctex"
+uid="uid://p5yfhy4ukra4"
+path="res://.godot/imported/marthe_schlag_2.png-a9d980d3e8165f5345ca2e961dda4b5d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://kunst/zeichen/kitten.png"
-dest_files=["res://.godot/imported/kitten.png-dadbfb3fab7acad2322b383010e2a270.ctex"]
+source_file="res://kunst/figur/marthe_schlag_2.png"
+dest_files=["res://.godot/imported/marthe_schlag_2.png-a9d980d3e8165f5345ca2e961dda4b5d.ctex"]
 
 [params]
 

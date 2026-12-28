@@ -1,4 +1,4 @@
-"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende [Buchstabe]
+"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe [Buchstabe]
 dinge und zeichen werden freigestellt, Kartenbilder an ihren weissen Stegen erkannt und auf 480 x 340 zugeschnitten."""
 import sys
 from pathlib import Path
@@ -19,6 +19,8 @@ RELIKTE = {"a": "meissel stimmgabel lupe bernstein fichte eisenschuh zollstock d
 TRAENKE = {"a": "feuerwasser schlagpatrone eisenbier kraeuterbitter lampenoel kaffee kraftbruehe pressluft zielwasser nebel quecksilber stilles_wasser steinsalz flaschenpost schlafmohn bernsteintropfen",
     "b": "goldrausch erinnerungstropfen lebenswasser scheidewasser rissige_flasche koenigswasser baumharz fichtennadelsud leim kohlenwasser zuendpulver blasebalg leer trank alle scherben"}
 ZUSTAENDE = "schutt zehrung frost rost echo starr dornen schuppen kruste nimmt saugt laedt kehrt_wieder platzt takt geist".split()
+PROBE = {"zustand": (4, "wucht panzer heilen echo geist vorausschau stein muerbe blendung klamm dunkel zehrung frost rost schutt starr"), "eigen": (3, "dornen schuppen kehrt_wieder takt klopfen gehoer dreht stempelt nebel"),
+    "aktion": (4, "hieb hieb_2 hieb_3 hieb_4 saugt platzt laedt ruf nimmt flieht klopfer huf stock stempel pferd aermel")}      # rund = gut, Splitter = schlecht, sechseckig = Eigenheit, freie Form = Absicht
 KARTEN = {"a": "hauen ducken durchatmen anreissen haarriss durchbruch kurze_schlaege abklopfen keil", "b": "nachsetzen klueftung absplittern sollbruch bergschlag lampe schichtwechsel henkelmann ruecken",
     "c": "strebe rauben schulterstoss verzug tuerstock gewoelbe zimmerung einsturz grundpfeiler", "d": "widerlager schraemen wetterzug aufwirbeln grober_hieb staubtuch funkenschlag auskehren russlunge",
     "e": "kettenzuendung zweiter_atem gebirgsdruck setzriss verdaemmen kohlenstoss bohrmehl sprengloch staub",
@@ -53,6 +55,29 @@ def hof_weg(p):
     """Nimmt den hellen Lichthof um leuchtende Dinge weg: blasse, helle Flaechen, die vom Rand her erreichbar sind."""
     q = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_UNCHANGED); g = cv2.cvtColor(q[..., :3], cv2.COLOR_BGR2HSV); blass = ((q[..., 3] < 128) | ((g[..., 1] < 95) & (g[..., 2] > 150))).astype(np.uint8)
     n, l = cv2.connectedComponents(np.pad(blass, 1, constant_values=1)); weg = cv2.dilate((l[1:-1, 1:-1] == l[0, 0]).astype(np.uint8), np.ones((3, 3), np.uint8)); q[..., 3] = np.minimum(q[..., 3], cv2.GaussianBlur((1 - weg) * 255, (0, 0), .7)); schreib(p, q)
+def glas(bogen, p):
+    """Durchsichtiges Glas verliert beim Freistellen seine Mitte: Loecher im Innern mit einem blassen Blau fuellen"""
+    q = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32); a = q[..., 3]; r = np.zeros(np.add(a.shape, 2), np.uint8); f = np.pad((a > 60).astype(np.uint8), 0); g = f.copy(); cv2.floodFill(g, r, (0, 0), 2); voll = (g != 2).astype(np.float32)
+    w = (a / 255)[..., None]; fuell = np.array([196, 188, 168], np.float32); neu = np.where(voll > 0, np.maximum(a, 205), a); q[..., :3] = np.where((a < neu)[..., None], q[..., :3] * w + fuell * (1 - w), q[..., :3]); q[..., 3] = neu; schreib(p, np.clip(q, 0, 255).astype(np.uint8))
+def marken():
+    """Sechseckige Marken fuer Eigenheiten, die kein eigenes Bild haben: leere Marke, darauf das Zeichen, das man schon kennt"""
+    z = W / "kunst/zeichen"; l = lambda n: cv2.imdecode(np.fromfile(str(z / f"{n}.png"), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32); leer = l("stempelt"); h, b = leer.shape[:2]; innen = np.zeros((h, b), np.uint8)
+    ecken = np.array([[b * .5 + b * .385 * np.sin(np.pi / 3 * i), h * .5 - h * .385 * np.cos(np.pi / 3 * i)] for i in range(6)], np.int32); cv2.fillConvexPoly(innen, ecken, 1); leer[innen > 0, :3] = (66, 60, 56)
+    for neu, alt, f in (("kruste_marke", "kruste", .60), ("waechst", "wucht", 1.0), ("zaeh", "panzer", 1.0)):
+        q = l(alt); hsv = cv2.cvtColor(q[..., :3].astype(np.uint8), cv2.COLOR_BGR2HSV)
+        if neu != "kruste_marke":       # aus der runden Muenze nur das Zeichen in der Mitte nehmen, ohne das Gold darum
+            gold = ((hsv[..., 0] > 14) & (hsv[..., 0] < 36) & (hsv[..., 2] > 120)).astype(np.uint8); y, x = np.mgrid[:h, :b]; m = ((gold == 0) & (np.hypot(x - b / 2, y - h / 2) < b * .36)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(m); m = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
+            k = [cv2.convexHull(c) if neu == "zaeh" else c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]]; cv2.fillPoly(m, k, 1); q[..., 3] = cv2.GaussianBlur(m.astype(np.float32) * 255, (0, 0), .7)
+        g = round(b * f); a = q[..., 3:] / 255; pm = cv2.resize(np.dstack([q[..., :3] * a, q[..., 3:]]), (g, g), interpolation=cv2.INTER_AREA); o = leer.copy(); y0 = (h - g) // 2; al = pm[..., 3:] / 255; o[y0:y0 + g, y0:y0 + g, :3] = pm[..., :3] + o[y0:y0 + g, y0:y0 + g, :3] * (1 - al); schreib(z / f"{neu}.png", np.clip(o, 0, 255).astype(np.uint8))
+def probe():
+    """Boegen der Probe fuer 0.4.0: Kampfzeichen, vier Karten, zwei Relikte, ein Trank und der Felsarm auf dem Knopf"""
+    o = W / "art_raw/gemini/probe"
+    for d, (n, l) in PROBE.items(): gitter(o / f"{d}.jpeg", l.split(), "zeichen", 128, n)
+    for z, l in (("relikt", "streichholz loch_tasche - -"), ("trank", "- - streichholz -"), ("ding", "- - - faust")): gitter(o / "dinge.jpeg", l.split(), z, 160 if z != "ding" else 256, 2)
+    glas(o / "dinge.jpeg", W / "kunst/trank/streichholz.png"); marken()
+    im = lies(o / "karten.jpeg"); weiss = (im.min(2) > 235).astype(np.uint8); n, _, st, mi = cv2.connectedComponentsWithStats(cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8))); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .1]; assert len(f) == 4
+    f.sort(key=lambda i: (mi[i][1] > im.shape[0] / 2, mi[i][0]))
+    for k, i in zip("berg_nein kopf_wand noch_eine_sohle schicht_schacht".split(), f): x, y, w, h, _ = st[i]; einzel(im[y + 9:y + h - 9, x + 9:x + w - 9], k)
 def karten(b):
     im = lies(G / f"karten_{b}.jpeg"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(int); weiss = ((lab[..., 0] > 205) & (abs(lab[..., 1] - 128) < 9) & (abs(lab[..., 2] - 128) < 12)).astype(np.uint8)
     bild = cv2.morphologyEx(1 - weiss, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8)); n, _, st, mi = cv2.connectedComponentsWithStats(bild); f = [i for i in range(1, n) if st[i, 4] > im.size / 3 * .04]; assert len(f) == 9, f"Bogen {b}: {len(f)} Felder statt 9"
@@ -70,6 +95,7 @@ if __name__ == "__main__":
     elif a == "teile": zelle(G / "bogen_teile.jpeg", TEILE, 2, "ding", 640, [0, .31, .625, 1])
     elif a == "relikte": [zelle(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), 3, "relikt", 160) for b in sys.argv[2:] if b in "abc"]; [gitter(G / f"relikte_{b}.jpeg", RELIKTE[b].split(), "relikt", 160) for b in sys.argv[2:] if b not in "abc"]
     elif a == "traenke": [gitter(G / f"traenke_{b}.jpeg", TRAENKE[b].split(), "trank", 160) for b in sys.argv[2:]]
+    elif a == "probe": probe()
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
     elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
         gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"

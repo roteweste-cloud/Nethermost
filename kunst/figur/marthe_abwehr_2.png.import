@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cb83tjmfsdav3"
-path="res://.godot/imported/frisst.png-1247e647244a1393158ae7dbf91cd9fa.ctex"
+uid="uid://cbtlwn3crxlvd"
+path="res://.godot/imported/marthe_abwehr_2.png-978be9f56a3f492169f999c0bcf0c418.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://kunst/zeichen/frisst.png"
-dest_files=["res://.godot/imported/frisst.png-1247e647244a1393158ae7dbf91cd9fa.ctex"]
+source_file="res://kunst/figur/marthe_abwehr_2.png"
+dest_files=["res://.godot/imported/marthe_abwehr_2.png-978be9f56a3f492169f999c0bcf0c418.ctex"]
 
 [params]
 

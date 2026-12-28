@@ -32,11 +32,11 @@ func _pruefe() -> void:
 	for id: String in Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys() + Relikte.SCHLUSSSTEINE.keys().map(func(a: String) -> String: return "ss_" + a): if Stil.bild("relikt/" + id) == null: fehlt.append("relikt/" + id)
 	for id: String in Traenke.D.keys() + ["leer", "trank", "scherben"]: if Stil.bild("trank/" + id) == null: fehlt.append("trank/" + id)
 	for id: String in Gegner.D: if not Figur.D.has(id): fehlt.append("Figur.D " + id)
-	for b: String in Deutung.VERWERFUNG.values() + Planbild.LEGENDE.map(func(q: String) -> String: return "weg/" + q) + ["zeichen/brennend", "zeichen/vorausschau", "zeichen/fluch"] + Segen.D.values().map(func(q: Dictionary) -> String: return q.bild) + Fortschritt.KAUE.values().map(func(q: Dictionary) -> String: return q.bild) + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
+	for b: String in Deutung.VERWERFUNG.values() + Planbild.LEGENDE.map(func(q: String) -> String: return "weg/" + q) + ["zeichen/brennend", "zeichen/vorausschau", "zeichen/fluch", "ding/faust"] + Deutung.TEIL.values().map(func(q: String) -> String: return "zeichen/" + q) + Deutung.HIEBSTUFEN.map(func(q: Array) -> String: return "zeichen/" + q[1]) + Segen.D.values().map(func(q: Dictionary) -> String: return q.bild) + Fortschritt.KAUE.values().map(func(q: Dictionary) -> String: return q.bild) + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
 	for v: String in Tiefe.VERWERFUNGEN.keys() + Tiefe.ENDLOS.keys(): if not Deutung.VERWERFUNG.has(v): fehlt.append("Verwerfung " + v)
 	for z: String in Zonen.LISTE: for g: Array in Zonen.gruppen(z, "waechter"): if not Deutung.WAECHTER.has(g[0]): fehlt.append("Hinweis " + g[0])
 	for id: String in Funde.D: if Stil.bild("fund/" + id) == null: fehlt.append("fund/" + id)
-	for id: String in Figur.D: if Stil.bild("figur/" + id) == null: fehlt.append("figur/" + id)
+	for id: String in Figur.D.keys() + ["haustuer_offen", "marthe_2", "marthe_3", "marthe_schlag", "marthe_schlag_2", "marthe_schlag_3", "marthe_abwehr", "marthe_abwehr_2", "marthe_abwehr_3"]: for q: String in ["", "_glut"]: if Stil.bild("figur/" + id + q) == null: fehlt.append("figur/" + id + q)
 	for id: String in ["plan", "kaue", "troedler", "rast", "geaeder", "buch", "wende"] + Zonen.LISTE + Zonen.LISTE.map(func(q: String) -> String: return _waechterort(q)): if Stil.bild("ort/" + id) == null: fehlt.append("ort/" + id)
 	fehlt.append_array(Klang.fehlt()); print("START %s %s %s" % ["ok" if fehlt.is_empty() else "FEHLT " + ", ".join(fehlt), ProjectSettings.get_setting("application/config/version"), Engine.get_architecture_name()]); get_tree().quit(0 if fehlt.is_empty() else 1)
 func _process(_d: float) -> void: if menue == null and not wechselt and wo != "" and Eingabe.gedrueckt("menue"): oeffne_menue()
@@ -62,7 +62,7 @@ func oeffne_menue() -> void:
 	if menue != null or wechselt: return
 	menue = Menuebild.neu(st, not wo in ["titel", "neuigkeiten"] and st.lauf != null); menue.z_index = 1000; menue.top_level = true; add_child(menue); get_tree().paused = true; menue.fertig.connect(_menue_zu, CONNECT_DEFERRED)
 func _menue_zu(was: Variant) -> void:
-	menue.queue_free(); menue = null; get_tree().paused = false; if schirm is Kampfbild: schirm.tempo = _kampftempo(); schirm.ruettel = st.opt.ruettel
+	menue.queue_free(); menue = null; get_tree().paused = false; if schirm is Kampfbild: schirm.tempo = _kampftempo(); schirm.ruettel = st.opt.ruettel; schirm.buehne = st.opt.buehne
 	match was:
 		"titel": st.sichere(); geh("titel")
 		"aufgeben": st.lauf.gib_auf(); st.kampf = {}; weiter()
@@ -132,7 +132,7 @@ func _kampftempo() -> float: return tempo * [1.0, 1.8, 3.2][clampi(int(st.opt.sc
 func _bau_kampf() -> Kampfbild:
 	var l := st.lauf; kampf = Kampf.laden(st.kampf) if not st.kampf.is_empty() else l.beginne_kampf(); if st.kampf.is_empty(): st.kampf = kampf.sichern(); st.sichere()
 	var b := Kampfbild.neu(kampf, {"sohle": l.sohle, "etage": l.etage + 1, "ort": "Wächter" if l.etage >= Weg.ETAGEN else "Etage %d" % (l.etage + 1), "lohn": l.lohn, "plaetze": l.guertel(), "relikte": l.relikte, "schluss": l.schluss, "steine": l.steine(), "verwerfungen": l.verwerfungen, "patina": l.ausbau.get("patina", {}), "bild": "ort/" + (_waechterort(l.zone) if l.etage >= Weg.ETAGEN else l.zone), "lehre": st.fort.wert("runs") == 0 and l.kaempfe == 0})
-	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); _melde(); st.sichere()); return b
+	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.buehne = st.opt.buehne; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); _melde(); st.sichere()); return b
 
 # --- Was nach einem Bildschirm geschieht ---
 func _fertig(was: Variant) -> void:

@@ -26,16 +26,18 @@ func _los() -> void:
 		var saat := int(a[1]) + n; seed(saat); var deck := []; for i in 16: deck.append(Blatt.neu(karten[randi() % karten.size()], i, randf() < 0.3))
 		k = Kampf.beginne({"leben": 72, "max": 72, "deck": deck, "relikte": [rel[saat * 5 % rel.size()], rel[(saat * 7 + 3) % rel.size()]], "traenke": [tr[saat * 3 % tr.size()], tr[(saat * 11 + 1) % tr.size()]], "gegner": gruppen[saat * 37 % gruppen.size()], "sohle": 1, "saat": saat}); s = load("res://ansicht/kampf.gd").neu(k, {}); s.tempo = 60.0; root.add_child(s); await _ruhe(); await _antworte(bot)
 		while k.ausgang == "" and k.zug < 14 and _bad < 30:
+			if n % 2 == 0 and k.zug == 1 and k.gespielt == 0 and k.h.arm < 0 and k.kann_arm(): await _arm(k.lebende()[-1]); await _ruhe()
 			var weg: Array = bot._suche(k); var schritt: Array = weg[0] if not weg.is_empty() else []; var i := -1
-			for j in k.hand.size(): if not schritt.is_empty() and k.hand[j].id == schritt[0] and k.hand[j].plus == schritt[1] and k.kann(j): i = j
+			for j in k.hand.size(): if not schritt.is_empty() and bot._kenn(k.hand[j]) == str(schritt[1]) and k.kann(j): i = j
 			if not schritt.is_empty() and schritt[0].begins_with("!"): await _trink(k.traenke.find(schritt[0].substr(1)), schritt[2])
+			elif not schritt.is_empty() and schritt[0] == "arm": await _arm(schritt[2])
 			elif i < 0: await _ende(); zuege += 1
 			else: await _spiele(i, schritt[2])
 			if k.ausgang == "": await _ruhe(); await _antworte(bot); _vergleiche()
 		var q := 0; while k.ausgang != "" and not k.ereignisse.is_empty() and q < 400: await process_frame; q += 1
 		if k.ausgang != "": ok(s.figuren.filter(func(f: Variant) -> bool: return f != null and is_instance_valid(f)).size() == k.lebende().size(), "Saat %d: gefallene Gegner stehen noch" % saat)
 		s.queue_free(); await process_frame
-	print("TESTS ablauf_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege, Auswahlen: %s)" % [a[0], _n, _bad, int(a[2]), zuege, ", ".join(_arten.keys())]); quit(1 if _bad else 0)
+	print("TESTS ablauf_%s: %d, Fehler %d   (%d Kaempfe, %d Zuege, Auswahlen: %s, Arm %d-mal)" % [a[0], _n, _bad, int(a[2]), zuege, ", ".join(_arten.keys()), _arme]); quit(1 if _bad else 0)
 var _arten := {}
 ## Beantwortet offene Auswahlen ueber die Oberflaeche
 func _antworte(bot: Bot) -> void:
@@ -74,6 +76,26 @@ func _trink(i: int, ziel: int) -> void:
 		var p: Vector2 = s._gurt_feld(i).get_center(); await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false); if s.modus == s.GURT: await _maus(p, MOUSE_BUTTON_LEFT); await _maus(p, MOUSE_BUTTON_LEFT, false)
 		if einer: var hin: Vector2 = s.figuren[ziel].mitte(); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
 	ok(k.traenke.size() == n - 1 or k.ausgang != "", "Trank %s wurde nicht getrunken (Modus %d)" % [id, s.modus])
+func _arm(ziel: int) -> void:
+	var allein := k.lebende().size() == 1
+	if k.h.arm >= 0:      # erst herunter, dann gegen den anderen
+		if _pad: await _knopf(JOY_BUTTON_Y)
+		else: await _maus(s._armort(), MOUSE_BUTTON_LEFT); await _maus(s._armort(), MOUSE_BUTTON_LEFT, false)
+		await _ruhe()
+	var war: int = k.h.arm
+	if _pad:
+		await _knopf(JOY_BUTTON_Y); var t := 0
+		if not allein: ok(s.modus == s.ARM, "Arm: kein Zielen"); while s.ziel != ziel and t < 6: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		if not allein: await _knopf(JOY_BUTTON_A)
+	else:
+		await _maus(s._armort(), MOUSE_BUTTON_LEFT); await _maus(s._armort(), MOUSE_BUTTON_LEFT, false)
+		if not allein: var hin: Vector2 = s.figuren[ziel].mitte(); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+	ok(war < 0 and k.h.arm == ziel, "Arm nicht gehoben: %d statt %d" % [k.h.arm, ziel]); _arme += 1
+	if _arme % 5 == 1:      # wieder herunter und noch einmal hoch
+		await _ruhe(); if _pad: await _knopf(JOY_BUTTON_Y)
+		else: await _maus(s._armort(), MOUSE_BUTTON_LEFT); await _maus(s._armort(), MOUSE_BUTTON_LEFT, false)
+		ok(k.h.arm == -1, "Arm laesst sich nicht senken"); await _ruhe(); k.hebe_arm(ziel); s._spiele_ab()
+var _arme := 0
 func _spiele(i: int, ziel: int) -> void:
 	var c: Dictionary = k.hand[i]; var vorher := k.gespielt; var z := k.zug; var einer: bool = Blatt.daten(c.id).ziel == "einer"
 	if _pad:

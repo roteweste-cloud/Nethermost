@@ -9,7 +9,7 @@ func _los() -> void:
 	for id: String in Marthe.START + ["schlagwetter", "rauben", "keil", "gewoelbe"]: deck.append(Blatt.neu(id, nr)); nr += 1
 	for i in range(l.size() - 1, -1, -1): deck.append(Blatt.neu((l[i] as String).trim_suffix("+"), nr, (l[i] as String).ends_with("+"))); nr += 1
 	var rel: Array = _q.relikte.split(",") if _q.has("relikte") else []
-	var k := Kampf.beginne({"leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7)), "brennt": _q.get("brennt", ""), "schluss": _q.get("schluss", "")})
+	var k := Kampf.beginne({"leben": int(_q.get("leben", 61)), "max": 72, "deck": deck, "relikte": rel, "gegner": Array(_q.gegner.split(",")), "traenke": Array((_q.get("traenke", "") as String).split(",", false)), "sohle": int(_q.get("sohle", 1)), "saat": int(_q.get("saat", 7)), "brennt": _q.get("brennt", ""), "schluss": _q.get("schluss", ""), "stein": int(_q.get("stein", 0)), "art": _q.get("art", "kampf")})
 	if not l.is_empty(): # Wunschhand: die gezogene Hand gegen die gewuenschte tauschen
 		k.zieh.append_array(k.hand); k.hand = []
 		for i in l.size(): for c: Dictionary in k.zieh + k.ablage: if c.nr >= deck.size() - l.size() and c.id == (l[i] as String).trim_suffix("+") and not c in k.hand: k.hand.append(c); k.zieh.erase(c); k.ablage.erase(c); break
@@ -18,6 +18,8 @@ func _los() -> void:
 	for i in int(_q.get("staub", 0)): k.hand.append(Ader.STAUB)
 	k.h.licht = int(_q.get("licht", 3)); k.h.deckung = int(_q.get("deckung", 0))
 	if _q.has("schichten"): for s: String in _q.schichten.split(","): k.schichten[s] = 2
+	if _q.has("letzte"): k.letzte = {"id": _q.letzte, "plus": false, "nr": 999}
+	k._ohne_marken(); k._zeige_auf_karten()
 	k.ereignisse = k.ereignisse.filter(func(e: Dictionary) -> bool: return e.art == "gegner")
 	var info := {"sohle": int(_q.get("sohle", 1)), "etage": 4, "lohn": 87, "relikte": rel, "schluss": _q.get("schluss", ""), "verwerfungen": Array((_q.get("berg", "") as String).split(",", false)), "bild": _q.get("bild", "ort/" + Zonen.von(_q.gegner.split(",")[0]))}
 	var ein := root.get_node("Eingabe"); ein.pad = _q.get("geraet", "pad") == "pad"; ein.maus = _q.get("geraet", "pad") == "maus"

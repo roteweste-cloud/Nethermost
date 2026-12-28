@@ -3,11 +3,11 @@ extends Node
 const AKTION := {
 	"links": [KEY_LEFT, KEY_A, JOY_BUTTON_DPAD_LEFT, "LX-"], "rechts": [KEY_RIGHT, KEY_D, JOY_BUTTON_DPAD_RIGHT, "LX+"], "hoch": [KEY_UP, KEY_W, JOY_BUTTON_DPAD_UP, "LY-"], "runter": [KEY_DOWN, KEY_S, JOY_BUTTON_DPAD_DOWN, "LY+"],
 	"ja": [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER, JOY_BUTTON_A], "nein": [KEY_ESCAPE, KEY_BACKSPACE, JOY_BUTTON_B], "behalten": [KEY_X, JOY_BUTTON_X], "ende": [KEY_E, "RT"],
-	"zieh": [KEY_Q, JOY_BUTTON_LEFT_SHOULDER], "ablage": [KEY_R, JOY_BUTTON_RIGHT_SHOULDER], "menue": [KEY_F1, JOY_BUTTON_START], "trank": [KEY_T, "LT"],
+	"zieh": [KEY_Q, JOY_BUTTON_LEFT_SHOULDER], "ablage": [KEY_R, JOY_BUTTON_RIGHT_SHOULDER], "menue": [KEY_F1, JOY_BUTTON_START], "trank": [KEY_T, "LT"], "arm": [KEY_F, JOY_BUTTON_Y],
 	"k1": [KEY_1], "k2": [KEY_2], "k3": [KEY_3], "k4": [KEY_4], "k5": [KEY_5], "k6": [KEY_6], "k7": [KEY_7], "k8": [KEY_8], "k9": [KEY_9], "k0": [KEY_0],      # Handkarten im Kampf
 }
-const PAD := {"ja": "A", "nein": "B", "behalten": "X", "ende": "R2", "zieh": "L1", "ablage": "R1", "menue": "☰", "trank": "L2"}
-const TASTE := {"ja": "Eingabe", "nein": "Esc", "behalten": "X", "ende": "E", "zieh": "Q", "ablage": "R", "menue": "F1", "trank": "T"}
+const PAD := {"ja": "A", "nein": "B", "behalten": "X", "ende": "R2", "zieh": "L1", "ablage": "R1", "menue": "☰", "trank": "L2", "arm": "Y"}
+const TASTE := {"ja": "Eingabe", "nein": "Esc", "behalten": "X", "ende": "E", "zieh": "Q", "ablage": "R", "menue": "F1", "trank": "T", "arm": "F"}
 signal geraet_gewechselt
 var pad := false             # zuletzt Controller benutzt
 var maus := true             # zuletzt Maus oder Finger benutzt

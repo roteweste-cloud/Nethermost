@@ -9,16 +9,18 @@ const HELD := Vector2(292, 549)
 const LAMPE := Vector2(94, 640)
 const KNOPF := Rect2(1066, 616, 178, 78)
 const PFOSTEN := 566.0
-enum {WAHL, ZIEL, SCHAU, STAPEL, AUS, GURT, WURF, AUSWAHL}      # GURT = Trank aussuchen, WURF = Ziel fuer den Trank, AUSWAHL = eine Karte fragt nach (kartenwahl.gd)
+enum {WAHL, ZIEL, SCHAU, STAPEL, AUS, GURT, WURF, AUSWAHL, ARM}      # GURT = Trank aussuchen, WURF = Ziel fuer den Trank, AUSWAHL = eine Karte fragt nach (kartenwahl.gd), ARM = wessen Hieb der Felsarm faengt
 ## Ereignis -> [Geraeusch, Tonhoehe]. Was von Zahlen abhaengt, steht bei der Anzeige selbst
 const LAUT := {"zug": ["zug", 1.0], "gespielt": ["spiel", 1.0], "gezogen": ["karte", 1.0], "gemischt": ["seite", 0.8], "licht": ["licht", 1.0], "wucht": ["ader", 1.25], "deckung": ["deckung", 1.0], "geblockt": ["block", 1.0], "tot": ["tot", 1.0], "geflohen": ["schritte", 1.2], "risse": ["riss", 1.0], "bruch": ["bruch", 1.0],
 	"stuetze": ["stuetze", 1.0], "stuetze_staerker": ["stuetze", 1.35], "stuetzen_staerker": ["stuetze", 1.35], "stuetze_weg": ["splitter", 0.8], "stuetze_getroffen": ["splitter", 1.0], "splittern": ["splitter", 1.25], "staub": ["staub", 1.0], "verpufft": ["verpufft", 1.0], "schicht": ["ader", 1.0], "gegnerzug": ["gegner", 1.0], "panzer": ["deckung", 0.8], "staerker": ["zauber", 1.0],
 	"geheilt": ["heilen", 0.8], "trank": ["trinken", 1.0], "gefroren": ["eis", 1.0], "schutt": ["splitter", 0.7], "schutt_weg": ["staub", 1.3], "zehrt": ["schmerz", 0.8], "starr": ["block", 0.7], "laedt": ["zauber", 0.7], "takt": ["zug", 1.4], "kehrt_wieder": ["zauber", 0.6], "geschnappt": ["karte", 0.7], "karten_zurueck": ["karte", 1.2], "bekommen": ["karte", 1.1],
-	"gegner_zustand": ["zauber", 1.1], "echo": ["ader", 1.4], "geist": ["deckung", 1.3], "gereinigt": ["heilen", 1.2], "hand_neu": ["karte", 1.3], "beute": ["lohn", 1.0], "funke": ["feuer", 1.0], "dornen": ["splitter", 1.5], "zustand": ["zauber", 1.2], "gestohlen": ["lohn", 1.0], "sieg": ["sieg", 1.0], "tod": ["fall", 1.0], "wahl": ["vorausschau", 1.0], "fluch": ["fluch", 1.0]}
+	"gegner_zustand": ["zauber", 1.1], "echo": ["ader", 1.4], "geist": ["deckung", 1.3], "gereinigt": ["heilen", 1.2], "hand_neu": ["karte", 1.3], "beute": ["lohn", 1.0], "funke": ["feuer", 1.0], "dornen": ["splitter", 1.5], "zustand": ["zauber", 1.2], "gestohlen": ["lohn", 1.0], "sieg": ["sieg", 1.0], "tod": ["fall", 1.0], "arm": ["deckung", 0.7], "fang": ["fang", 1.0], "nein": ["fang", 0.8], "nein_bereit": ["ader", 0.7], "stein": ["schwer", 0.7], "tuer_auf": ["tuer", 1.0], "ungueltig": ["stempel", 0.8], "dreht": ["tick", 0.7],
+	"wahl": ["vorausschau", 1.0], "fluch": ["fluch", 1.0]}
 
 var k: Kampf
 var info := {"sohle": 1, "etage": 1, "lohn": 0, "relikte": [], "schluss": "", "patina": {}, "bild": "ort/alter_mann", "lehre": false, "plaetze": 3, "steine": [], "verwerfungen": []}
 var ruettel := true
+var buehne := true                    # die Buehne wird mit jedem ausgegebenen Licht dunkler
 var b := {}                           # Stand, den die Anzeige gerade zeigt
 var modus := WAHL
 var beschaeftigt := false
@@ -42,6 +44,10 @@ var _buehne := Node2D.new()
 var _figuren := Node2D.new()
 var _grund := Sprite2D.new()
 var _schimmer := Sprite2D.new()
+var _armlicht := Sprite2D.new()       # Schein des Felsarms
+var _dunkel := 0.0                    # 0 = volles Licht, 1 = Nacht
+var _reden: Array[Dictionary] = []    # Sprechblasen: p = Spitze, s = Satz, ab = beginnt in, zeit = steht so lange, r = nach rechts
+var _gesagt := {}                     # was in diesem Kampf schon gesagt wurde
 var _fx: Effekt
 var _stapelbild: Stapelbild
 var _wackel := 0.0
@@ -84,16 +90,16 @@ var _gelernt := 0                     # so viele Karten hat die Spielerin im ers
 static func neu(kampf: Kampf, info_: Dictionary) -> Kampfbild: var s := Kampfbild.new(); s.k = kampf; s.info.merge(info_, true); return s
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_grund.texture = Stil.bild(info.bild if Stil.gibt(info.bild) else "ort/alter_mann"); _grund.centered = false; _schimmer.texture = Effekt.weich(); var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _schimmer.material = add
+	_grund.texture = Stil.bild(info.bild if Stil.gibt(info.bild) else "ort/alter_mann"); _grund.centered = false; _schimmer.texture = Effekt.weich(); var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _schimmer.material = add; _armlicht.texture = Effekt.weich(); _armlicht.material = add; _armlicht.modulate = Color(1.0, 0.55, 0.2, 0.0)
 	_figuren.y_sort_enabled = true; _fx = Effekt.neu()
 	for i in 34: _motten.append({"p": Vector2(randf_range(-80, 1360), randf_range(60, 600)), "v": Vector2(randf_range(-9, 9), randf_range(-12, 4)), "g": randf_range(1.0, 2.6), "z": randf() * 9.0, "f": Color("ffcf7a") if randf() < 0.6 else Color("c98be8")})
-	for n: Node in [_grund, _schimmer, Leinwand.neu(_male_luft), _figuren, Leinwand.neu(_male_stuetzen), Leinwand.neu(_male_balken), _fx]: _buehne.add_child(n)
+	for n: Node in [_grund, _schimmer, Leinwand.neu(_male_luft), _figuren, _armlicht, Leinwand.neu(_male_stuetzen), Leinwand.neu(_male_balken), _fx]: _buehne.add_child(n)
 	for n: Node in [_buehne, Leinwand.neu(_male_schleier), Leinwand.neu(_male_pult), hand]: add_child(n)
 	var oben := Leinwand.neu(_male_oben); oben.z_index = 80; add_child(oben)
 	var rand := Leinwand.neu(_male_rand); rand.z_index = 70; add_child(rand); _brennt = k.m("brennt", "")
-	held = Figur.neu("marthe"); held.ort = HELD; _figuren.add_child(held)
+	held = Figur.neu("marthe"); held.ort = HELD; _figuren.add_child(held); _armlicht.position = HELD + Vector2(-86, -246)
 	get_viewport().size_changed.connect(_richte_ein); _richte_ein(); hand.tempo = tempo
-	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; _setze_fort(); for i in b.gegner.size(): if b.gegner[i].wut: _wuetend[i] = true
+	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; held.setze_stein(b.h.stein); _setze_fort(); for i in b.gegner.size(): if b.gegner[i].wut: _wuetend[i] = true
 	_spiele_ab()
 func _exit_tree() -> void: Klang.setze_spannung(false, false)
 ## Ein wieder geladener Kampf hat keine Ereignisse mehr: gleich alles hinstellen
@@ -132,6 +138,12 @@ func _erste_spielbare() -> int:
 	for i in hand.karten.size(): if hand.karten[i].spielbar: return i
 	return mini(0, hand.karten.size() - 1)
 ## Mit dem Blinden Herzen bleibt verborgen, was Gegner vorhaben
+## Laesst jemanden etwas sagen. Haelt nie auf: Die Blase steht kurz da und vergeht. einmal = nur einmal je Kampf
+func sage(wer: Figur, s: String, ab := 0.0, einmal := "") -> void:
+	if s == "" or wer == null or (einmal != "" and _gesagt.has(einmal)): return
+	if einmal != "": _gesagt[einmal] = true
+	_reden = _reden.filter(func(q: Dictionary) -> bool: return q.id != wer.get_instance_id()); var p := wer.kopf() + (Vector2(64, 74) if wer.held else Vector2(-wer.breit * 0.22, 46)); _reden.append({"id": wer.get_instance_id(), "p": p, "s": s, "ab": ab, "zeit": 1.5 + s.length() * 0.045, "r": wer.held})
+func _satz(i: int, anlass: String, einmal := false) -> void: sage(_fig(i), Sprueche.satz(b.gegner[i].id, anlass), 0.0, "%d%s" % [i, anlass] if einmal else "")
 func blind() -> bool: return k.m("blind", false)
 func _fig(i: int) -> Figur: return figuren[i] if i >= 0 and i < figuren.size() else null
 func wackle(n: float) -> void: if ruettel: _wackel = minf(maxf(_wackel, n), 22.0)
@@ -147,9 +159,10 @@ static func _leiter(n: int) -> float: return 1.0 + minf(n * 0.03, 0.35)
 func _zeige(ev: Dictionary) -> void:
 	var g := _fig(ev.get("ziel", -1)); var n: int = ev.get("n", 0); var von := hand.stapel; var nach := "ablage"; b = ev.bild; if LAUT.has(ev.art): Klang.spiele(LAUT[ev.art][0], LAUT[ev.art][1] * (_leiter(b.gespielt - 1) if ev.art == "gespielt" else 1.0))
 	_pruefe_wut(); _zaehle_combo()
+	held.setze_stein(b.h.stein)
 	match ev.art:
 		"gegner":
-			_neuer(ev.ziel); if _brennt != "" and ev.ziel == 0: _titel = "Brennender Brocken"; _titel_zeit = 1.6; Klang.spiele("brennend"); _blitz_rand(Color("9a4ae0"), 0.7)
+			_neuer(ev.ziel); _auftritt(ev.ziel); if _brennt != "" and ev.ziel == 0: _titel = "Brennender Brocken"; _titel_zeit = 1.6; Klang.spiele("brennend"); _blitz_rand(Color("9a4ae0"), 0.7)
 			await warte(0.10)
 		"ausgeloest": await _ausgeloest(ev); return
 		"wahl": return
@@ -164,7 +177,7 @@ func _zeige(ev: Dictionary) -> void:
 		"zug":
 			_weg.clear(); _treffer_zug = 0; _combo_klang = false; _lampe = 1.0; _fx.glanz(Vector2(li + LAMPE.x, LAMPE.y), Stil.GOLD, 150, 0.4)
 			if n > 1: _titel = "Dein Zug"; _titel_zeit = 0.9; await warte(0.16)
-		"gespielt": await _gespielt(ev)
+		"gespielt": _lausche(); await _gespielt(ev)
 		"gezogen": hand.gleiche_ab(b.hand, von); _faerbe_hand(); await warte(0.042); return
 		"gemischt": _fx.wolke(hand.stapel, 5, Color("7fb6c4"), 20, 40); await warte(0.18)
 		"hand_weg", "zugende": hand.gleiche_ab(b.hand, von); await warte(0.22)
@@ -180,7 +193,7 @@ func _zeige(ev: Dictionary) -> void:
 		"deckung": _schild(held, n); await warte(0.10)
 		"geblockt": _fx.zahl(held.mitte() + Vector2(46, -30), str(n), Stil.BLAU, 32, "zeichen/panzer"); _fx.ring(held.mitte() + Vector2(50, 0), Stil.BLAU, 110, 0.25, 9); _fx.splitter(held.mitte() + Vector2(60, 0), Color("6fc3d8"), 7, 260, 14, -0.6); wackle(3); await warte(0.08)
 		"treffer": await _treffer(g, ev)
-		"tot": _stirb(ev.ziel); await warte(0.16)
+		"tot": _satz(ev.ziel, "tot"); _stirb(ev.ziel); await warte(0.16)
 		"geflohen": if g: var t := g.create_tween(); t.tween_property(g, "versatz", Vector2(700, 0), 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_callback(g.queue_free); figuren[ev.ziel] = null; _titel = "Entwischt"; _titel_zeit = 1.0; await warte(0.35)
 		"risse": if g: _fx.risse(g.mitte() + Vector2(randf_range(-26, 26), randf_range(-30, 30)), 5, 58.0 + n * 4.0, 0.5); _fx.funken(g.mitte(), 5 + n, 260); _fx.zahl(g.mitte() - Vector2(0, g.hoch * 0.26), "+%d" % n, Stil.ADER.risse, 32, "zeichen/risse", 0.05); await warte(0.08)
 		"bruch":
@@ -196,10 +209,38 @@ func _zeige(ev: Dictionary) -> void:
 			_fx.glanz(Vector2(900, 400), Color("a040e0"), 420, 0.5); _fx.ring(Vector2(620, 420), Stil.ADER.staub, 520, 0.5, 26); _fx.funken(Vector2(700, 430), 16 + n * 5, 800, Color("e08cff")); wackle(5.0 + n * 2.0); _blitz_rand(Color("a040e0"), minf(0.4 + n * 0.12, 0.9)); _wucht(1 if n < 4 else 2, Vector2(800, 420)); hand.gleiche_ab(b.hand, von, nach); await warte(0.16 + _halt)
 		"schicht": held.leuchte(_karte_farbe, 0.4); _fx.ring(held.mitte(), _karte_farbe, 190, 0.45, 14); await warte(0.12)
 		"gegnerzug":
-			_weg[ev.ziel] = true; if g: g.leuchte(Color("ffd9a0"), 0.22)
+			_weg[ev.ziel] = true; if g: g.leuchte(Color("ffd9a0"), 0.22); g.rege(ev.was, 1, 0.42)
+			match ev.was:
+				"aermel": _satz(ev.ziel, "anprobe")
+				"zufallen", "erlass": _satz(ev.ziel, ev.was, true)
+				"ruege", "stock": if g and not b.gegner[ev.ziel].get("gehorcht", true): _satz(ev.ziel, "trotz")
 			await warte(0.14)
 		"hieb":
 			var f := _fig(ev.von); if f: await warte(f.schlage(130.0 if f.schwebt == 0.0 else 170.0)); _hieb(f)
+		"arm":
+			var an: bool = b.h.arm >= 0; held.halte("marthe_abwehr" if an else "", 0.476); held.leuchte(Color("ff9a3c"), 0.25); if an: _fx.ring(held.punkt(0.7, 0.34), Color("ffb05a"), 130, 0.35, 12)
+			await warte(0.08)
+		"fang":
+			var f := _fig(ev.von); if f: await warte(f.schlage(130.0 if f.schwebt == 0.0 else 170.0))
+			var p := held.punkt(0.74, 0.30); held.fange(); _fx.ring(p, Color("ffb05a"), 250, 0.42, 26); _fx.glanz(p, Color(1.0, 0.55, 0.2), 260, 0.35); _fx.funken(p, 30, 720); _fx.splitter(p, Color("5a8f96"), 18, 460, 24, 1); _fx.zahl(p + Vector2(20, -60), str(ev.schaden), Color("cfe6ea"), 52, "ding/faust", 0.0, 1); wackle(9.0); _wucht(2, p); if f: f.wanke(0.7, Color("ffb05a"))
+			await warte(0.34 + _halt); _fx.zahl(held.kopf() + Vector2(-60, 40), "+1", Color("ffd98a"), 36, "zeichen/stein"); held.leuchte(Color("ff9a3c"), 0.6); sage(held, (Sprueche.VOLL if b.h.stein >= Ader.STEIN_MAX else Sprueche.FANG).pick_random(), 0.1); await warte(0.2)
+		"nein":
+			var f := _fig(ev.von); if f: await warte(f.schlage(130.0)); _hieb(f)
+			_fx.ring(held.mitte(), Color("ffb05a"), 260, 0.45, 24); held.leuchte(Color("ffb05a"), 0.7); sage(held, Sprueche.NEIN[0]); wackle(6.0); await warte(0.16)
+		"nein_bereit": held.leuchte(Color("ffb05a"), 0.6); _fx.ring(held.mitte(), Color("ffb05a"), 190, 0.5, 16); await warte(0.12)
+		"stein": held.leuchte(Color("ff9a3c"), 0.6); _fx.zahl(held.kopf() + Vector2(-60, 40), "%+d" % n, Color("ffd98a"), 36, "zeichen/stein"); _fx.splitter(held.punkt(0.2, 0.33), Color("5a8f96"), 12, 260, 20); await warte(0.14)
+		"tuer_auf": if g: _fx.glanz(g.mitte(), Color(1.0, 0.75, 0.35), 300, 0.5); _fx.zahl(g.kopf() + Vector2(0, 50), "Offen", Color("ffe6a8"), 34, "zeichen/klopfen"); _satz(ev.ziel, "auf", true); await warte(0.16)
+		"markiert":
+			hand.gleiche_ab(b.hand, von); if g: g.rege("ruege" if ev.was == "befehl" else "stempel", 1, 0.5)
+			var p := hand.platz(ev.platz) - Vector2(0, 60)
+			if ev.was == "stempel": await warte(0.2); Klang.spiele("stempel"); _fx.ring(p, Color("d8301c"), 120, 0.3, 16); _fx.splitter(p, Color("c4221c"), 8, 220, 30); wackle(4.0)
+			else: Klang.spiele("tick", 0.6); _fx.glanz(p, Color("ffd25a"), 130, 0.45)
+			await warte(0.14)
+		"gehorcht": if g: _satz(ev.ziel, "gehorcht")
+		"ungueltig": if g: g.rege("stempel"); _satz(ev.ziel, "ungueltig"); _fx.zahl(held.kopf() + Vector2(20, 60), "Ungültig", Color("ff8a78"), 30, "zeichen/stempelt"); await warte(0.12)
+		"dreht":
+			if g: g.rege("drehen", 1, 0.24); if ev.ziel < b.absichten.size() and b.absichten[ev.ziel].hiebe.is_empty() and b.absichten[ev.ziel].sonst.is_empty(): _satz(ev.ziel, "leer", true)
+			await warte(0.05)
 		"panzer": if g: _schild(g, 0); await warte(0.16)
 		"staerker": if g: g.wirke(); g.leuchte(Color("ff9a3c")); _fx.zahl(g.mitte(), "+%d" % n, Color("ffb05a"), 32, "zeichen/wucht"); await warte(0.2)
 		"geheilt": if g: g.leuchte(Color("8fe06a"), 0.4); _fx.zahl(g.mitte(), "+", Stil.GRUEN, 34, "zeichen/heilen"); await warte(0.16)
@@ -208,7 +249,7 @@ func _zeige(ev: Dictionary) -> void:
 		"starr": if g: g.wanke(0.2, Color("8a8fa8")); _fx.zahl(g.kopf() + Vector2(0, 60), "Starr", Color("d6d9e6"), 28, "zeichen/starr"); await warte(0.25)
 		"laedt": if g: g.wirke(); g.leuchte(Color("ffd23c"), 0.5); _fx.glanz(g.mitte(), Color("ffb020"), g.hoch * 0.7, 0.5); _fx.zahl(g.mitte(), "Holt aus", Color("ffd98a"), 28, "zeichen/laedt"); await warte(0.24)
 		"takt": if g: _fx.zahl(g.kopf() + Vector2(0, 40), "Jetzt!", Color("ffd98a"), 32, "zeichen/takt"); g.wirke(); await warte(0.18)
-		"kehrt_wieder": if g: g.leuchte(Color("b48cff"), 0.9); _fx.ring(g.mitte(), Color("b48cff"), g.hoch * 0.6, 0.5, 18); _fx.wolke(g.boden(), 9, Color("9a7ad8"), 70, 80, 70); _fx.zahl(g.mitte(), "Kehrt wieder", Color("d9c6ff"), 32, "zeichen/kehrt_wieder"); wackle(5); await warte(0.4)
+		"kehrt_wieder": if g: _satz(ev.ziel, "wieder"); g.leuchte(Color("b48cff"), 0.9); _fx.ring(g.mitte(), Color("b48cff"), g.hoch * 0.6, 0.5, 18); _fx.wolke(g.boden(), 9, Color("9a7ad8"), 70, 80, 70); _fx.zahl(g.mitte(), "Kehrt wieder", Color("d9c6ff"), 32, "zeichen/kehrt_wieder"); wackle(5); await warte(0.4)
 		"dornen": if g: _fx.splitter(g.mitte() - Vector2(g.breit * 0.3, 0), Color("8fbf5a"), 8, 420, 16, -1); await warte(0.06)
 		"schutt": _fx.splitter(hand.ablage - Vector2(0, 30), Color("9a8a90"), 8, 220, 24); _fx.zahl(hand.ablage - Vector2(10, 54), "+%d" % n, Color("d8c8c0"), 28, "zeichen/schutt"); await warte(0.14)
 		"schutt_weg": _fx.wolke(hand.stapel, 5, Color("9a8a90"), 24, 40); await warte(0.06)
@@ -229,6 +270,17 @@ func _zeige(ev: Dictionary) -> void:
 		"tod": _hell = 0.0; held.ruhe(); held.create_tween().tween_property(held, "lehnen", -0.35, 0.8); held.create_tween().tween_property(held, "modulate:a", 0.0, 1.4); _titel = "Dein Licht erlischt"; _titel_zeit = 9.0; await warte(0.5)
 	hand.gleiche_ab(b.hand, von, nach); _faerbe_hand()
 
+## Wer auftritt, sagt seinen Satz. Marthe antwortet manchmal
+func _auftritt(i: int) -> void:
+	var id: String = b.gegner[i].id; if _gesagt.has("auf" + id): return
+	_gesagt["auf" + id] = true; var f := _fig(i); if f == null: return
+	var ort := f.ort; f.ort = f.ort; sage(f, Sprueche.satz(id, "auftritt"), 0.45); f.ort = ort; if id == "grubenpferd": f.rege("ohren", 3)
+	if randf() < 0.4: sage(held, Sprueche.satz(id, "marthe"), 2.3 if Sprueche.STAR.get(id, {}).has("auftritt") else 0.6)
+## Das Grubenpferd hoert jede Karte: Die Ohren zucken, der Atem wird laenger
+func _lausche() -> void:
+	for i in lebend():
+		var f := _fig(i); if f == null or f.id != "grubenpferd": continue
+		f.rege("ohren", 2, 0.2); for v in [Vector2(0.06, 0.45), Vector2(0.16, 0.49)]: _fx.wolke(f.punkt(v.x, v.y), 1 + b.gespielt, Color("ffcfa0"), 10.0 + b.gespielt * 6.0, 22.0 + b.gespielt * 8.0, 8.0)
 func _gespielt(ev: Dictionary) -> void:
 	var c: Dictionary = ev.karte; var d := Blatt.daten(c.id); _letzte = c; _karte_farbe = Kartenbild.farbe(c); tasche.erase(c.nr)
 	var wie := "schicht" if d.art == "schicht" else "einmalig" if Blatt.einmalig(c) else "ablage"; var zu := Vector2(li + 34, ob + 112 + 50 * mini(b.schichten.size(), 8))
@@ -240,7 +292,7 @@ func _bogen(p: Vector2) -> void: _fx.funken(p + Vector2(40, 30), 7, 380); _fx.ri
 func _treffer(g: Figur, ev: Dictionary) -> void:
 	if g == null: return
 	var n: int = ev.schaden; var stufe := trefferstufe(n); _treffer_zug += 1; Klang.spiele("block" if n <= 0 else "schwer" if stufe > 0 else "hieb", clampf(1.12 - n * 0.008, 0.8, 1.12) * _leiter(_treffer_zug - 1)); if stufe > 1: Klang.spiele("hitstop", 1.1 if stufe == 2 else 0.85)
-	var p := g.mitte() + Vector2(randf_range(-22, 22), randf_range(-26, 26))
+	var p := g.mitte() + Vector2(randf_range(-22, 22), randf_range(-26, 26)); if g.id == "haustuer": g.rege("klopfer", 1, 0.22); Klang.spiele("klopf", 1.0 + 0.12 * int(b.gegner[ev.ziel].klopf))
 	if ev.geblockt > 0: _fx.ring(p, Stil.BLAU, 120, 0.25, 10); _fx.zahl(g.mitte() + Vector2(-44, -10), str(ev.geblockt), Stil.BLAU, 28, "zeichen/panzer")
 	if n > 0:
 		g.wanke(clampf(n / 14.0, 0.5, 1.9)); _fx.splitter(p, g.farbe, clampi(5 + n / 3, 5, 26), 260 + n * 7, 22, 1); _fx.funken(p, clampi(4 + n / 3, 4, 24), 360 + n * 6, _karte_farbe.lerp(Color(1, 0.8, 0.5), 0.4)); _fx.glanz(p, _karte_farbe, 90 + n * 2, 0.22)
@@ -292,7 +344,7 @@ func _ausgeloest(ev: Dictionary) -> void:
 func _pruefe_wut() -> void:
 	for i in b.gegner.size():
 		var g: Dictionary = b.gegner[i]; if not g.wut or _wuetend.has(i) or g.leben <= 0: continue
-		_wuetend[i] = true; var f := _fig(i); _titel = "Wut"; _titel_zeit = 1.3; Klang.spiele("gegner", 0.55, 6.0); Klang.spiele("brennend", 0.7); _blitz_rand(Color("d02010"), 1.0); wackle(12.0)
+		_wuetend[i] = true; var f := _fig(i); _titel = "Wut"; _titel_zeit = 1.3; _satz(i, "wut"); Klang.spiele("gegner", 0.55, 6.0); Klang.spiele("brennend", 0.7); _blitz_rand(Color("d02010"), 1.0); wackle(12.0)
 		if f: f.wirke(); f.leuchte(Color("ff3a1a"), 0.8); _fx.ring(f.mitte(), Color("ff3a1a"), f.hoch, 0.6, 28); _fx.funken(f.mitte(), 30, 700, Color("ff6a3a"))
 func _zaehle_combo() -> void:
 	var s: int = b.zug_schaden; var n: int = b.gespielt; var an := (s >= 20 or n >= 4) and _weg.is_empty() and _hell > 0.0
@@ -329,6 +381,7 @@ func _stuetze(ev: Dictionary) -> void:
 			for q in _pf: q.zuck = 0.5; _fx.splitter(Vector2(q.x, 480), Color("c99542"), 3, 150, 16)
 			await warte(0.05)
 	for i in _pf.size(): if i < b.stuetzen.size(): _pf[i].n = float(b.stuetzen[i])
+func _nacht(f: Color) -> Color: return f * Color.WHITE.lerp(Color(0.36, 0.42, 0.54), _dunkel)
 func _pf_hoch(q: Dictionary) -> float: return (196.0 + minf(q.n, 40.0) * 2.4) * q.hoch
 ## Kopf und Fuss behalten ihre Form, nur der Schaft streckt sich
 func _pfosten(ci: CanvasItem, t: Texture2D, w: float, h: float, f: Color) -> void:
@@ -337,7 +390,7 @@ func _pfosten(ci: CanvasItem, t: Texture2D, w: float, h: float, f: Color) -> voi
 func _male_stuetzen(ci: CanvasItem) -> void:
 	for i in range(_pf.size() - 1, -1, -1):
 		var q := _pf[i]; var t := Stil.bild("ding/stuetze_%d" % q.art); var h := _pf_hoch(q); var w := 56.0 + minf(q.n, 40.0) * 0.4; var y := 556.0 + (i % 2) * 5.0
-		ci.draw_texture_rect(Figur.schattenbild(), Rect2(q.x - 44, y - 12, 88, 22), false, Color(1, 1, 1, 0.9)); ci.draw_set_transform(Vector2(q.x, y), sin(_zeit * 60.0) * 0.06 * q.zuck); _pfosten(ci, t, w, h, Color.WHITE.lerp(Color(1.9, 1.9, 1.2), q.blitz)); ci.draw_set_transform(Vector2.ZERO)
+		ci.draw_texture_rect(Figur.schattenbild(), Rect2(q.x - 44, y - 12, 88, 22), false, Color(1, 1, 1, 0.9)); ci.draw_set_transform(Vector2(q.x, y), sin(_zeit * 60.0) * 0.06 * q.zuck); _pfosten(ci, t, w, h, _nacht(Color.WHITE).lerp(Color(1.9, 1.9, 1.2), q.blitz)); ci.draw_set_transform(Vector2.ZERO)
 	for i in range(mini(_pf.size(), b.stuetzen.size()) - 1, -1, -1):
 		var q := _pf[i]; var p := Vector2(q.x, 556.0 + (i % 2) * 5.0 - _pf_hoch(q) * 0.70); ci.draw_colored_polygon(Stil.achteck(Rect2(p - Vector2(17, 14), Vector2(34, 28)), 7), Color(0.05, 0.08, 0.06, 0.82)); Stil.zeile(ci, p + Vector2(0, 8), str(b.stuetzen[i]), 24, Color("e4f0a8") if b.stuetzen[i] > 2 else Color("ff9a6a"), "zahl", 0)
 
@@ -358,11 +411,11 @@ func _process(d: float) -> void:
 		if modus == WAHL and not Eingabe.maus:
 			if Eingabe.schritt("links") and not hand.karten.is_empty(): hand.wahl = posmod(maxi(hand.wahl, 0) - 1, hand.karten.size()); _schau_zeit = 0.0; Klang.spiele("tick")
 			if Eingabe.schritt("rechts") and not hand.karten.is_empty(): hand.wahl = posmod(hand.wahl + 1, hand.karten.size()); _schau_zeit = 0.0; Klang.spiele("tick")
-		for a: String in ["ja", "nein", "behalten", "ende", "zieh", "ablage", "hoch", "runter", "trank"]:
+		for a: String in ["ja", "nein", "behalten", "ende", "zieh", "ablage", "hoch", "runter", "trank", "arm"]:
 			if not Eingabe.gedrueckt(a) or (a == "ende" and Eingabe.pad): continue
 			if frei: tue(a)
 			elif a in ["ja", "ende"]: _merke_vor(a)
-		if modus in [ZIEL, SCHAU, GURT, WURF] and frei:
+		if modus in [ZIEL, SCHAU, GURT, WURF, ARM] and frei:
 			if Eingabe.schritt("links"): tue("links")
 			if Eingabe.schritt("rechts"): tue("rechts")
 	if not beschaeftigt and modus in [WAHL, ZIEL] and k.ausgang == "" and not _puffer.is_empty():
@@ -382,7 +435,7 @@ func ziffer(i: int) -> void:
 	if modus == ZIEL:
 		var war := hand.karten.find(hand.auf); if war == i: spiele(); return
 		lege_zurueck()
-	elif modus in [SCHAU, GURT, WURF]: _schau_aus(); _gurt_zu()
+	elif modus in [SCHAU, GURT, WURF, ARM]: _schau_aus(); _gurt_zu()
 	if modus == WAHL and i < hand.karten.size() and nimm(i) and (not _einzeln() or lebend().size() == 1): spiele()
 ## Alle Handlungen laufen hier durch, auch in den Tests
 func tue(a: String) -> void:
@@ -394,14 +447,15 @@ func tue(a: String) -> void:
 			elif modus == SCHAU: _schau_aus()
 			elif modus == GURT: greife(gurt)
 			elif modus == WURF: trinke()
+			elif modus == ARM: hebe()
 		"nein":
 			if modus == ZIEL: lege_zurueck()
 			elif modus == SCHAU: _schau_aus()
 			elif modus == WURF: modus = GURT; _vor = {}
-			elif modus == GURT: _gurt_zu()
+			elif modus in [GURT, ARM]: _gurt_zu()
 		"links", "rechts":
 			var r := 1 if a == "rechts" else -1
-			if (modus == ZIEL and _einzeln()) or modus == WURF: var l := lebend(); ziel = l[posmod(maxi(l.find(ziel), 0) + r, l.size())]; _rechne_vor()
+			if (modus == ZIEL and _einzeln()) or modus in [WURF, ARM]: var l := lebend(); ziel = l[posmod(maxi(l.find(ziel), 0) + r, l.size())]; _rechne_vor()
 			elif modus == SCHAU: _schaue(r, 0)
 			elif modus == GURT: gurt = posmod(gurt + r, maxi(k.traenke.size(), 1)); Klang.spiele("tick"); _rechne_vor()
 		"hoch":
@@ -410,10 +464,11 @@ func tue(a: String) -> void:
 		"runter":
 			if modus == ZIEL: lege_zurueck()
 			elif modus == SCHAU: _schaue(0, 1)
-			elif modus in [GURT, WURF]: _gurt_zu()
+			elif modus in [GURT, WURF, ARM]: _gurt_zu()
+		"arm": greife_arm()
 		"trank":
 			if modus in [GURT, WURF]: _gurt_zu()
-			elif modus in [WAHL, SCHAU]:
+			elif modus in [WAHL, SCHAU, ARM]:
 				if k.traenke.is_empty(): _klage_an("An deinem Gürtel hängt kein Trank")
 				else: _schau_aus(); modus = GURT; gurt = clampi(gurt, 0, k.traenke.size() - 1); Klang.spiele("karte", 1.2); _rechne_vor()
 		"behalten": if modus == WAHL: merke(hand.wahl)
@@ -433,13 +488,29 @@ func spiele() -> void:
 	_gelernt += 1
 	if Eingabe.maus: hand.wahl = -1
 	_spiele_ab()
+# --- Felsarm ---
+## Hebt den Arm gegen einen Gegner. Ist er schon oben, geht er wieder herunter. Steht nur einer da, braucht es kein Zielen
+func greife_arm() -> void:
+	if beschaeftigt or modus in [STAPEL, AUS, AUSWAHL]: return
+	if modus == ARM: _gurt_zu(); return
+	if modus == ZIEL: lege_zurueck()
+	_schau_aus(); _gurt_zu()
+	if not k.kann_arm(): _klage_an("Der Arm ist voll Stein" if k.h.stein >= Ader.STEIN_MAX else "Der Arm hat in diesem Kampf schon etwas gefangen"); return
+	if k.h.arm >= 0: ziel = k.h.arm; hebe(); return
+	var l := lebend(); ziel = l[0]; for i: int in l: if _schwere(i) > _schwere(ziel): ziel = i
+	if l.size() == 1: hebe(); return
+	modus = ARM; hand.wahl = -1 if Eingabe.maus else hand.wahl; Klang.spiele("karte", 0.7); _rechne_vor()
+func hebe() -> void:
+	modus = WAHL; _vor = {}; if k.hebe_arm(ziel): _spiele_ab()
+## Haertester angekuendigter Hieb: Den ersten faengt der Arm
+func _schwere(i: int) -> int: return int(b.absichten[i].hiebe[0][0]) if i < b.absichten.size() and not b.absichten[i].hiebe.is_empty() else 0
 # --- Traenke ---
 func _gurt_zu() -> void: modus = WAHL; _vor = {}
 ## Nimmt Trank i vom Guertel. Braucht er ein Ziel, wird erst gezielt, sonst wirkt er gleich
 func greife(i: int) -> void:
 	if beschaeftigt or i < 0 or i >= k.traenke.size(): return
 	gurt = i
-	if not k.kann_trinken(i): _klage_an("Der wirkt von selbst, wenn du fällst"); return
+	if not k.kann_trinken(i): _klage_an("Der Wächter würde es auspusten" if k.traenke[i] == "streichholz" else "Der wirkt von selbst, wenn du fällst"); return
 	if Traenke.D[k.traenke[i]].ziel == "einer": modus = WURF; ziel = ziel if ziel in lebend() else lebend()[0]; Klang.spiele("karte", 1.3); _rechne_vor(); return
 	trinke()
 func trinke() -> void:
@@ -459,8 +530,9 @@ func _klage_an(s: String) -> void: Klang.spiele("nein"); _klage = s; _klage_zeit
 func _rechne_vor() -> void:
 	if modus in [GURT, WURF] and not k.kann_trinken(gurt): _vor = {}; return
 	if modus == ZIEL: _faerbe_hand()
-	var p := k.probe(hand.karten.find(hand.auf), ziel if _einzeln() else -1) if modus == ZIEL else k.probe(hand.wahl, -1) if modus == WAHL else k.probe_trank(gurt, ziel if modus == WURF else -1); _vor = {"droht": p.drohender_verlust() if p.ausgang == "" and not blind() else 0, "kommt": p.drohender_schaden() if p.ausgang == "" and not blind() else 0, "gegner": []}
+	var p := _probe_arm() if modus == ARM else k.probe(hand.karten.find(hand.auf), ziel if _einzeln() else -1) if modus == ZIEL else k.probe(hand.wahl, -1) if modus == WAHL else k.probe_trank(gurt, ziel if modus == WURF else -1); _vor = {"droht": p.drohender_verlust() if p.ausgang == "" and not blind() else 0, "kommt": p.drohender_schaden() if p.ausgang == "" and not blind() else 0, "gegner": []}
 	for i in k.gegner.size(): var n: Dictionary = p.gegner[i]; _vor.gegner.append({"schaden": k.gegner[i].leben - maxi(n.leben, 0), "risse": n.risse, "tot": n.leben <= 0 and k.gegner[i].leben > 0, "deckung": n.deckung})
+func _probe_arm() -> Kampf: var p := k.kopie(1); p.hebe_arm(ziel); return p
 func _schau_aus() -> void:
 	if modus == SCHAU: modus = WAHL
 	schau = []
@@ -508,7 +580,7 @@ func _maus() -> void:
 		var g := _gegner_unter(p); if _einzeln() and g >= 0 and g != ziel: ziel = g; _rechne_vor()
 		if _zieht and not _einzeln(): hand.auf_ort = p
 		elif _maus_unten != Vector2.INF and p.distance_to(_maus_unten) > 14.0 and not _zieht: _zieht = true
-	elif modus == WURF:
+	elif modus in [WURF, ARM]:
 		var g := _gegner_unter(p); if g >= 0 and g != ziel: ziel = g; _rechne_vor()
 	elif modus == WAHL:
 		var n := hand.unter(p); if n != hand.wahl: hand.wahl = n; _schau_zeit = 0.0; if n >= 0: Klang.spiele("tick")
@@ -521,6 +593,7 @@ func _maus() -> void:
 			if g >= 0: schau = ["gegner", g]
 			elif held.flaeche().has_point(p): schau = ["held"]
 			else:
+				if p.distance_to(_armort()) < 40.0: schau = ["arm"]
 				for i in b.schichten.size(): if _schicht_feld(i).has_point(p): schau = ["schicht", i]
 				for i in _relikte().size(): if _relikt_feld(i).has_point(p): schau = ["relikt", i]
 				for i in b.traenke.size(): if _gurt_feld(i).has_point(p): schau = ["trank", i]
@@ -541,6 +614,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if modus == WURF and _gegner_unter(p) >= 0 and e.button_index == MOUSE_BUTTON_LEFT: ziel = _gegner_unter(p); trinke()
 		else: _gurt_zu()
 		return
+	if modus == ARM and e.pressed:
+		var g := _gegner_unter(p); if g >= 0 and e.button_index == MOUSE_BUTTON_LEFT: ziel = g; hebe()
+		else: _gurt_zu()
+		return
 	if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
 		if modus == ZIEL: lege_zurueck()
 		elif hand.wahl >= 0: merke(hand.wahl)
@@ -553,6 +630,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			else: lege_zurueck()
 			return
 		if _knopffeld().has_point(p): beende_zug(); return
+		if p.distance_to(_armort()) < 40.0: greife_arm(); return
 		for i in k.traenke.size(): if _gurt_feld(i).has_point(p): modus = GURT; gurt = i; schau = []; Klang.spiele("karte", 1.2); _rechne_vor(); return
 		if p.distance_to(hand.stapel) < 46: zeige_stapel("zieh"); return
 		if p.distance_to(hand.ablage) < 46: zeige_stapel("ablage"); return
@@ -570,9 +648,14 @@ func _bewege(d: float) -> void:
 	_wackel = move_toward(_wackel, 0.0, d * 46.0); _zoom = move_toward(lerpf(_zoom, 0.0, 1.0 - exp(-9.0 * d * tempo)), 0.0, d * 0.01) if _halt <= 0.0 else _zoom; _buehne.scale = Vector2.ONE * (1.0 + _zoom); _buehne.position = Vector2(sin(_zeit * 71.0), cos(_zeit * 83.0)) * _wackel * 0.5 - _zoom_ort * _zoom
 	_rand = maxf(_rand - d * 2.4, 0.0); _combo_puls = maxf(_combo_puls - d * 5.0, 0.0); _combo = maxf(_combo - d * (3.0 if not _weg.is_empty() or b.gespielt == 0 else 0.0), 0.0); for id: String in _puls.keys(): _puls[id] -= d * 1.7; if _puls[id] <= 0.0: _puls.erase(id)
 	Klang.setze_spannung(_wuetend.keys().any(func(i: int) -> bool: return i < b.gegner.size() and b.gegner[i].leben > 0), _wenig() and k.ausgang == ""); _zuende(d)
-	var hell := (0.80 + 0.20 * clampf(float(b.h.licht) / maxf(b.h.lichtmax, 1.0), 0.0, 1.0)) if _hell > 0.0 else 0.18; var fl := 0.5 + 0.5 * sin(_zeit * 7.3) * sin(_zeit * 3.1 + 1.0) + 0.25 * sin(_zeit * 17.0)
-	var soll := Color(hell * 0.96 + 0.015 * fl, hell, hell + (1.0 - hell) * 0.35); _grund.modulate = _grund.modulate.lerp(soll, 1.0 - exp(-3.0 * d)); _figuren.modulate = _figuren.modulate.lerp(soll.lerp(Color.WHITE, 0.5) if _hell > 0.0 else soll, 1.0 - exp(-3.0 * d))
-	var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, 0.20 + 0.05 * fl)
+	# Marthe ist die Lampe: Mit jedem ausgegebenen Licht erlischt Glut im Arm, und die Buehne wird dunkler. Karten, Zahlen und Absichten bleiben hell
+	var an := clampf(float(b.h.licht) / maxf(b.h.lichtmax, 1.0), 0.0, 1.0); var fl := 0.5 + 0.5 * sin(_zeit * 7.3) * sin(_zeit * 3.1 + 1.0) + 0.25 * sin(_zeit * 17.0); var nacht := pow(1.0 - an, 1.15) * 0.86 if buehne else 0.0
+	if _hell <= 0.0: nacht = 1.0; an = 0.0
+	_dunkel = lerpf(_dunkel, nacht, 1.0 - exp(-(9.0 if nacht < _dunkel else 2.6) * d)); held.feuer = an; held.dunkel = _dunkel * 0.7; for f in figuren: if f != null: f.dunkel = _dunkel
+	_grund.modulate = Color.WHITE.lerp(Color(0.13, 0.17, 0.27), _dunkel) * Color(0.98 + 0.015 * fl, 1.0, 1.0); var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, (0.20 + 0.05 * fl) * (1.0 - 0.75 * _dunkel))
+	var al := lerpf(_armlicht.modulate.a, an * (0.30 + 0.05 * fl) + _lampe * 0.35, 1.0 - exp(-7.0 * d)) if _hell > 0.0 else 0.0; _armlicht.modulate.a = al; _armlicht.scale = Vector2.ONE * (3.2 + 2.0 * an + 0.12 * fl)
+	for q in _reden: q.ab -= d; if q.ab <= 0.0: q.zeit -= d
+	_reden = _reden.filter(func(q: Dictionary) -> bool: return q.zeit > 0.0)
 	for q in _motten:
 		q.p += (q.v + Vector2(sin(_zeit * 0.7 + q.z) * 8.0, 0)) * d; if q.p.y < 40.0 or q.p.y > 610.0 or q.p.x < li - 30 or q.p.x > re + 30: q.p = Vector2(randf_range(li, re), randf_range(480, 600))
 	for i in _pf.size(): var q := _pf[i]; q.x = lerpf(q.x, _pf_x(i), 1.0 - exp(-12.0 * d)); q.hoch = lerpf(q.hoch, 1.0, 1.0 - exp(-16.0 * d)); q.zuck = move_toward(q.zuck, 0.0, d * 3.5); q.blitz = move_toward(q.blitz, 0.0, d * 3.0)
@@ -586,6 +669,7 @@ func _zuende(d: float) -> void:
 	for i in lebend():
 		var f := _fig(i); if f == null: continue
 		f.risse = clampf(b.gegner[i].risse / 15.0, 0.0, 1.0); f.wut = 1.0 if b.gegner[i].wut else 0.0; f.brennend = 1.0 if _brennt != "" else 0.0
+		if f.id == "haustuer": f.halte("haustuer_offen" if b.gegner[i].get("offen", false) else "", 0.566)
 		if sprueht: _fx.hell.dazu({"art": "funke", "p": f.mitte() + Vector2(randf_range(-0.4, 0.4) * f.breit, randf_range(-0.3, 0.45) * f.hoch), "v": Vector2(randf_range(-20, 20), randf_range(-170, -70)), "g": -60.0, "d": randf_range(0.4, 0.9), "f": Color("c070ff") if randf() < 0.5 else Color("ffc04a"), "gr": randf_range(1.6, 3.4)})
 func _male_rand(ci: CanvasItem) -> void:
 	var a := _rand; var f := _randfarbe; if _wenig() and _hell > 0.0 and a < 0.3: f = Color("b01414"); a = maxf(a, 0.26 + 0.16 * pow(maxf(sin(_zeit * 6.8), 0.0), 3.0))
@@ -607,6 +691,7 @@ func _male_balken(ci: CanvasItem) -> void:
 	elif modus in [GURT, WURF] and gurt < b.traenke.size():
 		var q: Dictionary = Traenke.D[b.traenke[gurt]]; var f: Color = Stil.ADER[q.get("ader", "")]; if q.ziel == "selbst": _markiere(ci, held, f, puls)
 		for i in lebend(): if q.ziel == "alle" or (modus == WURF and i == ziel): _markiere(ci, _fig(i), f, puls)
+	elif modus == ARM: _markiere(ci, _fig(ziel), Color("ff9a3c"), puls)
 	elif modus == SCHAU and not schau.is_empty(): _markiere(ci, held if schau[0] == "held" else _fig(schau[1]) if schau[0] == "gegner" else null, Stil.BEIN, puls)
 	if _hell > 0.0: _balken(ci, "held", held, b.h, _vor.get("droht", droht) if not beschaeftigt else 0, 186.0)
 	if _hell > 0.0 and not beschaeftigt and k.ausgang == "" and not blind(): _male_kommt(ci)
@@ -614,12 +699,18 @@ func _male_balken(ci: CanvasItem) -> void:
 	for j in l.size() - 1: eng = minf(eng, absf(_fig(l[j + 1]).boden().x - _fig(l[j]).boden().x) - 44.0)
 	for i: int in l:
 		var f := _fig(i); var v: Dictionary = _vor.gegner[i] if _vor.has("gegner") and i < _vor.gegner.size() else {}; _balken(ci, i, f, b.gegner[i], v.get("schaden", 0), clampf(f.breit * 0.62, 58.0, maxf(eng, 58.0)), v)
+		if f.id == "leerer_kittel": _male_kragen(ci, f)
 		if not _weg.has(i): _absicht(ci, i, f)
+## Im Kragen des Kittels haengt die Karte, die er gerade anprobiert: die zuletzt gespielte
+func _male_kragen(ci: CanvasItem, f: Figur) -> void:
+	if b.letzte.is_empty(): return
+	var t := Stil.bild("karte/" + b.letzte.id); var g := t.get_size(); var p := f.punkt(0.46, 0.21); var r := Rect2(-17, -23, 34, 46); var w := g.y * r.size.x / r.size.y
+	ci.draw_set_transform(p + Vector2(0, sin(_zeit * 1.9) * 1.5), 0.10 + sin(_zeit * 1.3) * 0.05); ci.draw_texture_rect(Effekt.weich(), r.grow(24), false, Color(0.2, 0.95, 0.85, 0.55)); ci.draw_rect(r.grow(2.5), Color("12302f")); ci.draw_texture_rect_region(t, r, Rect2((g.x - w) * 0.5, 0, w, g.y), Color(0.85, 1.1, 1.08)); ci.draw_rect(r.grow(1.0), Kartenbild.farbe(b.letzte), false, 2.0); ci.draw_set_transform(Vector2.ZERO)
 ## Ueber der Heldin: alles, was die Gegner zusammen austeilen, und was davon durchkommt
 func _male_kommt(ci: CanvasItem) -> void:
 	var n: int = _vor.get("kommt", _kommt); if n <= 0: return
 	var weg: int = _vor.get("droht", droht); var s := "→ −%d" % weg if weg > 0 else "hält"; var p := held.kopf() + Vector2(8, 10); var b1 := Stil.breite(str(n), 27, "zahl"); var ganz := 34.0 + b1 + 10.0 + Stil.breite(s, 21, "fett"); var x := p.x - ganz * 0.5
-	ci.draw_texture_rect(Effekt.weich(), Rect2(x - 26, p.y - 34, ganz + 52, 62), false, Color(0.02, 0.04, 0.06, 0.75)); Stil.symbol(ci, "zeichen/hieb", Vector2(x + 14, p.y - 4), 32); Stil.zeile(ci, Vector2(x + 34, p.y + 6), str(n), 27, Color("ffe3c4"), "zahl", -1, 7); Stil.zeile(ci, Vector2(x + 44 + b1, p.y + 5), s, 21, Stil.ROT if weg > 0 else Stil.GRUEN, "fett", -1, 6)
+	ci.draw_texture_rect(Effekt.weich(), Rect2(x - 26, p.y - 34, ganz + 52, 62), false, Color(0.02, 0.04, 0.06, 0.75)); Stil.symbol(ci, Deutung.hiebbild("", "hieb", n), Vector2(x + 14, p.y - 4), 32); Stil.zeile(ci, Vector2(x + 34, p.y + 6), str(n), 27, Color("ffe3c4"), "zahl", -1, 7); Stil.zeile(ci, Vector2(x + 44 + b1, p.y + 5), s, 21, Stil.ROT if weg > 0 else Stil.GRUEN, "fett", -1, 6)
 func _markiere(ci: CanvasItem, f: Figur, farbe: Color, puls: float) -> void:
 	if f == null: return
 	var p := f.boden(); var w := f.breit * 0.46; ci.draw_set_transform(p, 0.0, Vector2(1.0, 0.24)); ci.draw_arc(Vector2.ZERO, w, 0, TAU, 44, Color(farbe, 0.9 * puls), 7.0, true); ci.draw_arc(Vector2.ZERO, w * 0.86, 0, TAU, 44, Color(farbe, 0.3), 12.0, true); ci.draw_set_transform(Vector2.ZERO)
@@ -642,18 +733,28 @@ func _balken(ci: CanvasItem, wer: Variant, f: Figur, w: Dictionary, verlust: int
 	for q: Array in z: Stil.symbol(ci, q[2], Vector2(zx, 600), minf(27.0, je + 1.0)); Stil.zeile(ci, Vector2(zx + je * 0.26, 612), q[1], 17, Color.WHITE, "zahl", 0, 5); zx += je
 func _absicht(ci: CanvasItem, i: int, f: Figur) -> void:
 	if i >= b.absichten.size(): return
-	var a: Dictionary = b.absichten[i]; var t := []; var w := 0.0
+	var a: Dictionary = b.absichten[i]; var t := []; var w := 0.0; var id: String = b.gegner[i].id; var arm: bool = b.h.arm == i or (modus == ARM and ziel == i)
 	if blind():
 		if not a.hiebe.is_empty() or not a.sonst.is_empty(): Stil.zeile(ci, f.kopf() + Vector2(0, -10 + sin(_zeit * 2.2 + i) * 3.0), "?", 40, Color("b9a0d8"), "titel", 0, 8)
 		return
-	for q: Array in a.hiebe: var s := str(q[0]) + ("×%d" % q[1] if q[1] > 1 else ""); t.append([Deutung.ABSICHT[q[2]][0], s, 40.0]); w += 40.0 + Stil.breite(s, 30, "zahl") + 8.0
-	for q: String in a.sonst: t.append([Deutung.ABSICHT[q][0], "", 34.0]); w += 38.0
+	for q: Array in a.hiebe: var s := str(q[0]) + ("×%d" % q[1] if q[1] > 1 else ""); var gr := 38.0 + clampf(q[0], 0.0, 28.0) * 0.4; t.append([Deutung.hiebbild(id, q[2], q[0]), s, gr]); w += gr + Stil.breite(s, 30, "zahl") + 8.0
+	for q: String in a.sonst: t.append(["zeichen/" + Deutung.ABSICHT[q][0], "", 34.0]); w += 38.0
+	if t.is_empty() and a.has("dann"): t.append(["", "leer", 0.0]); w += 60.0
 	if t.is_empty(): return
+	if arm: t.push_front(["ding/faust", "", 40.0]); w += 44.0
 	var p := f.kopf() + Vector2(0, -22 + sin(_zeit * 2.2 + i) * 3.0); p.y = maxf(p.y, ob + 84.0); p.x = clampf(p.x, li + w * 0.5 + 8, re - w * 0.5 - 8); ci.draw_texture_rect(Effekt.weich(), Rect2(p.x - w * 0.7, p.y - 38, w * 1.4, 76), false, Color(0.02, 0.04, 0.06, 0.75)); var x := p.x - w * 0.5
 	for q: Array in t:
-		Stil.symbol(ci, "zeichen/" + q[0], Vector2(x + q[2] * 0.5, p.y), q[2]); x += q[2] + 1.0
+		if q[0] == "ding/faust": ci.draw_texture_rect(Effekt.weich(), Rect2(x - 14, p.y - 34, 68, 68), false, Color(1.0, 0.55, 0.2, 0.7 + 0.2 * sin(_zeit * 5.0)))
+		if q[0] != "": Stil.symbol(ci, q[0], Vector2(x + q[2] * 0.5, p.y), q[2]); x += q[2] + 1.0
 		if q[1] != "": Stil.zeile(ci, Vector2(x, p.y + 11), q[1], 30, Color("ffe3c4"), "zahl", -1, 7); x += Stil.breite(q[1], 30, "zahl") + 7.0
 		else: x += 3.0
+	# Das Karussell zeigt, welche Pferde als Naechste vorn stehen
+	x = p.x + w * 0.5 + 10.0
+	for q: Array in a.get("dann", []):
+		if x > re - 14.0: break
+		Stil.zeile(ci, Vector2(x, p.y + 6), "›", 20, Stil.MATT, "fett", -1, 5); x += 9.0
+		if q[0] == "": Stil.zeile(ci, Vector2(x, p.y + 6), "leer", 15, Stil.MATT, "fett", -1, 5); x += 30.0; continue
+		Stil.symbol(ci, q[0], Vector2(x + 11, p.y), 22, Color(1, 1, 1, 0.8)); x += 23.0; Stil.zeile(ci, Vector2(x, p.y + 6), q[1], 16, Color("e0c8ac"), "zahl", -1, 5); x += Stil.breite(q[1], 16, "zahl") + 5.0
 
 # =============================== Pult: Leiste, Lampe, Stapel, Knopf ===============================
 func _verlauf(ci: CanvasItem, r: Rect2, oben: Color, unten: Color) -> void: ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([oben, oben, unten, unten]))
@@ -668,6 +769,16 @@ func _gurt_feld(i: int) -> Rect2: return Rect2(li + 444 + i * 33, ob + 6, 33, 36
 func _relikt_feld(i: int) -> Rect2: var x := li + 456.0 + _plaetze() * 33.0; var je := minf(42.0, (re - 150.0 - x) / maxf(_relikte().size(), 1.0)); return Rect2(x + i * je, ob + 5, je - 1.0, 38)
 func _menuefeld() -> Rect2: return Rect2(re - 60, ob + 6, 52, 38)
 func _knopffeld() -> Rect2: return Rect2(re - 214, KNOPF.position.y, KNOPF.size.x, KNOPF.size.y)
+func _armort() -> Vector2: return Vector2(li + 188, 664)
+## Knopf des Felsarms: die Faust, darunter fuenf Steine, die sich fuellen
+func _male_armknopf(ci: CanvasItem) -> void:
+	var p := _armort(); var stein: int = b.h.stein; var voll := stein >= Ader.STEIN_MAX; var bereit: bool = b.h.arm_weg == 0 and not voll and _hell > 0.0; var oben: bool = b.h.arm >= 0 or modus == ARM; var hier := schau == ["arm"]
+	ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(76, 70), Vector2(152, 146)), false, Color(0.02, 0.03, 0.05, 0.85))
+	if bereit: ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(64, 58), Vector2(128, 116)), false, Color(1.0, 0.55, 0.2, (0.75 if oben else 0.5 if hier else 0.26) + 0.08 * sin(_zeit * (6.0 if oben else 2.2))))
+	Stil.symbol(ci, "ding/faust", p + Vector2(0, -6 if oben else 0), 84.0 if hier or oben else 78.0, Color.WHITE if bereit or oben else Color(0.42, 0.47, 0.52, 0.9))
+	for i in Ader.STEIN_MAX: var q := p + Vector2((i - 2) * 14.0, 36.0 - absf(i - 2) * 1.5); ci.draw_colored_polygon(Stil.achteck(Rect2(q - Vector2(6, 6), Vector2(12, 12)), 3.5), Color(0.03, 0.05, 0.07, 0.95)); ci.draw_colored_polygon(Stil.achteck(Rect2(q - Vector2(4.4, 4.4), Vector2(8.8, 8.8)), 2.6), (Color("ff8a3a") if voll else Color("6fb0b6")) if i < stein else Color(0.16, 0.2, 0.23))
+	if oben: Stil.zeile(ci, p + Vector2(0, -44), "fängt", 17, Color("ffd98a"), "fett", 0, 5)
+	elif bereit: _zeichen(ci, p + Vector2(36, -30), "arm")
 func _male_pult(ci: CanvasItem) -> void:
 	# Kopfleiste
 	var y := ob + 32.0; Stil.zeile(ci, Vector2(li + 18, y + 1), "Marthe", 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [b.h.leben, b.h.max], 21, Color("ff9a86"), "zahl", -1, 5)
@@ -707,6 +818,7 @@ func _male_pult(ci: CanvasItem) -> void:
 	if b.h.licht > 0 and _hell > 0.0: ci.draw_texture_rect(Effekt.weich(), Rect2(l - Vector2(105, 95), Vector2(210, 210)), false, Color(1.0, 0.62, 0.22, (0.22 + 0.3 * an_) * fl + _lampe * 0.3))
 	ci.draw_set_transform(l - Vector2(0, 62), sin(_zeit * 1.3) * 0.02 + sin(_zeit * 24.0) * 0.07 * _lampe); Stil.symbol(ci, "ding/lampe_an" if b.h.licht > 0 and _hell > 0.0 else "ding/lampe_aus", Vector2(0, 62), 128.0 + _lampe * 8.0); ci.draw_set_transform(Vector2.ZERO)
 	Stil.zeile(ci, l + Vector2(0, 33), "%d/%d" % [b.h.licht, b.h.lichtmax], 38, Color("fff0c2") if b.h.licht > 0 else Color("a9b8c4"), "zahl", 0, 9)
+	_male_armknopf(ci)
 	# Stapel
 	_stapel(ci, hand.stapel, "ding/ziehstapel", b.zieh, "zieh"); _stapel(ci, hand.ablage, "ding/ablage", b.ablage, "ablage")
 	if b.raus > 0: var ro := _raus_ort(); var hier := Eingabe.maus and Eingabe.maus_in(self).distance_to(ro) < 26; Stil.symbol(ci, "ding/ablage", ro, 52 if hier else 46, Color(0.72, 0.5, 0.86, 0.95)); ci.draw_circle(ro + Vector2(0, 4), 11, Color(0.03, 0.05, 0.07, 0.88)); Stil.zeile(ci, ro + Vector2(0, 10), str(b.raus), 17, Color("e0c0ff"), "zahl", 0); if hier: Stil.zeile(ci, ro - Vector2(0, 32), "Verbraucht", 16, Stil.BEIN, "text", 0, 5)
@@ -733,7 +845,7 @@ func _zeichen(ci: CanvasItem, c: Vector2, a: String) -> float:
 	Stil.zeile(ci, c + Vector2(0, 5), s, 15, Color.WHITE, "fett", 0); return w
 func _hinweise(ci: CanvasItem) -> void:
 	if beschaeftigt or modus in [AUS, AUSWAHL] or Eingabe.maus: return
-	var l: Array = [["ja", "Aufnehmen"], ["behalten", "Behalten"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["ja", "Trinken" if gurt < b.traenke.size() and Traenke.D[b.traenke[gurt]].ziel != "einer" else "Zielen"], ["nein", "Zurück"]] if modus == GURT else [["ja", "Werfen"], ["nein", "Zurück"]] if modus == WURF else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
+	var l: Array = [["ja", "Aufnehmen"], ["behalten", "Behalten"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["ja", "Trinken" if gurt < b.traenke.size() and Traenke.D[b.traenke[gurt]].ziel != "einer" else "Zielen"], ["nein", "Zurück"]] if modus == GURT else [["ja", "Werfen"], ["nein", "Zurück"]] if modus == WURF else [["ja", "Fangen"], ["nein", "Zurück"]] if modus == ARM else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
 	for q: Array in l: x -= Stil.breite(q[1], 16) ; Stil.zeile(ci, Vector2(x, ob + 62), q[1], 16, Stil.MATT, "text", -1, 4); var w := Schirm.tastenbreite(q[0]); x -= 7.0 + w * 0.5; _zeichen(ci, Vector2(x, ob + 57), q[0]); x -= w * 0.5 + 14.0
 
 # =============================== Ganz oben: Zielbogen, Erklaerungen, Ansagen ===============================
@@ -741,6 +853,9 @@ func _male_oben(ci: CanvasItem) -> void:
 	if info.lehre and not beschaeftigt and modus in [WAHL, ZIEL] and k.ausgang == "": _male_lehre(ci)
 	if modus == ZIEL and hand.auf != null and _einzeln(): _bogen_zum_ziel(ci, hand.auf.position - Vector2(0, Kartenbild.G.y * 0.5 * hand.auf_mass - 6), Kartenbild.farbe(hand.auf.karte))
 	elif modus == WURF and gurt < b.traenke.size(): _bogen_zum_ziel(ci, _gurt_feld(gurt).get_center() + Vector2(0, 26), Stil.ADER[Traenke.D[b.traenke[gurt]].get("ader", "")])
+	elif modus == ARM: _bogen_zum_ziel(ci, _armort() - Vector2(0, 40), Color("ff9a3c"))
+	if not beschaeftigt and modus in [WAHL, ZIEL, SCHAU] and k.ausgang == "": _male_befehl(ci)
+	for q in _reden: if q.ab <= 0.0: _male_rede(ci, q)
 	if modus in [GURT, WURF] and gurt < b.traenke.size() and not beschaeftigt: _tranktafel(ci, gurt)
 	var c := hand.auf if modus == ZIEL else hand.gewaehlt() if modus == WAHL else null
 	if c != null and not beschaeftigt and modus == WAHL and _schau_zeit > 0.15: _erklaere_karte(ci, c)
@@ -748,6 +863,17 @@ func _male_oben(ci: CanvasItem) -> void:
 	if _combo > 0.0 and modus != AUS and k.ausgang == "": var a := minf(_combo, 1.0); var gr := roundi(27.0 + 9.0 * _combo_puls); Stil.zeile(ci, Vector2(640, ob + 104 + gr * 0.3), _combo_text, gr, Color(1.0, 0.84, 0.42, a), "zahl", 0, 8)
 	if _klage_zeit > 0.0: Stil.zeile(ci, Vector2(640, 440), _klage, 28, Color(Stil.ROT, minf(_klage_zeit * 3.0, 1.0)), "titel", 0, 8)
 	if _titel_zeit > 0.0: var a := minf(minf(_titel_zeit * 3.0, 1.0), 1.0); var gross := modus == AUS or k.ausgang != ""; Stil.zeile(ci, Vector2(640, 250 if gross else 190), _titel, 84 if gross else 54, Color(Stil.GOLD if _hell > 0.0 else Color("b9c6d6"), a), "titel", 0, 12)
+## Vom Finger des Steigers laeuft ein Faden Licht zu der Karte, die er meint
+func _male_befehl(ci: CanvasItem) -> void:
+	for c in hand.karten:
+		var i: int = int(c.karte.get("befehl", 0)) - 1; var f := _fig(i); if f == null or c == hand.auf: continue
+		var von := f.punkt(0.01, 0.225); var zu := c.position - Vector2(0, Kartenbild.G.y * 0.5 * c.masse * c.scale.y - 8.0); var h := Vector2(lerpf(von.x, zu.x, 0.55), minf(von.y, zu.y) - 40.0); var l := PackedVector2Array(); for t in 25: l.append(von.bezier_interpolate(von.lerp(h, 0.66), zu.lerp(h, 0.66), zu, t / 24.0))
+		var a := 0.55 + 0.2 * sin(_zeit * 4.0); ci.draw_polyline(l, Color(1.0, 0.72, 0.25, a * 0.25), 9.0, true); ci.draw_polyline(l, Color(1.0, 0.88, 0.55, a), 2.2, true); var t := fposmod(_zeit * 0.8, 1.0); ci.draw_circle(l[int(t * 24.0)], 4.5, Color(1.0, 0.93, 0.7, 0.95 - 0.5 * t))
+## Sprechblase: helles Papier, kleine Spitze zum Mund
+func _male_rede(ci: CanvasItem, q: Dictionary) -> void:
+	var a := minf(q.zeit * 4.0, 1.0); var w := Stil.breite(q.s, 23, "titel") + 30.0; var p: Vector2 = q.p; var r := Rect2(p.x + 16 if q.r else p.x - w - 16, p.y - 40, w, 38); r.position.x = clampf(r.position.x, li + 8, re - w - 8); r.position.y = maxf(r.position.y, ob + 70)
+	var s := 1.0 if q.r else -1.0; var kante := Vector2(r.position.x + 14 if q.r else r.end.x - 14, r.end.y - 3); var spitze := PackedVector2Array([kante, kante + Vector2(16 * s, 0), Vector2(p.x + 4 * s, p.y + 10)])
+	var dunkel := PackedVector2Array([kante - Vector2(4 * s, 0), kante + Vector2(21 * s, 0), Vector2(p.x + 2 * s, p.y + 15)]); ci.draw_colored_polygon(Stil.achteck(r.grow(3), 9), Color(0.05, 0.06, 0.08, 0.9 * a)); ci.draw_colored_polygon(dunkel, Color(0.05, 0.06, 0.08, 0.9 * a)); ci.draw_colored_polygon(Stil.achteck(r, 7), Color(0.95, 0.91, 0.82, a)); ci.draw_colored_polygon(spitze, Color(0.95, 0.91, 0.82, a)); Stil.zeile(ci, Vector2(r.get_center().x, r.position.y + 27), q.s, 23, Color(0.13, 0.10, 0.09, a), "titel", 0)
 ## Hinweise im allerersten Kampf: immer an derselben Stelle, mit einem Ring um das, wovon sie reden
 func _lehre() -> Array:
 	var ja := "Klick" if Eingabe.maus else Eingabe.name_von("ja"); var leer := not hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar); var lampe := Vector2(li + LAMPE.x, LAMPE.y); var knopf := _knopffeld().get_center(); var l := lebend(); var f := _fig(l[0]) if not l.is_empty() else null
@@ -757,7 +883,8 @@ func _lehre() -> Array:
 		return ["Karte spielen", "Der Pfeil zeigt das Ziel, und über dem Ziel steht schon, was die Karte anrichtet. Ausspielen: %s." % ja, f.mitte() if f and _einzeln() else held.mitte(), 130.0]
 	if b.zug <= 1: return ["Was der Gegner vorhat", "Über jedem Gegner steht sein nächster Zug. Deckung fängt den Schaden ab, hält aber nur bis zu deinem nächsten Zug.", f.kopf() - Vector2(0, 22) if f else held.mitte(), 62.0]
 	if b.zug == 2: return ["Die Brusttasche", "Eine Karte darfst du am Zugende behalten, der Rest wandert in die Ablage. Auswählen: %s." % ("Rechtsklick" if Eingabe.maus else Eingabe.name_von("behalten")), Vector2(640, 716), 0.0]
-	if b.zug == 3: return ["Sieh dich um", ("Zeig auf Gegner, Relikte oder Marthe" if Eingabe.maus else "Drück nach oben und wähle Gegner, Relikte oder Marthe") + ". Alles hier erklärt sich selbst, wenn du es ansiehst.", held.mitte(), 0.0]
+	if b.zug == 3 and b.h.arm_weg == 0 and b.h.arm < 0: return ["Der Felsarm", "Einmal je Kampf fängt er einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr darin, für den ganzen Abstieg: Deine Angriffe werden härter, Heilung wirkt schwächer. %s." % ("Klick auf die Faust" if Eingabe.maus else "Heben: " + Eingabe.name_von("arm")), _armort(), 52.0]
+	if b.zug in [3, 4]: return ["Sieh dich um", ("Zeig auf Gegner, Relikte oder Marthe" if Eingabe.maus else "Drück nach oben und wähle Gegner, Relikte oder Marthe") + ". Alles hier erklärt sich selbst, wenn du es ansiehst.", held.mitte(), 0.0]
 	return []
 func _male_lehre(ci: CanvasItem) -> void:
 	var q := _lehre(); if q.is_empty(): return
@@ -782,6 +909,8 @@ const RANGNAME := {"g": "Grundkarte", "h": "häufig", "s": "selten", "k": "kostb
 func _erklaere_karte(ci: CanvasItem, c: Kartenbild) -> void:
 	var d := Blatt.daten(c.karte.id); var l := []; var ad := " und ".join((d.ader as Array).map(func(x: String) -> String: return Stil.ADERNAME[x])); var kopf: Array = [ARTNAME[d.art]] + ([ad] if ad != "" else []) + ([RANGNAME[d.rang]] if RANGNAME[d.rang] != "" else []); l.append(["", " · ".join(kopf), Stil.MATT, ""])
 	for s: String in Stil.stichworte(c.karte): l.append([Stil.STICHWORT[s][0], Stil.STICHWORT[s][1], Stil.wortfarbe(Stil.STICHWORT[s][0], Stil.BEIN), ""])
+	if c.karte.has("befehl"): var i := int(c.karte.befehl) - 1; if i < b.gegner.size() and b.gegner[i].leben > 0: l.append(["Die da", "Der Steiger meint diese Karte. Spielst du sie, schlägt er einmal zu. Spielst du sie nicht, dreimal.", Color("ffd25a"), "zeichen/stock"])
+	if c.karte.has("stempel"): var i := int(c.karte.stempel) - 1; if i < b.gegner.size() and b.gegner[i].leben > 0: l.append(["Ungültig", "Spielst du sie trotzdem, verlierst du %d Leben. Im nächsten Zug ist sie wieder gültig." % k.stempelwert(i), Color("ff8a78"), "zeichen/stempelt"])
 	if c.behalten: l.append([Stil.STICHWORT.behalten[0], Stil.STICHWORT.behalten[1], Color("e0a878"), "ding/tasche"])
 	var hb := Kartenbild.G.x * 0.5 * c.ziel_mass + 14.0; var x := c.ziel_ort.x + hb if c.ziel_ort.x < 660.0 else c.ziel_ort.x - hb - 236.0; tafeln(ci, Vector2(x, 0), 236.0, l, 792.0)
 func _erklaere_schau(ci: CanvasItem) -> void:
@@ -793,7 +922,9 @@ func _erklaere_schau(ci: CanvasItem) -> void:
 			if i < b.absichten.size():
 				if blind(): l.append(["Hat etwas vor", "Dein Blindes Herz lässt dich nicht sehen, was.", Color("b9a0d8"), "relikt/herz_blind"])
 				else:
-					for q: Array in b.absichten[i].hiebe: l.append(["%d Schaden" % q[0] if q[1] == 1 else "%d-mal %d Schaden" % [q[1], q[0]], Deutung.ABSICHT[q[2]][1] + ".", Color("ff9a86"), "zeichen/" + Deutung.ABSICHT[q[2]][0]])
+					for q: Array in b.absichten[i].hiebe: l.append(["%d Schaden" % q[0] if q[1] == 1 else "%d-mal %d Schaden" % [q[1], q[0]], Deutung.ABSICHT[q[2]][1] + ".", Color("ff9a86"), Deutung.hiebbild(g.id, q[2], q[0])])
+					if b.absichten[i].has("dann") and b.absichten[i].hiebe.is_empty() and b.absichten[i].sonst.is_empty(): l.append(["Leer", "Auf diesem Platz sitzt niemand. Es tut nichts.", Stil.BEIN, "zeichen/pferd"])
+					for q: Array in Gegner.zug(g).tun if g.absicht != "" and g.starr == 0 else []: if Deutung.ROH.has(q[0]): var ro: Array = Deutung.ROH[q[0]]; l.append([ro[1], ro[2].format({"h": k.hieb(g, q[2]) if q[0] == "anprobe" else 0}), Color("9fd4e6"), "zeichen/" + ro[0]])
 					for q: String in b.absichten[i].sonst: l.append(["", Deutung.ABSICHT[q][1] + ".", Stil.BEIN, "zeichen/" + Deutung.ABSICHT[q][0]])
 			if g.risse > 0: l.append(["%d Risse" % g.risse, "+%d Schaden für jeden deiner Treffer." % (g.risse / int(k.m("risse_je", Ader.RISSE_JE))), Stil.ADER.risse, "zeichen/risse"])
 			if _brennt != "": l.append(["Brennt", Kampf.BRENNT[_brennt] + ". Dafür gibt es mehr Beute.", Color("d79aff"), "zeichen/brennend"])
@@ -801,6 +932,7 @@ func _erklaere_schau(ci: CanvasItem) -> void:
 			_zustand_tafeln(l, g); var tod := Deutung.tod(g, k); if not tod.is_empty(): l.append(tod)
 			p = Vector2(f.boden().x - f.breit * 0.5 - 250.0, 0)
 		"held": l.append(["Marthe Kolk", "%d von %d Leben" % [b.h.leben, b.h.max], Stil.GOLD, ""]); _held_tafeln(l); p = Vector2(HELD.x + 170, 0)
+		"arm": tafeln(ci, Vector2(li + 240, 0), 262.0, [_armtafel()], 700.0); return
 		"schicht": var id: String = b.schichten.keys()[schau[1]]; l.append([Blatt.daten(id).name, Blatt.D[id].text.format({"n": b.schichten[id]}), Kartenbild.farbe({"id": id}), ""]); tafeln(ci, Vector2(li + 66, _schicht_feld(schau[1]).position.y), 250, l); return
 		"trank":
 			if schau[1] < b.traenke.size(): _tranktafel(ci, schau[1])
@@ -813,13 +945,17 @@ func _erklaere_schau(ci: CanvasItem) -> void:
 			var id: String = _relikte()[schau[1]]; var d: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")] if id.begins_with("ss_") else Relikte.mit(id, info.patina.get(id, [0, -1])); l.append([d.name, d.text, Stil.GOLD, ""]); if b.zaehler.has(id): l.append(["", "Steht bei %d von %d." % b.zaehler[id], Stil.MATT, ""])
 			tafeln(ci, Vector2(clampf(_relikt_feld(schau[1]).position.x, li + 8, re - 270), ob + 52), 260, l); return
 	tafeln(ci, Vector2(clampf(p.x, li + 8, re - 250), ob + 96), 242.0, l)
+func _armtafel() -> Array:
+	var s: int = b.h.stein; var wie := "Voll. Er fängt nichts mehr." if s >= Ader.STEIN_MAX else "Er hat in diesem Kampf schon etwas gefangen." if b.h.arm_weg > 0 else "Er ist oben und fängt den nächsten Hieb. Noch einmal, und er geht wieder herunter." if b.h.arm >= 0 else "Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Danach sitzt ein Stein mehr darin."
+	return ["Der Felsarm", wie + " Stein: %d von %d." % [s, Ader.STEIN_MAX] + (" Angriffe +%d Schaden, Heilung −%d %%." % [s, s * Ader.STEIN_HEIL] if s > 0 else ""), Color("ffb46a"), "ding/faust"]
 func _held_tafeln(l: Array) -> void:
+	l.append(_armtafel())
 	if droht > 0: l.append(["Es drohen %d" % droht, "So viel Leben kostet dich der nächste Gegnerzug, wenn du jetzt aufhörst.", Color("ff9a86"), "zeichen/hieb"])
 	if b.h.deckung > 0: l.append(["%d Deckung" % b.h.deckung, Stil.STICHWORT.deckung[1], Stil.BLAU, "zeichen/panzer"])
 	if not b.stuetzen.is_empty(): l.append(["%d Stützen" % b.stuetzen.size(), Stil.STICHWORT.stuetze[1], Stil.ADER.stuetzen, "ding/stuetze_1"])
 	_zustand_tafeln(l, b.h)
 func _zustand_tafeln(l: Array, w: Dictionary) -> void:
-	for q: Array in Deutung.zustaende(w): l.append(Deutung.tafel(q, w, k))
+	for q: Array in Deutung.zustaende(w): if q[0] != "stein": l.append(Deutung.tafel(q, w, k))
 ## Untereinander gestellte Tafeln aus [Titel, Text, Farbe, Bild]. bis > 0: Unterkante liegt dort
 static func tafeln(ci: CanvasItem, p: Vector2, w: float, l: Array, bis := 0.0) -> void:
 	var hs := []; var summe := 0.0

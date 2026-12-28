@@ -3,8 +3,10 @@ extends Node2D
 ## Eine gemalte Figur auf der Buehne. Ursprung ist der Fusspunkt. Heldin schaut nach rechts, Gegner nach links.
 ## hoch = Hoehe in Bildpunkten, fuss = waagerechter Fusspunkt im Bild, schwebt = Abstand vom Boden,
 ## weh1/weh2 = wehende Stellen (Mitte, Halbmesser) mit Kraft in Bildpunkten, farbe = Splitter beim Treffer und beim Tod
+## teile = was sich beim Handeln regt: Zugname -> [Mitte x, y, Halbmesser x, y in Anteilen des Bilds, Weg x, y in Bildpunkten, fein]. fein = klein und mitten im Bild
+## bunt = leuchtet in den Farben des Bilds statt orange (Glutkarten aus tools/bilder/leuchten.py)
 const D := {
-	"marthe": {"hoch": 336, "fuss": 0.47, "farbe": "5a7f86", "weh1": [0.08, 0.20, 0.30, 0.22], "weh2": [0.10, 0.68, 0.26, 0.22], "kraft": [9, 5], "schlag": ["marthe_schlag", 0.42]},
+	"marthe": {"hoch": 350, "fuss": 0.476, "farbe": "5a7f86", "weh1": [0.24, 0.10, 0.22, 0.14], "weh2": [0.10, 0.62, 0.24, 0.18], "kraft": [7, 5], "schlag": ["marthe_schlag", 0.489], "abwehr": ["marthe_abwehr", 0.476]},
 	"odilie": {"hoch": 356, "fuss": 0.42, "farbe": "c9a03a"},
 	"tropfling": {"hoch": 176, "fuss": 0.52, "farbe": "4fb8bd"},
 	"sinterkriecher": {"hoch": 226, "fuss": 0.5, "farbe": "e59a7c", "weh1": [0.88, 0.15, 0.25, 0.25], "kraft": [6, 0]},
@@ -12,15 +14,15 @@ const D := {
 	"verirrter": {"hoch": 310, "fuss": 0.55, "farbe": "4b5a86"},
 	"lampenmotte": {"hoch": 196, "fuss": 0.55, "schwebt": 108, "farbe": "c25a73", "weh1": [0.85, 0.25, 0.45, 0.42], "kraft": [9, 0]},
 	"wurzelgreifer": {"hoch": 300, "fuss": 0.6, "farbe": "8a4a42"},
-	"grubenpferd": {"hoch": 322, "fuss": 0.58, "farbe": "a9b7d6", "weh1": [0.35, 0.08, 0.35, 0.2], "weh2": [0.95, 0.5, 0.2, 0.3], "kraft": [5, 6]},
+	"grubenpferd": {"hoch": 322, "fuss": 0.58, "farbe": "a9b7d6", "weh1": [0.35, 0.08, 0.35, 0.2], "weh2": [0.95, 0.5, 0.2, 0.3], "kraft": [5, 6], "bunt": true, "teile": {"ohren": [0.22, 0.09, 0.14, 0.09, 7, -9, 1], "scharren": [0.14, 0.70, 0.13, 0.20, -12, 16, 0], "tritt": [0.40, 0.76, 0.14, 0.20, -26, 6, 0], "durchgehen": [0.26, 0.72, 0.30, 0.24, -30, -10, 0]}},
 	"russkind": {"hoch": 196, "fuss": 0.6, "farbe": "3a2f55"},
 	"foerdermann": {"hoch": 372, "fuss": 0.52, "farbe": "a85a34"},
-	"steiger": {"hoch": 384, "fuss": 0.68, "farbe": "3f8f80"},
+	"steiger": {"hoch": 384, "fuss": 0.68, "farbe": "3f8f80", "bunt": true, "teile": {"ruege": [0.12, 0.235, 0.20, 0.09, -16, 0, 0], "stock": [0.87, 0.34, 0.16, 0.50, -8, -34, 0], "erstarren": [0.6, 0.5, 0.3, 0.5, 0, 5, 0]}},
 	"mottenlampe": {"hoch": 352, "fuss": 0.5, "schwebt": 46, "farbe": "b54a62", "weh1": [0.8, 0.25, 0.45, 0.45], "kraft": [8, 0]},
 	"foerdermaschine": {"hoch": 424, "fuss": 0.55, "farbe": "a3392f"},
 	"alter_mann": {"hoch": 432, "fuss": 0.6, "farbe": "3c5f66", "weh1": [0.38, 0.55, 0.18, 0.22], "kraft": [5, 0]},
 	"stuetzennager": {"hoch": 236, "fuss": 0.55, "farbe": "7d9b3c"},
-	"leerer_kittel": {"hoch": 250, "fuss": 0.59, "farbe": "a5524a", "weh1": [0.85, 0.8, 0.25, 0.25], "weh2": [0.15, 0.4, 0.18, 0.2], "kraft": [7, 4]},
+	"leerer_kittel": {"hoch": 250, "fuss": 0.59, "farbe": "a5524a", "weh1": [0.85, 0.8, 0.25, 0.25], "weh2": [0.15, 0.4, 0.18, 0.2], "kraft": [7, 4], "bunt": true, "teile": {"aermel": [0.12, 0.44, 0.20, 0.20, -34, 6, 0], "umarmen": [0.24, 0.48, 0.32, 0.26, -30, 4, 0], "haengen": [0.62, 0.62, 0.4, 0.4, 0, 12, 0], "kragen": [0.46, 0.2, 0.12, 0.24, 0, -6, 1]}},
 	"lorenspinne": {"hoch": 200, "fuss": 0.63, "farbe": "a0562c"},
 	"sporenpilz": {"hoch": 200, "fuss": 0.52, "farbe": "c03a6e"},
 	"laternenwicht": {"hoch": 205, "fuss": 0.7, "farbe": "33406e", "weh1": [0.75, 0.6, 0.2, 0.3], "kraft": [5, 0]},
@@ -30,7 +32,7 @@ const D := {
 	"kehrmaennchen": {"hoch": 190, "fuss": 0.66, "farbe": "7d7a3a", "weh1": [0.85, 0.45, 0.2, 0.3], "kraft": [4, 0]},
 	"schluesselhund": {"hoch": 212, "fuss": 0.4, "farbe": "a5712c", "weh1": [0.95, 0.4, 0.15, 0.3], "kraft": [6, 0]},
 	"droschke": {"hoch": 285, "fuss": 0.48, "farbe": "6a2c50"},
-	"haustuer": {"hoch": 318, "fuss": 0.48, "farbe": "3a7a52"},
+	"haustuer": {"hoch": 318, "fuss": 0.48, "farbe": "3a7a52", "bunt": true, "teile": {"klopfer": [0.46, 0.35, 0.09, 0.07, 0, -11, 1], "spalt": [0.46, 0.505, 0.15, 0.05, 0, -5, 1], "klemmen": [0.5, 0.77, 0.55, 0.09, 0, -9, 0], "zufallen": [0.46, 0.40, 0.36, 0.42, -16, 0, 0]}},
 	"gasmann": {"hoch": 292, "fuss": 0.67, "farbe": "c08a26", "weh1": [0.15, 0.3, 0.2, 0.25], "kraft": [8, 0]},
 	"uhrmann": {"hoch": 300, "fuss": 0.51, "farbe": "9a4a28"},
 	"dachkatze": {"hoch": 166, "fuss": 0.45, "farbe": "c0502a", "weh1": [0.9, 0.2, 0.18, 0.3], "kraft": [7, 0]},
@@ -59,7 +61,7 @@ const D := {
 	"reifkind": {"hoch": 182, "fuss": 0.62, "farbe": "5aa8c8"},
 	"nachtwaechter": {"hoch": 366, "fuss": 0.62, "farbe": "33664c", "weh1": [0.85, 0.75, 0.25, 0.3], "kraft": [6, 0]},
 	"drehorgel": {"hoch": 326, "fuss": 0.46, "farbe": "a8342c"},
-	"karussell": {"hoch": 366, "fuss": 0.49, "farbe": "b84a34"},
+	"karussell": {"hoch": 366, "fuss": 0.49, "farbe": "b84a34", "bunt": true, "teile": {"drehen": [0.5, 0.56, 0.62, 0.22, -26, 0, 0], "schneller": [0.5, 0.56, 0.62, 0.22, 30, 0, 0], "abwurf": [0.13, 0.57, 0.18, 0.18, -40, -16, 0], "leer": [0.47, 0.39, 0.15, 0.07, 0, 5, 1]}},
 	"leuchtturm": {"hoch": 392, "fuss": 0.41, "farbe": "b8442f"},
 	"galionsfigur": {"hoch": 368, "fuss": 0.65, "farbe": "b8843c", "weh1": [0.8, 0.12, 0.3, 0.2], "kraft": [7, 0]},
 	"taucher": {"hoch": 372, "fuss": 0.48, "farbe": "a8782c", "weh1": [0.85, 0.08, 0.2, 0.15], "kraft": [6, 0]},
@@ -68,7 +70,7 @@ const D := {
 	"vogelscheuche": {"hoch": 396, "fuss": 0.63, "farbe": "7a3a52", "weh1": [0.75, 0.65, 0.25, 0.25], "kraft": [6, 0]},
 	"mundloch": {"hoch": 418, "fuss": 0.5, "farbe": "6a6f52"},
 	"turmuhr": {"hoch": 440, "fuss": 0.57, "farbe": "8a7a5a"},
-	"buergermeister": {"hoch": 418, "fuss": 0.52, "farbe": "7a2430", "weh1": [0.8, 0.8, 0.25, 0.2], "kraft": [5, 0]},
+	"buergermeister": {"hoch": 418, "fuss": 0.52, "farbe": "7a2430", "weh1": [0.8, 0.8, 0.25, 0.2], "kraft": [5, 0], "bunt": true, "teile": {"stempel": [0.28, 0.17, 0.30, 0.26, -34, 66, 0], "verordnung": [0.28, 0.17, 0.30, 0.26, -34, 66, 0], "erlass": [0.84, 0.30, 0.18, 0.22, 10, -22, 0], "steuer": [0.72, 0.60, 0.16, 0.12, -18, 0, 0], "rede": [0.55, 0.20, 0.13, 0.13, 0, -10, 1]}},
 	"letzte_bahn": {"hoch": 372, "fuss": 0.33, "farbe": "3a6a4c"},
 	"krake": {"hoch": 420, "fuss": 0.5, "farbe": "8a2c5c", "weh1": [0.1, 0.6, 0.2, 0.4], "weh2": [0.9, 0.55, 0.2, 0.4], "kraft": [6, 6]},
 	"heimkehr": {"hoch": 416, "fuss": 0.52, "farbe": "2f6a5c", "weh1": [0.55, 0.3, 0.4, 0.3], "kraft": [8, 0]},
@@ -100,7 +102,12 @@ var gluehen := 1.0:
 var risse := 0.0                      # Ziele, denen der Shader weich nachlaeuft: 0 bis 1
 var wut := 0.0
 var brennend := 0.0
-var _zustand := {"risse": 0.0, "wut": 0.0, "brennend": 0.0}
+var dunkel := 0.0                     # so weit ist die Buehne abgedunkelt, von 0 bis 1
+var feuer := 1.0                      # wie viel von der Glut im Felsarm brennt
+var _zustand := {"risse": 0.0, "wut": 0.0, "brennend": 0.0, "dunkel": 0.0, "feuer": 1.0}
+var stufe := 1                        # Felsarm: bis zum Ellbogen, bis zur Schulter, bis ins Gesicht
+var _haltung := ["", 0.0]             # Bild, zu dem jede Bewegung zurueckkehrt. Leer = das eigene
+var _tt: Tween
 var _mat := ShaderMaterial.new()
 var _bild := MeshInstance2D.new()
 var _schatten := Sprite2D.new()
@@ -109,21 +116,42 @@ var _zeit := 0.0
 
 static func neu(id_: String, mass_ := 1.0) -> Figur:
 	var f := Figur.new(); var d: Dictionary = D[id_]; f.id = id_; f.held = id_ == "marthe"; f.mass = mass_; f.hoch = d.hoch * mass_; f.schwebt = d.get("schwebt", 0) * mass_; f.farbe = Color(d.farbe); f._zeit = randf() * 9.0; f._baue(); return f
+## Steinstufe 1, 2 oder 3 zu 0 bis 5 Stein im Arm
+static func steinstufe(n: int) -> int: return 1 if n < 2 else 2 if n < 4 else 3
 static func schattenbild() -> Texture2D:
 	if not _gitter.has("schatten"):
 		var g := Gradient.new(); g.set_color(0, Color(0.01, 0.02, 0.04, 0.72)); g.set_color(1, Color(0.01, 0.02, 0.04, 0)); var t := GradientTexture2D.new(); t.gradient = g; t.width = 256; t.height = 64; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5); _gitter["schatten"] = t
 	return _gitter["schatten"]
 func _baue() -> void:
-	var d: Dictionary = D[id]; _mat.shader = load("res://ansicht/figur.gdshader"); _mat.set_shader_parameter("ab", _zeit); _mat.set_shader_parameter("hoch", hoch)
+	var d: Dictionary = D[id]; _mat.shader = load("res://ansicht/figur.gdshader"); _mat.set_shader_parameter("ab", _zeit); _mat.set_shader_parameter("hoch", hoch); _mat.set_shader_parameter("bunt", 1.0 if d.has("bunt") else 0.0); _mat.set_shader_parameter("lampe", 1.0 if held else 0.0)
 	for w: String in ["weh1", "weh2"]: if d.has(w): _mat.set_shader_parameter(w, Vector4(d[w][0], d[w][1], d[w][2], d[w][3]))
 	if d.has("kraft"): _mat.set_shader_parameter("wehkraft", Vector2(d.kraft[0], d.kraft[1]) * mass)
 	_bild.material = _mat; _bild.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _schatten.texture = schattenbild(); add_child(_schatten); add_child(_bild); zeige(id, d.fuss)
 	_schatten.scale = Vector2(breit * 0.95 / 256.0, breit * 0.95 / 256.0 * 0.8); _schatten.modulate.a = 1.0 if schwebt == 0.0 else 0.55
 ## Wechselt das Bild, zum Beispiel in die Schlaghaltung
 func zeige(n: String, fuss: float) -> void:
-	var t := Stil.bild("figur/" + n); var b := hoch * t.get_width() / t.get_height(); if n == id: breit = b
+	if held and stufe > 1: n += "_%d" % stufe
+	var t := Stil.bild("figur/" + n); var b := hoch * t.get_width() / t.get_height(); if n == id: breit = b; _mat.set_shader_parameter("masse", Vector2(b, hoch))
 	var k := "%s|%d" % [n, roundi(hoch)]; if not _gitter.has(k): _gitter[k] = _netz(b, fuss)
 	_bild.mesh = _gitter[k]; _bild.texture = t; _mat.set_shader_parameter("glut", Stil.bild("figur/" + n + "_glut"))
+## Bild, in dem sie stehen bleibt, zum Beispiel mit erhobenem Arm oder mit offener Tuer. Ohne Angabe das eigene
+func halte(n := "", fuss := 0.0) -> void:
+	if _haltung[0] == n: return
+	_haltung = [n, fuss]; if not (_tw and _tw.is_valid() and _tw.is_running()): _stelle()
+func _stelle() -> void:
+	if _haltung[0] == "": zeige(id, D[id].fuss)
+	else: zeige(_haltung[0], _haltung[1])
+func setze_stein(n: int) -> void: var s := steinstufe(n); if s != stufe: stufe = s; _stelle()
+## Laesst ein Teil sich regen und aufleuchten: hin und zurueck, mal Male. Gibt false zurueck, wenn die Figur es nicht hat
+func rege(n: String, mal := 1, dauer := 0.30) -> bool:
+	if not D[id].get("teile", {}).has(n): return false
+	var q: Array = D[id].teile[n]; if _tt and _tt.is_valid(): _tt.kill()
+	_mat.set_shader_parameter("teil", Vector4(q[0], q[1], q[2], q[3])); _mat.set_shader_parameter("teil_fein", float(q[6])); _tt = create_tween(); var weg := Vector2(q[4], q[5]) * mass
+	for i in mal: _tt.tween_method(_teil.bind(weg), 0.0, 1.0, dauer * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); _tt.tween_method(_teil.bind(weg), 1.0, 0.0, dauer * 0.65).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+	return true
+func _teil(a: float, weg: Vector2) -> void: _mat.set_shader_parameter("teil_an", clampf(a, 0.0, 1.0)); _mat.set_shader_parameter("teil_weg", weg * a)
+## Punkt des Bilds (Anteile von links und oben) auf der Buehne
+func punkt(u: float, v: float) -> Vector2: return position + Vector2((u - D[id].fuss) * breit, versatz.y - schwebt + (v - 0.985) * hoch)
 func _netz(b: float, fuss: float) -> ArrayMesh:
 	const NX := 18; const NY := 22
 	var p := PackedVector2Array(); var uv := PackedVector2Array(); var ix := PackedInt32Array()
@@ -148,7 +176,7 @@ func trifft(p: Vector2) -> bool: return flaeche().grow(16).has_point(p) or flaec
 # --- Bewegungen. Jede gibt die Zeit bis zum Aufprall zurueck ---
 func _neu() -> Tween:
 	if _tw and _tw.is_valid(): _tw.kill()
-	if D[id].has("schlag"): zeige(id, D[id].fuss)
+	if D[id].has("schlag"): _stelle()
 	_tw = create_tween(); return _tw
 func schlage(weit := 95.0) -> float:
 	var r := 1.0 if held else -1.0; var t := _neu(); var d: Dictionary = D[id]
@@ -156,8 +184,14 @@ func schlage(weit := 95.0) -> float:
 	if d.has("schlag"): t.tween_callback(zeige.bind(d.schlag[0], d.schlag[1]))
 	t.tween_property(self, "versatz", Vector2(weit * r, 0), 0.08).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.parallel().tween_property(self, "lehnen", 0.16 * r, 0.08); t.parallel().tween_property(self, "stauchen", -0.03, 0.08)
 	t.tween_property(self, "lehnen", 0.10 * r, 0.06); t.tween_interval(0.2)
-	if d.has("schlag"): t.tween_callback(zeige.bind(id, d.fuss))
+	if d.has("schlag"): t.tween_callback(_stelle)
 	t.tween_property(self, "versatz", Vector2.ZERO, 0.22).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC); t.parallel().tween_property(self, "lehnen", 0.0, 0.22); t.parallel().tween_property(self, "stauchen", 0.0, 0.22); return 0.18
+## Der Fang: Arm hoch, der Hieb zerschellt daran. Danach senkt sie ihn wieder
+func fange() -> void:
+	var t := _neu(); zeige(D[id].abwehr[0], D[id].abwehr[1]); _haltung = ["", 0.0]; gluehen = 4.0
+	t.tween_property(self, "versatz", Vector2(-22, 0), 0.05); t.parallel().tween_property(self, "lehnen", -0.05, 0.05); t.parallel().tween_property(self, "stauchen", 0.05, 0.05)
+	t.tween_property(self, "versatz", Vector2(12, 0), 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); t.parallel().tween_property(self, "lehnen", 0.03, 0.2); t.parallel().tween_property(self, "stauchen", 0.0, 0.2); t.parallel().tween_property(self, "gluehen", 1.0, 0.8)
+	t.tween_interval(0.25); t.tween_callback(_stelle); t.tween_property(self, "versatz", Vector2.ZERO, 0.2); t.parallel().tween_property(self, "lehnen", 0.0, 0.2)
 ## Kraft sammeln statt schlagen
 func wirke() -> float:
 	var t := _neu(); t.tween_property(self, "stauchen", 0.06, 0.09); t.tween_property(self, "stauchen", -0.045, 0.10).set_ease(Tween.EASE_OUT); t.parallel().tween_property(self, "versatz", Vector2(0, -9), 0.10); t.parallel().tween_property(self, "gluehen", 3.2, 0.10)
@@ -169,4 +203,4 @@ func wanke(kraft := 1.0, f := Color.WHITE) -> void:
 func leuchte(f: Color, stark := 0.55) -> void: _mat.set_shader_parameter("blitzfarbe", f); blitz = stark; create_tween().tween_property(self, "blitz", 0.0, 0.35)
 func ruhe() -> void:
 	if _tw and _tw.is_valid(): _tw.kill()
-	versatz = Vector2.ZERO; lehnen = 0.0; stauchen = 0.0; blitz = 0.0
+	versatz = Vector2.ZERO; lehnen = 0.0; stauchen = 0.0; blitz = 0.0; _stelle()

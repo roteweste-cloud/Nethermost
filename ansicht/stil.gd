@@ -106,6 +106,8 @@ const STICHWORT := {
 	"rost": ["Rost", "So oft bekommst du nur die Hälfte an Deckung."],
 	"schutt": ["Schutt", "Nicht spielbar. Liegt im Weg, bis der Kampf vorbei ist."],
 	"echo": ["Echo", "Dein nächster Angriff wirkt zweimal."],
+	"stein": ["Stein im Arm", "Je Stein machen deine Angriffe 1 Schaden mehr, und jede Heilung wirkt 10 % schwächer. Bei 5 ist der Arm voll und fängt nichts mehr. Am Füllort kannst du Stein abschlagen."],
+	"nein": ["Der Berg sagt nein", "So viele Hiebe treffen den, der sie führt."],
 	"starr": ["Starr", "Setzt so viele Züge aus und bleibt bei seinem Vorhaben."],
 	"geist": ["Geistesgegenwart", "Bis zu deinem nächsten Zug macht jeder Hieb höchstens 1 Schaden."],
 	"wucht_zug": ["Anlauf", "So viel mehr Schaden macht jeder Angriff in diesem Zug."],
@@ -125,5 +127,5 @@ static func stichworte(k: Dictionary) -> Array:
 	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")
 	if d.get("alles", false): o.append("alles")
-	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"]]: if q[0] in t and not q[1] in o: o.append(q[1])
 	return o

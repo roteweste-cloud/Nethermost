@@ -63,6 +63,12 @@ L["truhe"] = [(raum(misch((holz(160, .3), 0, .9), (amboss(R, 900, .3, .5), .03, 
 L["toast"] = [(raum(misch(*[(ton(S, hz(q), .8, floete, .03, .5, .003, 2), i * .09, .6) for i, q in enumerate(("E4", "G4", "B4"))], (glocke(S, hz("E5"), 1.2, .4), .27, .25)), .8, .22), -27)]
 L["brennend"] = [(raum(misch((zug(.9, 300, 1300), 0, 1.0), (schutt(.8, 22, 1500, 7000), .05, .4), (pauke(R, 55, .7, .6), 0, .6)), .6, .16), -23)]
 L["amboss"] = [(raum(misch((amboss(R, 620, 1.3, 1.0), 0, 1.0), (pauke(R, 82, .4, .9), 0, .9), (amboss(R, 1240, .9, .5), .01, .4), (schutt(.3, 8, 2500, 8000), .03, .25)), .8, .2), -19)]
+L["fang"] = [(raum(misch((pauke(R, 44, .9, 1.6), 0, 1.3), (amboss(R, 210 * q, .9, .5), 0, .7), (schutt(.5, 22, 500, 4200), .02, .6), (rausch(.08, 400, 3600, 40), 0, .9)), .7, .18), -17) for q in (1, 1.1)]
+L["klopf"] = [(raum(misch((holz(118 * q, .22), 0, 1.2), (holz(176 * q, .16), 0, .5), (amboss(R, 620, .22, .25), .004, .16)), .5, .16), -19) for q in (1, .96)]
+L["tuer"] = [(raum(misch((zug(.5, 420, 980, 5), 0, 1.1), (zug(.32, 700, 1300, 6), .22, .7), (holz(130, .3), .52, .8)), .9, .25), -22)]
+L["stempel"] = [(misch((pauke(R, 92, .22, 1.2), 0, 1.1), (holz(210, .12), 0, .8), (rausch(.05, 500, 3200, 70), 0, .7)), -19)]
+# Das Zeichen von unten: dreimal kurz, einmal lang. Titel, Abstieg, Auftritt des Waechters
+L["klopfzeichen"] = [(raum(misch(*[(misch((holz(96, .3), 0, 1.1), (pauke(R, 54, .5, .7), 0, .9)), o, .85) for o in (0, .26, .52)], (misch((holz(84, .5), 0, 1.0), (pauke(R, 42, 1.6, 1.0), 0, 1.3)), .98, 1.15)), 1.8, .34), -20)]
 def main():
     for n, l in L.items():
         for i, (x, db) in enumerate(l):

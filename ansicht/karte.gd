@@ -79,7 +79,12 @@ func _draw() -> void:
 	var pr: int = karte.get("praeg", 0)
 	for i in pr: var p := (Vector2(78 + (i - (pr - 1) * 0.5) * 13.0, 133.5) - G * 0.5) * m; var h: Color = [Color("e09a5c"), Color("dbe6ee"), Color("ffd667")][pr - 1]; for z: Array in [[6.6, Color("20150c")], [5.2, h.darkened(0.25)], [3.0, h.lightened(0.35)]]: var w: float = z[0] * m; draw_colored_polygon(PackedVector2Array([p + Vector2(0, -w), p + Vector2(w, 0), p + Vector2(0, w), p + Vector2(-w, 0)]), z[1])
 	if karte.has("eis"): draw_colored_polygon(Stil.achteck(_r(Rect2(3, 3, 150, 212)), 9 * m), Color(0.45, 0.78, 0.95, 0.42)); Stil.symbol(self, "zeichen/frost", (Vector2(78, 86) - G * 0.5) * m, 74 * m, Color(1, 1, 1, 0.92))
+	# Der Steiger zeigt auf diese Karte, der Buergermeister hat sie fuer ungueltig erklaert
+	if karte.has("befehl"): draw_polyline(_rand(5.0), Color("ffd25a"), 3.5 * m, true); draw_polyline(_rand(1.0), Color(1.0, 0.75, 0.3, 0.45), 5.0 * m, true); Stil.symbol(self, "zeichen/stock", (Vector2(18, 122) - G * 0.5) * m, 38 * m)
+	if karte.has("stempel"):
+		draw_set_transform((Vector2(78, 88) - G * 0.5) * m, -0.30); var r := Rect2(Vector2(-66, -17) * m, Vector2(132, 34) * m); draw_rect(r, Color(0.98, 0.93, 0.84, 0.80)); draw_rect(r, Color("c4221c"), false, 3.0 * m); draw_rect(r.grow(-4.5 * m), Color("c4221c"), false, 1.2 * m); Stil.zeile(self, Vector2(0, 9) * m, "UNGÜLTIG", roundi(25 * m), Color("c4221c"), "zahl", 0); draw_set_transform(Vector2.ZERO)
 	if behalten: Stil.symbol(self, "ding/tasche", (Vector2(139, 8) - G * 0.5) * m, 30 * m)
+func _rand(w: float) -> PackedVector2Array: var p := Stil.achteck(_r(Rect2(Vector2.ZERO, G).grow(-w)), 9 * masse); p.append(p[0]); return p
 func _rueckseite() -> void:
 	draw_texture_rect(Stil.bild("karte/rahmen_allgemein_s"), _r(Rect2(Vector2.ZERO, G)), false); var t := Stil.bild("karte/ruecken"); var g := t.get_size(); var b := g.y * 137.0 / 170.0
 	draw_texture_rect_region(t, _r(Rect2(9.5, 20, 137, 188)), Rect2((g.x - b) * 0.5, 0, b, g.y))
