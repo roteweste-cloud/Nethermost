@@ -1077,7 +1077,7 @@ func _armtafel() -> Array:
 	if jost != null: return jost.knopftafel()
 	if hedwig != null: return hedwig.knopftafel()
 	if pirmin != null: return pirmin.knopftafel()
-	var s: int = b.h.stein; var wie := "Voll. Er fängt nichts mehr." if s >= Ader.STEIN_MAX else "Er hat in diesem Kampf schon etwas gefangen." if b.h.arm_weg > 0 else "Er ist oben und fängt den nächsten Hieb. Noch einmal, und er geht wieder herunter." if b.h.arm >= 0 else "Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Danach sitzt ein Stein mehr darin."
+	var s: int = b.h.stein; var wie := "Voll. Er fängt nichts mehr." if s >= Ader.STEIN_MAX else "Er hat in diesem Kampf schon etwas gefangen." if b.h.arm_weg > 0 else "Er ist oben und fängt den nächsten Hieb. Noch einmal, und er geht wieder herunter." if b.h.arm >= 0 else "Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Schlägt der mehrmals zu, nur den ersten. Danach sitzt ein Stein mehr darin."
 	return ["Der Felsarm", wie + " Stein: %d von %d." % [s, Ader.STEIN_MAX] + (" Angriffe +%d Schaden, Heilung −%d %%." % [s, s * Ader.STEIN_HEIL] if s > 0 else ""), Color("ffb46a"), "ding/faust"]
 func _held_tafeln(l: Array) -> void:
 	l.append(_armtafel())

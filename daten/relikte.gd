@@ -198,7 +198,7 @@ const TIEFEN_HERZ := {
 }
 const SCHLUSSSTEINE := {
 	"risse": {"name": "Alter Bruch", "ader": "risse", "text": "Ein Bruch verbraucht nur die Hälfte der Risse.", "mod": {"bruch_halb": true}},
-	"stuetzen": {"name": "Kernholz", "ader": "stuetzen", "text": "Deine Stützen splittern nicht mehr.", "mod": {"splittert_nie": true}},
+	"stuetzen": {"name": "Kernholz", "ader": "stuetzen", "text": "Deine Stützen splittern nicht mehr. Nur Hiebe nutzen sie noch ab.", "mod": {"splittert_nie": true}},
 	"staub": {"name": "Schwarze Schicht", "ader": "staub", "text": "Staub bleibt am Zugende auf der Hand.", "mod": {"staub_bleibt": true}},
 	"risse2": {"name": "Feines Gehör", "ader": "risse", "text": "Dein erster Angriff in jedem Zug: 4 Risse auf das Ziel.", "haken": [["angriff", [["wenn", "angriff1", ["risse", 4]]]]]},
 	"stuetzen2": {"name": "Lebendes Holz", "ader": "stuetzen", "text": "Was deine Stützen abfangen, trifft auch den Angreifer.", "mod": {"stuetze_schlaegt": true}},

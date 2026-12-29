@@ -91,7 +91,7 @@ static func symbol(ci: CanvasItem, n: String, c: Vector2, gr: float, f := Color.
 # --- Stichworte: erklaeren sich neben der gewaehlten Karte ---
 const STICHWORT := {
 	"risse": ["Risse", "Je 3 Risse geben deinem Schaden +1. Ein Bruch löst alle auf einmal aus."],
-	"bruch": ["Bruch", "Verbraucht alle Risse des Ziels. Je mehr Risse, desto mehr Schaden."],
+	"bruch": ["Bruch", "Verbraucht alle Risse des Ziels. Je mehr Risse, desto mehr Schaden. Wucht, Mürbe und Blendung ändern daran nichts."],
 	"stuetze": ["Stütze", "Fängt Schaden ab, sobald deine Deckung weg ist. Splittert zu Beginn deines Zuges um 2. Platz ist für 4."],
 	"staub": ["Staub", "Nicht spielbar und im Weg, bis du ihn verpuffen lässt."],
 	"verpufft": ["Verpuffen", "Der Staub verschwindet aus dem Kampf und löst die Wirkung aus."],
@@ -101,8 +101,8 @@ const STICHWORT := {
 	"einmalig": ["Einmalig", "Danach für diesen Kampf verbraucht."],
 	"behalten": ["Brusttasche", "Diese Karte bleibt am Zugende auf deiner Hand."],
 	"wucht": ["Wucht", "So viel mehr Schaden macht jeder Angriff."],
-	"muerbe": ["Mürbe", "Der nächste Treffer schadet um die Hälfte mehr."],
-	"blendung": ["Blendung", "Der nächste Angriff macht nur halben Schaden."],
+	"muerbe": ["Mürbe", "Der nächste Treffer schadet um die Hälfte mehr. Jeder Treffer verbraucht 1."],
+	"blendung": ["Blendung", "Der nächste Treffer macht nur halben Schaden. Jeder Treffer verbraucht 1."],
 	"klamm": ["Klamm", "Im nächsten Zug so viele Karten weniger."],
 	"dunkel": ["Dunkel", "Im nächsten Zug so viel Licht weniger."],
 	"zehrung": ["Zehrung", "Kostet dich am Ende deines Zuges so viel Leben und lässt danach um ein Drittel nach."],

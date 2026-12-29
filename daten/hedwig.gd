@@ -97,7 +97,7 @@ const KARTEN := {
 	"schiefes_lot": {"name": "Schiefes Lot", "art": "angriff", "kosten": 4, "ader": [], "rang": "s", "ziel": "einer", "w": {"s": 7, "j": 3}, "plus": {"s": 9, "j": 4}, "tun": [["schiefes_lot", "s", "j"]], "text": "{s} Schaden, +{j} je Abweichung."},
 	"haengt_schief": {"name": "Hängt schief", "art": "handgriff", "kosten": 3, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 5, "j": 2}, "plus": {"d": 6, "j": 3}, "tun": [["haengt_schief", "d", "j"]], "text": "{d} Deckung, +{j} je Abweichung."},
 	"berg_luegt": {"name": "Der Berg lügt", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"m": 8, "n": 2, "t": 1}, "plus": {"m": 12}, "tun": [["soll", "m"], ["ziehen", "n"], ["abweichung", "t"]], "text": "Soll +{m}. Ziehe {n} Karten. {t} Abweichung."},
-	"libelle": {"name": "Ruhige Libelle", "art": "handgriff", "kosten": 3, "ader": [], "rang": "s", "ziel": "selbst", "w": {"d": 4, "n": 1}, "plus": {"d": 7}, "tun": [["deckung", "d"], ["sicher", "n"]], "text": "{d} Deckung. Deine nächste Karte ist auf jeden Fall eine Punktlandung."},
+	"libelle": {"name": "Ruhige Libelle", "art": "handgriff", "kosten": 3, "ader": [], "rang": "s", "ziel": "selbst", "w": {"d": 4, "n": 1}, "plus": {"d": 7}, "tun": [["deckung", "d"], ["sicher", "n"]], "text": "{d} Deckung. Die nächste Karte, für die du Maß zahlst, ist auf jeden Fall eine Punktlandung."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Goldener Schnitt, Ungefaehr genau, Alles haengt zusammen und Der sechste Punkt wirken direkt in mass.gd, Ich weiss in kampf.gd.
