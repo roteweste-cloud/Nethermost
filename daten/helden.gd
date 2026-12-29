@@ -10,6 +10,13 @@ const D := {
 	"hedwig": {"name": "Hedwig", "voll": "Hedwig Lot", "beruf": "Markscheiderin", "kopf": [0.494, 0.114, 0.288], "schrift": "9fc4ff", "wer": "sie", "anspruch": 2, "kraft": "irrtum", "adern": ["mass", "peilung", "festpunkt"], "aspekte": ["markscheiderin", "rechnerin", "weitseherin", "absteckerin"]},
 	"pirmin": {"name": "Pirmin", "voll": "Pirmin Zeisig", "beruf": "Vogelwart", "kopf": [0.43, 0.215, 0.33], "schrift": "f6e07a", "wer": "er", "anspruch": 3, "kraft": "kaefig", "adern": ["schwarm", "lockruf", "kaefig"], "aspekte": ["vogelwart", "brueter", "lockpfeifer", "kaefigbauer"]},
 }
+## Wie sich eine Figur vorstellt: satz = Spielgefuehl, kraft = ihre Eigenkraft, zeig = drei Karten, die viel verraten
+const VORSTELLUNG := {
+	"marthe": {"satz": "Schlägt Risse in alles, was sich ihr in den Weg stellt, und lässt sie auf einmal brechen.", "kraft": ["Der Felsarm", "Einmal je Kampf fängt sie einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr im Arm: härtere Angriffe, schwächere Heilung."], "zeig": ["haarriss", "strebe", "schlagwetter"]},
+	"jost": {"satz": "Lässt Karten auf der Hand liegen, bis sie glühen. Wer warten kann, schlägt bei ihm am härtesten zu.", "kraft": ["Ins Feuer", "Einmal je Kampf wirft er eine Karte ins Feuer. Sie wirkt sofort, umsonst und zweimal. Danach ist sie für den ganzen Abstieg weg."], "zeig": ["anfachen", "holzstoss", "nasses_laub"]},
+	"hedwig": {"satz": "Rechnet statt zu raten. Geht die Summe ihrer Karten genau auf, wirkt die letzte zweimal.", "kraft": ["Der Berg irrt sich", "Einmal je Kampf wird das Soll genau das, was schon daliegt. Also sofort eine Punktlandung."], "zeig": ["passstueck", "kimme_korn", "pflock"]},
+	"pirmin": {"satz": "Kommt nie allein. Seine Vögel picken Gegner, bewachen ihn oder machen Karten stärker, je nachdem, wo sie sitzen.", "kraft": ["Käfig zu", "Einmal je Kampf sperrt er einen fast besiegten Gegner ein. Der schlägt fortan für ihn zu und frisst ihm die Haare vom Kopf."], "zeig": ["neuzugang", "abflug", "hinter_gittern"]},
+}
 const ASPEKTE := {
 	"hauerin": {"name": "Hauerin", "held": "marthe", "ader": "", "leben": Marthe.LEBEN, "deck": Marthe.START, "relikte": [], "text": "Von allem ein wenig. Marthe, wie sie immer hinabsteigt."},
 	"sprengmeisterin": {"name": "Sprengmeisterin", "held": "marthe", "ader": "risse", "leben": 66, "deck": ["hauen", "hauen", "hauen", "ducken", "ducken", "ducken", "durchatmen", "anreissen+", "haarriss", "teilbruch"], "relikte": ["meissel"], "text": "Risse vom ersten Schlag an."},

@@ -11,6 +11,16 @@ func _taste(c: String) -> void:
 	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
 	await create_timer(0.25).timeout
 func _foto(n: String) -> void: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_z, n], 0.9)
+## Schichtende: abschluss:kiste,1.4 wartet auf diesen Akt und dann so viele Sekunden. Frueheres laeuft schnell durch. Ein drittes Feld "um" dreht vorher alle Karten um
+func _akt(t: String) -> void:
+	var q := t.split(","); var b: Node = s.schirm; var bis := Time.get_ticks_msec() + 40000
+	while Time.get_ticks_msec() < bis and b._akt != q[0]:
+		if b._akt == "kiste" and b._kiste_da >= 1.0 or b._akt == "figur" and b._licht >= 1.0: b._will.append("weiter")
+		b._sprung = true; await process_frame
+	b._sprung = false; b._eile = 1.0
+	if "um" in q: while b._kiste_da < 1.0: await process_frame
+	if "um" in q: b._will.append("weiter")
+	await create_timer(float(q[1])).timeout
 func _los() -> void:
 	var a := OS.get_cmdline_user_args(); _z = a[0]; for t in a.slice(1): var i := t.find("="); _q[t.left(i)] = t.substr(i + 1)
 	DirAccess.make_dir_recursive_absolute(_z + "/stand"); Stand.ordner = _z + "/stand/"; for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
@@ -52,11 +62,15 @@ func _los() -> void:
 				"gepaeck2": was = "weg"; tasten = "g" + tasten; l.verwerfungen.assign(Tiefe.VERWERFUNGEN.keys().slice(0, 5))
 				"verwerfung": l.phase = was; l.angebot = {"wahl": ["loser_schutt", "undichter_guertel"]}
 				"entfernen", "auswahl": l.phase = was; l.angebot = {"tun": "verdoppeln", "entfernen": 60}
-		elif was == "abschluss": l.leben = 0; l.erz = 63; l.kaempfe = 9; l.gespielt = {"keil": 200}; l.reife = {"korb": 25}; l.relikte.assign(["korb"]); l.stat = {"kaempfe": 9, "sohle_hoch": 3, "bruch_hoch": 60}; l.letzter = "steiger"; l.ausgang = "gefallen" if tasten == "" else "aufgefahren"; s._ende_lauf = l; s._ende_neu = s.st.fort.verbuche(l)
+		elif was == "abschluss":
+			l.leben = 0; l.erz = 63; l.kaempfe = 9; l.gespielt = {"keil": 200}; l.reife = {"korb": 25}; l.relikte.assign(["korb"]); l.stat = {"kaempfe": 9, "sohle_hoch": 3, "schlag_hoch": 260, "karten_hoch": 12, "sieg_kampf": 7, "sieg_brocken": 1, "sieg_waechter": 1, "unversehrt": 2}; l.sohle = 2; l.etage = 6; if "figur" in tasten: s.st.fort.wartend.append({"figur": _q.get("neu", "jost")})
+			l.letzter = "steiger"; l.ausgang = "aufgefahren" if "auf" in t else "gefallen"; s._ende_lauf = l; s._ende_neu = s.st.fort.verbuche(l)
 		else: s.st.lauf = null
 		while s.wechselt: await process_frame
 		s.geh(was); await process_frame; while s.wechselt: await process_frame
-		await create_timer(1.5).timeout; for c in tasten: if c in "lrhuabszgx": await _taste(c)
+		if was == "abschluss" and "," in tasten: await _akt(tasten); tasten = ""
+		else: await create_timer(1.5).timeout
+		for c in tasten: if c in "lrhuabszgx": await _taste(c)
 		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])
 		if s.menue: s.menue._zurueck(); await process_frame; await process_frame
 	quit()

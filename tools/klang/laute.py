@@ -93,6 +93,16 @@ L["pfiff"] = [(raum(misch((ton(S, hz("B5"), .16, floete, .01, .8, .003, 2), 0, .
 L["gitter"] = [(raum(misch((zug(.3, 900, 1700, 6), 0, .8), (kette(.25, 8, .8), .04, .4), (amboss(R, 760, .5, .4), .27, .7), (flattern(.3, 5), .22, .5)), .7, .2), -23)]
 L["kaefigzu"] = [(raum(misch((zug(.16, 1500, 700, 5), 0, .7), (amboss(R, 420, .8, .6), .14, 1.1), (pauke(R, 60, .6, 1.1), .14, 1.2), (amboss(R, 900, .4, .5), .26, .6), (kette(.5, 12, .7), .16, .4)), .8, .2), -18)]
 L["biss"] = [(misch((zug(.14, 240 * q, 700, 2), 0, .9), (rausch(.05, 700, 4200, 70), .11, 1.0), (holz(240 * q, .08), .11, .9), (pauke(R, 95, .2, .8), .11, .8)), -21) for q in (1, .9)]
+# Schichtende: Funken im Topf, die Ader fuellt sich, der Rang bricht auf, die Kiste, Umdrehen in drei Stufen, eine neue Figur
+L["funke"] = [(misch((glocke(S, hz("E6"), .5, .4), 0, .6), (rausch(.02, 3000, 9000, 160), 0, .4)), -33)]
+L["balken"] = [(misch((zup(hz("E4")), 0, .8), (glocke(S, hz("E5"), .4, .35), .002, .35)), -28)]
+L["rang"] = [(raum(misch((pauke(R, 40, 1.6, 1.4), 0, 1.3), (rausch(.5, 140, 3200, 9), 0, .9), (schutt(.9, 34, 700, 5600), .03, .6), *[(ton(S, hz(q), d, blech, .03, .5, .003, 3), o, .55) for q, o, d in (("E3", .05, 1.7), ("B3", .05, 1.7), ("E4", .17, 1.6), ("G#4", .29, 1.5), ("B4", .41, 1.7), ("E5", .53, 1.7))], (glocke(S, hz("E6"), 2.0, .4), .55, .3)), 1.5, .26), -17)]
+L["kiste"] = [(raum(misch((zug(.4, 240, 900, 5), 0, .8), (holz(120, .4), .10, 1.1), (amboss(R, 760, .6, .5), .12, .6), (zug(.9, 500, 3400), .16, .9), *[(glocke(S, hz(q), 2.0, .5), .24 + i * .07, .45) for i, q in enumerate(("E4", "B4", "E5", "G#5", "B5"))]), 1.2, .26), -20)]
+L["dreh1"] = [(misch((zug(.13, 700 * q, 2600), 0, .9), (holz(330 * q, .08), .09, .7), (glocke(S, hz("E5"), .5, .3), .1, .25)), -25) for q in (1, 1.08)]
+L["dreh2"] = [(raum(misch((zug(.18, 500, 3000), 0, .9), (pauke(R, 78, .4, .8), .12, .8), *[(glocke(S, hz(q), 1.4, .5), .13 + i * .07, .5) for i, q in enumerate(("G4", "B4", "D5", "G5"))]), .9, .24), -21)]
+L["dreh3"] = [(raum(misch((pauke(R, 38, 1.8, 1.5), .1, 1.4), (rausch(.3, 300, 6000, 14), .1, .8), (zug(.2, 400, 4200), 0, .8), (schutt(.8, 26, 1500, 8000), .14, .4), *[(ton(S, hz(q), 1.9, blech, .02, .7, .004, 3), .12, .5) for q in ("E3", "B3", "E4", "G#4")], *[(glocke(S, hz(q), 2.4, .5), .2 + i * .08, .5) for i, q in enumerate(("E5", "G#5", "B5", "E6", "G#6"))]), 1.8, .3), -16)]
+L["beben"] = [(raum(misch((pauke(R, 42, .9, .7), 0, .9), (pauke(R, 45, .8, .7), .24, 1.0), (pauke(R, 48, .7, .8), .46, 1.1), (zug(1.0, 180, 1700, 1.6), 0, 1.0), (schutt(.9, 20, 400, 3000), .05, .4)), .7, .2), -21)]
+L["figur"] = [(raum(misch((zug(1.1, 160, 2600, 1.3), 0, 1.0), (pauke(R, 36, 2.2, 1.4), 1.05, 1.5), (rausch(.4, 200, 5000, 10), 1.05, .7), *[(ton(S, hz(q), 2.4, blech, .05, .8, .004, 3), 1.05, .55) for q in ("E3", "B3", "E4", "G4", "B4")], *[(ton(S, hz(q), 2.2, chor("a"), .2, .9, .005, 4), 1.1, .5) for q in ("E4", "B4")], (glocke(S, hz("E5"), 3.0, .5), 1.1, .5)), 2.0, .32), -38)]
 def main():
     for n, l in L.items():
         for i, (x, db) in enumerate(l):
