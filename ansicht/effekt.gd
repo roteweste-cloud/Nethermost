@@ -69,7 +69,7 @@ func _draw() -> void:
 			"strahl": var g: float = q.gr * minf(k * 4.0, 1.0); f.a *= (1.0 - k) * 0.5; var r := Vector2.from_angle(-PI * 0.5 + q.w); var s := r.orthogonal() * g * 0.13; draw_polygon(PackedVector2Array([Vector2.ZERO, r * g + s, r * g - s]), PackedColorArray([f, Color(f, 0.0), Color(f, 0.0)]))
 			"glanz": var g: float = q.gr * (0.75 + k * 0.4); f.a *= (1.0 - k) * (1.0 - k); draw_texture_rect(weich(), Rect2(-g, -g, g * 2, g * 2), false, f)
 			"ring":
-				var g: float = q.gr * (1.0 - pow(1.0 - k, 3.0)); f.a *= 1.0 - k; var l := PackedVector2Array(); for i in 10: l.append(Vector2.from_angle(TAU * i / 9.0) * g * (1.0 if i % 2 else 0.9))
+				var g: float = q.gr * (1.0 - pow(1.0 - k, 3.0)); f.a *= 1.0 - k; var n := 10 if q.gr < 200.0 else 72; var l := PackedVector2Array(); for i in n + 1: l.append(Vector2.from_angle(TAU * i / n) * g * (1.0 if i % 2 or n > 10 else 0.9))      # kleine Ringe kantig wie Fels, grosse rund
 				draw_polyline(l, f, q.dick * (1.0 - k) + 1.0, true)
 			"riss":
 				var bis := clampi(ceili(k * 14.0) + 1, 2, q.form.size()); var l: PackedVector2Array = q.form.slice(0, bis); f.a *= 1.0 - k * k; draw_polyline(l, f, 7.0 * (1.0 - k * 0.6), true); draw_polyline(l, Color(1.0, 0.85, 0.45, f.a), 2.5 * (1.0 - k * 0.5), true)

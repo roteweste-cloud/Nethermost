@@ -104,3 +104,6 @@ static func wo(was: String, id: String) -> Array:
 	var n := TEILE.find(was) + 1
 	if n > 0: for h: String in D: for r in D[h].size(): if id in D[h][r][n]: return [h, r + 1]
 	return []
+## Dasselbe als Satz fuer die Sammlung
+static func woher(was: String, id: String) -> String:
+	var w := wo(was, id); return "Welche Fährte dorthin führt, steht am Brett." if w.is_empty() else "Kommt mit %s Rang %d: „%s“." % [Helden.D[w[0]].name + ("s" if not (Helden.D[w[0]].name as String).ends_with("s") else ""), w[1], D[w[0]][w[1] - 1][0]]

@@ -117,12 +117,9 @@ func taste_oder(ci: CanvasItem, r: Rect2, a: String, s: String) -> void:
 	if s == "☰": for i in 3: ci.draw_rect(Rect2(c.x - 10, c.y - 8 + i * 6.5, 20, 3), Stil.BEIN)
 	elif Eingabe.maus: Stil.zeile(ci, c + Vector2(0, 6), s, 18, Stil.BEIN, "fett", 0)
 	else: taste(ci, Vector2(r.position.x + 17, c.y), a); Stil.zeile(ci, c + Vector2(15, 6), s, 16, Stil.BEIN, "fett", 0)
-## Wer zur Wahl steht, als Reihe kleiner Schilder. Anspruch = ein bis drei Punkte. felder: "h_<Figur>"
-func figurenreihe(y: float, tun: Callable, alle: bool) -> void:
-	var l: Array = Helden.D.keys().filter(func(h: String) -> bool: return alle or h in st.fort.figuren()); if l.size() < 2: return
-	for i in l.size(): feld("h_" + l[i], reihe(l.size(), i, 206, 50, y, 12), tun.bind(l[i]))
 ## Eine Figur weiter: L1 und R1
 func naechste_figur(jetzt: String, v: int, alle: bool) -> String: var l: Array = Helden.D.keys().filter(func(h: String) -> bool: return alle or h in st.fort.figuren()); return l[posmod(l.find(jetzt) + v, l.size())]
+## Kleines Schild mit Kopf, Name und Anspruch. felder: "h_<Figur>"
 func figurenschild(ci: CanvasItem, q: Dictionary, hier: bool) -> void:
 	var id: String = q.id.substr(2); var d: Dictionary = Helden.D[id]; var frei: bool = id in st.fort.figuren(); var r: Rect2 = q.r; r.position += _versatz(q); var an := ist(q); if an or hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(40, 26, 40, 26), false, Color(1.0, 0.6, 0.25, 0.42 if hier else 0.25))
 	Stil.tafel(ci, r, Color.WHITE if an else Stil.GOLD if hier else Color(0.5, 0.45, 0.35, 0.6), Color(0.12, 0.20, 0.23, 0.97) if hier else Color(0.05, 0.08, 0.10, 0.94), 8.0); kopfbild(ci, id, Rect2(r.position + Vector2(5, 5), Vector2(40, 40)), Color.WHITE if frei else Color(0.02, 0.03, 0.05))
@@ -159,8 +156,13 @@ func _versatz(f: Dictionary) -> Vector2: return Vector2(sin(zeit * 60.0) * 5.0 *
 func knopf(ci: CanvasItem, f: Dictionary, s: String, gr := 24, a := "") -> void:
 	var r: Rect2 = f.r; r.position += _versatz(f); var an := ist(f)
 	if an and f.an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(zeit * 4.0)))
-	ci.draw_texture_rect(Stil.bild("ding/knopf_an" if an and f.an else "ding/knopf_aus"), r, false, Color.WHITE if f.an else Color(0.6, 0.64, 0.7)); Stil.zeile(ci, r.get_center() + Vector2(0, gr * 0.32), s, gr, Color("fff0dc") if f.an else Stil.MATT, "titel", 0, 6)
+	platte(ci, "ding/knopf_an" if an and f.an else "ding/knopf_aus", r, Color.WHITE if f.an else Color(0.6, 0.64, 0.7)); Stil.zeile(ci, r.get_center() + Vector2(0, gr * 0.32), s, gr, Color("fff0dc") if f.an else Stil.MATT, "titel", 0, 6)
 	if a != "": taste(ci, Vector2(r.end.x - 4, r.position.y + 4), a)
+## Knopfplatte in drei Teilen: Die Enden behalten ihre Form, nur die Mitte wird so breit wie noetig
+static func platte(ci: CanvasItem, n: String, r: Rect2, f := Color.WHITE) -> void:
+	var t := Stil.bild(n); var g := t.get_size(); var e := g.y * 0.52; var b := minf(e * r.size.y / g.y, r.size.x * 0.5)
+	for q: Array in [[0.0, e, r.position.x, b], [e, g.x - e * 2.0, r.position.x + b, r.size.x - b * 2.0], [g.x - e, e, r.end.x - b, b]]:
+		if q[3] > 0.0: ci.draw_texture_rect_region(t, Rect2(q[2], r.position.y, q[3], r.size.y), Rect2(q[0], 0, q[1], g.y), f)
 ## Grosse Wahltafel: w = {titel, text, farbe, bild, fuss, bildgroesse}
 func wahltafel(ci: CanvasItem, f: Dictionary, w: Dictionary) -> void:
 	var r: Rect2 = f.r; var an := ist(f); r.position += _versatz(f) + Vector2(0, -6 if an else 0); var fa: Color = w.get("farbe", Stil.GOLD); var hell := 1.0 if f.an else 0.55

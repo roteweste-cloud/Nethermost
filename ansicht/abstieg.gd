@@ -14,26 +14,21 @@ static func heute() -> int: var d := Time.get_date_dict_from_system(); return d.
 static func tagesaspekt(datum: int) -> String: return Helden.ASPEKTE.keys()[posmod(hash([datum, "aspekt"]), Helden.ASPEKTE.size())]
 func _ready() -> void:
 	_datum = heute(); _heute = Segen.tag(_datum); var f := st.fort
-	if not f.chronik.is_empty(): var c: Dictionary = f.chronik.filter(func(q: Dictionary) -> bool: return int(q.tag) == 0).front() if f.chronik.any(func(q: Dictionary) -> bool: return int(q.tag) == 0) else {}; if not c.is_empty(): aspekt = c.aspekt if c.aspekt in f.frei("aspekte") else "hauerin"; figur = Helden.von(aspekt); druck = mini(int(c.druck), f.druck_max())
+	figur = f.held if f.held in f.figuren() else "marthe"; aspekt = (Helden.D[figur].aspekte as Array).filter(func(q: String) -> bool: return q in f.frei("aspekte"))[0]
+	for c: Dictionary in f.chronik: if int(c.tag) == 0 and Helden.von(c.aspekt) == figur and c.aspekt in f.frei("aspekte"): aspekt = c.aspekt; druck = mini(int(c.druck), f.druck_max()); break
 	grund("ort/kaue", 0.72); super(); waehle("los")
 func _baue() -> void:
-	figurenreihe(76, _nimm_figur, true); var l: Array = Helden.D[Helden.von(tagesaspekt(_datum)) if tages else figur].aspekte; for i in l.size(): feld("a_" + l[i], reihe(l.size(), i, 280, 262, 146, 18), _nimm_aspekt.bind(l[i]), l[i] in st.fort.frei("aspekte") and not tages)
+	feld("h_" + (Helden.von(tagesaspekt(_datum)) if tages else figur), Rect2(537, 76, 206, 50), _zurueck); var l: Array = Helden.D[Helden.von(tagesaspekt(_datum)) if tages else figur].aspekte; for i in l.size(): feld("a_" + l[i], reihe(l.size(), i, 280, 262, 146, 18), _nimm_aspekt.bind(l[i]), l[i] in st.fort.frei("aspekte") and not tages)
 	feld("minus", Rect2(58, 472, 52, 52), _stelle.bind(-1), druck > 0 and not tages); feld("plus", Rect2(330, 472, 52, 52), _stelle.bind(1), druck < st.fort.druck_max() and not tages)
 	feld("saat", Rect2(472, 472, 336, 52), _saatfeld, not tages); feld("tag", Rect2(858, 472, 364, 52), func() -> void: tages = not tages; baue()); feld("los", Rect2(500, 704, 280, 72), _los, tages or aspekt in st.fort.frei("aspekte")); feld("probe", Rect2(858, 712, 364, 56), _probe)
 func _nimm_aspekt(a: String) -> void: aspekt = a; baue()
-func _nimm_figur(h: String) -> void:
-	if tages: return
-	var l: Array = Helden.D[h].aspekte; var frei := l.filter(func(q: String) -> bool: return q in st.fort.frei("aspekte")); figur = h; aspekt = l[0] if frei.is_empty() else frei[0]; Klang.spiele("seite"); baue(); waehle("h_" + h)
-func _takt(_d: float) -> void:
-	if Eingabe.gedrueckt("zieh"): _nimm_figur(naechste_figur(figur, -1, true))
-	elif Eingabe.gedrueckt("ablage"): _nimm_figur(naechste_figur(figur, 1, true))
 func _stelle(v: int) -> void: druck = clampi(druck + v, 0, st.fort.druck_max()); baue()
 func _saatfeld() -> void: var s := Saatfeld.new(); s.wert = str(saat) if saat > 0 else ""; lege_auf(s, s.fertig); s.fertig.connect(func(w: Variant) -> void: if w != null: saat = int(w))
 func _los() -> void: ende({"aspekt": tagesaspekt(_datum), "tiefendruck": 0, "saat": _datum, "tag": _datum, "mods": _heute} if tages else {"aspekt": aspekt, "tiefendruck": druck, "saat": saat, "tag": 0, "mods": []})
 ## Zwei kurze Sohlen, auf denen alle Gegner mit eigener Regel vorkommen
 func _probe() -> void: ende({"aspekt": aspekt, "tiefendruck": 0, "saat": 0, "tag": 0, "mods": [], "probe": true})
 func _zurueck() -> void: ende("nein")
-func _hinweise() -> Array: return [["nein", "Kaue"], ["zieh", ""], ["ablage", "Figur"], ["ja", "Hinab" if gewaehlt() in ["los", "probe"] else "Wählen"]]
+func _hinweise() -> Array: return [["nein", "Andere Figur"], ["ja", "Hinab" if gewaehlt() in ["los", "probe"] else "Wählen"]]
 func _male(ci: CanvasItem) -> void:
 	var f := st.fort; Stil.zeile(ci, Vector2(640, 56), "Am Schacht", 46, Stil.GOLD, "titel", 0, 12); var hier := tagesaspekt(_datum) if tages else aspekt
 	for q in felder:

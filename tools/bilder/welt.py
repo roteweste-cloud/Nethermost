@@ -1,9 +1,9 @@
-"""Bereitet die gemalten Orte, Funde und Wegzeichen auf: python tools/bilder/welt.py orte [Name ...] | funde [Buchstabe ...] | zeichen | odilie"""
+"""Bereitet die gemalten Orte, Funde und Wegzeichen auf: python tools/bilder/welt.py orte [Name ...] | funde [Buchstabe ...] | zeichen | odilie | belohnung"""
 import sys
 import cv2
 import numpy as np
 import bogen
-from freistellen import W, lies, frei, los
+from freistellen import ROH, W, lies, frei, los
 G = W / "art_raw/gemini/welt"
 ORTE = {"plan": 1500, "kaue": 1920, "troedler": 1920, "rast": 1920, "geaeder": 1600, "buch": 1920, "wende": 1920, "waechter": 1920, "unterhollern": 1920, "unterhollern_waechter": 1920, "meer": 1920, "meer_waechter": 1920, "himmel": 1920, "himmel_waechter": 1920}
 FUNDE = {"a": "schmiede spieltisch singendes_loch waage", "b": "wasser vogel briefkasten kind", "c": "markentafel tausch draisine schlafender",
@@ -16,6 +16,14 @@ def orte(*nur):
     for n, b in ORTE.items():
         f = G / f"{n}.jpeg"
         if f.exists() and (not nur or n in nur): im = lies(f); jpg(W / f"kunst/ort/{n}.jpg", cv2.resize(im, (b, round(im.shape[0] * b / im.shape[1])), interpolation=cv2.INTER_AREA))
+def belohnung():
+    """Startbild und Figurenwahl. Die Maske sagt, wo wer sitzt: rot Marthe, gruen Jost, blau Hedwig, gelb (rot und gruen) Pirmin. wahl_schein ist dieselbe Maske, weit verlaufen"""
+    q = W / "art_raw/gemini/belohnung"; q = q if q.exists() else ROH / "gemini/belohnung"
+    jpg(W / "kunst/ort/titel.jpg", lies(q / "titel_b.jpeg"), 90); jpg(W / "kunst/ort/wahl.jpg", lies(q / "wahl_c3.jpeg"), 90); m = cv2.resize(lies(q / "wahl_maske.jpeg"), (1280, 800), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; b, g, r = [np.clip((m[..., i] - .3) / .4, 0, 1) for i in range(3)]
+    je = {"marthe": g * (1 - r), "jost": g * r, "hedwig": b, "pirmin": r * (1 - g)}; je = {k: cv2.GaussianBlur(cv2.dilate(v, np.ones((3, 3), np.uint8)), (0, 0), .8) for k, v in je.items()}
+    def schreibe(n, x): cv2.imencode(".png", np.clip(np.dstack([x["hedwig"], np.maximum(x["jost"], x["pirmin"]), np.maximum(x["marthe"], x["pirmin"])]) * 255, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 9])[1].tofile(str(W / f"kunst/ort/{n}.png"))
+    schreibe("wahl_maske", je); schreibe("wahl_schein", {k: cv2.resize(cv2.GaussianBlur(v, (0, 0), 11), (320, 200), interpolation=cv2.INTER_AREA) for k, v in je.items()})
+    for k, v in je.items(): ys, xs = np.where(v > .5); print(k, xs.min(), ys.min(), xs.max(), ys.max())
 def funde(*nur):
     """Boegen mit vier (2 x 2) oder sechs (3 x 2) Bildern, die weissen Stege trennen sie"""
     for b, namen in FUNDE.items():
@@ -38,4 +46,4 @@ def odilie():
     m = ((lab[..., 0] > 205) & (farb < 24) & (x > b * .62) & (y > h * .22) & (y < h * .62)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); im[m > 0] = np.median(im[:40].reshape(-1, 3), axis=0)
     t = G / "odilie_ohne_hof.png"; cv2.imencode(".png", im)[1].tofile(str(t)); los(f"{t}=odilie:900"); t.unlink()
 if __name__ == "__main__":
-    {"orte": orte, "funde": funde, "zeichen": zeichen, "odilie": odilie}[sys.argv[1]](*sys.argv[2:])
+    {"orte": orte, "funde": funde, "zeichen": zeichen, "odilie": odilie, "belohnung": belohnung}[sys.argv[1]](*sys.argv[2:])

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus|taste saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
 ## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b), z. B. kaue:a
+## wahl:hedwig,2.5 waehlt eine Figur an und wartet so lange, ein drittes Feld "fest" nimmt sie. frei=dritte_sohle,vierte_sohle erledigt Faehrten vorab
 ## Mit @gebiet geht es dorthin, z. B. weg:4@meer. beute:v = voller Guertel
 var _q := {"geraet": "pad", "saat": "5", "runs": "6", "bilder": "titel"}
 var s: Node
@@ -31,12 +32,13 @@ func _los() -> void:
 	st.fort.pruefe(); if _q.get("reif", "") != "": for r: String in st.fort.reife.keys().slice(0, 6): st.fort.reife[r] = 100 + 60 * randi_range(0, 4)
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
 	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste", "pirmin_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
-	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
+	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; if _q.has("frei"): st.fort.faehrten.append_array((_q.frei as String).split(","))
+	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
 	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
 		var zone := t.get_slice("@", 1) if "@" in t else "alter_mann"; var w := t.get_slice("@", 0).split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau(), mit); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
-		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss", "abstieg", "neuigkeiten"]:
+		if not was in ["titel", "kaue", "geaeder", "sammlung", "faehrten", "buch", "abschluss", "wahl", "abstieg", "neuigkeiten"]:
 			for r: String in ["bernstein", "korb", "lupe", "pfeife"]: l.nimm_relikt(r)
 			l.zone = zone; l.sohle = Zonen.LISTE.find(zone) + 1; l.traenke.assign(["kaffee", "scheidewasser"] + (["leim"] if tasten == "v" else []))
 			l.lohn = 187; l.erz = 34; l.schluss = "risse"; l.leben = 41
@@ -69,6 +71,10 @@ func _los() -> void:
 		while s.wechselt: await process_frame
 		s.geh(was); await process_frame; while s.wechselt: await process_frame
 		if was == "abschluss" and "," in tasten: await _akt(tasten); tasten = ""
+		elif was == "wahl" and tasten != "":
+			await create_timer(0.8).timeout; s.schirm.waehle("h_" + tasten.get_slice(",", 0)); if s.schirm._wer != tasten.get_slice(",", 0): s.schirm._zeige(tasten.get_slice(",", 0))
+			await create_timer(0.3).timeout; if "fest" in tasten: s.schirm._nimm(tasten.get_slice(",", 0))
+			await create_timer(float(tasten.get_slice(",", 1))).timeout; tasten = ""
 		else: await create_timer(1.5).timeout
 		for c in tasten: if c in "lrhuabszgx": await _taste(c)
 		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])

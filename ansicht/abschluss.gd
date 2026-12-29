@@ -100,7 +100,7 @@ func _baue() -> void:
 		"figur":
 			if _licht < 1.0: feld("weiter", Rect2(li, ob, re - li, 800 - ob), _druecke); return
 			feld("spielen", Rect2(700, 700, 270, 62), _will.append.bind("spielen")); feld("weiter", Rect2(996, 700, 200, 62), _will.append.bind("weiter"))
-		"uebersicht": feld("saat", Rect2(246, 712, 240, 62), func() -> void: DisplayServer.clipboard_set(str(_l.saat)); _kopiert = true); feld("weiter", Rect2(510, 712, 220, 62), ende.bind("kaue")); feld("noch", Rect2(754, 712, 280, 62), ende.bind("abstieg"))
+		"uebersicht": feld("saat", Rect2(246, 712, 240, 62), func() -> void: DisplayServer.clipboard_set(str(_l.saat)); _kopiert = true); feld("weiter", Rect2(510, 712, 220, 62), ende.bind("kaue")); feld("noch", Rect2(754, 712, 280, 62), ende.bind("wahl"))
 		_: feld("weiter", Rect2(li, ob, re - li, 800 - ob), _druecke)
 func _hinweise() -> Array:
 	if _akt == "uebersicht" or (_akt == "figur" and _licht >= 1.0): return [["ja", "Wählen"]]
@@ -257,7 +257,7 @@ func _enthuelle(h: String) -> void:
 func _uebersicht() -> void:
 	if gesperrt: return
 	_rang = st.fort.rang(_l.held()); _ep = st.fort.ep(_l.held()); _topf = 0.0; _topf_soll = 0.0; _druck_voll = 0.0; _erz = _neu.erz; _gross[0] = ""; _brocken.clear(); _flug.clear(); _wer.visible = true; _geh_akt("uebersicht"); waehle("noch")
-	var n := _bekommen.size(); var je := maxi(mini(n, 8), 1) if n <= 16 else ceili(n / 2.0); var m := 0.92 if n <= 5 else 0.74 if n <= 8 else 0.66 if n <= 16 else 0.5
+	var n := _bekommen.size(); var je := maxi(mini(n, 8), 1) if n <= 8 else ceili(n / 2.0); var m := 0.92 if n <= 5 else 0.74 if n <= 8 else 0.6 if n <= 16 else 0.5
 	for i in n: var k := Fundkarte.neu(_bekommen[i][0], _bekommen[i][1], m); k.offen = true; k.z_index = 20; k.ort = Vector2(815 + ((i % je) - (minf(je, n - (i / je) * je) - 1) * 0.5) * minf(Fundkarte.G.x * m + 12.0, 800.0 / je), (270.0 if n <= je else 236.0) + (i / je) * (Fundkarte.G.y * m + 12.0)); k.position = k.ort + Vector2(0, 40 + i * 12); add_child(k); _karten.append(k)
 	_laut("sieg", 1.0, -4.0)
 

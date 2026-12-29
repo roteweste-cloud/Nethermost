@@ -927,7 +927,7 @@ func _male_pult(ci: CanvasItem) -> void:
 	# Zugende
 	var r := _knopffeld(); var fertig_ := not hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar); var zu := beschaeftigt or k.ausgang != ""; var druck := _druck * 3.0
 	if fertig_ and not zu: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(50, 40, 50, 40), false, Color(1.0, 0.45, 0.2, 0.45 + 0.2 * sin(_zeit * 4.0)))
-	ci.draw_texture_rect(Stil.bild("ding/knopf_aus" if zu else "ding/knopf_an"), Rect2(r.position + Vector2(0, druck), r.size), false, Color(0.75, 0.8, 0.85) if zu else Color.WHITE)
+	Schirm.platte(ci, "ding/knopf_aus" if zu else "ding/knopf_an", Rect2(r.position + Vector2(0, druck), r.size), Color(0.75, 0.8, 0.85) if zu else Color.WHITE)
 	Stil.zeile(ci, r.get_center() + Vector2(0, 8 + druck), "Zug beenden" if not zu else "Gegner" if modus != AUS and _weg.size() > 0 else "…", 25, Color("fff0dc") if not zu else Stil.MATT, "titel", 0, 6)
 	if _druck > 0.0: ci.draw_rect(Rect2(r.position.x + 18, r.end.y - 15, (r.size.x - 36) * _druck, 4), Color("ffe08a"))
 	if not zu: _zeichen(ci, Vector2(r.end.x - 4, r.position.y + 4), "ende")

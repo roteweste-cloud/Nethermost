@@ -104,7 +104,7 @@ func _chronik_info(ci: CanvasItem, q: Dictionary) -> void:
 	Stil.satz(ci, Rect2(x, y, b, 0), ", ".join(namen.map(func(s: String) -> String: return ("%d× " % z[s] if z[s] > 1 else "") + s)), gr, Stil.BEIN)
 func _x() -> float: return 966.0
 func _karte_info(ci: CanvasItem, id: String, frei: bool) -> void:
-	var f := st.fort; var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), "Welche Fährte dorthin führt, steht am Brett.", 19, Stil.MATT); return
+	var f := st.fort; var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("karten", id), 19, Stil.MATT); return
 	var n := int(f.gespielt.get(id, 0)); var s := f.praegstufe(id); Stil.zeile(ci, Vector2(x, 210), Blatt.D[id].name, 30, Stil.GOLD, "titel"); Stil.satz(ci, Rect2(x, 224, b, 0), "%d-mal gespielt" % n, 19)
 	_leiste(ci, Rect2(x, 260, b, 16), n, Fortschritt.PRAEG); var y := 300.0
 	var haupt := Blatt.haupt({"id": id}); var pz: Array = Blatt.PRAEG.map(func(q: float) -> int: return roundi(q * 100))
@@ -123,12 +123,12 @@ func _dinge(ci: CanvasItem) -> void:
 		Stil.tafel(ci, r, Stil.GOLD if an else Color(0.45, 0.42, 0.35, 0.6), Color(0.09, 0.14, 0.17)); Stil.symbol(ci, ("relikt/" if rel else "trank/") + id, c - Vector2(0, 6 if rel else 0), 92 if rel else 104, Color.WHITE if da else Color(0.02, 0.03, 0.05, 0.9)); if rel: for k in 3: ci.draw_circle(c + Vector2(-14 + k * 14, 50), 4.5, Color("ffb24a") if k < s else Color(0.2, 0.24, 0.26), true, -1.0, true)
 		if rel and s >= 2 and not f.eigen.has(id): ci.draw_circle(c + Vector2(54, -54), 12, Color("d8432f"), true, -1.0, true); Stil.zeile(ci, c + Vector2(54, -47), "!", 19, Color.WHITE, "zahl", 0)
 func _trank_info(ci: CanvasItem, id: String, frei: bool) -> void:
-	var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), "Welche Fährte dorthin führt, steht am Brett.", 19, Stil.MATT); return
+	var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("traenke", id), 19, Stil.MATT); return
 	var d: Dictionary = Traenke.D[id]; var t := tranktext(id, null); Stil.symbol(ci, "trank/" + id, Vector2(x + b * 0.5, 230), 150); Stil.zeile(ci, Vector2(x, 342), t[0], 28 if Stil.breite(t[0], 28, "titel") < b else 23, Stil.GOLD, "titel"); var y := 356.0 + Stil.satz(ci, Rect2(x, 356, b, 0), t[1], 20) + 16.0
 	if not d.get("waechst", []).is_empty(): y += Stil.satz(ci, Rect2(x, y, b, 0), "Mit jeder Sohle wird er stärker.", 18, Color("ffd98a")) + 8.0
 	if d.has("ader"): Stil.satz(ci, Rect2(x, y, b, 0), "Findet sich nur, wenn dein Deck auf %s setzt." % Stil.ADERNAME[d.ader], 18, Stil.MATT)
 func _relikt_info(ci: CanvasItem, id: String, frei: bool) -> void:
-	var f := st.fort; var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), "Welche Fährte dorthin führt, steht am Brett.", 19, Stil.MATT); return
+	var f := st.fort; var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("relikte", id), 19, Stil.MATT); return
 	var n := int(f.reife.get(id, 0)); var s := Patina.stufe(n); Stil.zeile(ci, Vector2(x, 176), Relikte.D[id].name, 28 if Stil.breite(Relikte.D[id].name, 28, "titel") < b else 23, Stil.GOLD, "titel"); Stil.zeile(ci, Vector2(x, 200), Patina.STUFENNAME[s], 19, Color("ffd98a"), "kursiv")
 	var y := 214.0; y += Stil.satz(ci, Rect2(x, y, b, 0), Patina.EINS[id].text if s > 0 else Relikte.D[id].text, 19) + 14.0; Stil.zeile(ci, Vector2(x, y + 14), "%d gewonnene Kämpfe zusammen" % n, 17, Stil.MATT); y += 22.0; _leiste(ci, Rect2(x, y, b, 16), n, Patina.SCHWELLE); y += 34.0
 	if s == 0: Stil.zeile(ci, Vector2(x, y + 14), "Ab %d Kämpfen:" % Patina.SCHWELLE[0], 18, Stil.MATT, "fett"); y += 20.0 + Stil.satz(ci, Rect2(x, y + 20, b, 0), Patina.EINS[id].text, 18, Color(Stil.MATT, 0.85)) + 14.0

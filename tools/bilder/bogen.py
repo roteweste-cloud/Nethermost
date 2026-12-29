@@ -1,4 +1,4 @@
-"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe|jost|hedwig|pirmin|voegel [Buchstabe]
+"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe|jost|hedwig|pirmin|voegel|belohnung [Buchstabe]
 dinge und zeichen werden freigestellt, Kartenbilder an ihren weissen Stegen erkannt und auf 480 x 340 zugeschnitten."""
 import sys
 from pathlib import Path
@@ -116,6 +116,16 @@ def karten(b):
 def einzel(z, k):
     h, w = z.shape[:2]; v = 480 / 340; nw, nh = (w, round(w / v)) if w / h < v else (round(h * v), h); x, y = (w - nw) // 2, (h - nh) // 2; z = cv2.resize(z[y:y + nh, x:x + nw], (480, 340), interpolation=cv2.INTER_AREA)
     p = W / f"kunst/karte/{k}.jpg"; p.parent.mkdir(parents=True, exist_ok=True); cv2.imencode(".jpg", z, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tofile(str(p))
+def belohnung():
+    """Kiste zu und offen, Lore, Siegel und die beiden flachen Knopfplatten: kunst/ding/. Der Lichtschein der offenen Kiste faellt weg, den malt das Spiel"""
+    c, a = frei(lies(ROH / "gemini/belohnung/dinge.jpeg")); h, b = a.shape; n, l, st, mi = cv2.connectedComponentsWithStats((a > .3).astype(np.uint8)); gross = sorted((i for i in range(1, n) if st[i, 4] > h * b * .01), key=lambda i: (mi[i][1] > h / 2, mi[i][0])); assert len(gross) == 6
+    for g, (k, gr) in zip(gross, (("kiste", 512), ("kiste_auf", 512), ("lore", 512), ("siegel", 256), ("knopf_aus", 700), ("knopf_an", 700))):
+        m = (l == g).astype(np.uint8)
+        if k == "kiste_auf":   # blasser Papierrest im Lichtschein links zwischen Deckel und Kasten
+            blass = cv2.cvtColor(c.astype(np.uint8), cv2.COLOR_BGR2HSV); m[(blass[..., 1] < 60) & (blass[..., 2] > 170)] = 0; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+            z, q, sq, _ = cv2.connectedComponentsWithStats(m); m = (q == 1 + int(np.argmax(sq[1:, 4]))).astype(np.uint8); z, q = cv2.connectedComponents(1 - m, connectivity=4); m = (q != q[0, 0]).astype(np.uint8); m = cv2.erode(m, np.ones((3, 3), np.uint8)); a = np.where(l == g, np.minimum(a, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2)), a)
+        za = a * cv2.dilate(m, np.ones((5, 5), np.uint8)); ys, xs = np.where(za > .15); y1, y2, x1, x2 = max(ys.min() - 3, 0), ys.max() + 4, max(xs.min() - 3, 0), xs.max() + 4; za, zc = za[y1:y2, x1:x2], c[y1:y2, x1:x2]
+        q = cv2.resize(np.dstack([zc * za[..., None], za * 255]), (gr, round(za.shape[0] * gr / za.shape[1])), interpolation=cv2.INTER_AREA); al = np.maximum(q[..., 3:] / 255, 1e-3); schreib(W / f"kunst/ding/{k}.png", np.clip(np.dstack([q[..., :3] / al, q[..., 3:]]), 0, 255).astype(np.uint8)); print(k, q.shape[1], q.shape[0])
 if __name__ == "__main__":
     a = sys.argv[1]
     if a == "dinge": zelle(G / "bogen_dinge.jpeg", DINGE, 3, "ding", 320)
@@ -128,6 +138,7 @@ if __name__ == "__main__":
     elif a == "hedwig": dinge_figur(hedwig, "hedwig_dinge.jpeg"); [spitzenhof(W / f"kunst/{n}.png") for n in ("zeichen/fest", "ding/pflock")]
     elif a == "pirmin": dinge_figur(pirmin, "pirmin_dinge.jpeg")
     elif a == "voegel": voegel()
+    elif a == "belohnung": belohnung()
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
     elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
         gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"

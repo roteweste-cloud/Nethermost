@@ -98,19 +98,35 @@ func _los() -> void:
 	for r in int(a[3]) if a.size() > 3 else 0: st.fort.verbuche(_bot.run(900 + r, 2, st.fort.ausbau(), r % 2 == 0))
 	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); var tief := 0; var schritte := 0
 	for n in int(a[2]):
-		s.saat = int(a[1]) + n; if await _steht("titel"): _erreichbar(s.schirm); await _druecke("kaue")
-		await _steht("kaue"); _erreichbar(s.schirm); await _druecke("reden"); var z := 0; while not s.schirm._rede.is_empty() and z < 30: z += 1; await _druecke("weiter")
-		ok(z > 0 and z < 30, "Gespraech endet nicht"); await create_timer(0.2).timeout; for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
-		await _druecke("abstieg"); await _abstieg(n)
+		s.saat = int(a[1]) + n; if await _steht("titel"): _erreichbar(s.schirm)
+		if n % 2 == 1: await _druecke("spielen")
+		else: await _druecke("kaue"); await _kaue_runde()
+		await _abstieg(n, "titel" if n % 2 == 1 else "kaue")
 		while s.st.lauf != null and _bad < 20 and schritte < 700:
 			schritte += 1; await _ergebnis(); var l: Lauf = s.st.lauf; tief = maxi(tief, l.sohle); if not await _steht(l.phase): break
 			_gesehen[s.wo] = true; _gespeichert(); if randi() % 9 == 0 and s.wo != "kampf": await _neustart(); l = s.st.lauf
 			if s.wo != "kampf": _erreichbar(s.schirm); if randi() % 12 == 0: await _nebenbei()
 			await _schritt(l)
-		await _steht("abschluss"); await _druecke("weiter"); await _steht("kaue"); if _pad: await _knopf(JOY_BUTTON_B)
+		await _auswertung(n % 3); await _steht("kaue"); if _pad: await _knopf(JOY_BUTTON_B)
 		else: await _klick(s.schirm, Vector2(640, 780), MOUSE_BUTTON_RIGHT)
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
 	DirAccess.remove_absolute(Stand.ordner); print("TESTS spiel_%s: %d, Fehler %d   (%d Abstiege, tiefste Sohle %d, %d Schritte, gesehen: %s)" % [a[0], _n, _bad, int(a[2]), tief, schritte, ", ".join(_gesehen.keys())]); quit(1 if _bad else 0)
+## Ein Besuch bei allem, was in der Kaue steht
+func _kaue_runde() -> void:
+	await _steht("kaue"); _erreichbar(s.schirm); await _druecke("reden"); var z := 0; while not s.schirm._rede.is_empty() and z < 30: z += 1; await _druecke("weiter")
+	ok(z > 0 and z < 30, "Gespraech endet nicht"); await create_timer(0.2).timeout; for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
+	await _druecke("abstieg")
+## Schichtende: art 0 = Akt fuer Akt durchdruecken, jede Kiste oeffnen und Karten einzeln umdrehen, 1 = alle auf einmal, 2 = lange halten und alles ueberspringen
+func _auswertung(art: int) -> void:
+	if not await _steht("abschluss"): return
+	var b: Node = s.schirm; var bis := Time.get_ticks_msec() + 30000; var offen: int = s.st.fort.wartend.size(); _gesehen["auswertung%d" % art] = true; if art == 2: b._alles = true
+	while is_instance_valid(b) and b._akt != "uebersicht" and Time.get_ticks_msec() < bis:
+		var id := "weiter"
+		if b._akt == "kiste" and b._kiste_da >= 1.0: _gesehen["kiste"] = true; _erreichbar(b); if art == 0: for i in b._karten.size(): if not b._karten[i].offen: id = "k%d" % i; break
+		if b._akt == "figur" and b._licht >= 1.0: _gesehen["neue_figur"] = true; _erreichbar(b)
+		if b.felder.any(func(f: Dictionary) -> bool: return f.id == id): await _druecke(id)
+		await process_frame
+	ok(b._akt == "uebersicht", "Auswertung bleibt haengen in " + b._akt); ok(s.st.fort.wartend.is_empty(), "%d von %d Kisten nicht gezeigt" % [s.st.fort.wartend.size(), offen]); await create_timer(0.2).timeout; _erreichbar(b); ok(str(s.st.lade().fort.sichern()) == str(s.st.fort.sichern()), "Auswertung nicht gespeichert"); await _druecke("weiter")
 func _alte(ordner: String, namen: PackedStringArray) -> void:
 	var anzahl := 0; var eigener := Stand.ordner
 	for d: String in DirAccess.get_directories_at(ordner):
@@ -121,7 +137,7 @@ func _alte(ordner: String, namen: PackedStringArray) -> void:
 		else:
 			var phase := st.lauf.phase; await _druecke("weiter")
 			for i in 5:
-				if s.st.lauf == null: await _steht("abschluss"); await _druecke("weiter"); await _steht("kaue"); _gesehen["abschluss"] = true; break
+				if s.st.lauf == null: await _auswertung(0); await _steht("kaue"); _gesehen["abschluss"] = true; break
 				await _ergebnis(); if not await _steht(s.st.lauf.phase): break
 				_gesehen[s.wo] = true; _gespeichert(); if s.wo != "kampf": _erreichbar(s.schirm)
 				if i == 1 and s.wo != "kampf": await _nebenbei()
@@ -134,9 +150,16 @@ func _bis(c: Callable) -> void:
 	var t := Time.get_ticks_msec(); while not c.call() and Time.get_ticks_msec() - t < 2500: await process_frame
 	await process_frame
 ## Schachteingang: Tiefendruck und Aspekt waehlen, Saat eintippen, einmal auch der Tages-Abstieg
-func _abstieg(n: int) -> void:
-	if not await _steht("abstieg"): return
-	var b: Node = s.schirm; _erreichbar(b); _gesehen["abstieg"] = true; var frei: Array = s.st.fort.frei("aspekte").filter(func(q: String) -> bool: return _figur in ["", Helden.von(q)]); var a: String = frei[randi() % frei.size()]; if b.figur != Helden.von(a): await _druecke("h_" + Helden.von(a)); _gesehen["figur"] = true; _erreichbar(b)
+func _abstieg(n: int, woher: String) -> void:
+	if not await _steht("wahl"): return
+	_erreichbar(s.schirm); _gesehen["wahl"] = true; if _pad: await _knopf(JOY_BUTTON_B)
+	else: await _klick(s.schirm, Vector2(640, 780), MOUSE_BUTTON_RIGHT)
+	if not await _steht(woher): return
+	await _druecke("spielen" if woher == "titel" else "abstieg"); if not await _steht("wahl"): return
+	var frei: Array = s.st.fort.frei("aspekte").filter(func(q: String) -> bool: return _figur in ["", Helden.von(q)]); var a: String = frei[randi() % frei.size()]; var h := Helden.von(a); var w: Node = s.schirm
+	for q: String in Helden.D: if not q in s.st.fort.figuren(): await _druecke("h_" + q); ok(w._fest and w._wer == q, "Gesperrte Figur zeigt sich nicht"); _erreichbar(w); await _druecke("anders"); _gesehen["gesperrt"] = true; break
+	await _druecke("h_" + h); ok(w._fest and w._wer == h, "Figur nicht gewaehlt"); _erreichbar(w); await _druecke("los"); if not await _steht("abstieg"): return
+	var b: Node = s.schirm; _erreichbar(b); _gesehen["abstieg"] = true; ok(s.st.fort.held == h and b.figur == h, "Am Schacht steht %s statt %s" % [b.figur, h])
 	await _druecke("a_" + a); ok(b.aspekt == a, "Aspekt nicht gewaehlt")
 	if s.st.fort.druck_max() > 0: await _druecke("plus"); ok(b.druck > 0, "Tiefendruck steigt nicht")
 	await _druecke("saat"); await create_timer(0.2).timeout; var f: Node = b._ueber; ok(f != null, "Saatfeld fehlt"); if f == null: return

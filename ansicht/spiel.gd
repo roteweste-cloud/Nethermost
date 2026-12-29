@@ -13,9 +13,10 @@ var _meldung := ""             # Ergebnis eines Updates, einmal gezeigt
 var _ende_lauf: Lauf
 var _ende_neu := {}
 var _schleier := ColorRect.new()
+var _woher := "titel"          # von wo es zur Figurenwahl ging, dorthin fuehrt auch ihr Zurueck
 var _ergebnis := []            # [Titel, Text]: was Segen oder Schrein gebracht haben
 var meldungen := Meldungen.new()
-const MUSIK := {"titel": "kaue", "neuigkeiten": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "abstieg": "kaue", "buch": "kaue", "abschluss": "kaue"}
+const MUSIK := {"titel": "kaue", "wahl": "kaue", "neuigkeiten": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "abstieg": "kaue", "buch": "kaue", "abschluss": "kaue"}
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if "--installiere" in a: return       # dieser Prozess tauscht nur die Dateien aus (kern/update.gd)
@@ -36,7 +37,7 @@ func _pruefe() -> void:
 	for id: String in Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys() + Relikte.SCHLUSSSTEINE.keys().map(func(a: String) -> String: return "ss_" + a): if Stil.bild("relikt/" + id) == null: fehlt.append("relikt/" + id)
 	for id: String in Traenke.D.keys() + ["leer", "trank", "scherben"]: if Stil.bild("trank/" + id) == null: fehlt.append("trank/" + id)
 	for id: String in Gegner.D: if not Figur.D.has(id): fehlt.append("Figur.D " + id)
-	for b: String in Deutung.VERWERFUNG.values() + Planbild.LEGENDE.map(func(q: String) -> String: return "weg/" + q) + ["zeichen/brennend", "zeichen/vorausschau", "zeichen/fluch", "ding/faust"] + Deutung.TEIL.values().map(func(q: String) -> String: return "zeichen/" + q) + Deutung.HIEBSTUFEN.map(func(q: Array) -> String: return "zeichen/" + q[1]) + Segen.D.values().map(func(q: Dictionary) -> String: return q.bild) + Fortschritt.KAUE.values().map(func(q: Dictionary) -> String: return q.bild) + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
+	for b: String in Deutung.VERWERFUNG.values() + Planbild.LEGENDE.map(func(q: String) -> String: return "weg/" + q) + ["zeichen/brennend", "zeichen/vorausschau", "zeichen/fluch", "ding/faust", "ding/kiste", "ding/kiste_auf", "ding/lore", "ding/siegel", "ort/titel", "ort/wahl", "ort/wahl_maske", "ort/wahl_schein"] + Deutung.TEIL.values().map(func(q: String) -> String: return "zeichen/" + q) + Deutung.HIEBSTUFEN.map(func(q: Array) -> String: return "zeichen/" + q[1]) + Segen.D.values().map(func(q: Dictionary) -> String: return q.bild) + Fortschritt.KAUE.values().map(func(q: Dictionary) -> String: return q.bild) + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
 	for v: String in Tiefe.VERWERFUNGEN.keys() + Tiefe.ENDLOS.keys(): if not Deutung.VERWERFUNG.has(v): fehlt.append("Verwerfung " + v)
 	for z: String in Zonen.LISTE: for g: Array in Zonen.gruppen(z, "waechter"): if not Deutung.WAECHTER.has(g[0]): fehlt.append("Hinweis " + g[0])
 	for id: String in Funde.D: if Stil.bild("fund/" + id) == null: fehlt.append("fund/" + id)
@@ -83,6 +84,7 @@ func _bau(w: String) -> Node2D:
 		"sammlung": return Sammlungsbild.neu(st)
 		"faehrten": return Brettbild.neu(st)
 		"buch": return Buchbild.neu(st)
+		"wahl": return Figurenwahl.neu(st)
 		"abstieg": return Abstiegsbild.neu(st)
 		"ergebnis": return Wahlschirm.neu(st, {"titel": _ergebnis[0], "ort": "ort/wende" if _ergebnis[0] == "Der Schrein" else "ort/kaue", "dunkel": 0.6, "b": 560.0, "h": 320.0, "y": 230.0, "strahl": true, "laut": "truhe", "wahl": [{"id": "weiter", "titel": "So geht es hinab", "text": _ergebnis[1], "bild": _ergebnis[2], "schrift": 22, "fuss": "Weiter"}]})
 		"segen": return _bau_segen()
@@ -152,16 +154,20 @@ func _fertig(was: Variant) -> void:
 		"titel":
 			if was == "beenden": st.sichere(); get_tree().quit()
 			elif was == "weiter": weiter()
-			else: geh(was)
+			else: _woher = "titel"; geh(was)
 		"neuigkeiten": geh("titel")
 		"kaue":
 			if was != "abstieg": geh(was)
 			elif st.lauf != null: weiter()
-			else: geh("abstieg")
+			else: _woher = "kaue"; geh("wahl")
 		"abstieg":
-			if was is String: geh("kaue")
+			if was is String: geh("wahl")
 			else: beginne(was)
-		"abschluss": geh(was)
+		"wahl":
+			if was is String: geh(_woher)
+			elif was.has("held"): st.fort.held = was.held; st.sichere(); geh("abstieg")
+			else: beginne(was)
+		"abschluss": _woher = "kaue"; geh(was)
 		"ergebnis": weiter()
 		"segen": _zeige_ergebnis("Odilies Segen", l.nimm_segen(int(was.substr(1))), "zeichen/fluch" if l.deck.any(func(k: Dictionary) -> bool: return Blatt.fluch(k.id)) else "weg/truhe")
 		"schrein": Klang.spiele("fluch" if was == "fluch" else "ja"); _zeige_ergebnis("Der Schrein", l.nimm_schrein("" if was == "nein" else was), "weg/schrein")

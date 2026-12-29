@@ -97,7 +97,7 @@ func _male(ci: CanvasItem) -> void:
 	if wahl < _karten.size() and _zeit > 0.3: _erklaere(ci, _karten[wahl])
 	if einzeln(): return
 	var r := knopf(); var hier := wahl >= _karten.size(); if hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(_zeit * 4.0)))
-	ci.draw_texture_rect(Stil.bild("ding/knopf_an" if bereit() else "ding/knopf_aus"), r, false); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "So lassen" if q.was == "peilung" and an.is_empty() else "%s (%d)" % [w[2], an.size()], 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
+	Schirm.platte(ci, "ding/knopf_an" if bereit() else "ding/knopf_aus", r); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "So lassen" if q.was == "peilung" and an.is_empty() else "%s (%d)" % [w[2], an.size()], 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
 ## Stichworte dort, wo sie keine andere Karte verdecken: rechts neben kurzen Reihen, unter langen. Bei mehreren Reihen fehlt der Platz
 func _erklaere(ci: CanvasItem, c: Kartenbild) -> void:
 	var l := []; for s: String in Stil.stichworte(c.karte): l.append([Stil.wort(s)[0], Stil.wort(s)[1], Stil.wortfarbe(Stil.wort(s)[0], Stil.BEIN), ""])
