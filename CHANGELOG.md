@@ -1,5 +1,15 @@
 # Neuigkeiten
 
+## 0.8.0 – 29.12.2026
+Jeder Abstieg lohnt sich, auch der kurze. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg, und alles, was schon offen war, bleibt offen.
+- **Schichtende:** Nach jedem Abstieg wird abgerechnet. Erz poltert in die Lore, gereifte Relikte platzen aus ihrer Kruste, Prägungen werden eingeschlagen, und die Ader füllt sich.
+- **Ränge und Kisten:** Jede Figur hat ihren eigenen Rang. Ist die Ader voll, geht eine Kiste mit neuen Karten, Relikten oder Tränken auf, und du drehst sie um. Es gibt 20 Ränge je Figur, und schon der erste Abstieg bringt sicher einen.
+- **Fährten** geben jetzt Erfahrung. Figuren, Aspekte, Funde und Schlusssteine öffnen sie wie bisher.
+- **Wer fährt hinab?** Alle vier machen Pause auf der Förderbühne. Wer angewählt ist, tritt ins Licht und zeigt, wie er sich spielt. Bei Gesperrten siehst du, was noch fehlt, und kannst sie gleich in der Probeschicht ausprobieren.
+- **Mehr beim Trödler:** 14 Dinge statt 11, nämlich fünf Karten deiner Figur, zwei für alle, drei Relikte, drei Tränke und das Loswerden.
+- **Neues Startbild** und scharfe Knöpfe im ganzen Spiel.
+- **Die Sammlung** sagt dir bei allem, was noch fehlt, mit welchem Rang es kommt.
+
 ## 0.7.0 – 28.12.2026
 Aus einer Figur sind vier geworden. Das größte Update bisher, es enthält auch alles aus den Proben 0.3.0 bis 0.6.0. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 - **Drei neue Figuren,** jede mit eigenen Regeln, 80 Karten, 24 Relikten, 9 Tränken, 4 Aspekten, eigenem Geäder und eigenen Gesprächen mit Odilie. In der **Probeschicht** am Schacht kannst du alle sofort ausprobieren.

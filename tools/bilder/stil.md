@@ -80,3 +80,10 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - **Laternen und Glut** brauchen beim Freistellen einen eigenen Ausschnitt, sonst bleibt ein heller Hof stehen.
 - **Gegner** stehen für sich, nie als Gegenstück zu einer Figur. Vorgabe des Nutzers vom 27.12.2026: Kein Gegner hat eine Fähigkeit, die nur gegen eine Figur gerichtet ist. `tests/gegner.gd` prüft das.
 - **Einlesen:** JPG-Bilder (Funde, Karten, Orte) stehen in den `.import`-Dateien auf `compress/mode=1` mit Güte 0,9, sonst werden sie im Paket viermal so groß. Freigestellte PNG-Bilder bleiben verlustfrei.
+
+## Nachtrag zu 0.8.0
+- **Startbild „Blick in den Schacht“** (`ort/titel`, vom Nutzer gewählt am 29.12.2026): senkrecht hinunter, Sohle unter Sohle, ganz unten ein Licht wie ein Auge. Die vier Figuren stehen klein am Rand, von hinten. Das rechte Drittel bleibt dunkel, dort liegen Titel und Knöpfe.
+- **Figurenwahl „Plattform am Abgrund“** (`ort/wahl`, ebenso): Alle machen Pause, jede Figur in ihrer Ecke. Marthe blickt nachdenklich in den Abgrund. Pirmins acht Vögel sehen aus wie im Spiel und sitzen nicht alle in einer Reihe.
+- **Änderungen an einem fertigen Bild** macht Geminis Bildbearbeitung („Bearbeiten“ am Bild, dazu die Vorlage hochladen), nicht ein neuer Prompt. So bleibt der Rest, wie er ist. Danach alle Kleinigkeiten nachzählen: Beim ersten Mal fehlten Elfriedes Brille und das Seil am Käfig.
+- **Farbschablone** (`wahl_maske`): dasselbe Bild mit flachen Farben für jede Figur (rot, grün, blau, gelb). `welt.py belohnung` macht daraus Maske und Schein, `ansicht/wahl.gdshader` das Licht.
+- **Dinge** (Kiste zu und offen, Lore, Siegel, Knopfplatten): ein Bogen, geschnitten mit `bogen.py belohnung`. Knopfplatten sind 700 × 250 und werden in drei Teilen gezeichnet (`Schirm.platte`), damit die Enden nie verzerrt sind.

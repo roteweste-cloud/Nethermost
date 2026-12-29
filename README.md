@@ -22,7 +22,8 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - 382 Karten, 154 Relikte, 56 Tränke und 61 Funde
 - Ein Grubenplan mit Kämpfen, Truhen, Schreinen, Füllorten und einem Trödler
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
-- Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten, die Neues freischalten
+- Nach jedem Abstieg eine Auswertung mit Erfahrung, Rängen und Kisten: 20 Ränge je Figur schalten Karten, Relikte und Tränke frei
+- Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten
 - Ein Schichtbuch, das die Geschichte der Zeche in Stücken erzählt
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
 
@@ -30,6 +31,7 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 
 | | |
 |---|---|
+| ![Wer fährt hinab?](docs/wahl.jpg) | ![Eine Kiste geht auf](docs/kiste.jpg) |
 | ![Kampf](docs/kampf.jpg) | ![Grubenplan](docs/plan.jpg) |
 | ![Am Schacht](docs/schacht.jpg) | ![Schrein der Tiefe](docs/schrein.jpg) |
 | ![Ein Wächter](docs/waechter.jpg) | ![Die Kaue](docs/kaue.jpg) |

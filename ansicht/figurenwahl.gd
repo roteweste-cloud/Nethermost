@@ -26,6 +26,7 @@ func _ready() -> void:
 	_bild.texture = Stil.bild("ort/wahl"); _bild.centered = false; _bild.material = _stoff; super(); add_child(_bild); move_child(_bild, 1); waehle("h_" + st.fort.held)
 func _frei(h: String) -> bool: return h in st.fort.figuren()
 func _baue() -> void:
+	grund("ort/wahl", 0.86); if ob < -1.0: _grund.modulate = Color(0.03, 0.045, 0.06)      # im hohen Fenster saehe man sonst oben alle Koepfe doppelt
 	_stoff.set_shader_parameter("rand", Vector2(0.05 if li < -1.0 else 0.0, 0.06 if ob < -1.0 else 0.0)); if not _fest: for h: String in ["pirmin", "hedwig", "marthe", "jost"]: feld("h_" + h, ORT[h], _nimm.bind(h))
 	else: var x := _tafel().position.x; feld("los", Rect2(x, 704, 290, 64), _los); feld("anders", Rect2(x + 304, 704, 166, 64), _zurueck)
 	_stelle_karten()

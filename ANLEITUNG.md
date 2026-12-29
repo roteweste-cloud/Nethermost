@@ -35,7 +35,8 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 
 ## So läuft es
 - **Kampf:** Karten kosten Licht. Über jedem Gegner steht, was er als Nächstes tut. Deckung hält bis zu deinem nächsten Zug.
-- **Die Figuren:** Marthe und Jost sind für den Anfang gedacht, Hedwig und Pirmin verlangen mehr und können dafür mehr. Alle spielen sich ganz verschieden. Jost kommt dazu, sobald du den ersten Wächter besiegt hast, Hedwig ab Sohle 3, Pirmin ab Sohle 4. In der Probeschicht kannst du jede gleich nehmen. Am Schacht und im Geäder wechselst du mit L1 und R1. Erz, Relikte und die Kaue teilen sich alle.
+- **Die Figuren:** Marthe und Jost sind für den Anfang gedacht, Hedwig und Pirmin verlangen mehr und können dafür mehr. Alle spielen sich ganz verschieden. Jost kommt dazu, sobald du den ersten Wächter besiegt hast, Hedwig ab Sohle 3, Pirmin ab Sohle 4. In der Probeschicht kannst du jede gleich nehmen. Erz, Relikte und die Kaue teilen sich alle.
+- **Wer fährt hinab?** Vor jedem Abstieg machen alle vier Pause auf der Förderbühne. Zeigst du auf jemanden, tritt er ins Licht, und daneben steht, wie er sich spielt. Ein Druck wählt aus, der zweite bestätigt. Mit L1 und R1 blätterst du. Bei Gesperrten siehst du, was noch fehlt, und kannst sie in der Probeschicht ausprobieren.
 - **Marthes Felsarm:** Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Bis zum Zugende kannst du es dir anders überlegen. Danach sitzt ein *Stein* mehr im Arm, höchstens fünf, und er bleibt für den ganzen Abstieg: je Stein 1 Schaden mehr bei jedem Angriff und 15 % weniger Heilung. Mit fünf Steinen fängt der Arm nichts mehr. Am Füllort kannst du einen abschlagen.
 - **Jost hat Geduld:** Er legt seine Hand am Zugende nicht ab und zieht dafür nur 3 Karten. Was er liegen lässt, wird heißer: Es *glimmt*, *glüht*, ist *weißglühend*. Jede Stufe macht die Karte um 30 % stärker. Wer eine weißglühende Karte noch einen Zug liegen lässt, verbrennt sie für diesen Kampf. Die Karte warnt vorher.
 - **Meiler:** Drei Plätze auf der Bühne. Was Jost hineinlegt, kommt nach zwei Zügen weißglühend und kostenlos zurück.
@@ -49,16 +50,19 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 - **Flüge:** Einen Vogel darfst du jeden Zug umsetzen, die Zahl steht am Flügel neben der Lampe. *Lockruf* bringt mehr. Mit der Maus ziehst du den Vogel einfach hin, am Pad: L1, Vogel wählen, A, Platz wählen, A.
 - **Käfig zu:** Einmal je Kampf passt ein Gegner mit höchstens 25 % Leben in den Käfig, Wächter nicht. Gefangene bleiben den ganzen Abstieg, höchstens drei, und schlagen am Ende jedes Zuges zu. Dafür nehmen sie Vögeln den Platz weg, und jeder frisst zu Beginn jedes Kampfes 2 Leben.
 - **Licht:** Die Glut deiner Figur ist dein Licht. Je weniger übrig ist, desto dunkler wird die Bühne. Zahlen und Karten bleiben hell, und unter Einstellungen → *Bühnenlicht* lässt es sich abschalten.
-- **Probeschicht:** Ein kurzer Abstieg über zwei Sohlen, zu finden am Schacht. Dort triffst du sicher auf alle sechs Gegner mit eigener Regel.
+- **Probeschicht:** Ein kurzer Abstieg über zwei Sohlen, zu finden am Schacht und bei jeder gesperrten Figur. Dort triffst du sicher auf alle sechs Gegner mit eigener Regel.
 - **Adern:** Jede Figur hat drei. Marthes *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, ihre *Stützen* fangen Schaden ab und splittern langsam, ihr *Staub* ist im Weg, bis du ihn verpuffen lässt. Josts Adern heißen *Glut*, *Meiler* und *Rauch*, die von Hedwig *Maß*, *Peilung* und *Festpunkte*, die von Pirmin *Schwarm*, *Lockruf* und *Käfig*. Viele Karten verbinden zwei davon.
 - **Auswahl:** Manche Karten lassen dich mitten im Kampf wählen. Mit L1 (Tastatur: Q) siehst du dabei auf die Bühne. Was du in einem Zug gespielt hast, kommt frühestens im nächsten Zug zurück.
 - **Flüche** bleiben im Deck, bis du sie beim Trödler, am Füllort oder am Schrein loswirst.
 - **Tränke** hängen am Gürtel, drei Plätze hast du am Anfang. Sie kosten kein Licht und wirken sofort, jeder nur einmal. Ist der Gürtel voll, darfst du tauschen. Im Gepäck kannst du einen Trank weggießen.
 - **Am Schacht** wählst du vor jedem Abstieg einen Aspekt, also dein Startdeck. Schaffst du Sohle 3, öffnet sich nach und nach der *Tiefendruck*: schwerer, dafür mehr Erz. Der *Tages-Abstieg* ist für alle gleich und lässt deinen Ausbau weg. Mit derselben *Saat* bekommst du denselben Berg.
 - **Herzstücke:** Gehst du nach einem Wächter tiefer, darfst du eines von dreien mitnehmen. Jedes gibt viel und nimmt etwas, du kannst sie auch liegen lassen.
+- **Der Trödler** hat 14 Dinge: fünf Karten deiner Figur, zwei Karten für alle, drei Relikte und drei Tränke, dazu wirst du bei ihm eine Karte los. Eine Karte gibt es zum halben Preis.
 - **Der Schacht:** Nach jedem Wächter fährst du auf und behältst alles Erz, oder du gehst tiefer. Wer fällt, behält 60 %.
 - **Kaue:** Mit Erz öffnest du das Geäder. Oft gespielte Karten bekommen eine Prägung, oft getragene Relikte eine Patina. Beides hilft, aber sanft. Für Erz kannst du dort auch die Kaue ausbauen.
-- **Fährten** sind kleine Ziele. Sie schalten Karten, Relikte, Tränke und Funde frei.
+- **Schichtende:** Nach jedem Abstieg wird abgerechnet. Kämpfe, Brocken, Wächter, Rekorde und Fährten geben *Erfahrung* für die Figur, mit der du unten warst. Ist die Ader voll, steigt ihr *Rang*, und eine Kiste mit neuen Karten, Relikten oder Tränken geht auf. Jede Figur hat ihren eigenen Rang. Die Karten drehst du einzeln um oder alle auf einmal. Ein Druck beschleunigt, der nächste springt weiter, langes Halten überspringt alles.
+- **Fährten** sind kleine Ziele. Sie geben Erfahrung und öffnen Besonderes: Figuren, Aspekte, Funde und Schlusssteine.
+- **Die Sammlung** sagt dir bei allem, was noch fehlt, mit welchem Rang es kommt.
 - **Gespeichert** wird von selbst nach jedem Schritt, auch mitten im Kampf.
 
 ## Spielstand
