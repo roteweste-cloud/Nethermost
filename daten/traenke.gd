@@ -70,7 +70,7 @@ const D := {
 	"federwasser": {"name": "Federwasser", "ader": "lockruf", "ziel": "einer", "w": {"s": 12, "j": 2}, "waechst": ["s", "j"], "tun": [["kunstflug", "s", "j"]], "text": "{s} Schaden, +{j} je Umsetzen in diesem Kampf."},
 	"luftikus": {"name": "Luftikus", "ader": "lockruf", "ziel": "einer", "w": {"n": 2}, "tun": [["schwarmflug", "n"]], "text": "Alle Vögel fliegen auf das Ziel, nur die im Käfig nicht. Wer dafür umzieht, pickt sofort {n}-mal."},
 	# --- Kaefig ---
-	"lebertran": {"name": "Lebertran", "ader": "kaefig", "ziel": "selbst", "w": {"n": 4}, "waechst": ["n"], "tun": [["reife", "n"]], "text": "Vögel im Käfig: +{n} Kraft."},
+	"lebertran": {"name": "Lebertran", "ader": "kaefig", "ziel": "selbst", "w": {"n": 3}, "waechst": ["n"], "tun": [["reife", "n"]], "text": "Vögel im Käfig: +{n} Kraft."},
 	"tueroeffner": {"name": "Türöffner", "ader": "kaefig", "ziel": "einer", "w": {"n": 3}, "tun": [["tuer_auf", "n"]], "text": "Käfig auf: Alle fliegen auf das Ziel, und jeder pickt sofort {n}-mal."},
 	"schlummertrunk": {"name": "Schlummertrunk", "ader": "kaefig", "ziel": "selbst", "w": {"d": 10}, "waechst": ["d"], "tun": [["nach_hause"], ["deckung", "d"]], "text": "Alle Vögel fliegen in den Käfig, soweit Platz ist. {d} Deckung."},
 }

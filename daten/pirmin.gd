@@ -1,13 +1,13 @@
 class_name Pirmin
 ## Pirmin Zeisig, Vogelwart: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Aufbau der Eintraege wie in marthe.gd, was die Voegel tun, steht in schwarm.gd. Lockruf n = n Fluege mehr in diesem Zug.
-const LEBEN := 62
+const LEBEN := 58
 const START := ["stockhieb", "stockhieb", "stockhieb", "stockhieb", "kragen_hoch", "kragen_hoch", "kragen_hoch", "pfiff", "neuzugang", "hin_und_her"]
 
 const KARTEN := {
 	# --- Grundkarten ---
-	"stockhieb": {"name": "Stockhieb", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 6}, "plus": {"s": 9}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
-	"kragen_hoch": {"name": "Kragen hoch", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 6}, "plus": {"d": 9}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"stockhieb": {"name": "Stockhieb", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 5}, "plus": {"s": 8}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"kragen_hoch": {"name": "Kragen hoch", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 5}, "plus": {"d": 8}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
 	"pfiff": {"name": "Pfiff", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"f": 2, "n": 1}, "plus": {"f": 3}, "tun": [["lockruf", "f"], ["ziehen", "n"]], "text": "Lockruf {f}. Ziehe {n} Karte."},
 
 	# --- Schwarm ---
@@ -31,7 +31,7 @@ const KARTEN := {
 	"leitvogel": {"name": "Leitvogel", "art": "schicht", "kosten": 2, "ader": ["schwarm"], "rang": "k", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "leitvogel", "n"]], "text": "Sitzt dein stärkster Vogel am Zugende auf einem Gegner, pickt er noch {n}-mal."},
 
 	# --- Lockruf ---
-	"hin_und_her": {"name": "Hin und her", "art": "angriff", "kosten": 1, "ader": ["lockruf"], "rang": "h", "ziel": "einer", "w": {"s": 4}, "plus": {"s": 6}, "tun": [["hin_und_her", "s"]], "text": "{s} Schaden, dann noch {s} an einem anderen Gegner. Dein stärkster Vogel fliegt auf das Ziel."},
+	"hin_und_her": {"name": "Hin und her", "art": "angriff", "kosten": 1, "ader": ["lockruf"], "rang": "h", "ziel": "einer", "w": {"s": 4}, "plus": {"s": 6}, "tun": [["hin_und_her", "s"]], "text": "{s} Schaden, dann noch {s} an einem anderen Gegner, sonst am selben. Dein stärkster Vogel fliegt auf das Ziel."},
 	"herpfeifen": {"name": "Herpfeifen", "art": "handgriff", "kosten": 1, "ader": ["lockruf"], "rang": "h", "ziel": "selbst", "w": {"d": 6, "f": 1}, "plus": {"d": 9}, "tun": [["deckung", "d"], ["lockruf", "f"]], "text": "{d} Deckung. Lockruf {f}."},
 	"zungenschnalzen": {"name": "Zungenschnalzen", "art": "handgriff", "kosten": 0, "ader": ["lockruf"], "rang": "h", "ziel": "selbst", "w": {"f": 2}, "plus": {"f": 3}, "tun": [["lockruf", "f"]], "text": "Lockruf {f}."},
 	"abflug": {"name": "Abflug", "art": "angriff", "kosten": 1, "ader": ["lockruf"], "rang": "h", "ziel": "einer", "w": {"s": 5, "j": 2}, "plus": {"s": 6, "j": 3}, "tun": [["abflug", "s", "j"]], "text": "{s} Schaden, +{j} je Umsetzen in diesem Zug."},

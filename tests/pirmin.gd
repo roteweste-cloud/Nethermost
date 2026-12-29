@@ -9,7 +9,7 @@ const GRUND := {"s0": 0, "s1": 0, "ss": 0, "d": 0, "l": 2, "n": 2, "z": 12, "as"
 const S1 := [{"as": 2, "raus": 1}, {"as": 2, "raus": 1}]                        # Schicht fuer 1
 const S2 := [{"l": 1, "as": 2, "raus": 1}, {"l": 2, "as": 2, "raus": 1}]        # Schicht fuer 2, geschaerft fuer 1
 const KARTEN := {
-	"stockhieb": [{"s0": 6}, {"s0": 9}], "kragen_hoch": [{"d": 6}, {"d": 9}], "pfiff": [{"fl": 3, "n": 3, "z": 11}, {"fl": 4, "n": 3, "z": 11}],
+	"stockhieb": [{"s0": 5}, {"s0": 8}], "kragen_hoch": [{"d": 5}, {"d": 8}], "pfiff": [{"fl": 3, "n": 3, "z": 11}, {"fl": 4, "n": 3, "z": 11}],
 	"neuzugang": [{"kr": 10, "vz": 5, "vp": 2}, {"kr": 11, "vz": 5, "vp": 2}], "alle_auf_ihn": [{"l": 3, "d": 2, "um": 3, "v0": 2, "vp": 0}, {"l": 3, "d": 5, "um": 3, "v0": 2, "vp": 0}], "spitzer_schnabel": [{"s0": 7}, {"s0": 9}], "federkleid": [{"d": 6}, {"d": 8}], "hackordnung": [{"s0": 7}, {"s0": 10}],
 	"futterneid": [{"d": 4, "kr": 10}, {"d": 5, "kr": 11}], "geflatter": [{"s0": 6, "s1": 6}, {"s0": 9, "s1": 9}], "kommt_noch_einer": [{"l": 1, "s0": 11, "kr": 10, "vz": 5, "vp": 2}, {"l": 1, "s0": 15, "kr": 10, "vz": 5, "vp": 2}], "brutzeit": S2, "aufgeplustert": S1, "scharfe_schnaebel": S2,
 	"alle_mann": [{"s0": 7}, {"s0": 11}], "leckerbissen": [{"kr": 12, "as": 2, "raus": 1}, {"l": 3, "kr": 12, "as": 2, "raus": 1}], "es_wird_dunkel": [{"d": 5, "bl": 1}, {"d": 8, "bl": 1}], "kuekenschar": [{"l": 1, "kr": 12, "vz": 6, "vp": 3}, {"l": 1, "kr": 14, "vz": 6, "vp": 3}],
@@ -63,7 +63,7 @@ func _fluege() -> void:
 	ok(k.fliege(0, 1), "Erster Flug"); gleich([k.zahl_auf(1), k.h.fluege, k.h.umgesetzt, k.zaehl.umgesetzt, k.gegner[1].voegel], [1, 0, 1, 1, 1], "Auf dem Gegner"); ok(not k.fliege(1, 1), "Kein zweiter ohne Lockruf"); k.mehr_fluege(2); ok(not k.fliege(0, 1), "Wo er schon sitzt, fliegt er nicht hin"); ok(not k.fliege(7, 0), "Den gibt es nicht"); ok(k.fliege(0, P) and k.fliege(0, KF), "Zurueck und in den Kaefig")
 	k = leer([[3, KF], [2, KF], [1, P]]); k.h.fluege = 3; ok(k.fliege(0, 0), "Kaefig auf"); gleich([k.zahl_auf(0), k.zahl_auf(KF), k.h.fluege, k.h.umgesetzt, k.zaehl.kaefig_auf], [2, 0, 2, 2, 1], "Einer geht nicht allein"); gleich(schaden(k), 0, "Von Hand geoeffnet pickt sofort keiner")
 	k = leer([[3, KF], [1, P]]); k.hand = [c("stockhieb", 5), c("staub", 6)]; ok(not k.geht(0, Schwarm.KARTE, 5), "Aus dem Kaefig nicht auf eine Karte"); ok(not k.geht(1, Schwarm.KARTE, 6), "Nicht auf Staub"); ok(not k.geht(1, Schwarm.KARTE, 99), "Nicht auf eine Karte, die nicht da ist"); ok(k.fliege(1, Schwarm.KARTE, 5), "Auf eine Handkarte"); gleich(k.vogel_auf(5), 1, "sitzt darauf")
-	ok(k.spiele(0, 1), "Die Karte wird gespielt"); gleich([k.zahl_auf(1), schaden(k, 1), k.h.umgesetzt], [1, 6, 2], "und der Vogel fliegt mit"); k = leer([[2, P]]); k.hand = [c("kragen_hoch", 5)]; k.fliege(0, Schwarm.KARTE, 5); k.spiele(0); gleich(k.zahl_auf(P), 1, "ohne Ziel zurueck zu Pirmin")
+	ok(k.spiele(0, 1), "Die Karte wird gespielt"); gleich([k.zahl_auf(1), schaden(k, 1), k.h.umgesetzt], [1, 5, 2], "und der Vogel fliegt mit"); k = leer([[2, P]]); k.hand = [c("kragen_hoch", 5)]; k.fliege(0, Schwarm.KARTE, 5); k.spiele(0); gleich(k.zahl_auf(P), 1, "ohne Ziel zurueck zu Pirmin")
 	k = leer([[3, 0], [2, 0]]); k.h.fluege = 1; k.schade(0, 999); gleich([k.zahl_auf(P), k.h.umgesetzt], [2, 0], "Faellt der Gegner, kommen sie heim, und das zaehlt nicht"); ok(not k.geht(0, 0), "Auf Tote setzt sich keiner")
 	k = leer([[1, P], [1, P], [1, P], [1, P], [1, P], [1, P], [1, P]]); k.h.fluege = 9; for v in 7: k.fliege(v, KF)
 	gleich([k.zahl_auf(KF), k.zahl_auf(P)], [6, 1], "Im Kaefig ist Platz fuer sechs"); k.neuer_vogel(2); k.neuer_vogel(2); gleich([k.voegel.size(), kraft(k)], [8, 10], "Mehr als acht werden es nie, dafuer waechst einer"); gleich(k.voegel.map(func(v: Dictionary) -> int: return v.wer), range(8), "Jeder hat seinen Namen")
@@ -71,8 +71,8 @@ func _fluege() -> void:
 func _zugende() -> void:
 	var k := leer([[3, 0], [2, P], [1, P], [2, KF]]); k._zugende(); gleich([schaden(k), k.h.deckung, k.voegel[3].kraft, k.zaehl.gepickt], [3, 3, 3, 1], "Picken, Deckung, Wachsen")
 	k = leer([[3, 0]], {"gegner": ["schlaeger", "puppe"]}); var vor: int = k.h.leben; gleich(k.drohender_schaden(), 9, "Der Vogel nimmt dem Hieb 1"); k.beende_zug(); gleich(vor - k.h.leben, 9, "und so trifft er auch"); k = leer([[1, 0], [1, 0], [1, 0]], {"gegner": ["schlaeger", "puppe"]}); gleich(k.drohender_schaden(), 7, "Drei nehmen 3")
-	k = leer([[3, P]]); k.hand = [c("stockhieb", 5), c("kragen_hoch", 6)]; k.fliege(0, Schwarm.KARTE, 5); k.beende_zug(); var q: Dictionary = k.hand.filter(func(x: Dictionary) -> bool: return x.nr == 5)[0]; gleich([k.hand.size(), Blatt.werte(q).s, k.vogel_auf(5)], [6, 6 + 6, 0], "Die Karte bleibt und wird staerker")
-	k.beende_zug(); q = k.hand.filter(func(x: Dictionary) -> bool: return x.nr == 5)[0]; gleich(Blatt.werte(q).s, 6 + 12, "Zug fuer Zug"); k.spiele(k.hand.find(q), 0); gleich([schaden(k), k.zahl_auf(0)], [18, 1], "bis sie gespielt wird"); ok(k.ablage.all(func(x: Dictionary) -> bool: return not x.has("sang")), "Danach ist sie wieder wie vorher")
+	k = leer([[3, P]]); k.hand = [c("stockhieb", 5), c("kragen_hoch", 6)]; k.fliege(0, Schwarm.KARTE, 5); k.beende_zug(); var q: Dictionary = k.hand.filter(func(x: Dictionary) -> bool: return x.nr == 5)[0]; gleich([k.hand.size(), Blatt.werte(q).s, k.vogel_auf(5)], [6, 5 + 6, 0], "Die Karte bleibt und wird staerker")
+	k.beende_zug(); q = k.hand.filter(func(x: Dictionary) -> bool: return x.nr == 5)[0]; gleich(Blatt.werte(q).s, 5 + 12, "Zug fuer Zug"); k.spiele(k.hand.find(q), 0); gleich([schaden(k), k.zahl_auf(0)], [17, 1], "bis sie gespielt wird"); ok(k.ablage.all(func(x: Dictionary) -> bool: return not x.has("sang")), "Danach ist sie wieder wie vorher")
 	k = leer([[3, P]]); k.hand = [c("zungenschnalzen", 5), c("zugvoegel", 6)]; k.h.fluege = 1; k.fliege(0, Schwarm.KARTE, 6); k._zugende(); gleich(Blatt.kosten(k.hand.filter(func(x: Dictionary) -> bool: return x.nr == 6)[0]) if not k.hand.is_empty() else -9, 0, "Ohne Zahl wird sie billiger")
 	k = leer([[9, 0]]); k.gegner[0].leben = 5; k.gegner[1].leben = 0; k._zugende(); gleich(k.ausgang, "sieg", "Auch ein Schnabel gewinnt Kaempfe")
 
@@ -121,7 +121,7 @@ func _schluss() -> void:
 func _trink(id: String) -> Kampf: var k := voll({"traenke": [id]}); ok(k.trinke(0, 0), id); return k
 func _traenke() -> void:
 	var k := _trink("vogelbeerschnaps"); gleich([k.voegel.size(), kraft(k)], [6, 12], "Vogelbeerschnaps"); gleich(kraft(_trink("eierlikoer")), 16, "Eierlikoer"); k = _trink("anisette"); gleich([schaden(k), schaden(k, 1)], [10, 4], "Anisette"); k = _trink("pfefferminz"); gleich([k.h.fluege, k.hand.size()], [5, 3], "Pfefferminzgeist"); gleich(schaden(_trink("federwasser")), 22, "Federwasser")
-	k = _trink("luftikus"); gleich([schaden(k), k.zahl_auf(0)], [4, 2], "Luftikus"); gleich(kraft(_trink("lebertran")), 16, "Lebertran"); k = _trink("tueroeffner"); gleich([schaden(k), k.zahl_auf(0)], [9, 3], "Tueroeffner"); k = _trink("schlummertrunk"); gleich([k.zahl_auf(KF), k.h.deckung], [4, 10], "Schlummertrunk")
+	k = _trink("luftikus"); gleich([schaden(k), k.zahl_auf(0)], [4, 2], "Luftikus"); gleich(kraft(_trink("lebertran")), 14, "Lebertran"); k = _trink("tueroeffner"); gleich([schaden(k), k.zahl_auf(0)], [9, 3], "Tueroeffner"); k = _trink("schlummertrunk"); gleich([k.zahl_auf(KF), k.h.deckung], [4, 10], "Schlummertrunk")
 
 func _geaeder() -> void:
 	var g := func(id: String) -> Dictionary: return {"quellen": [Geaeder.D[id]], "held": "pirmin"}

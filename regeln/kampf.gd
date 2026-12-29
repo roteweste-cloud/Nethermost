@@ -449,8 +449,12 @@ func _nimm(i: int, g: Dictionary) -> void:
 ## Was Gegner i vorhat, fertig ausgerechnet: Hiebe als [Schaden, Zahl, saugt], dazu die uebrigen Absichten
 func absicht(i: int) -> Dictionary:
 	var g := gegner[i]; var o := {"hiebe": [], "sonst": []}; if g.starr > 0: o.sonst.append("starr"); return o
+	var halb := int(g.blendung); var hell := g if halb == 0 else g.merged({"blendung": 0}, true)      # Blendung halbiert nur so viele Hiebe, wie sie zaehlt, der Rest trifft voll
 	for t: Array in tun_von(i):
-		if t[0] in Gegner.HIEBE: o.hiebe.append([hieb(g, t[1]), t[2] if t.size() > 2 else 1, t[0]])
+		if t[0] in Gegner.HIEBE:
+			var n: int = t[2] if t.size() > 2 else 1; var h_ := mini(halb, n); halb -= h_
+			if h_ > 0: o.hiebe.append([hieb(g, t[1]), h_, t[0]])
+			if n > h_: o.hiebe.append([hieb(hell, t[1]), n - h_, t[0]])
 		else: o.sonst.append(t[0])
 	return o
 ## Was nach dem jetzigen Vorhaben kaeme, wenn Karten das Karussell weiterdrehen: [Bild, Zahl], leer fuer den freien Platz
