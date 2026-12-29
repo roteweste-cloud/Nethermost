@@ -19,7 +19,7 @@ def orte(*nur):
 def belohnung():
     """Startbild und Figurenwahl. Die Maske sagt, wo wer sitzt: rot Marthe, gruen Jost, blau Hedwig, gelb (rot und gruen) Pirmin. wahl_schein ist dieselbe Maske, weit verlaufen"""
     q = W / "art_raw/gemini/belohnung"; q = q if q.exists() else ROH / "gemini/belohnung"
-    jpg(W / "kunst/ort/titel.jpg", lies(q / "titel_b.jpeg"), 90); jpg(W / "kunst/ort/wahl.jpg", lies(q / "wahl_c3.jpeg"), 90); m = cv2.resize(lies(q / "wahl_maske.jpeg"), (1280, 800), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; b, g, r = [np.clip((m[..., i] - .3) / .4, 0, 1) for i in range(3)]
+    jpg(W / "kunst/ort/wahl.jpg", lies(q / "wahl_c3.jpeg"), 90); m = cv2.resize(lies(q / "wahl_maske.jpeg"), (1280, 800), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; b, g, r = [np.clip((m[..., i] - .3) / .4, 0, 1) for i in range(3)]
     je = {"marthe": g * (1 - r), "jost": g * r, "hedwig": b, "pirmin": r * (1 - g)}; je = {k: cv2.GaussianBlur(cv2.dilate(v, np.ones((3, 3), np.uint8)), (0, 0), .8) for k, v in je.items()}
     def schreibe(n, x): cv2.imencode(".png", np.clip(np.dstack([x["hedwig"], np.maximum(x["jost"], x["pirmin"]), np.maximum(x["marthe"], x["pirmin"])]) * 255, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 9])[1].tofile(str(W / f"kunst/ort/{n}.png"))
     schreibe("wahl_maske", je); schreibe("wahl_schein", {k: cv2.resize(cv2.GaussianBlur(v, (0, 0), 11), (320, 200), interpolation=cv2.INTER_AREA) for k, v in je.items()})

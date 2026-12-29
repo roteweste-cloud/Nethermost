@@ -1,4 +1,4 @@
-"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe|jost|hedwig|pirmin|voegel|belohnung [Buchstabe]
+"""Zerlegt die gemalten Sammelboegen: python tools/bilder/bogen.py dinge|zeichen|teile|relikte|neu|karten|traenke|zustaende|probe|jost|hedwig|pirmin|voegel|belohnung|logo [Buchstabe]
 dinge und zeichen werden freigestellt, Kartenbilder an ihren weissen Stegen erkannt und auf 480 x 340 zugeschnitten."""
 import sys
 from pathlib import Path
@@ -126,6 +126,32 @@ def belohnung():
             z, q, sq, _ = cv2.connectedComponentsWithStats(m); m = (q == 1 + int(np.argmax(sq[1:, 4]))).astype(np.uint8); z, q = cv2.connectedComponents(1 - m, connectivity=4); m = (q != q[0, 0]).astype(np.uint8); m = cv2.erode(m, np.ones((3, 3), np.uint8)); a = np.where(l == g, np.minimum(a, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2)), a)
         za = a * cv2.dilate(m, np.ones((5, 5), np.uint8)); ys, xs = np.where(za > .15); y1, y2, x1, x2 = max(ys.min() - 3, 0), ys.max() + 4, max(xs.min() - 3, 0), xs.max() + 4; za, zc = za[y1:y2, x1:x2], c[y1:y2, x1:x2]
         q = cv2.resize(np.dstack([zc * za[..., None], za * 255]), (gr, round(za.shape[0] * gr / za.shape[1])), interpolation=cv2.INTER_AREA); al = np.maximum(q[..., 3:] / 255, 1e-3); schreib(W / f"kunst/ding/{k}.png", np.clip(np.dstack([q[..., :3] / al, q[..., 3:]]), 0, 255).astype(np.uint8)); print(k, q.shape[1], q.shape[0])
+def logo():
+    """Schriftzug mit dem Auge im o (Rohbild belohnung/schriftzug_a): kunst/ding/logo.png ohne das o, dazu logo_auge.png (Ring und Lider, die Oeffnung ist nur grundiert), logo_iris.png und logo_lid.png.
+    logo_lid: rot = Oeffnung, gruen = Lage zwischen Ober- und Unterlid (0 bis 1), blau = doppelte Hoehe der Oeffnung. Damit bewegt ansicht/auge.gdshader Blick und Lider. Die gedruckten Masse gehoeren nach ansicht/titel.gd"""
+    im = lies(ROH / "gemini/belohnung/schriftzug_a.jpeg").astype(np.float32); mx, my, r = 1152.5, 932.0, 231.0; gross = 1.15; x0, y0, x1, y1, breit = 300, 160, 2020, 1560, 1100
+    # 1. Die Buchstaben stehen auf Schwarz: Helligkeit ist Deckung. Das o faellt weg, m und st ruecken auseinander, damit der groessere Ring Platz hat
+    a = np.clip((im.max(2) - 14) / 60, 0, 1); y, x = np.mgrid[:im.shape[0], :im.shape[1]]; a[np.hypot(x - mx, y - my) < r + 5] = 0; c = np.clip(im / np.maximum(a, .1)[..., None], 0, 255); pm = np.dstack([c * a[..., None], a * 255]); z = round(r * (gross - 1)); o, u = 700, 1200
+    neu = pm.copy(); neu[o:u] = 0; q = pm[o:u].copy(); q[(x[o:u] > mx - 60) & (x[o:u] < mx + 60)] = 0; links, rechts = q.copy(), q.copy(); links[:, int(mx):] = 0; rechts[:, :int(mx)] = 0; neu[o:u] = np.roll(links, -z, 1) + np.roll(rechts, z, 1)
+    s = breit / (x1 - x0); q = cv2.resize(neu[y0:y1, x0:x1], (breit, round((y1 - y0) * s)), interpolation=cv2.INTER_AREA); al = np.maximum(q[..., 3:] / 255, 1e-3); schreib(W / "kunst/ding/logo.png", np.clip(np.dstack([q[..., :3] / al, q[..., 3:]]), 0, 255).astype(np.uint8))
+    # 2. Der Ring: aussen fast wie gemalt, zur Mitte hin vergroessert, damit das Auge im Schacht waechst. e = Augenmitte, als Anteil am Radius
+    n, ra = 512, 250.0; e, ez = np.array([0., .094]), np.array([0., .055]); lupe = .58
+    def rand(m, rx, ry): b = m[0] * rx + m[1] * ry; return -b + np.sqrt(np.maximum(b * b - (m @ m) + 1, 0))
+    v, w = np.mgrid[:n, :n].astype(np.float32); px, py = (w + .5 - n / 2) / ra - ez[0], (v + .5 - n / 2) / ra - ez[1]; d = np.maximum(np.hypot(px, py), 1e-6); rx, ry = px / d, py / d; t = d / rand(ez, rx, ry); f = t * (lupe + (1 - lupe) * np.clip(t, 0, 1) ** 2.5) * rand(e, rx, ry)
+    sx, sy = (mx + r * (e[0] + rx * f)).astype(np.float32), (my + r * (e[1] + ry * f)).astype(np.float32); ring = cv2.remap(im, sx, sy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    # 3. Die Lidoeffnung, von Hand abgenommen (sechsfache Vergroesserung ab 1050, 840)
+    oben = np.array([(172, 705), (250, 570), (350, 470), (450, 400), (540, 362), (612, 352), (700, 360), (790, 395), (880, 455), (960, 545), (1010, 620), (1052, 700)], np.float32); unten = np.array([(172, 705), (235, 800), (310, 890), (400, 950), (500, 995), (620, 1012), (740, 992), (850, 940), (930, 870), (1000, 790), (1052, 700)], np.float32)
+    ax, ay = (sx - 1050) * 6, (sy - 840) * 6; to, tu = np.interp(ax, oben[:, 0], oben[:, 1]), np.interp(ax, unten[:, 0], unten[:, 1]); h = np.maximum(tu - to, 1); lage = np.clip((ay - to) / h, 0, 1)
+    innen = ((ay > to) & (ay < tu) & (ax > 172) & (ax < 1052)).astype(np.float32); auf = np.clip(cv2.GaussianBlur(innen, (0, 0), 1.0), 0, 1); je = innen.sum(0); hoch = cv2.GaussianBlur(je[None].astype(np.float32), (0, 0), 2)[0] / n
+    schreib(W / "kunst/ding/logo_lid.png", np.clip(np.dstack([np.tile(hoch * 2, (n, 1)), lage, auf]) * 255, 0, 255).astype(np.uint8))
+    # 4. Grund des Augapfels, oben im Schatten des Lids. Nah am Rand dunkler
+    tief = np.clip(cv2.distanceTransform(innen.astype(np.uint8), cv2.DIST_L2, 5) / 30, 0, 1)[..., None]; ball = (np.array([26., 52., 118.]) * (1 - tief) + np.array([34., 104., 196.]) * tief) * (.72 + .36 * np.clip(lage * 1.6, 0, 1))[..., None]; k = np.clip(cv2.GaussianBlur(cv2.dilate(innen, np.ones((3, 3), np.uint8)), (0, 0), .8), 0, 1)[..., None]
+    kreis = np.clip((np.hypot(w + .5 - n / 2, v + .5 - n / 2) - ra) * -1 + .5, 0, 1); schreib(W / "kunst/ding/logo_auge.png", np.clip(np.dstack([ring * (1 - k) + ball * k, kreis * 255]), 0, 255).astype(np.uint8))
+    # 5. Die Iris ohne Pupille und Glanzpunkt, beides zeichnet das Spiel
+    g = cv2.resize(im[840:1020, 1050:1250], None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC).clip(0, 255).astype(np.uint8); yy, xx = np.mgrid[:g.shape[0], :g.shape[1]]; loch = ((np.hypot(xx - 475, yy - 558) < 62) | ((np.abs(xx - 616) < 84 * np.clip(1 - ((yy - 680) / 262.) ** 2, 0, 1) + 6) & (np.abs(yy - 680) < 262))).astype(np.uint8)
+    g = cv2.inpaint(g, loch, 9, cv2.INPAINT_TELEA); cx, cy, ri = 614, 712, 292; g = g[cy - 340:cy + 340, cx - 340:cx + 340]; g = cv2.copyMakeBorder(g, 0, 680 - g.shape[0], 0, 680 - g.shape[1], cv2.BORDER_REPLICATE); yy, xx = np.mgrid[:680, :680]; rr = np.hypot(xx - 340, yy - 340)
+    saum = np.clip((rr - ri + 46) / 40, 0, 1)[..., None]; g = g * (1 - .55 * saum); schreib(W / "kunst/ding/logo_iris.png", cv2.resize(np.dstack([g, np.clip((ri - rr) / 14, 0, 1) * 255]).clip(0, 255).astype(np.uint8), (256, 256), interpolation=cv2.INTER_AREA))
+    ys, xs = np.where(innen > 0); m = 1 / (lupe * 6) * ra / r; print("Logo", q.shape[1], q.shape[0], "Ring Mitte", round((mx - x0) * s, 1), round((my - y0) * s, 1), "Bildbreite", round(r * gross * s * n / ra, 1), "| Oeffnung", xs.min() / n, xs.max() / n, ys.min() / n, ys.max() / n, "Irisbild halb", round(340 * m / n, 4))
 if __name__ == "__main__":
     a = sys.argv[1]
     if a == "dinge": zelle(G / "bogen_dinge.jpeg", DINGE, 3, "ding", 320)
@@ -139,6 +165,7 @@ if __name__ == "__main__":
     elif a == "pirmin": dinge_figur(pirmin, "pirmin_dinge.jpeg")
     elif a == "voegel": voegel()
     elif a == "belohnung": belohnung()
+    elif a == "logo": logo()
     elif a == "zustaende": gitter(G / "bogen_zustaende.jpeg", ZUSTAENDE, "zeichen", 128)
     elif a == "neu":   # Bogen 0.3.0: drei Zeichen, dazu der Schrein vom Reliktbogen als Wegzeichen
         gitter(G / "bogen_neu.jpeg", ["brennend", "vorausschau", "fluch", "-"], "zeichen", 128, 2); q = W / "kunst/relikt/schrein.png"
