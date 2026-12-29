@@ -23,11 +23,8 @@ func _takt(d: float) -> void:
 func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color("3a2418")); for i in 9: ci.draw_rect(Rect2(li, ob + i * 100, re - li, 97), Color("452c1d") if i % 2 else Color("412919"))
 ## Was eine Faehrte oeffnet, in Worten
 static func lohn(f: String) -> String:
-	var g: Dictionary = Faehrten.D[f].gibt; var t := []
-	if g.has("karten"): t.append(("%d Karten, darunter " % g.karten.size() if g.karten.size() > 3 else "Karten " if g.karten.size() > 1 else "Karte ") + ", ".join(g.karten.slice(0, 3).map(func(k: String) -> String: return Blatt.D[k].name)))
-	if g.has("relikte"): t.append(("Relikte " if g.relikte.size() > 1 else "Relikt ") + ", ".join(g.relikte.map(func(k: String) -> String: return Relikte.D[k].name)))
+	var g: Dictionary = Faehrten.D[f].gibt; var t := ["%d Erfahrung" % Faehrten.D[f].ep]
 	if g.has("funde"): t.append("%d neue Funde" % g.funde.size() if g.funde.size() > 1 else "ein neuer Fund")
-	if g.has("traenke"): t.append(("Tränke " if g.traenke.size() > 1 else "Trank ") + ", ".join(g.traenke.map(func(k: String) -> String: return Traenke.D[k].name)))
 	if g.has("schluss"): t.append(("Schlusssteine " if g.schluss.size() > 1 else "Schlussstein ") + ", ".join(g.schluss.map(func(k: String) -> String: return Relikte.SCHLUSSSTEINE[k].name)))
 	if g.has("aspekte"): t.append("Aspekt " + ", ".join(g.aspekte.map(func(k: String) -> String: return Helden.ASPEKTE[k].name)))
 	if g.has("plaetze"): t.append("ein Platz mehr für Prägungen")
@@ -42,7 +39,7 @@ func _male(ci: CanvasItem) -> void:
 		_zeile_klein(ci, r.position + Vector2(30, 82), lohn(id), 526.0, Color("7a3b1c") if not fertig_ else Color("77684e"))
 		if fertig_: Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 31), "geschafft", 20, Color("4d7a35"), "kursiv", 1)
 		else: var n := mini(st.fort.wert(d.was), d.n); Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 30), "%d/%d" % [n, d.n], 20, tinte, "zahl", 1); ci.draw_rect(Rect2(r.position.x, r.end.y - 5, r.size.x, 5), Color("c9b88c")); ci.draw_rect(Rect2(r.position.x, r.end.y - 5, r.size.x * _teil(id), 5), Color("c96a2f"))
-	ci.draw_rect(Rect2(li, ob, re - li, 134 - ob), Color("2b1a12")); Stil.zeile(ci, Vector2(640, 72), "Fährten", 54, Stil.GOLD, "titel", 0, 8); Stil.zeile(ci, Vector2(640, 106), "%d von %d. Was du schaffst, öffnet neue Karten, Relikte, Tränke und Funde." % [st.fort.faehrten.size(), _ids.size()], 19, Stil.BEIN, "kursiv", 0)
+	ci.draw_rect(Rect2(li, ob, re - li, 134 - ob), Color("2b1a12")); Stil.zeile(ci, Vector2(640, 72), "Fährten", 54, Stil.GOLD, "titel", 0, 8); Stil.zeile(ci, Vector2(640, 106), "%d von %d. Was du schaffst, bringt Erfahrung und öffnet Aspekte, Funde und Schlusssteine." % [st.fort.faehrten.size(), _ids.size()], 19, Stil.BEIN, "kursiv", 0)
 	verlauf(ci, Rect2(li, 730, re - li, 70), Color(0.12, 0.07, 0.05, 0), Color(0.12, 0.07, 0.05, 0.95)); if Eingabe.maus: Stil.zeile(ci, Vector2(li + 20, 788), "Rechtsklick: zurück", 16, Stil.BEIN, "text", -1, 5)
 func _zeile_klein(ci: CanvasItem, p: Vector2, s: String, b: float, f: Color) -> void:
 	var gr := 17
