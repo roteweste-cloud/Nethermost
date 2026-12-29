@@ -1,18 +1,26 @@
 class_name Kauenbild
 extends Schirm
 ## Die Kaue: Drehscheibe zwischen den Abstiegen. Orte im Bild fuehren zu Abstieg, Geaeder, Sammlung, Faehrten, Schichtbuch und Odilie.
-const ORTE := [["reden", "Odilie Brand", Rect2(292, 300, 170, 420)], ["abstieg", "Hinab", Rect2(520, 250, 230, 350)], ["geaeder", "Geäder", Rect2(40, 250, 190, 170)], ["faehrten", "Fährten", Rect2(880, 330, 190, 160)], ["sammlung", "Sammlung", Rect2(1090, 280, 170, 170)], ["buch", "Schichtbuch", Rect2(1010, 520, 200, 150)]]
+const ORTE := [["reden", "Odilie Brand", Rect2(292, 300, 170, 420)], ["abstieg", "Hinab", Rect2(740, 350, 210, 260)], ["geaeder", "Geäder", Rect2(20, 330, 130, 150)], ["faehrten", "Fährten", Rect2(1080, 360, 170, 150)], ["sammlung", "Sammlung", Rect2(520, 330, 170, 130)], ["buch", "Schichtbuch", Rect2(1010, 545, 200, 130)]]      # Rechtecke bei 1280 x 800, _platz rechnet sie auf andere Fenster um
 var _odilie: Figur
+var _leben := KaueLeben.new()
+var _neu_da := ["", 9.0]             # zuletzt aufgestelltes Andenken und wie lange das her ist
 var _rede: Array = []                # noch offene Zeilen des Gespraechs
 var _rede_id := ""
 var _meldet := false                 # Odilie hat etwas Wichtiges zu sagen
 static func neu(st_: Stand) -> Kauenbild: var k := Kauenbild.new(); k.st = st_; return k
 func _ready() -> void:
-	grund("ort/kaue", 0.06); super(); _odilie = Figur.neu("odilie", 1.0); _odilie.ort = Vector2(376, 716); add_child(_odilie); move_child(_odilie, 2)
+	grund("ort/kaue"); _grund.add_child(_leben); super(); var f := st.fort; _leben.ruhig = not st.opt.ruettel; _leben.figuren = f.figuren(); var kommt := f.neue_andenken(); _leben.da = Andenken.da(f.abgeholt).filter(func(a: String) -> bool: return not a in kommt)
+	_leben.steht.connect(_steht_da); _leben.bringe(kommt)
+	_odilie = Figur.neu("odilie", 1.0); _odilie.ort = Vector2(376, 716); add_child(_odilie); move_child(_odilie, 2)
 	_rede_id = Gespraeche.naechstes(st.fort); _meldet = Gespraeche.meldet(st.fort) != ""; waehle("reden" if _meldet else "abstieg")
+## Ein neues Andenken ist an seinem Platz angekommen
+func _steht_da(id: String) -> void: st.fort.aufgestellt.append(id); st.sichere(); _neu_da = [id, 0.0]; Klang.spiele("stempel"); Klang.spiele("lohn", 1.1, -6.0)
+func _platz(r: Rect2) -> Rect2: var m := _grund.scale.x / 0.694444; var g := r.size * m; var p := _grund.position + (r.position + Vector2(71.11, 0)) * m; return Rect2(clampf(p.x, li + 20.0, re - g.x - 20.0), p.y, g.x, g.y)      # im hohen Fenster bleibt alles erreichbar
+func _takt(d: float) -> void: _neu_da[1] += d; _leben.zeigt = _leben.unter(_leben.to_local(get_global_mouse_position())) if Eingabe.maus and _rede.is_empty() else ""
 func _baue() -> void:
 	if not _rede.is_empty(): feld("weiter", Rect2(120, 590, 1040, 170), _naechste_zeile); return
-	for o: Array in ORTE: feld(o[0], o[2], _betritt.bind(o[0]), true, {"name": o[1]})
+	for o: Array in ORTE: feld(o[0], o[2] if o[0] == "reden" else _platz(o[2]), _betritt.bind(o[0]), true, {"name": o[1]})
 func _betritt(o: String) -> void:
 	if o != "reden": ende(o); return
 	_rede = Gespraeche.D[_rede_id].zeilen.duplicate(); wahl = 0; zeit = 0.0; baue(); Klang.spiele("seite")
@@ -35,12 +43,18 @@ func _marke(o: String) -> int:
 	return 0
 func _male_hinten(ci: CanvasItem) -> void:
 	verlauf(ci, Rect2(li, ob, re - li, 130), Color(0.02, 0.03, 0.06, 0.8), Color(0.02, 0.03, 0.06, 0)); verlauf(ci, Rect2(li, 660, re - li, 140), Color(0.02, 0.03, 0.06, 0), Color(0.02, 0.03, 0.06, 0.75))
-	ci.draw_texture_rect(Effekt.weich(), Rect2(120, 480, 240, 240), false, Color(1.0, 0.5, 0.15, 0.16 + 0.05 * sin(zeit * 5.0) * sin(zeit * 2.1))); ci.draw_texture_rect(Effekt.weich(), Rect2(376, 350, 260, 260), false, Color(1.0, 0.7, 0.3, 0.30 + 0.04 * sin(zeit * 6.0)))
 func _male(ci: CanvasItem) -> void:
 	var f := st.fort; Stil.zeile(ci, Vector2(li + 22, ob + 46), "Die Kaue", 44, Stil.GOLD, "titel", -1, 9); Stil.symbol(ci, "weg/erz", Vector2(re - 190, ob + 32), 44); Stil.zeile(ci, Vector2(re - 162, ob + 43), "%d Erz" % f.erz, 30, Color("ffd98a"), "zahl", -1, 7)
 	if f.wert("runs") > 0: Stil.zeile(ci, Vector2(li + 190, ob + 44), "%d Abstiege, tiefste Sohle %d" % [f.wert("runs"), f.wert("sohle_hoch")], 19, Stil.BEIN, "kursiv", -1, 6)
 	if not _rede.is_empty(): _sprich(ci); return
 	for q in felder: _schild(ci, q)
+	_erzaehle(ci)
+## Name und Satz zum Andenken: wenn es gerade ankommt, sonst wenn die Maus darauf zeigt
+func _erzaehle(ci: CanvasItem) -> void:
+	var neu_: bool = _neu_da[1] < 3.4; var id: String = _neu_da[0] if neu_ else _leben.zeigt; if id == "": return
+	var a := clampf(minf(_neu_da[1] * 5.0, (3.4 - _neu_da[1]) * 3.0), 0.0, 1.0) if neu_ else 1.0; var d: Dictionary = Andenken.D[id]; var b := maxf(Stil.breite(d.name, 24, "titel"), Stil.breite(d.text, 17, "kursiv")) + 40.0
+	var p := to_local(_leben.to_global(KaueLeben.mitte(id))); var y := p.y - KaueLeben.hoehe(id) * _grund.scale.y * 0.5 - 76.0; if y < ob + 90.0: y = p.y + KaueLeben.hoehe(id) * _grund.scale.y * 0.5 + 10.0
+	var r := Rect2(clampf(p.x - b * 0.5, li + 12, re - 12 - b), y, b, 64); Stil.tafel(ci, r, Color(Stil.GOLD, a), Color(0.05, 0.07, 0.10, 0.96 * a), 9.0); Stil.zeile(ci, Vector2(r.get_center().x, y + 28), d.name, 24, Color(Stil.GOLD, a), "titel", 0); Stil.zeile(ci, Vector2(r.get_center().x, y + 51), d.text, 17, Color(Stil.BEIN, a), "kursiv", 0)
 func _schild(ci: CanvasItem, q: Dictionary) -> void:
 	var r: Rect2 = q.r; var an := ist(q); var c := Vector2(r.get_center().x, r.position.y + 60.0) if q.id != "abstieg" else r.get_center() - Vector2(0, 40)
 	if q.id == "reden": c = Vector2(r.get_center().x + 10, 286)

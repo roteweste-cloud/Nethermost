@@ -1,5 +1,19 @@
 # Neuigkeiten
 
+## 1.0.0 – 29.12.2026
+Nethermost ist fertig. Die Kaue lebt, der Schacht hat ein eigenes Gesicht, und jede Karte erklärt sich selbst. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Eine neue Kaue:** ein schiefes Haus in einer Höhle, mit Ofen, Laternen und Körben, die an ihren Ketten schwingen. Und sie wächst mit dir: 14 Andenken und die Spuren deiner Figuren finden dort nach und nach ihren Platz.
+- **Fährten zum Abholen:** Der neue Fächerschrank zeigt dir bei jeder Fährte, was sie bringt. Erledigtes holst du selbst ab, einzeln oder alles auf einmal, und daraus werden die Andenken für die Kaue.
+- **Am Schacht** wählst du jetzt zwischen vier großen Gemälden. Alle 16 Aspekte haben ein eigenes, und darunter stehen Fähigkeit, Startdeck, Relikt und Leben.
+- **Wer fährt hinab?** beginnt mit einer Übersicht, in der noch niemand gewählt ist. Bei jeder Figur sind ihre drei Fähigkeiten in einfachen Sätzen erklärt, mit einer Beispielkarte dazu.
+- **Karten erklären sich überall:** Peilung, Festpunkt, Risse und alle anderen Begriffe stehen neben der Karte, auch im Deck, in der Sammlung und beim Schärfen. Wer es nicht mehr braucht, schaltet es in den Einstellungen ab.
+- **Kürzeres Schichtende:** weniger Seiten, weniger Klicks, eine Kiste für alle neuen Ränge. Gereifte Relikte zeigen, was sich geändert hat, und ihre Eigenheit wählst du gleich dort.
+- **Nachtlager statt Füllort,** mit einem richtigen Bett.
+- **Der Grubenplan lebt:** Käfer, Motten, Fische und eine Lore, je nach Gebiet. Die Legende erklärt jetzt auch die Flamme: ein Brennender Brocken, schwerer als die anderen, aber mit mehr Beute.
+- **Gepäck und Deck** liegen auf einer Ledertasche und einem Tisch im Laternenlicht.
+- **Das Schichtbuch** hält beim Lesen still.
+- **Von vorn anfangen:** In den Einstellungen kannst du deinen ganzen Fortschritt zurücksetzen, natürlich erst nach einer Nachfrage.
+
 ## 0.10.0 – 29.12.2026
 Der Berg meint es jetzt ernst. Diese Fassung ist zum Ausprobieren der neuen Schwierigkeit gedacht, bevor die 1.0 kommt. Dein Spielstand bleibt erhalten. **Ein angefangener Abstieg geht weiter, wird aber ab dem nächsten Kampf härter.**
 - **Viel schwerer, von Anfang an:** Alle Gegner halten mehr aus und schlagen härter zu, die Wächter am meisten. Den ersten Wächter schafft man nicht mehr jedes Mal, und auf Sohle 2 und 3 reicht ein fertiges Deck allein nicht mehr.

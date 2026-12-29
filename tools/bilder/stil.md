@@ -95,3 +95,10 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - **Zeichnungen im Schichtbuch** (`kunst/buch/<seite>.png`): Bögen mit sechs Motiven auf reinem Weiß, je Schreiber eigenes Werkzeug und eigene Farbe. Gemini zeichnet dafür zu sauber. Deshalb macht `buch.py` die Striche zittrig, zieht sie doppelt nach und verwischt sie, je Schreiber verschieden stark (`HAST`).
 - **Prompts** stehen in `prompts_0.9.0.md`.
 - **Langsam malen lassen:** Nicht mehr als zwei, drei Bilder zugleich anfragen, sonst sperrt Google für eine Weile.
+
+## Nachtrag zu 1.0
+- **Gemälde der 16 Aspekte** (`aspekt/<id>`, 576 × 768): Stilvorlage ist die Sprengmeisterin, vom Nutzer gewählt am 29.12.2026. Jede Figur mit eigener Pose mitten in der Bewegung, Kopf und Hände in den oberen zwei Dritteln, das unterste Fünftel ruhig für Name und Fähigkeit. Hochkant erfindet Gemini gern Hände dazu, also nachzählen.
+- **Kaue „Höhlenhaus“** (`ort/kaue`): Es gibt zwei Fassungen, mit Körben, Dampf und Ketten und ohne (`kaue_leer`). `bilder_1_0.py` schneidet aus dem Unterschied die Körbe, `ansicht/kaue_leben.gd` bewegt sie. Alle Stellen dort sind Bildpunkte im Bild 2048 × 1152. Wer das Bild ändert, muss beide Fassungen und diese Stellen ändern.
+- **Andenken** (`andenken/<id>`, 192 × 192): ein Bogen mit 16 Dingen, dabei auch das Bett für `weg/fuellort` und Josts Hellebarde.
+- **Schacht „vier Nischen“, „Fächerschrank“, Ledertasche und Kartentisch** (`ort/schacht`, `brett`, `gepaeck`, `tisch`, 2048 × 1152): In der Mitte bleibt Platz. `brett`, `gepaeck` und `tisch` hängen am Raster der Felder (`Schirm.fest`), was daneben frei bleibt, wird dunkel.
+- **Prompts** stehen in `prompts_1.0.md`.

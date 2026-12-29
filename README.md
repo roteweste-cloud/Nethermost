@@ -24,6 +24,9 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Nach jedem Abstieg eine Auswertung mit Erfahrung, Rängen und Kisten: 20 Ränge je Figur schalten Karten, Relikte und Tränke frei
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten
+- Eine Kaue, die lebt und mit dir wächst: 14 Andenken und die Spuren deiner Figuren
+- Ein eigenes Gemälde für jeden der 16 Aspekte
+- Karten, die ihre Begriffe selbst erklären, auf Wunsch abschaltbar
 - Das Gesinde des Berges: vier gemalte Wesen, die dir nach jedem Wächter ein Stück ihrer Geschichte erzählen
 - Ein gekritzeltes Schichtbuch zum Blättern, mit 60 Zeichnungen und vielen Handschriften
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
@@ -36,6 +39,7 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 | ![Kampf](docs/kampf.jpg) | ![Grubenplan](docs/plan.jpg) |
 | ![Tante Ebbe erzählt](docs/gesinde.jpg) | ![Schrein der Tiefe](docs/schrein.jpg) |
 | ![Ein Wächter](docs/waechter.jpg) | ![Die Kaue](docs/kaue.jpg) |
+| ![Am Schacht](docs/schacht.jpg) | ![Fährten](docs/faehrten.jpg) |
 | ![Das Schichtbuch](docs/schichtbuch.jpg) | ![Herzstücke zur Wahl](docs/herzstuecke.jpg) |
 
 ## Selbst bauen

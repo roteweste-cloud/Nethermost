@@ -14,6 +14,7 @@ var kopf := false                     # Kopfleiste des Abstiegs zeigen
 var gesperrt := false                 # etwas liegt darueber oder es wird gewechselt
 var tempo := 1.0
 var strecke := false                  # Hintergrund dehnen statt beschneiden, wenn seine Mitte und Raender passen muessen
+var fest := false                     # Hintergrund bleibt im Massstab der Felder, was daneben frei bleibt, wird dunkel (gemalte Tische und Schraenke)
 var _grund := Sprite2D.new()
 var _dunkel := 0.0
 var _ueber: Node
@@ -28,9 +29,15 @@ func _richte_ein() -> void:
 	var s := get_viewport_rect().size; position = Vector2(s.x * 0.5 - 640, s.y - 800); li = -position.x; re = 1280 + position.x; ob = -position.y
 	if _grund.texture: var g := _grund.texture.get_size(); var m := maxf(s.x / g.x, s.y / g.y); _grund.scale = Vector2(m, m); _grund.position = Vector2(640 - g.x * m * 0.5, 800 - g.y * m)
 	if strecke and _grund.texture and s.x / s.y < 2.0: _grund.scale = s / _grund.texture.get_size(); _grund.position = Vector2(li, ob)
+	if fest and _grund.texture: var g := _grund.texture.get_size(); var m := 800.0 / g.y; _grund.scale = Vector2(m, m); _grund.position = Vector2(640 - g.x * m * 0.5, 0)
 	baue()
 ## Hintergrundbild fuellt das Fenster, dunkel = 0 (voll) bis 1 (schwarz)
 func grund(n: String, dunkel := 0.0) -> void: _grund.texture = Stil.bild(n); _dunkel = dunkel; _grund.modulate = Color(1.0 - dunkel, 1.0 - dunkel * 0.95, 1.0 - dunkel * 0.86)
+## Bei festem Hintergrund: der Streifen darum herum, weich auslaufend
+func umrande(ci: CanvasItem, f := Color("0d1016")) -> void: rahme(ci, li, re, ob, _grund.position.x, f)
+static func rahme(ci: CanvasItem, li_: float, re_: float, ob_: float, x0: float, f: Color) -> void:
+	var x1 := 1280.0 - x0; var leer := Color(f, 0.0); if ob_ < 0.0: ci.draw_rect(Rect2(li_, ob_, re_ - li_, -ob_), f); verlauf(ci, Rect2(li_, 0, re_ - li_, 46), f, leer)
+	if li_ < x0 + 1.0: for q: Array in [[li_, x0 + 1.0, x0 + 60.0], [re_, x1 - 1.0, x1 - 60.0]]: ci.draw_rect(Rect2(minf(q[0], q[1]), ob_, absf(q[1] - q[0]), 800.0 - ob_), f); ci.draw_polygon(PackedVector2Array([Vector2(q[1], ob_), Vector2(q[2], ob_), Vector2(q[2], 800), Vector2(q[1], 800)]), PackedColorArray([f, leer, leer, f]))
 func baue() -> void:
 	var alt: String = felder[wahl].id if wahl < felder.size() else ""; felder.clear(); _baue(); wahl = clampi(wahl, 0, maxi(felder.size() - 1, 0))
 	for i in felder.size(): if felder[i].id == alt: wahl = i

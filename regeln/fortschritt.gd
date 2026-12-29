@@ -209,7 +209,7 @@ static func laden(d: Dictionary) -> Fortschritt:
 		if f.get(n) is Array: (f.get(n) as Array).assign(d[n].duplicate(true))
 		else: f.set(n, d[n].duplicate(true) if d[n] is Dictionary else d[n])
 	if not d.has("rang_je"): f._aus_alt()
-	if not d.has("abgeholt"): f.abgeholt.assign(f.faehrten)      # vor 0.11 gab es nichts abzuholen
+	if not d.has("abgeholt"): f.abgeholt.assign(f.faehrten)      # vor 1.0 gab es nichts abzuholen
 	return f
 ## Spielstaende vor 0.8 kannten keine Raenge. Was offen war, bleibt offen, und jede Figur faengt mit dem Rang an, der dazu passt.
 func _aus_alt() -> void:

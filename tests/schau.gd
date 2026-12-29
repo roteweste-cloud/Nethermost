@@ -33,6 +33,7 @@ func _los() -> void:
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
 	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste", "pirmin_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
 	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; if _q.has("frei"): st.fort.faehrten.append_array((_q.frei as String).split(","))
+	if _q.has("andenken"): st.fort.faehrten.assign(Faehrten.D.keys()); st.fort.abgeholt.assign(Faehrten.D.keys()); if _q.andenken == "alt": st.fort.aufgestellt.assign(Andenken.D.keys())
 	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
 	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0; var wende := []
 	for t: String in _q.bilder.split(";"):
@@ -89,5 +90,6 @@ func _los() -> void:
 		else: await create_timer(1.5).timeout
 		for c in tasten: if c in "lrhuabszgx": await _taste(c)
 		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])
+		if _q.has("bps"): Engine.max_fps = 0; await create_timer(0.3).timeout; var n := Engine.get_frames_drawn(); var z := Time.get_ticks_usec(); await create_timer(3.0).timeout; print("WARN %s: %.0f Bilder je Sekunde ungebremst, Skript %.2f ms" % [was, (Engine.get_frames_drawn() - n) * 1e6 / (Time.get_ticks_usec() - z), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0]); Engine.max_fps = 60
 		if s.menue: s.menue._zurueck(); await process_frame; await process_frame
 	quit()
