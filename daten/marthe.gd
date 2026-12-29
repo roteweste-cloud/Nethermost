@@ -37,7 +37,7 @@ const KARTEN := {
 	# --- Stuetzen ---
 	"strebe": {"name": "Strebe", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"n": 7}, "plus": {"n": 10}, "tun": [["stuetze", "n"]], "text": "Stütze mit {n}."},
 	"nachkeilen": {"name": "Nachkeilen", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"n": 4}, "plus": {"n": 6}, "tun": [["staerke", "n"]], "text": "Alle Stützen +{n}."},
-	"rauben": {"name": "Rauben", "art": "angriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "alle", "w": {"b": 0}, "plus": {"b": 3}, "tun": [["rauben", "b"]], "text": "Reißt deine stärkste Stütze ein: ihre Stärke +{b}, mal Zahl deiner Stützen, als Schaden an alle."},
+	"rauben": {"name": "Rauben", "art": "angriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "alle", "w": {"b": 0}, "plus": {"b": 3}, "tun": [["rauben", "b"]], "text": "Reißt deine stärkste Stütze ein: ihre Stärke +{b}, mal Anzahl deiner Stützen, als Schaden an alle."},
 	"schulterstoss": {"name": "Schulterstoß", "art": "angriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "einer", "w": {"s": 7, "p": 4}, "plus": {"s": 8, "p": 6}, "tun": [["schulterstoss", "s", "p"]], "text": "{s} Schaden, +{p} je Stütze."},
 	"verzug": {"name": "Verzug", "art": "handgriff", "kosten": 1, "ader": ["stuetzen"], "rang": "h", "ziel": "selbst", "w": {"d": 4, "n": 4}, "plus": {"d": 5, "n": 6}, "tun": [["deckung", "d"], ["stuetze", "n"]], "text": "{d} Deckung. Stütze mit {n}."},
 	"tuerstock": {"name": "Türstock", "art": "handgriff", "kosten": 2, "ader": ["stuetzen"], "rang": "s", "ziel": "selbst", "w": {"n": 7, "m": 2}, "plus": {"n": 10}, "tun": [["stuetze", "n", "m"]], "text": "{m} Stützen mit {n}."},

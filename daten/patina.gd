@@ -65,7 +65,7 @@ const EINS := {
 	"besen": {"text": "Ziehst du Schutt, verschwindet er, und du ziehst eine Karte nach. Im ersten Zug: 4 Deckung.", "haken": [["erster_zug", [["deckung", 4]]]]},
 	"steckbrief": {"text": "Brocken haben ein Fünftel weniger Leben.", "mod": {"brocken_leben": -20}},
 	"kompass": {"text": "Jede unbeleuchtete Strecke: 26 Lohn.", "lauf": {"dunkel_lohn": 26}},
-	"wanderstab": {"text": "Am Füllort heilst du 13 Leben mehr.", "lauf": {"rast_plus": 13}},
+	"wanderstab": {"text": "Im Nachtlager heilst du 13 Leben mehr.", "lauf": {"rast_plus": 13}},
 	"blechschwein": {"text": "Beim Fund: 170 Lohn.", "lauf": {"lohn_jetzt": 170}},
 	"visitenkarte": {"text": "Beim Trödler ist alles ein Viertel billiger.", "lauf": {"preis_p": -25}},
 	"feile": {"text": "Beim Fund: Schärfe 4 zufällige Karten.", "lauf": {"schaerfe_jetzt": 4}},

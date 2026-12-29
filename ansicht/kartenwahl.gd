@@ -98,10 +98,10 @@ func _male(ci: CanvasItem) -> void:
 	if einzeln(): return
 	var r := knopf(); var hier := wahl >= _karten.size(); if hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(_zeit * 4.0)))
 	Schirm.platte(ci, "ding/knopf_an" if bereit() else "ding/knopf_aus", r); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "So lassen" if q.was == "peilung" and an.is_empty() else "%s (%d)" % [w[2], an.size()], 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
-## Stichworte dort, wo sie keine andere Karte verdecken: rechts neben kurzen Reihen, unter langen. Bei mehreren Reihen fehlt der Platz
+## Stichworte dort, wo sie keine andere Karte verdecken: rechts neben kurzen Reihen, unter langen. Bei mehreren Reihen neben der Karte
 func _erklaere(ci: CanvasItem, c: Kartenbild) -> void:
-	var l := []; for s: String in Stil.stichworte(c.karte): l.append([Stil.wort(s)[0], Stil.wort(s)[1], Stil.wortfarbe(Stil.wort(s)[0], Stil.BEIN), ""])
+	var l := Erklaerung.begriffe(c.karte)
 	if l.is_empty(): return
-	var n := _karten.size(); if n > JE: return
+	var n := _karten.size(); if n > JE: Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, INF, 170.0); return
 	if n <= 4: Kampfbild.tafeln(ci, Vector2(640.0 + n * SCHRITT.x * 0.5 + 22.0, 290), 220.0, l.slice(0, 4)); return
 	var m := mini(l.size(), 4); for i in m: Kampfbild.tafeln(ci, Vector2(640.0 - m * 113.0 + i * 226.0, 548), 220.0, [l[i]])

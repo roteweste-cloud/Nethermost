@@ -61,8 +61,8 @@ func _male(ci: CanvasItem) -> void:
 	if f.ware.was == "relikt": var t := relikttext(f.ware.id, st.lauf); l.append([t[0], t[1], Stil.GOLD, ""])
 	elif f.ware.was == "trank":
 		var t := tranktext(f.ware.id, st.lauf); l.append([t[0], t[1], Stil.GOLD, ""]); if _voll(): l.append(["", "Dein Gürtel ist voll. Im Gepäck kannst du einen Trank weggießen.", Color("ffbe9a"), ""])
-	else: for s: String in Stil.stichworte(f.ware): l.append([Stil.wort(s)[0], Stil.wort(s)[1], Stil.wortfarbe(Stil.wort(s)[0], Stil.BEIN), ""])
-	Kampfbild.tafeln(ci, Vector2(li + 200, 330), 236, l)
+	else: l = Erklaerung.begriffe(f.ware)
+	Kampfbild.tafeln(ci, Vector2(li + 200, clampf(682.0 - Erklaerung.hoehe(l, 236), ob + 180, 330)), 236, l)
 func _preis(ci: CanvasItem, c: Vector2, n: int, geht: bool, an: bool) -> void:
 	ci.draw_colored_polygon(Stil.achteck(Rect2(c.x - 44, c.y - 15, 88, 30), 6), Color(0.05, 0.08, 0.10, 0.95)); if an: ci.draw_polyline(_zu(Stil.achteck(Rect2(c.x - 44, c.y - 15, 88, 30), 6)), Stil.GOLD, 1.5, true)
 	Stil.symbol(ci, "ding/lohn", c - Vector2(23, 0), 26); Stil.zeile(ci, c + Vector2(-6, 8), str(n), 22, Color("ffd98a") if geht else Stil.ROT, "zahl")

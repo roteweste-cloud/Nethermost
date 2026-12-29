@@ -11,7 +11,7 @@ const PLAETZE_MAX := 4
 const KAUE := {
 	"odilie_plus": {"name": "Odilies Großzügigkeit", "text": "Odilie bietet dir vor dem Abstieg auch ein Herzstück an.", "preis": 60, "bild": "relikt/herz_warm"},
 	"laden_reroll": {"name": "Stammkundin", "text": "Krummholz legt gegen Lohn neue Ware aus, bis zu dreimal.", "preis": 90, "bild": "weg/troedler"},
-	"fuellort_plus": {"name": "Werkzeug am Füllort", "text": "Am Füllort kannst du auch eine Karte entfernen oder dich stählen.", "preis": 120, "bild": "weg/fuellort"},
+	"fuellort_plus": {"name": "Werkzeug im Nachtlager", "text": "Im Nachtlager kannst du auch eine Karte entfernen oder dich stählen.", "preis": 120, "bild": "weg/fuellort"},
 	"schrein_sinn": {"name": "Gespür für Schreine", "text": "Öfter ein Schrein auf dem Plan, und ein Brocken mehr brennt.", "preis": 150, "bild": "weg/schrein"},
 }
 const CHRONIK := 40                       # so viele Abstiege merkt sich die Chronik
@@ -33,6 +33,8 @@ func _je(d: Dictionary) -> Array:
 	return d[held]
 var gesamt := {}                          # Zaehler ueber alle Abstiege
 var faehrten: Array[String] = []          # erledigte Faehrten
+var abgeholt: Array[String] = []          # davon am Brett abgeholt. Gebucht ist alles schon vorher, hier geht es nur ums Sehen und um die Andenken
+var aufgestellt: Array[String] = []       # Andenken, die in der Kaue schon an ihren Platz gefallen sind
 var seiten: Array[String] = []            # gefundene Seiten in der Reihenfolge, in der sie kamen
 var ungelesen: Array[String] = []
 var merk := {}
@@ -182,11 +184,19 @@ func pruefe() -> Dictionary:
 	for s: String in Schichtbuch.D: if not s in seiten and wert(Schichtbuch.D[s].was) >= int(Schichtbuch.D[s].n): seiten.append(s); ungelesen.append(s); o.seiten.append(s)
 	return o
 
+## Faehrten, deren Belohnung noch am Brett haengt
+func zu_holen() -> Array: return faehrten.filter(func(f: String) -> bool: return not f in abgeholt)
+## Holt eine erledigte Faehrte ab. Gibt die Andenken zurueck, die dadurch dazukommen
+func hole_ab(f: String) -> Array:
+	if not f in faehrten or f in abgeholt: return []
+	var vor := Andenken.da(abgeholt); abgeholt.append(f); return Andenken.da(abgeholt).filter(func(a: String) -> bool: return not a in vor)
+## Andenken, die abgeholt sind, aber in der Kaue noch keiner gesehen hat
+func neue_andenken() -> Array: return Andenken.da(abgeholt).filter(func(a: String) -> bool: return not a in aufgestellt)
 ## Merkt sich, was das Wesen gerade erzaehlt hat (Wesen.waehle). Ein neues Kapitel steht danach ungelesen im Schichtbuch
 func hoere(wort: Dictionary) -> void:
 	for k: String in wort.dazu: wesen[k] = maxi(int(wesen.get(k, 0)), int(wort.dazu[k]))
 	if wort.dazu.has(wort.wer) and not "g_" + wort.wer in ungelesen: ungelesen.append("g_" + wort.wer)
-const FELDER := ["erz", "gekauft", "held", "glut_je", "reife", "eigen", "gespielt", "aktiv_je", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage", "ep_je", "rang_je", "entdeckt", "wartend", "wesen", "gesprochen"]
+const FELDER := ["erz", "gekauft", "held", "glut_je", "reife", "eigen", "gespielt", "aktiv_je", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage", "ep_je", "rang_je", "entdeckt", "wartend", "wesen", "gesprochen", "abgeholt", "aufgestellt"]
 func sichern() -> Dictionary:
 	var d := {}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v
@@ -199,6 +209,7 @@ static func laden(d: Dictionary) -> Fortschritt:
 		if f.get(n) is Array: (f.get(n) as Array).assign(d[n].duplicate(true))
 		else: f.set(n, d[n].duplicate(true) if d[n] is Dictionary else d[n])
 	if not d.has("rang_je"): f._aus_alt()
+	if not d.has("abgeholt"): f.abgeholt.assign(f.faehrten)      # vor 0.11 gab es nichts abzuholen
 	return f
 ## Spielstaende vor 0.8 kannten keine Raenge. Was offen war, bleibt offen, und jede Figur faengt mit dem Rang an, der dazu passt.
 func _aus_alt() -> void:

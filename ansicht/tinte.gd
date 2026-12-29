@@ -1,6 +1,6 @@
 class_name Tinte
-## Handschrift, die lebt: Woerter sitzen schief, werden bei Unruhe zu einzelnen zittrigen Buchstaben, dazu Gestrichenes, Eingekreistes, Kleckse und Flecken.
-## stimmung = [Anfang, Ende] einer Seite, 0 ordentlich, 1 hastig, 2 gehetzt, 3 verstoert. Alles haengt nur an Wortnummer, Saat und zeit, nichts muss gemerkt werden.
+## Handschrift: Woerter sitzen schief, werden bei Unruhe zu einzelnen zittrigen Buchstaben, dazu Gestrichenes, Eingekreistes, Kleckse und Flecken.
+## stimmung = [Anfang, Ende] einer Seite, 0 ordentlich, 1 hastig, 2 gehetzt, 3 verstoert. Alles haengt nur an Wortnummer, Saat, nichts muss gemerkt werden.
 const TEMPO := 26.0                   # Woerter je Sekunde, wenn eine neue Seite sich selbst schreibt
 static func wuerfel(i: float, k: float) -> float: return fposmod(sin(i * 12.9898 + k * 78.233) * 43758.5453, 1.0) - 0.5
 static var _worte := {}
@@ -22,17 +22,17 @@ static func finde(l: Array, s: String) -> Array:
 		if da: return [i, q.size()]
 	return []
 ## Schreibt gesetzte Zeilen (Buchsatz.setze). wer = [[Schrift, Farbe, Stimmung], ...] je Abschnitt. geschrieben = Sekunden seit dem Aufschlagen (gross = steht schon da), marken = [[streich|unter|kreis, Wortfolge], ...]
-static func satz(ci: CanvasItem, lage: Transform2D, p: Vector2, zeilen: Array, wer: Array, marken: Array, saat: float, zeit: float, geschrieben: float, breite := 330.0) -> void:
+static func satz(ci: CanvasItem, lage: Transform2D, p: Vector2, zeilen: Array, wer: Array, marken: Array, saat: float, geschrieben: float, breite := 330.0) -> void:
 	var flach := []; var je := []; je.resize(wer.size()); je.fill(0); for z: Array in zeilen: if z[0] != "": var q: PackedStringArray = z[0].split(" "); flach.append_array(q); je[z[1]] += q.size()
-	var n := 0; var zn := 0; var y := p.y; var kaesten := []; var stoss := pow(maxf(sin(zeit * 0.8 + saat), 0.0), 30.0); var ab := 0; var dran := 0
+	var n := 0; var zn := 0; var y := p.y; var kaesten := []; var ab := 0; var dran := 0
 	for z: Array in zeilen:
 		if z[1] != dran: dran = z[1]; ab = n
 		if z[0] == "": y += z[3]; continue
 		var gr: int = z[2]; var f: Font = wer[dran][0]; var farbe: Color = wer[dran][1]; var st: Array = wer[dran][2]; y += z[3]; var grund := y - float(z[3]) + gr * 0.9; var steil := 0.0; var m := 0.0; var ende := 0.0
 		for w: Array in worte(z[0], f, gr):
 			m = 0.7 + 0.8 * lerpf(st[0], st[1], float(n - ab) / maxf(je[dran] - 1, 1.0)); if w[1] == 0.0: steil = (wuerfel(zn, saat) * 0.026 - 0.002) * m + maxf(m - 2.3, 0.0) * 0.05 * (0.4 + wuerfel(zn, saat + 5.0))
-			var da := clampf(geschrieben * TEMPO - n, 0.0, 1.0); var ort := Vector2(p.x + w[1] + wuerfel(n, 1.0) * m * 1.6, grund + steil * w[1] + wuerfel(n, 2.0) * m * 2.3 + sin(zeit * 1.2 + n * 1.7) * 0.28 * m); ende = w[1] + w[2]
-			ort += Vector2(sin(zeit * 47.0 + n * 9.0), cos(zeit * 53.0 + n * 5.0)) * stoss * m * 0.5; kaesten.append([Rect2(p.x + w[1], grund + steil * w[1] - gr * 0.58, w[2], gr * 0.68), farbe])
+			var da := clampf(geschrieben * TEMPO - n, 0.0, 1.0); var ort := Vector2(p.x + w[1] + wuerfel(n, 1.0) * m * 1.6, grund + steil * w[1] + wuerfel(n, 2.0) * m * 2.3); ende = w[1] + w[2]
+			kaesten.append([Rect2(p.x + w[1], grund + steil * w[1] - gr * 0.58, w[2], gr * 0.68), farbe])
 			if da > 0.0:
 				var fa := Color(farbe, farbe.a * da * (1.0 - 0.08 * m * (wuerfel(n, 3.0) + 0.5))); var dreh := wuerfel(n, 4.0) * m * 0.036; var gross := 1.0 - (wuerfel(n, 5.0) + 0.5) * m * 0.03
 				if m < 2.45: ci.draw_set_transform_matrix(lage * Transform2D(dreh, Vector2(gross, gross), 0.0, ort)); ci.draw_string(f, Vector2.ZERO, w[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, fa)
@@ -69,11 +69,11 @@ static func klecks(ci: CanvasItem, p: Vector2, r: float, f: Color, saat: float, 
 static func spuren(ci: CanvasItem, r: Rect2, saat: float, m: float) -> void:
 	var w := Effekt.weich(); for i in 3 + int(m * 1.5): var g := Vector2(70 + 90 * (wuerfel(i, saat) + 0.5), 50 + 60 * (wuerfel(i, saat + 1.0) + 0.5)); var p := r.position + r.size * Vector2(wuerfel(i, saat + 2.0) * 1.05 + 0.5, wuerfel(i, saat + 3.0) * 1.05 + 0.5); ci.draw_texture_rect(w, Rect2(p - g, g * 2.0), false, Color(0.20, 0.12, 0.05, 0.10 + 0.05 * m))
 	if wuerfel(saat, 11.0) > 0.12: var c := r.position + r.size * Vector2(0.5 + wuerfel(saat, 12.0) * 0.6, 0.72 + wuerfel(saat, 13.0) * 0.4); for i in 4: var a := wuerfel(i, saat + 14.0) * TAU; ci.draw_arc(c, 46.0 + i * 1.3, a, a + 3.6, 40, Color(0.40, 0.22, 0.08, 0.13), 2.2, true)
-## Worte im Kreis, von aussen nach innen, bis kein Platz mehr ist. Der Kreis dreht sich kaum merklich
-static func spirale(ci: CanvasItem, lage: Transform2D, c: Vector2, aussen: float, innen: float, s: String, f: Font, farbe: Color, zeit: float, da: float) -> void:
+## Worte im Kreis, von aussen nach innen, bis kein Platz mehr ist. Alles Geschriebene steht still
+static func spirale(ci: CanvasItem, lage: Transform2D, c: Vector2, aussen: float, innen: float, s: String, f: Font, farbe: Color, da: float) -> void:
 	var r := aussen; var w := -PI * 0.5; var i := 0; var gr := 23
 	while r > innen and i < 420 * da:
-		var z := (s + "  ")[i % (s.length() + 2)]; var b := maxf(f.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x, 5.0); ci.draw_set_transform_matrix(lage * Transform2D(w + PI * 0.5 + zeit * 0.012 + wuerfel(i, 31.0) * 0.16, c + Vector2.from_angle(w + zeit * 0.012) * (r + wuerfel(i, 32.0) * 2.5))); ci.draw_string(f, Vector2.ZERO, z, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, farbe)
+		var z := (s + "  ")[i % (s.length() + 2)]; var b := maxf(f.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x, 5.0); ci.draw_set_transform_matrix(lage * Transform2D(w + PI * 0.5 + wuerfel(i, 31.0) * 0.16, c + Vector2.from_angle(w) * (r + wuerfel(i, 32.0) * 2.5))); ci.draw_string(f, Vector2.ZERO, z, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, farbe)
 		w += b / r; r -= b / r / TAU * 28.0; i += 1
 	ci.draw_set_transform_matrix(lage)
 ## Strichlisten, immer vier und einer quer

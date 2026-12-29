@@ -82,6 +82,7 @@ func _male(ci: CanvasItem) -> void:
 		elif teil == "chronik": _chronik_info(ci, f.chronik[int(id.substr(1))])
 		elif teil == "relikte": _relikt_info(ci, id, id in frei)
 		else: _trank_info(ci, id, id in frei)
+	if teil == "karten" and id in _ids: var c := _karten[_ids.find(id)]; if not c.verdeckt: Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 940.0, 126.0)
 	verlauf(ci, Rect2(li, 735, 946 - li, 65), Color(0.035, 0.055, 0.075, 0), Color(0.035, 0.055, 0.075, 0.97)); if _klage_zeit > 0.0: Stil.zeile(ci, Vector2(460, 752), _klage, 21, Color(Stil.ROT, minf(_klage_zeit * 2.0, 1.0)), "fett", 0, 8)
 	if Eingabe.maus: Stil.zeile(ci, Vector2(li + 20, 788), "Rechtsklick: zurück", 16, Stil.MATT, "text", -1, 4)
 static func _datum(s: String) -> String: var t := s.split("-"); return "%d.%d.%s" % [int(t[2]), int(t[1]), t[0]] if t.size() == 3 else s

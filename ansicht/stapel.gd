@@ -59,3 +59,4 @@ func _male_kopf(ci: CanvasItem) -> void:
 	if _unter != "": Stil.zeile(ci, Vector2(640, 95), _unter, 16, Stil.MATT, "kursiv", 0)
 	var a := _arten(); for i in a.size(): var r := _knopf(i); var an: bool = a[i] == _sortiert; Stil.tafel(ci, r, Stil.GOLD if an else Color(0.4, 0.42, 0.42, 0.6), Color(0.14, 0.22, 0.25) if an else Color(0.05, 0.08, 0.1), 6.0); Stil.zeile(ci, r.get_center() + Vector2(0, 6), {"ader": "Ader", "kosten": "Zahl" if Stil.wer == "hedwig" else "Kosten", "folge": "Reihenfolge"}[a[i]], 17, Color("ffe3ae") if an else Stil.MATT, "fett", 0)
 	Schirm.taste(ci, Vector2(940, 83), "behalten")
+	if _wahl < _karten.size() and (not Eingabe.maus or _karten[_wahl].trifft(Eingabe.ort)): var c := _karten[_wahl]; Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, INF, 106.0)

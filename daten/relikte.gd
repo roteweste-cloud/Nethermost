@@ -147,7 +147,7 @@ const D := {
 	"besen": {"name": "Reisigbesen", "ader": "", "text": "Ziehst du Schutt, verschwindet er, und du ziehst eine Karte nach.", "mod": {"schutt_weg": true}},
 	"steckbrief": {"name": "Zerknitterter Steckbrief", "ader": "", "text": "Brocken haben ein Sechstel weniger Leben.", "mod": {"brocken_leben": -16}},
 	"kompass": {"name": "Kompass ohne Norden", "ader": "", "text": "Jede unbeleuchtete Strecke: 20 Lohn.", "lauf": {"dunkel_lohn": 20}},
-	"wanderstab": {"name": "Wanderstab", "ader": "", "text": "Am Füllort heilst du 10 Leben mehr.", "lauf": {"rast_plus": 10}},
+	"wanderstab": {"name": "Wanderstab", "ader": "", "text": "Im Nachtlager heilst du 10 Leben mehr.", "lauf": {"rast_plus": 10}},
 	"blechschwein": {"name": "Blechschwein", "ader": "", "text": "Beim Fund: 130 Lohn.", "lauf": {"lohn_jetzt": 130}},
 	"visitenkarte": {"name": "Krummholz’ Visitenkarte", "ader": "", "text": "Beim Trödler ist alles ein Fünftel billiger.", "lauf": {"preis_p": -20}},
 	"feile": {"name": "Feine Feile", "ader": "", "text": "Beim Fund: Schärfe 3 zufällige Karten.", "lauf": {"schaerfe_jetzt": 3}},
@@ -175,11 +175,11 @@ const D := {
 ## Was die Waechter in der Brust tragen: sehr stark, aber jedes hat seinen Preis. Man bekommt sie nur beim Tiefergehen, sie reifen nicht.
 const HERZ := {
 	"herz_maschine": {"name": "Maschinenherz", "sage": "Es zählt Körbe. Jede Nacht einen zu viel.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 1 Wucht.", "mod": {"licht": 1, "gegner_wucht": 1}},
-	"herz_ruhlos": {"name": "Ruheloses Herz", "sage": "Es hat nie gelernt, sich hinzusetzen, ohne auf die Uhr zu sehen.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du kannst am Füllort nicht mehr rasten.", "mod": {"licht": 1}, "lauf": {"keine_rast": 1}},
+	"herz_ruhlos": {"name": "Ruheloses Herz", "sage": "Es hat nie gelernt, sich hinzusetzen, ohne auf die Uhr zu sehen.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du kannst im Nachtlager nicht mehr rasten.", "mod": {"licht": 1}, "lauf": {"keine_rast": 1}},
 	"herz_gold": {"name": "Goldenes Herz", "sage": "Es hat alles bezahlt. Nur nicht den, der gewartet hat.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Nach Kämpfen gibt es keinen Lohn mehr.", "mod": {"licht": 1}, "lauf": {"lohn_p": -1000}},
 	"herz_blind": {"name": "Blindes Herz", "sage": "Es hat lieber nicht hingesehen. Dafür hört es gut.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du siehst nicht mehr, was Gegner vorhaben.", "mod": {"licht": 1, "blind": true}},
 	"herz_flink": {"name": "Flatterndes Herz", "sage": "Es war in jemanden verliebt und hat es nie gesagt.", "ader": "", "text": "In jedem Zug 2 Karten mehr. Dafür 6 höchstes Leben weniger.", "mod": {"ziehen_mehr": 2}, "lauf": {"max": -6}},
-	"herz_stein": {"name": "Steinernes Herz", "sage": "Es hat sich vorgenommen, dass das nie wieder passiert.", "ader": "", "text": "30 höchstes Leben mehr. Am Füllort heilst du nur noch halb so viel.", "lauf": {"max": 30, "rast_p": -50}},
+	"herz_stein": {"name": "Steinernes Herz", "sage": "Es hat sich vorgenommen, dass das nie wieder passiert.", "ader": "", "text": "30 höchstes Leben mehr. Im Nachtlager heilst du nur noch halb so viel.", "lauf": {"max": 30, "rast_p": -50}},
 	"herz_wut": {"name": "Kochendes Herz", "sage": "Es hatte recht. Das hat ihm niemand gesagt.", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht, aber auch du bist 2-mal mürbe.", "haken": [["kampfstart", [["wucht", 3], ["zustand", "muerbe", 2]]]]},
 	"herz_hohl": {"name": "Hohles Herz", "sage": "Da hat einmal sehr viel hineingepasst.", "ader": "", "text": "Beim Fund: 3 Relikte. Dafür 14 höchstes Leben weniger.", "lauf": {"relikte_jetzt": 3, "max": -14}},
 	"herz_warm": {"name": "Warmes Herz", "sage": "Jemand hat es die ganze Nacht in den Händen gehalten.", "ader": "", "text": "Heile nach jedem Kampf 9 Leben. Der Trödler verlangt die Hälfte mehr.", "lauf": {"heil_nach_kampf": 9, "preis_p": 50}},

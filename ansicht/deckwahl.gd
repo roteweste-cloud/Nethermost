@@ -47,5 +47,6 @@ func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300,
 func _male(ci: CanvasItem) -> void:
 	ci.draw_rect(Rect2(li, ob, 880 - li, 132 - ob), Color(0.035, 0.055, 0.075, 0.97)); Stil.zeile(ci, Vector2(460, 114), TITEL[tun][0], 44, Stil.GOLD, "titel", 0, 8)
 	if Eingabe.maus: Stil.zeile(ci, Vector2(1050, 772), "Anklicken: " + TITEL[tun][1], 18, Stil.MATT, "text", 0, 4); if zurueck: Stil.zeile(ci, Vector2(li + 20, 786), "Rechtsklick: zurück", 17, Stil.MATT, "text", -1, 4)
+	var c := _karten[wahl]; Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 874.0, 140.0)
 	if tun == "tauschen": Stil.zeile(ci, Vector2(1050, 622), "gegen eine zufällige seltene Karte", 19, Stil.BEIN, "kursiv", 0, 5)
 	elif tun == "entfernen": Stil.zeile(ci, Vector2(1050, 622), "verschwindet für immer aus dem Deck", 19, Stil.BEIN, "kursiv", 0, 5)

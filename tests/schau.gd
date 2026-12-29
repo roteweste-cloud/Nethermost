@@ -16,7 +16,7 @@ func _foto(n: String) -> void: await RenderingServer.frame_post_draw; root.get_t
 func _akt(t: String) -> void:
 	var q := t.split(","); var b: Node = s.schirm; var bis := Time.get_ticks_msec() + 40000
 	while Time.get_ticks_msec() < bis and b._akt != q[0]:
-		if b._akt == "kiste" and b._kiste_da >= 1.0 or b._akt == "figur" and b._licht >= 1.0: b._will.append("weiter")
+		if b._akt == "eigen" or b._akt == "kiste" and b._kiste_da >= 1.0 or b._akt == "figur" and b._licht >= 1.0: b._will.append("weiter")
 		b._sprung = true; await process_frame
 	b._sprung = false; b._eile = 1.0
 	if "um" in q: while b._kiste_da < 1.0: await process_frame
@@ -69,7 +69,7 @@ func _los() -> void:
 				"verwerfung": l.phase = was; l.angebot = {"wahl": ["loser_schutt", "undichter_guertel"]}
 				"entfernen", "auswahl": l.phase = was; l.angebot = {"tun": "verdoppeln", "entfernen": 60}
 		elif was == "abschluss":
-			l.leben = 0; l.erz = 63; l.kaempfe = 9; l.gespielt = {"keil": 200}; l.reife = {"korb": 25}; l.relikte.assign(["korb"]); l.stat = {"kaempfe": 9, "sohle_hoch": 3, "schlag_hoch": 260, "karten_hoch": 12, "sieg_kampf": 7, "sieg_brocken": 1, "sieg_waechter": 1, "unversehrt": 2}; l.sohle = 2; l.etage = 6; if "figur" in tasten: s.st.fort.wartend.append({"figur": _q.get("neu", "jost")})
+			l.leben = 0; l.erz = 63; l.kaempfe = 9; l.gespielt = {"keil": 200}; l.reife = {"korb": 25, "bernstein": 6}; l.relikte.assign(["korb", "bernstein"]); l.stat = {"kaempfe": 9, "sohle_hoch": 3, "schlag_hoch": 260, "karten_hoch": 12, "sieg_kampf": 7, "sieg_brocken": 1, "sieg_waechter": 1, "unversehrt": 2}; l.sohle = 2; l.etage = 6; if "figur" in tasten: s.st.fort.wartend.append({"figur": _q.get("neu", "jost")})
 			l.letzter = "steiger"; l.ausgang = "aufgefahren" if "auf" in t else "gefallen"; s._ende_lauf = l; s._ende_neu = s.st.fort.verbuche(l)
 		else: s.st.lauf = null
 		while s.wechselt: await process_frame
@@ -84,7 +84,7 @@ func _los() -> void:
 		if was == "abschluss" and "," in tasten: await _akt(tasten); tasten = ""
 		elif was == "wahl" and tasten != "":
 			await create_timer(0.8).timeout; s.schirm.waehle("h_" + tasten.get_slice(",", 0)); if s.schirm._wer != tasten.get_slice(",", 0): s.schirm._zeige(tasten.get_slice(",", 0))
-			await create_timer(0.3).timeout; if "fest" in tasten: s.schirm._nimm(tasten.get_slice(",", 0))
+			await create_timer(0.3).timeout; if "fest" in tasten: s.schirm._nimm(tasten.get_slice(",", 0)); if "zeile" in tasten: s.schirm.waehle("a" + tasten.right(1))
 			await create_timer(float(tasten.get_slice(",", 1))).timeout; tasten = ""
 		else: await create_timer(1.5).timeout
 		for c in tasten: if c in "lrhuabszgx": await _taste(c)

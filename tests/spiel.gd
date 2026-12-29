@@ -96,7 +96,7 @@ func _los() -> void:
 	if a[2] == "alt": await _alte(a[3], a[4].split(",")); return
 	var st := Stand.new(); st.opt.vollbild = false; if _figur != "": st.fort.faehrten.append_array(["erster_waechter", "dritte_sohle", "vierte_sohle"]); st.fort.held = _figur
 	for r in int(a[3]) if a.size() > 3 else 0: st.fort.verbuche(_bot.run(900 + r, 2, st.fort.ausbau(), r % 2 == 0))
-	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); var tief := 0; var schritte := 0
+	st.fort.erz += 200 * int(a.size() > 3); st.sichere(); await _starte(); _schalter(); var tief := 0; var schritte := 0
 	for n in int(a[2]):
 		s.saat = int(a[1]) + n; if await _steht("titel"): _erreichbar(s.schirm)
 		if n % 2 == 1: await _druecke("spielen")
@@ -116,16 +116,21 @@ func _kaue_runde() -> void:
 	await _steht("kaue"); _erreichbar(s.schirm); await _druecke("reden"); var z := 0; while not s.schirm._rede.is_empty() and z < 30: z += 1; await _druecke("weiter")
 	ok(z > 0 and z < 30, "Gespraech endet nicht"); await create_timer(0.2).timeout; for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
 	await _druecke("abstieg")
-## Schichtende: art 0 = Akt fuer Akt durchdruecken, jede Kiste oeffnen und Karten einzeln umdrehen, 1 = alle auf einmal, 2 = lange halten und alles ueberspringen
+## Schichtende: art 0 = Akt fuer Akt durchdruecken und jede Eigenheit waehlen, 1 = Eigenheiten auf spaeter, 2 = lange halten und alles ueberspringen
+func _schalter() -> void:
+	var e: GDScript = load("res://ansicht/erklaerung.gd"); var k := {"id": "haarriss", "plus": false}; var men: GDScript = load("res://ansicht/menue.gd")
+	for an: bool in [false, true]: s.st.opt.erklaeren = an; s.st.sichere(); men.wende_an(s.st); ok(e.an == an and e.begriffe(k).is_empty() != an, "Schalter Karten erklaeren wirkt nicht"); ok(s.st.lade().opt.erklaeren == an, "Schalter nicht gespeichert")
 func _auswertung(art: int) -> void:
 	if not await _steht("abschluss"): return
-	var b: Node = s.schirm; var bis := Time.get_ticks_msec() + 30000; var offen: int = s.st.fort.wartend.size(); _gesehen["auswertung%d" % art] = true; if art == 2: b._alles = true
+	var b: Node = s.schirm; var bis := Time.get_ticks_msec() + 30000; var offen: int = s.st.fort.wartend.size(); _gesehen["auswertung%d" % art] = true; var kisten := 0; var war := ""; if art == 2: b._alles = true
 	while is_instance_valid(b) and b._akt != "uebersicht" and Time.get_ticks_msec() < bis:
-		var id := "weiter"
-		if b._akt == "kiste" and b._kiste_da >= 1.0: _gesehen["kiste"] = true; _erreichbar(b); if art == 0: for i in b._karten.size(): if not b._karten[i].offen: id = "k%d" % i; break
+		var id := "weiter"; if b._akt != war: war = b._akt; kisten += int(war == "kiste")
+		if b._akt == "kiste" and b._kiste_da >= 1.0: _gesehen["kiste"] = true; _erreichbar(b); ok(b._karten.all(func(q: Node) -> bool: return q.offen), "Kiste: Karte bleibt verdeckt")
+		if b._akt == "eigen": _gesehen["eigenheit"] = true; _erreichbar(b); if art == 0: id = "e1"
 		if b._akt == "figur" and b._licht >= 1.0: _gesehen["neue_figur"] = true; _erreichbar(b)
 		if b.felder.any(func(f: Dictionary) -> bool: return f.id == id): await _druecke(id)
 		await process_frame
+	ok(kisten <= 1, "%d Kisten statt einer" % kisten); if art == 0: ok(s.st.fort.eigen.size() >= b._neu.reif.filter(func(r: String) -> bool: return Patina.stufe(s.st.fort.reife[r]) == 2).size(), "Eigenheit nicht gespeichert")
 	ok(b._akt == "uebersicht", "Auswertung bleibt haengen in " + b._akt); ok(s.st.fort.wartend.is_empty(), "%d von %d Kisten nicht gezeigt" % [s.st.fort.wartend.size(), offen]); await create_timer(0.2).timeout; _erreichbar(b); ok(str(s.st.lade().fort.sichern()) == str(s.st.fort.sichern()), "Auswertung nicht gespeichert"); await _druecke("weiter")
 func _alte(ordner: String, namen: PackedStringArray) -> void:
 	var anzahl := 0; var eigener := Stand.ordner
@@ -207,6 +212,8 @@ func _druecke_zurueck(b: Node) -> void:
 func _ort(o: String) -> void:
 	await _druecke(o); if not await _steht(o): return
 	_gesehen[o] = true; _erreichbar(s.schirm); var b: Node = s.schirm
+	if o == "faehrten" and not s.st.fort.zu_holen().is_empty():
+		var erste: String = b._ids[0]; await _druecke(erste); ok(erste in s.st.fort.abgeholt, "Faehrte nicht abgeholt"); if s.st.fort.zu_holen().size() > 1: await _druecke("alle"); ok(s.st.fort.zu_holen().is_empty() or s.st.fort.zu_holen().size() == 1, "Alle abholen"); ok(str(s.st.lade().fort.sichern()) == str(s.st.fort.sichern()), "Abholen nicht gespeichert"); _gesehen["abgeholt"] = true
 	if o == "geaeder":
 		for id: String in Geaeder.D:
 			var wer := Helden.ader_von(Geaeder.D[id].ast); if not s.st.fort.kaufbar(id) or (wer != "" and not wer in s.st.fort.figuren()): continue

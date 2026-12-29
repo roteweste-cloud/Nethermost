@@ -10,12 +10,27 @@ const D := {
 	"hedwig": {"name": "Hedwig", "voll": "Hedwig Lot", "beruf": "Markscheiderin", "kopf": [0.494, 0.114, 0.288], "schrift": "9fc4ff", "wer": "sie", "anspruch": 2, "kraft": "irrtum", "adern": ["mass", "peilung", "festpunkt"], "aspekte": ["markscheiderin", "rechnerin", "weitseherin", "absteckerin"]},
 	"pirmin": {"name": "Pirmin", "voll": "Pirmin Zeisig", "beruf": "Vogelwart", "kopf": [0.43, 0.215, 0.33], "schrift": "f6e07a", "wer": "er", "anspruch": 3, "kraft": "kaefig", "adern": ["schwarm", "lockruf", "kaefig"], "aspekte": ["vogelwart", "brueter", "lockpfeifer", "kaefigbauer"]},
 }
-## Wie sich eine Figur vorstellt: satz = Spielgefuehl, kraft = ihre Eigenkraft, zeig = drei Karten, die viel verraten
+## Wie sich eine Figur vorstellt: satz = Spielgefuehl, kraft = ihre Eigenkraft, zeig = je eine Beispielkarte zu ihren drei adern, in derselben Reihenfolge
 const VORSTELLUNG := {
 	"marthe": {"satz": "Schlägt Risse in alles, was sich ihr in den Weg stellt, und lässt sie auf einmal brechen.", "kraft": ["Der Felsarm", "Einmal je Kampf fängt sie einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr im Arm: härtere Angriffe, schwächere Heilung."], "zeig": ["haarriss", "strebe", "schlagwetter"]},
 	"jost": {"satz": "Lässt Karten auf der Hand liegen, bis sie glühen. Wer warten kann, schlägt bei ihm am härtesten zu.", "kraft": ["Ins Feuer", "Einmal je Kampf wirft er eine Karte ins Feuer. Sie wirkt sofort, umsonst und zweimal. Danach ist sie für den ganzen Abstieg weg."], "zeig": ["anfachen", "holzstoss", "nasses_laub"]},
 	"hedwig": {"satz": "Rechnet statt zu raten. Geht die Summe ihrer Karten genau auf, wirkt die letzte zweimal.", "kraft": ["Der Berg irrt sich", "Einmal je Kampf wird das Soll genau das, was schon daliegt. Also sofort eine Punktlandung."], "zeig": ["passstueck", "kimme_korn", "pflock"]},
 	"pirmin": {"satz": "Kommt nie allein. Seine Vögel picken Gegner, bewachen ihn oder machen Karten stärker, je nachdem, wo sie sitzen.", "kraft": ["Käfig zu", "Einmal je Kampf sperrt er einen fast besiegten Gegner ein. Der schlägt fortan für ihn zu und frisst ihm die Haare vom Kopf."], "zeig": ["neuzugang", "abflug", "hinter_gittern"]},
+}
+## Die zwoelf Faehigkeiten in je einem Satz, fuer Leute, die das Spiel noch nie gesehen haben
+const ADERSATZ := {
+	"risse": "Sammeln sich auf dem Gegner. Ein Bruch löst alle auf einmal aus: je mehr, desto härter.",
+	"stuetzen": "Balken, die vor dir stehen und Schaden abfangen. Bleiben mehrere Züge, werden aber morsch.",
+	"staub": "Verstopft die Hand, bis du ihn verpuffen lässt. Dann macht er deine Karten stark.",
+	"glut": "Was du nicht spielst, wird auf der Hand jeden Zug heißer und stärker. Nur nicht zu lange warten.",
+	"meiler": "Leg eine Karte hinein. Zwei Züge später kommt sie umsonst und so heiß wie möglich zurück.",
+	"rauch": "Entsteht, wenn Karten verbrennen, und macht jeden Hieb der Gegner schwächer.",
+	"mass": "Jede Karte hat eine Zahl. Trifft die Summe genau das Soll, wirkt die letzte Karte zweimal.",
+	"peilung": "Schau dir die nächsten Karten an und leg sie so, wie du sie brauchst.",
+	"festpunkt": "Markiert Gegner. Triffst du einen Markierten, bekommen alle Markierten etwas ab.",
+	"schwarm": "Vögel picken Gegner, beschützen Pirmin oder machen Karten stärker. Es kommt darauf an, wo sie sitzen.",
+	"lockruf": "Gibt dir Flüge. Mit jedem Flug setzt du einen Vogel woandershin.",
+	"kaefig": "Darin werden Vögel jeden Zug stärker. Auch besiegte Gegner passen hinein und kämpfen dann für dich.",
 }
 const ASPEKTE := {
 	"hauerin": {"name": "Hauerin", "held": "marthe", "ader": "", "leben": Marthe.LEBEN, "deck": Marthe.START, "relikte": [], "text": "Von allem ein wenig. Marthe, wie sie immer hinabsteigt."},

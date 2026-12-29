@@ -99,7 +99,7 @@ const D := {
 	"lampe_2b": {"ast": "lampe", "stufe": 2, "name": "Volle Lungen", "text": "Im ersten Zug: ziehe 1 Karte mehr.", "mod": {"start_ziehen": 1}},
 	"lampe_3": {"ast": "lampe", "stufe": 3, "name": "Vorschuss", "text": "Du beginnst mit 80 Lohn mehr.", "lauf": {"start_lohn": 80}},
 	"lampe_4a": {"ast": "lampe", "stufe": 4, "name": "Letzter Funke", "text": "Einmal je Abstieg: Ein tödlicher Treffer lässt dich mit 8 Leben stehen.", "mod": {"funke": 8}},
-	"lampe_4b": {"ast": "lampe", "stufe": 4, "name": "Warme Glut", "text": "Schärfst du am Füllort eine Karte, heilst du 10 Leben.", "lauf": {"schaerf_heil": 10}},
+	"lampe_4b": {"ast": "lampe", "stufe": 4, "name": "Warme Glut", "text": "Schärfst du im Nachtlager eine Karte, heilst du 10 Leben.", "lauf": {"schaerf_heil": 10}},
 }
 static func knoten(ast: String, stufe: int) -> Array: return D.keys().filter(func(k: String) -> bool: return D[k].ast == ast and D[k].stufe == stufe)
 ## Kaufkennung: Gabeln kauft man als Ganzes, "risse_2" steht fuer beide Seiten

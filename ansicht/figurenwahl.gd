@@ -1,6 +1,7 @@
 class_name Figurenwahl
 extends Schirm
 ## Wer faehrt hinab? Alle vier machen Pause auf der Foerderbuehne. Wer angewaehlt ist, tritt aus dem Schatten, daneben steht, wie sie sich spielt.
+## Darunter ihre drei Faehigkeiten, jede mit einem Satz. Nach dem Waehlen lassen sie sich anwaehlen, dann liegt die ganze Beispielkarte daneben.
 ## Erst waehlen, dann bestaetigen. Endet mit {held}, mit {aspekt, probe ...} fuer die Probeschicht eines Gesperrten oder mit "nein".
 const FOLGE := ["marthe", "jost", "hedwig", "pirmin"]      # wie in wahl.gdshader
 const ORT := {"marthe": Rect2(125, 420, 400, 368), "jost": Rect2(805, 330, 445, 440), "hedwig": Rect2(725, 66, 275, 402), "pirmin": Rect2(110, 16, 606, 402)}
@@ -18,7 +19,8 @@ var _mitte := Vector2(640, 440)
 var _blitz := 0.0
 var _bild := Sprite2D.new()
 var _stoff := ShaderMaterial.new()
-var _karten: Array[Kartenbild] = []
+var _karte: Kartenbild                # Beispielkarte zur angewaehlten Faehigkeit
+var _zeile := -1
 static func neu(st_: Stand) -> Figurenwahl: var b := Figurenwahl.new(); b.st = st_; return b
 func _ready() -> void:
 	grund("ort/wahl", 0.86); _stoff.shader = load("res://ansicht/wahl.gdshader"); _stoff.set_shader_parameter("maske", Stil.bild("ort/wahl_maske")); _stoff.set_shader_parameter("schein", Stil.bild("ort/wahl_schein"))
@@ -28,15 +30,22 @@ func _frei(h: String) -> bool: return h in st.fort.figuren()
 func _baue() -> void:
 	grund("ort/wahl", 0.86); if ob < -1.0: _grund.modulate = Color(0.03, 0.045, 0.06)      # im hohen Fenster saehe man sonst oben alle Koepfe doppelt
 	_stoff.set_shader_parameter("rand", Vector2(0.05 if li < -1.0 else 0.0, 0.06 if ob < -1.0 else 0.0)); if not _fest: for h: String in ["pirmin", "hedwig", "marthe", "jost"]: feld("h_" + h, ORT[h], _nimm.bind(h))
-	else: var x := _tafel().position.x; feld("los", Rect2(x, 704, 290, 64), _los); feld("anders", Rect2(x + 304, 704, 166, 64), _zurueck)
-	_stelle_karten()
+	else:
+		for i in 3: feld("a%d" % i, _zeilenfeld(i), _zeige_karte.bind(i))
+		var x := _tafel().position.x; feld("los", Rect2(x, 704, 290, 64), _los); feld("anders", Rect2(x + 304, 704, 166, 64), _zurueck)
+	_zeige_karte(-1)
 func _tafel() -> Rect2: return Rect2(Vector2(40 + li * 0.5 if _wer in ["hedwig", "jost"] else 1240 - TAFEL.x - li * 0.5, 38), TAFEL)
+func _zeilenfeld(i: int) -> Rect2: var r := _tafel(); return Rect2(r.position.x + 12, r.end.y - 246 + i * 73.0, r.size.x - 24, 70)
 func _zeige(h: String) -> void:
-	_wer = h; _seit = 0.0; _da = 0.0; for k in _karten: k.queue_free()
-	_karten.clear(); if h == "": return
-	for id: String in Helden.VORSTELLUNG[h].zeig: var k := Kartenbild.neu({"id": id, "plus": false}); k.z_index = 62; k.modulate = Color(1, 1, 1, 0); add_child(k); _karten.append(k)
-	Stil.wer = h; _stelle_karten(); Klang.spiele("karte", 0.92 + 0.05 * FOLGE.find(h), -4.0)
-func _stelle_karten() -> void: for i in _karten.size(): _karten[i].setze(Vector2(_tafel().get_center().x + (i - 1) * 146.0, 560), 0.0, 0.88)
+	_wer = h; _seit = 0.0; _da = 0.0; _zeige_karte(-1); if h == "": return
+	Stil.wer = h; Klang.spiele("karte", 0.92 + 0.05 * FOLGE.find(h), -4.0)
+## Neben der Tafel, zur Bildmitte hin
+func _kartenort() -> Vector2: var r := _tafel(); return Vector2(r.end.x + 132.0 if r.position.x < 400.0 else r.position.x - 132.0, 520)
+func _zeige_karte(i: int) -> void:
+	if i == _zeile and (i < 0) == (_karte == null): return
+	_zeile = i; if _karte: _karte.queue_free(); _karte = null
+	if i < 0: return
+	_karte = Kartenbild.neu({"id": Helden.VORSTELLUNG[_wer].zeig[i], "plus": false}); _karte.z_index = 62; _karte.modulate = Color(1, 1, 1, 0); add_child(_karte); _karte.setze(_kartenort(), 0.0, 1.12); Klang.spiele("karte", 1.1, -8.0)
 func _nimm(h: String) -> void:
 	if h != _wer: _zeige(h)
 	_fest = true; baue(); waehle("los"); Klang.spiele("kiste" if _frei(h) else "nein", 1.2, -8.0)
@@ -57,10 +66,10 @@ func _takt(d: float) -> void:
 	elif Eingabe.gedrueckt("ablage"): _blaettere(1)
 	if not _fest and zeit > 0.5 and (_wer != "" or not Eingabe.maus or unter(Eingabe.maus_in(self)) >= 0) and gewaehlt() != "h_" + _wer: _zeige(gewaehlt().substr(2))
 	for i in 4: _an[i] = move_toward(_an[i], 1.0 if FOLGE[i] == _wer else 0.0, d * 4.5)
-	for k in _karten: k.modulate = Color(Color.WHITE if _frei(_wer) else Color(0.56, 0.6, 0.68), clampf(_da * 1.6 - 0.6, 0.0, 1.0))
+	_zeige_karte(int(gewaehlt().substr(1)) if _fest and not _geht and gewaehlt() in ["a0", "a1", "a2"] else -1); if _karte: _karte.modulate.a = minf(_karte.modulate.a + d * 7.0, 1.0)
 	var w := 1.0 - exp(-5.0 * d); _nah = lerpf(_nah, (1.13 if _geht else 1.08) if _fest else 1.03 if _wer != "" else 1.0, w); _mitte = _mitte.lerp((ORT[_wer] as Rect2).get_center() if _wer != "" else Vector2(640, 440), w)
 	_bild.scale = Vector2(1280, 800) / _bild.texture.get_size() * _nah; _bild.position = _mitte * (1.0 - _nah); _stoff.set_shader_parameter("an", Vector4(_an[0], _an[1], _an[2], _an[3])); _stoff.set_shader_parameter("ruhe", maxf(maxf(_an[0], _an[1]), maxf(_an[2], _an[3]))); _stoff.set_shader_parameter("blitz", _blitz * _blitz)
-func _hinweise() -> Array: return [["nein", "Andere Figur" if _fest else "Zurück"], ["zieh", ""], ["ablage", "Blättern"], ["ja", "Wählen" if not _fest else "Hinab" if _frei(_wer) else "Ausprobieren"]]
+func _hinweise() -> Array: return [["nein", "Andere Figur" if _fest else "Zurück"], ["zieh", ""], ["ablage", "Blättern"]] if _zeile >= 0 else [["nein", "Andere Figur" if _fest else "Zurück"], ["zieh", ""], ["ablage", "Blättern"], ["ja", "Wählen" if not _fest else "Hinab" if _frei(_wer) else "Ausprobieren"]]
 ## Welche Faehrte eine Figur bringt: [Text, Stand, Ziel, Beschriftung]
 func _fehlt(h: String) -> Array:
 	for id: String in Faehrten.D:
@@ -69,7 +78,7 @@ func _fehlt(h: String) -> Array:
 	return ["", 0, 1, ""]
 func _male(ci: CanvasItem) -> void:
 	var weg := 1.0 - _da if _wer != "" else clampf(zeit * 1.5 - 0.3, 0.0, 1.0); if weg > 0.0: Stil.zeile(ci, Vector2(640, 716), "Wer fährt hinab?", 50, Color(Stil.GOLD, weg), "titel", 0, 14); Stil.zeile(ci, Vector2(640, 746), "Noch machen sie Pause.", 21, Color(Stil.BEIN, weg), "kursiv", 0, 7)
-	for h: String in FOLGE: if not _frei(h): _male_schloss(ci, h)
+	for h: String in FOLGE: if not _frei(h) and not (h == _wer and _zeile >= 0): _male_schloss(ci, h)
 	if _wer != "": _male_tafel(ci, _da * _da * (3.0 - 2.0 * _da))
 	for f in felder:
 		if f.id == "los": knopf(ci, f, "%s fährt hinab" % Helden.D[_wer].name if _frei(_wer) else "Probeschicht wagen", 28 if _frei(_wer) else 26)
@@ -89,8 +98,11 @@ func _male_tafel(ci: CanvasItem, a: float) -> void:
 	Stil.zeile(ci, Vector2(r.end.x - 24, y + 40), "Anspruch", 15, Color(Stil.MATT, a), "text", 1); for i in 3: ci.draw_circle(Vector2(r.end.x - 60 + i * 16, y + 58), 5.2, Color(Color("ffb24a") if i < int(d.anspruch) else Color(0.2, 0.24, 0.26), a), true, -1.0, true)
 	y += 90; y += Stil.satz(ci, Rect2(x, y, b, 0), v.satz, 19, bein) + 10
 	var buehne := Rect2(x, y, b, 122); ci.draw_colored_polygon(Stil.achteck(buehne, 9), Color(0.02, 0.035, 0.05, 0.9 * a)); call("_zeig_" + _wer, ci, buehne, a); if not frei: ci.draw_colored_polygon(Stil.achteck(buehne, 9), Color(0.04, 0.06, 0.08, 0.35 * a))
-	y += 152; Stil.zeile(ci, Vector2(x, y), v.kraft[0], 25, Color(Color("ffe3ae") if frei else Color("c4ccd0"), a), "titel"); y += 8; y += Stil.satz(ci, Rect2(x, y, b, 0), v.kraft[1], 16, bein) + 24
-	for i in 3: var ad: String = d.adern[i]; Stil.zeile(ci, Vector2(m + (i - 1) * 146.0, 452), Stil.ADERNAME[ad], 22, Color(Stil.ADER[ad] if frei else (Stil.ADER[ad] as Color).lerp(Color("8a949c"), 0.55), a), "titel", 0, 5)
+	y += 152; Stil.zeile(ci, Vector2(x, y), v.kraft[0], 25, Color(Color("ffe3ae") if frei else Color("c4ccd0"), a), "titel"); y += 8; Stil.satz(ci, Rect2(x, y, b, 0), v.kraft[1], 16, bein)
+	for i in 3:
+		var ad: String = d.adern[i]; var q := _zeilenfeld(i); q.position.y += r.position.y - _tafel().position.y; var an := i == _zeile; var fa: Color = Stil.ADER[ad] if frei else (Stil.ADER[ad] as Color).lerp(Color("8a949c"), 0.55); ci.draw_colored_polygon(Stil.achteck(q, 8), Color(fa.darkened(0.72), (0.95 if an else 0.55) * a)); if an: ci.draw_rect(Rect2(q.position.x, q.position.y + 9, 3, q.size.y - 18), Color(fa, a))
+		_kaertchen(ci, v.zeig[i], q.position + Vector2(35, 35), 41, fa, a * (1.0 if frei else 0.6)); Stil.zeile(ci, q.position + Vector2(70, 22), Stil.ADERNAME[ad], 21, Color(fa, a), "titel"); Stil.satz(ci, Rect2(q.position + Vector2(70, 25), Vector2(q.size.x - 78, 0)), Helden.ADERSATZ[ad], 15, bein)
+	if _karte: Erklaerung.neben(ci, _karte.karte, _kartenort(), 1.12, INF if r.position.x < 400.0 else r.position.x - 200.0)
 	var hoch := st.fort.wert("sohle_%s_hoch" % _wer); Stil.zeile(ci, Vector2(m, r.end.y - 11), "Noch nicht mit dir gefahren" if not frei else "Rang %d, war noch nicht unten" % st.fort.rang(_wer) if hoch == 0 else "Rang %d, tiefste Sohle %d" % [st.fort.rang(_wer), hoch], 16, Color(Color("ffd98a") if frei else Stil.MATT, a), "fett", 0)
 
 # --- Vier kleine Vorfuehrungen: eine Runde dauert RUNDE Sekunden ---

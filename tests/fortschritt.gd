@@ -1,6 +1,6 @@
 extends Pruefer
 ## Geaeder, Patina, Praegung, Faehrten, Schichtbuch, Gespraeche und ihr Zusammenspiel mit dem Lauf
-func _init() -> void: _daten(); _geaeder(); _patina(); _praegung(); _faehrten(); _wirkungen(); _kreislauf(); _raenge(); _kaue(); _live(); fertig("fortschritt")
+func _init() -> void: _daten(); _geaeder(); _patina(); _praegung(); _faehrten(); _abholen(); _woerter(); _wirkungen(); _kreislauf(); _raenge(); _kaue(); _live(); fertig("fortschritt")
 func _daten() -> void:
 	var f := Fortschritt.new(); f.faehrten.assign(Faehrten.D.keys())
 	for was: Array in [["karten", Blatt.pool("", "")], ["relikte", Relikte.D.keys()], ["traenke", Traenke.D.keys().filter(func(t: String) -> bool: return not Traenke.D[t].get("nur_relikt", false))], ["funde", Funde.D.keys()], ["schluss", Relikte.SCHLUSSSTEINE.keys()], ["aspekte", Helden.ASPEKTE.keys()]]:
@@ -130,6 +130,29 @@ func _faehrten() -> void:
 	var f := Fortschritt.new(); var l := Lauf.neu(2, f.ausbau()); gleich(l._schlusswahl().size(), 2, "Staub noch zu"); for i in 300: for c: Dictionary in l._karten(["kampf", "brocken", "waechter"][i % 3], 4): ok(c.id in f.frei("karten"), "Karte frei: " + c.id)
 	l._falle(); l.stat["risse_hoch"] = 26; var neu := f.verbuche(l); ok("erste_fahrt" in neu.faehrten and "tiefe_risse" in neu.faehrten and "s01" in neu.seiten, "Faehrten erledigt"); ok("schlagwetter" in f.frei("karten") and "staub" in f.frei("schluss"), "freigeschaltet"); gleich(f.wert("runs"), 1, "ein Abstieg")
 	gleich(Gespraeche.naechstes(Fortschritt.new()), "willkommen", "Begruessung"); gleich(Gespraeche.naechstes(f), "erster_fall", "Nach dem ersten Fall")
+## Abholen und Andenken: Gebucht ist sofort, abgeholt wird spaeter, und nichts davon geht verloren
+func _abholen() -> void:
+	var alle := []; for g: String in Andenken.GRUPPEN: alle.append_array(Andenken.GRUPPEN[g].faehrten); gleich(Andenken.D.values().filter(func(a: Dictionary) -> bool: return a.gruppe == g).size(), 2, "Zwei Andenken: " + g)
+	var soll := Faehrten.D.keys(); soll.sort(); alle.sort(); gleich(alle, soll, "Jede Faehrte in genau einer Gruppe")
+	for id: String in Andenken.D:
+		var g: String = Andenken.D[id].gruppe; var l: Array = Andenken.GRUPPEN[g].faehrten; var z := Andenken.ziel(id); ok(z <= l.size(), id + " erreichbar"); ok(not id in Andenken.da(l.slice(0, z - 1)) and id in Andenken.da(l.slice(0, z)), id + " genau an der Schwelle")
+	gleich(Andenken.da(alle).size(), 14, "Am Ende stehen alle")
+	var f := Fortschritt.new(); f.gesamt = {"sohle_hoch": 3, "runs": 1}; f.pruefe(); var erz := f.erz; var offen := f.zu_holen(); ok(offen.size() >= 3 and f.abgeholt.is_empty(), "Erledigtes wartet am Brett"); gleich(f.hole_ab("druck_20"), [], "Unerledigtes laesst sich nicht holen"); ok(f.abgeholt.is_empty(), "nichts geholt")
+	f.hole_ab(offen[0]); gleich(f.hole_ab(offen[0]), [], "Nur einmal"); gleich([f.abgeholt.size(), f.erz], [1, erz], "Abholen bucht nichts doppelt"); var m := Fortschritt.laden(bytes_to_var(var_to_bytes(f.sichern()))); gleich(m.zu_holen(), offen.slice(1), "Mittendrin beendet: Der Rest wartet weiter")
+	var kam := []; for q: String in m.zu_holen(): kam.append_array(m.hole_ab(q))
+	ok("grubenlampe" in kam, "Drei tiefe Faehrten bringen die Grubenlampe: %s, %s" % [kam, m.abgeholt]); gleich(m.neue_andenken(), Andenken.da(m.abgeholt), "Noch nicht aufgestellt"); m.aufgestellt.assign(Andenken.da(m.abgeholt)); gleich(Fortschritt.laden(m.sichern()).neue_andenken(), [], "Aufgestelltes bleibt")
+	var alt := f.sichern(); alt.erase("abgeholt"); alt.erase("aufgestellt"); var a := Fortschritt.laden(alt); gleich([a.zu_holen(), a.abgeholt], [[], f.faehrten], "Aeltere Staende: Erledigtes gilt als abgeholt")
+## Jede Faehigkeit und jeder farbige Begriff auf einer Karte ist erklaert, und der Schalter wirkt
+func _woerter() -> void:
+	for h: String in Helden.D: for i in 3: ok(Helden.ADERSATZ.has(Helden.D[h].adern[i]), "Satz fehlt: " + Helden.D[h].adern[i]); ok(Helden.D[h].adern[i] in Blatt.D[Helden.VORSTELLUNG[h].zeig[i]].ader, "Beispielkarte passt zur Faehigkeit")
+	var zu := {"risse": ["risse", "bruch"], "stuetzen": ["stuetze"], "staub": ["staub", "verpufft"], "glut": ["glut", "weiss"], "meiler": ["meiler"], "rauch": ["rauch", "verbrennen"], "mass": ["soll", "landung"], "peilung": ["peilung", "offen"], "festpunkt": ["fest"], "schwarm": ["voegel", "picken"], "lockruf": ["lockruf", "umsetzen"], "kaefig": ["kaefig", "gefangene"]}
+	for id: String in Blatt.D:
+		for plus: bool in [false, true]:
+			var k := {"id": id, "plus": plus}; var da := Stil.stichworte(k); for s: String in da: ok(Stil.STICHWORT.has(s), "Unbekanntes Stichwort " + s)
+			for w: String in Blatt.text(k).replace("
+", " ").split(" "): for q: Array in Stil.WORTFARBE: if w.begins_with(q[0]): ok(zu[q[1]].any(func(s: String) -> bool: return s in da), "%s: „%s“ ist farbig, aber nicht erklaert (%s)" % [id, w, da]); break
+	gleich(Stand.new().opt.erklaeren, true, "Anfangs an")
+	for o: String in ["ansicht", "daten", "regeln", "kern"]: for n: String in DirAccess.get_files_at("res://" + o): if n.ends_with(".gd"): ok(not "Füllort" in FileAccess.get_file_as_string("res://%s/%s" % [o, n]), "Füllort steht noch in " + n)
 ## Eine kleine Laufbahn mit Bot, Kaeufen, Speichern und Laden
 func _kreislauf() -> void:
 	var f := Fortschritt.new(); var b := Bot.new(); b.art = "gierig"; var neues := 0

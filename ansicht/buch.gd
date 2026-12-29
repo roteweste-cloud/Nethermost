@@ -82,7 +82,7 @@ func _hinweise() -> Array:
 
 # --- Malen ---
 func _male(ci: CanvasItem) -> void:
-	_tisch(ci); _male_reiter(ci); var b := _blaetter[_blatt]; var falz := _im_bild(960, 0).x; var luft := 1.0 + 0.0035 * (1.0 + _unruhe * 0.7) * sin(_uhr() * 0.9); var ruhe := Transform2D(Vector2(luft, 0), Vector2(0, 1), Vector2(falz * (1.0 - luft), 0)); _lage = ruhe; ci.draw_set_transform_matrix(_lage)
+	_tisch(ci); _male_reiter(ci); var b := _blaetter[_blatt]; var falz := _im_bild(960, 0).x; _lage = Transform2D.IDENTITY; ci.draw_set_transform_matrix(_lage)
 	if _um >= 1.0: _seite(ci, b, true); _seite(ci, b, false); _lage = Transform2D.IDENTITY; ci.draw_set_transform_matrix(_lage); _regung(ci); return
 	# Unten liegt schon, was das umschlagende Blatt freigibt. Das Blatt selbst klappt erst zum Falz hin zusammen und auf der anderen Seite wieder auf
 	var a := _blaetter[_alt]; var vor := _v > 0; _seite(ci, a if vor else b, true); _seite(ci, b if vor else a, false)
@@ -139,13 +139,13 @@ func _text(ci: CanvasItem, r: Rect2, titel: String, von: String, ab: Array, gros
 	if titel != "": var tg := Buchsatz.titelgroesse(titel, h, _druck(), r.size.x - 10); _zeile(ci, Vector2(r.position.x, y), titel, f, tg, h.farbe.darkened(0.15), [0.9, 1.4], saat, 1000.0); _strich(ci, Vector2(r.position.x, y + 42), minf(f.get_string_size(titel, HORIZONTAL_ALIGNMENT_LEFT, -1, tg).x + 12, r.size.x), Color(h.farbe, 0.6)); y += 50.0
 	if von != "": _zeile(ci, Vector2(r.position.x + 8, y - 2), von, f, Buchsatz.grad(h, _druck(), 21), Color(h.farbe, 0.72), ruhig, saat + 3.0, 1000.0); y += 34.0
 	var satz := Buchsatz.setze(ab, _druck(), Vector2(r.size.x, r.end.y - y), gross)
-	if not _druck(): Tinte.satz(ci, _lage, Vector2(r.position.x, y), satz[1], ab.map(func(q: Array) -> Array: return [Stil.schrift(Schichtbuch.HAENDE[q[1]].schrift), Schichtbuch.HAENDE[q[1]].farbe, q[2]]), marken, saat, _uhr(), seit, r.size.x); return
+	if not _druck(): Tinte.satz(ci, _lage, Vector2(r.position.x, y), satz[1], ab.map(func(q: Array) -> Array: return [Stil.schrift(Schichtbuch.HAENDE[q[1]].schrift), Schichtbuch.HAENDE[q[1]].farbe, q[2]]), marken, saat, seit, r.size.x); return
 	for z: Array in satz[1]: y += z[3]; ci.draw_string(f, Vector2(r.position.x, y - z[3] + z[2] * 0.9), z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, z[2], Schichtbuch.HAENDE[ab[z[1]][1]].farbe)
 func _druck() -> bool: return not st.opt.hand
 ## Eine einzelne Zeile ab der oberen Kante
 func _zeile(ci: CanvasItem, p: Vector2, s: String, f: Font, gr: int, farbe: Color, m: Array, saat: float, seit: float) -> void:
 	if _druck(): ci.draw_string(f, p + Vector2(0, gr * 0.9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, farbe)
-	else: Tinte.satz(ci, _lage, p, [[s, 0, gr, float(gr)]], [[f, farbe, m]], [], saat, _uhr(), seit, 0.0)
+	else: Tinte.satz(ci, _lage, p, [[s, 0, gr, float(gr)]], [[f, farbe, m]], [], saat, seit, 0.0)
 func _hand(ci: CanvasItem, p: Vector2, s: String, h: Dictionary, gr: int, f: Color, mittig := false) -> void: var t := Buchsatz.schrift(h, _druck()); ci.draw_string(t, p - Vector2(t.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x * 0.5 if mittig else 0.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 ## Von Hand gezogener Strich
 func _strich(ci: CanvasItem, p: Vector2, b: float, f: Color) -> void:
@@ -162,17 +162,17 @@ func _rand(ci: CanvasItem, id: String, d: Dictionary, wahn: String) -> void:
 	if _druck() or not Schichtbuch.RAND.has(id): return
 	var h: Dictionary = Schichtbuch.HAENDE[Schichtbuch.RAND[id][2] if Schichtbuch.RAND[id].size() > 2 else d.hand]; var q: Array = Schichtbuch.RAND[id]; var f := Buchsatz.schrift(h, false); var n := int(q[1]); var auf := clampf((_seit - 1.2) * 0.22, 0.0, 1.0) if _neu else 1.0; var r := Buchsatz.LINKS
 	match wahn:
-		"spirale": Tinte.spirale(ci, _lage, r.get_center() - Vector2(0, 18), 172.0, 104.0, q[0], f, Color(h.farbe, 0.85), _uhr(), auf); return
+		"spirale": Tinte.spirale(ci, _lage, r.get_center() - Vector2(0, 18), 172.0, 104.0, q[0], f, Color(h.farbe, 0.85), auf); return
 		"striche": Tinte.striche(ci, r, Color(h.farbe, 0.6), 7.0, auf); return
 		"dicht":
 			for i in int(30 * auf):
 				var gr := 24 + int(pow(Tinte.wuerfel(i, 41.0) + 0.5, 3.0) * 34.0); var b := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var steil := Tinte.wuerfel(i, 42.0) > 0.30; var w := (PI * 0.5 * (1.0 if i % 2 == 0 else -1.0) if steil else 0.0) + Tinte.wuerfel(i, 43.0) * 0.32; var halb := Vector2(absf(cos(w)) * b + absf(sin(w)) * gr, absf(sin(w)) * b + absf(cos(w)) * gr) * 0.5
 				if halb.x * 2.0 > r.size.x: continue
-				var c := r.get_center() + (r.size * 0.5 - halb).max(Vector2.ZERO) * Vector2(Tinte.wuerfel(i, 44.0), Tinte.wuerfel(i, 45.0)) * 2.0; ci.draw_set_transform_matrix(_lage * Transform2D(w, c + Vector2(0, sin(_uhr() * 0.7 + i)))); ci.draw_string(f, Vector2(-b * 0.5, gr * 0.3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(h.farbe, 0.35 + 0.55 * i / 30.0))
+				var c := r.get_center() + (r.size * 0.5 - halb).max(Vector2.ZERO) * Vector2(Tinte.wuerfel(i, 44.0), Tinte.wuerfel(i, 45.0)) * 2.0; ci.draw_set_transform_matrix(_lage * Transform2D(w, c)); ci.draw_string(f, Vector2(-b * 0.5, gr * 0.3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(h.farbe, 0.35 + 0.55 * i / 30.0))
 			ci.draw_set_transform_matrix(_lage); return
 	for i in n:
 		var gr := 24 + int(Tinte.wuerfel(i, 21.0) * 10.0 + i * 0.8); var b := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var unten := i % 2 == 0; var y := (598.0 + i * 11.0) if unten else (128.0 + i * 12.0); var p := Vector2(266.0 + maxf(330.0 - b, 0.0) * (Tinte.wuerfel(i, d.titel.length()) + 0.5), y)
-		var da := clampf((_seit - 1.6 - i * 0.45) * 2.0, 0.0, 1.0) if _neu else 1.0; ci.draw_set_transform_matrix(_lage * Transform2D(Tinte.wuerfel(i, 23.0) * (0.05 + i * 0.022), p + Vector2(0, sin(_uhr() * 0.8 + i) * 0.9))); ci.draw_string(f, Vector2.ZERO, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(h.farbe, da * (0.5 + 0.4 * i / n)))
+		var da := clampf((_seit - 1.6 - i * 0.45) * 2.0, 0.0, 1.0) if _neu else 1.0; ci.draw_set_transform_matrix(_lage * Transform2D(Tinte.wuerfel(i, 23.0) * (0.05 + i * 0.022), p)); ci.draw_string(f, Vector2.ZERO, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(h.farbe, da * (0.5 + 0.4 * i / n)))
 	ci.draw_set_transform_matrix(_lage)
 
 # --- Zeichnungen und Uebersicht ---

@@ -110,7 +110,7 @@ const STICHWORT := {
 	"rost": ["Rost", "So oft bekommst du nur die Hälfte an Deckung."],
 	"schutt": ["Schutt", "Nicht spielbar. Liegt im Weg, bis der Kampf vorbei ist."],
 	"echo": ["Echo", "Dein nächster Angriff wirkt zweimal."],
-	"stein": ["Stein im Arm", "Je Stein machen deine Angriffe 1 Schaden mehr, und jede Heilung wirkt 10 % schwächer. Bei 5 ist der Arm voll und fängt nichts mehr. Am Füllort kannst du Stein abschlagen."],
+	"stein": ["Stein im Arm", "Je Stein machen deine Angriffe 1 Schaden mehr, und jede Heilung wirkt 10 % schwächer. Bei 5 ist der Arm voll und fängt nichts mehr. Im Nachtlager kannst du Stein abschlagen."],
 	"nein": ["Der Berg sagt nein", "So viele Hiebe treffen den, der sie führt."],
 	"starr": ["Starr", "Setzt so viele Züge aus und bleibt bei seinem Vorhaben."],
 	"geist": ["Geistesgegenwart", "Bis zu deinem nächsten Zug macht jeder Hieb höchstens 1 Schaden."],
@@ -122,7 +122,7 @@ const STICHWORT := {
 	"vorausschau": ["Vorausschau", "Sieh dir die nächsten Karten deines Ziehstapels an. Welche du willst, legst du ab."],
 	"entdecke": ["Entdecken", "Such dir eine von mehreren zufälligen Karten aus. Sie kostet in diesem Kampf nichts."],
 	"verbrauche": ["Verbrauchen", "Die Karte ist für diesen Kampf weg."],
-	"fluch": ["Fluch", "Bleibt in deinem Deck, bis du ihn entfernen lässt. Beim Trödler, am Füllort oder am Schrein."],
+	"fluch": ["Fluch", "Bleibt in deinem Deck, bis du ihn entfernen lässt. Beim Trödler, im Nachtlager oder am Schrein."],
 	"glut": ["Glut", "Was am Zugende auf der Hand liegt, wird heißer: glimmt, glüht, weißglühend. Je Stufe +%d %% auf den Hauptwert." % roundi(Blatt.GLUT_JE * 100.0)],
 	"weiss": ["Weißglühend", "Die heißeste Stufe. Bleibt die Karte danach noch einmal liegen, verbrennt sie."],
 	"meiler": ["Meiler", "Eingelegte Karten kommen nach 2 Zügen weißglühend und umsonst zurück, dann verbrennen sie. Platz ist für 3."],
@@ -134,7 +134,8 @@ const STICHWORT := {
 	"peilung": ["Peilen", "Sieh dir so viele Karten oben auf dem Ziehstapel an und leg sie in die Reihenfolge, die du willst. Sie bleiben offen liegen."],
 	"offen": ["Offen", "Liegt oben auf dem Ziehstapel, und du weißt, was es ist. Die Zahl der obersten offenen Karte zählt."],
 	"fest": ["Festpunkt", "Triffst du einen Markierten, trifft jeder Markierte noch einmal %d %% davon je Festpunkt. Höchstens %d." % [Mass.FEST_P, Mass.FEST_MAX]],
-	"abweichung": ["Abweichung", "Je 1 schwankt dein Soll um 1 stärker, dafür macht jede Punktlandung %d Schaden an alle. Am Füllort kannst du nachmessen." % Mass.ABW_SCHADEN],
+	"abweichung": ["Abweichung", "Je 1 schwankt dein Soll um 1 stärker, dafür macht jede Punktlandung %d Schaden an alle. Im Nachtlager kannst du nachmessen." % Mass.ABW_SCHADEN],
+	"brandmal": ["Brandmal", "Bleibt den ganzen Abstieg. Jedes kostet %d höchstes Leben, dafür glüht je Brandmal eine Karte deiner ersten Hand schon." % Glut.BRAND_LEBEN],
 	"voegel": ["Vögel", "Auf einem Gegner pickt jeder am Zugende mit seiner Kraft. Auf Pirmin gibt er Deckung, auf einer Karte hält er sie fest und macht sie stärker, im Käfig wächst er."],
 	"picken": ["Picken", "Schaden in Höhe seiner Kraft. Außerdem trifft jeder Hieb des Gegners je Vogel auf ihm um 1 schwächer."],
 	"lockruf": ["Lockruf", "So viele Flüge bekommst du in diesem Zug dazu. Ein Flug setzt einen Vogel um."],
@@ -155,7 +156,7 @@ static func stichworte(k: Dictionary) -> Array:
 	if d.art == "schicht": o.append("schicht")
 	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")
-	if Pirmin.KARTEN.has(k.id) or Pirmin.SCHICHTEN.has(k.id): for q: Array in [["Vogel", "voegel"], ["Vögel", "voegel"], ["pick", "picken"], ["Lockruf", "lockruf"], ["msetzen", "umsetzen"], ["Käfig", "kaefig"], ["Gefangene", "gefangene"]]: if q[0] in t and not q[1] in o: o.append(q[1])
+	if Pirmin.KARTEN.has(k.id) or Pirmin.SCHICHTEN.has(k.id): for q: Array in [["Vogel", "voegel"], ["Vögel", "voegel"], ["fliegt", "voegel"], ["pick", "picken"], ["Pick", "picken"], ["Lockruf", "lockruf"], ["msetzen", "umsetzen"], ["mgesetzt", "umsetzen"], ["Flug", "umsetzen"], ["Käfig", "kaefig"], ["Gefangene", "gefangene"]]: if q[0] in t and not q[1] in o: o.append(q[1])
 	if d.get("alles", false): o.append("alles")
-	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"], ["eißglüh", "weiss"], ["heiß", "glut"], ["glüh", "glut"], ["Stufe", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["erbrenn", "verbrennen"], ["verbrannt", "verbrennen"], ["Soll", "soll"], ["Punktlandung", "landung"], ["eilung", "peilung"], ["eile ", "peilung"], ["offen", "offen"], ["Festpunkt", "fest"], ["arkiert", "fest"], ["Abweichung", "abweichung"]]: if q[0] in t and not q[1] in o: o.append("soll" if wer == "hedwig" and q[1] == "licht" else q[1])
+	for q: Array in [["Bruch", "bruch"], ["Riss", "risse"], ["Stütze", "stuetze"], ["erpuff", "verpufft"], ["Staub", "staub"], ["Deckung", "deckung"], ["Licht", "licht"], ["Wucht", "wucht"], ["mürbe", "muerbe"], ["lende", "blendung"], ["Stein", "stein"], ["Einmalig", "einmalig"], ["orausschau", "vorausschau"], ["ntdecke", "entdecke"], ["erbrauche ", "verbrauche"], ["eißglüh", "weiss"], ["heiß", "glut"], ["glüh", "glut"], ["Stufe", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["erbrenn", "verbrennen"], ["verbrannt", "verbrennen"], ["Soll", "soll"], ["Punktlandung", "landung"], ["gelegt", "soll"], ["Maß", "soll"], ["Peil", "peilung"], ["peil", "peilung"], ["offen", "offen"], ["Festpunkt", "fest"], ["arkiert", "fest"], ["Abweichung", "abweichung"], ["Brandmal", "brandmal"], ["Brusttasche", "behalten"]]: if q[0] in t and not q[1] in o: o.append("soll" if wer == "hedwig" and q[1] == "licht" else q[1])
 	return o
