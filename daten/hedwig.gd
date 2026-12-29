@@ -2,7 +2,7 @@ class_name Hedwig
 ## Hedwig Lot, Markscheiderin: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Sie hat kein Licht. "kosten" ist hier die Zahl der Karte (siehe mass.gd). Aufbau der Eintraege wie in marthe.gd.
 ## passt = nimmt sich, was bis zum Soll noch fehlt, hoechstens m. Festpunkte setzt "fest", Peilung "peilung".
-const LEBEN := 54
+const LEBEN := 56
 const START := ["lotschlag", "lotschlag", "lotschlag", "lotschlag", "abstand", "abstand", "abstand", "nachrechnen", "krumme_sieben", "passstueck"]
 
 const KARTEN := {
@@ -96,7 +96,7 @@ const KARTEN := {
 	# --- von der Abweichung ---
 	"schiefes_lot": {"name": "Schiefes Lot", "art": "angriff", "kosten": 4, "ader": [], "rang": "s", "ziel": "einer", "w": {"s": 7, "j": 3}, "plus": {"s": 9, "j": 4}, "tun": [["schiefes_lot", "s", "j"]], "text": "{s} Schaden, +{j} je Abweichung."},
 	"haengt_schief": {"name": "Hängt schief", "art": "handgriff", "kosten": 3, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 5, "j": 2}, "plus": {"d": 6, "j": 3}, "tun": [["haengt_schief", "d", "j"]], "text": "{d} Deckung, +{j} je Abweichung."},
-	"berg_luegt": {"name": "Der Berg lügt", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"m": 6, "n": 2, "t": 1}, "plus": {"m": 9}, "tun": [["soll", "m"], ["ziehen", "n"], ["abweichung", "t"]], "text": "Soll +{m}. Ziehe {n} Karten. {t} Abweichung."},
+	"berg_luegt": {"name": "Der Berg lügt", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"m": 8, "n": 2, "t": 1}, "plus": {"m": 12}, "tun": [["soll", "m"], ["ziehen", "n"], ["abweichung", "t"]], "text": "Soll +{m}. Ziehe {n} Karten. {t} Abweichung."},
 	"libelle": {"name": "Ruhige Libelle", "art": "handgriff", "kosten": 3, "ader": [], "rang": "s", "ziel": "selbst", "w": {"d": 4, "n": 1}, "plus": {"d": 7}, "tun": [["deckung", "d"], ["sicher", "n"]], "text": "{d} Deckung. Die nächste Karte, für die du Maß zahlst, ist auf jeden Fall eine Punktlandung."},
 }
 
