@@ -24,7 +24,8 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Nach jedem Abstieg eine Auswertung mit Erfahrung, Rängen und Kisten: 20 Ränge je Figur schalten Karten, Relikte und Tränke frei
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten
-- Ein Schichtbuch, das die Geschichte der Zeche in Stücken erzählt
+- Das Gesinde des Berges: vier gemalte Wesen, die dir nach jedem Wächter ein Stück ihrer Geschichte erzählen
+- Ein gekritzeltes Schichtbuch zum Blättern, mit 60 Zeichnungen und vielen Handschriften
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
 
 ![Marthe, Jost, Hedwig und Pirmin im Kampf](docs/figuren.jpg)
@@ -33,8 +34,9 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 |---|---|
 | ![Wer fährt hinab?](docs/wahl.jpg) | ![Eine Kiste geht auf](docs/kiste.jpg) |
 | ![Kampf](docs/kampf.jpg) | ![Grubenplan](docs/plan.jpg) |
-| ![Am Schacht](docs/schacht.jpg) | ![Schrein der Tiefe](docs/schrein.jpg) |
+| ![Tante Ebbe erzählt](docs/gesinde.jpg) | ![Schrein der Tiefe](docs/schrein.jpg) |
 | ![Ein Wächter](docs/waechter.jpg) | ![Die Kaue](docs/kaue.jpg) |
+| ![Das Schichtbuch](docs/schichtbuch.jpg) | ![Herzstücke zur Wahl](docs/herzstuecke.jpg) |
 
 ## Selbst bauen
 Nethermost ist mit Godot 4.8 in GDScript geschrieben. Projekt in Godot öffnen und starten genügt zum Spielen. `tools/export.sh` baut alle Pakete, `tools/tests.sh` prüft Regeln und Bedienung. Die Pfade zu Godot in `tools/godot.sh` und zu den Exportvorlagen in `export_presets.cfg` müssen an den eigenen Rechner angepasst werden.

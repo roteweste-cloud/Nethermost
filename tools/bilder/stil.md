@@ -79,7 +79,7 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - **Bögen:** Relikte, Tränke, Zeichen, Funde und Gegner kommen als Bogen mit 4 bis 12 Motiven auf einfarbigem Grund und werden von `welt.py` und `gegner.py` zerschnitten. Hintergründe entstehen einzeln.
 - **Laternen und Glut** brauchen beim Freistellen einen eigenen Ausschnitt, sonst bleibt ein heller Hof stehen.
 - **Gegner** stehen für sich, nie als Gegenstück zu einer Figur. Vorgabe des Nutzers vom 27.12.2026: Kein Gegner hat eine Fähigkeit, die nur gegen eine Figur gerichtet ist. `tests/gegner.gd` prüft das.
-- **Einlesen:** JPG-Bilder (Funde, Karten, Orte) stehen in den `.import`-Dateien auf `compress/mode=1` mit Güte 0,9, sonst werden sie im Paket viermal so groß. Freigestellte PNG-Bilder bleiben verlustfrei.
+- **Einlesen:** JPG-Bilder (Funde, Karten, Orte) stehen in den `.import`-Dateien auf `compress/mode=1` mit Güte 0,9, sonst werden sie im Paket viermal so groß. Freigestellte PNG-Bilder bleiben verlustfrei, nur die Zeichnungen im Schichtbuch nicht.
 
 ## Nachtrag zu 0.8.0
 - **Startbild „Blick in den Schacht“** (`ort/titel`, vom Nutzer gewählt am 29.12.2026): senkrecht hinunter, Sohle unter Sohle, ganz unten ein Licht wie ein Auge. Die vier Figuren stehen klein am Rand, von hinten. Das rechte Drittel bleibt dunkel, dort liegen Titel und Knöpfe.
@@ -87,3 +87,9 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - **Änderungen an einem fertigen Bild** macht Geminis Bildbearbeitung („Bearbeiten“ am Bild, dazu die Vorlage hochladen), nicht ein neuer Prompt. So bleibt der Rest, wie er ist. Danach alle Kleinigkeiten nachzählen: Beim ersten Mal fehlten Elfriedes Brille und das Seil am Käfig.
 - **Farbschablone** (`wahl_maske`): dasselbe Bild mit flachen Farben für jede Figur (rot, grün, blau, gelb). `welt.py belohnung` macht daraus Maske und Schein, `ansicht/wahl.gdshader` das Licht.
 - **Dinge** (Kiste zu und offen, Lore, Siegel, Knopfplatten): ein Bogen, geschnitten mit `bogen.py belohnung`. Knopfplatten sind 700 × 250 und werden in drei Teilen gezeichnet (`Schirm.platte`), damit die Enden nie verzerrt sind.
+
+## Nachtrag zu 0.9.0
+- **Das Gesinde** (`ort/wesen_*`, 1920 × 1200, vom Nutzer gewählt am 29.12.2026): Muhme Schlacke greift durch die Wand, Herr Abendroth verbeugt sich mit einem Mantel voller Licht, Tante Ebbe lehnt am Wasser mit der Flasche am Ohr, Frau Unruh hängt kopfüber. Das untere Drittel bleibt ruhig, dort liegen Worte und Herzstücke. Vorlagen im Format 16:9, der Ausschnitt steht in `buch.py`.
+- **Zeichnungen im Schichtbuch** (`kunst/buch/<seite>.png`): Bögen mit sechs Motiven auf reinem Weiß, je Schreiber eigenes Werkzeug und eigene Farbe. Gemini zeichnet dafür zu sauber. Deshalb macht `buch.py` die Striche zittrig, zieht sie doppelt nach und verwischt sie, je Schreiber verschieden stark (`HAST`).
+- **Prompts** stehen in `prompts_0.9.0.md`.
+- **Langsam malen lassen:** Nicht mehr als zwei, drei Bilder zugleich anfragen, sonst sperrt Google für eine Weile.

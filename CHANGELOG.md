@@ -1,5 +1,13 @@
 # Neuigkeiten
 
+## 0.9.0 – 29.12.2026
+Der Berg hat Dienstboten, und sie haben dir etwas zu erzählen. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Das Gesinde:** Nach jedem Wächter kommt jemand aus dem Berg, gemalt über den ganzen Schirm. Muhme Schlacke, Herr Abendroth, Tante Ebbe und Frau Unruh erzählen dir ihre Geschichte in je sechs Kapiteln, bei jedem Sieg eines weiter. Und jeder hat einen Rat für dich. Einig sind sie sich nicht.
+- **Herzstücke vor der Entscheidung:** Du siehst alle drei, bevor du dich festlegst. Nimm eines und geh tiefer, geh ohne, oder fahr mit deinem Erz auf.
+- **Relikte nach Brocken** haben jetzt ihren eigenen Moment, groß und vor den Karten. Jeder Brocken gibt eines. Hast du schon alle, bekommst du doppeltes Erz und eine geschärfte Karte.
+- **Das Schichtbuch** ist jetzt ein richtiges Buch zum Blättern, mit 60 gekritzelten Zeichnungen. Jeder schreibt mit eigener Hand, manche ordentlich, manche lieber nicht. Im Menü kannst du auf Druckschrift umstellen.
+- **Weniger Gerede:** Odilie meldet sich nur noch, wenn es wichtig ist. Alles andere hörst du, wenn du sie ansprichst.
+
 ## 0.8.0 – 29.12.2026
 Jeder Abstieg lohnt sich, auch der kurze. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg, und alles, was schon offen war, bleibt offen.
 - **Schichtende:** Nach jedem Abstieg wird abgerechnet. Erz poltert in die Lore, gereifte Relikte platzen aus ihrer Kruste, Prägungen werden eingeschlagen, und die Ader füllt sich.

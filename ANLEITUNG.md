@@ -56,9 +56,12 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 - **Flüche** bleiben im Deck, bis du sie beim Trödler, am Füllort oder am Schrein loswirst.
 - **Tränke** hängen am Gürtel, drei Plätze hast du am Anfang. Sie kosten kein Licht und wirken sofort, jeder nur einmal. Ist der Gürtel voll, darfst du tauschen. Im Gepäck kannst du einen Trank weggießen.
 - **Am Schacht** wählst du vor jedem Abstieg einen Aspekt, also dein Startdeck. Schaffst du Sohle 3, öffnet sich nach und nach der *Tiefendruck*: schwerer, dafür mehr Erz. Der *Tages-Abstieg* ist für alle gleich und lässt deinen Ausbau weg. Mit derselben *Saat* bekommst du denselben Berg.
-- **Herzstücke:** Gehst du nach einem Wächter tiefer, darfst du eines von dreien mitnehmen. Jedes gibt viel und nimmt etwas, du kannst sie auch liegen lassen.
+- **Das Gesinde:** Nach jedem Wächter kommt einer der Dienstboten des Berges und erzählt, jedes Mal ein Kapitel weiter. Mit Weiter kommst du zum nächsten Satz, mit Überspringen gleich zur Wahl. Gehörte Kapitel stehen im Schichtbuch.
+- **Herzstücke:** Nach jedem Wächter siehst du drei davon. Eines zu nehmen heißt, tiefer zu gehen. Jedes gibt viel und nimmt etwas, du kannst auch ohne Herz weitergehen.
+- **Brocken** sind die schweren Gegner auf dem Plan. Jeder gibt ein Relikt. Hast du schon alle, gibt es dafür doppeltes Erz und eine geschärfte Karte.
 - **Der Trödler** hat 14 Dinge: fünf Karten deiner Figur, zwei Karten für alle, drei Relikte und drei Tränke, dazu wirst du bei ihm eine Karte los. Eine Karte gibt es zum halben Preis.
-- **Der Schacht:** Nach jedem Wächter fährst du auf und behältst alles Erz, oder du gehst tiefer. Wer fällt, behält 60 %.
+- **Auffahren oder tiefer:** Nach jedem Wächter fährst du auf und behältst alles Erz, oder du gehst tiefer. Wer fällt, behält 60 %.
+- **Das Schichtbuch** liegt in der Kaue. Blättern kannst du mit L1/R1, den Pfeiltasten, dem Mausrad oder einem Klick auf den Seitenrand. Rechts sind Lesezeichen für jedes Gebiet. Ist dir die Handschrift zu mühsam, stell im Menü auf Druckschrift um.
 - **Kaue:** Mit Erz öffnest du das Geäder. Oft gespielte Karten bekommen eine Prägung, oft getragene Relikte eine Patina. Beides hilft, aber sanft. Für Erz kannst du dort auch die Kaue ausbauen.
 - **Schichtende:** Nach jedem Abstieg wird abgerechnet. Kämpfe, Brocken, Wächter, Rekorde und Fährten geben *Erfahrung* für die Figur, mit der du unten warst. Ist die Ader voll, steigt ihr *Rang*, und eine Kiste mit neuen Karten, Relikten oder Tränken geht auf. Jede Figur hat ihren eigenen Rang. Die Karten drehst du einzeln um oder alle auf einmal. Ein Druck beschleunigt, der nächste springt weiter, langes Halten überspringt alles.
 - **Fährten** sind kleine Ziele. Sie geben Erfahrung und öffnen Besonderes: Figuren, Aspekte, Funde und Schlusssteine.

@@ -124,12 +124,12 @@ func _seite(ci: CanvasItem, b: Dictionary, links: bool) -> void:
 		"seite":
 			var d: Dictionary = Schichtbuch.D[b.id]
 			if links:
-				var wahn: String = "" if _druck() else Schichtbuch.WAHN.get(b.id, ""); var z := Rect2(Buchsatz.LINKS.position.x + 6, 132, Buchsatz.LINKS.size.x - 12, 480)
-				_rand(ci, b.id, d, wahn); _zeichnung(ci, b.id, Rect2(z.get_center() - Vector2(94, 94), Vector2(188, 188)) if wahn == "spirale" else z.grow(-46) if wahn != "" else z); Stil.zeile(ci, Vector2(272, 684), "Seite %d" % (Schichtbuch.D.keys().find(b.id) + 1), 18, Color(TINTE, 0.55), "kursiv"); return
+				var wahn: String = "" if _druck() else Schichtbuch.WAHN.get(b.id, ""); var z := Rect2(238, 122, 380, 500)
+				_rand(ci, b.id, d, wahn); _zeichnung(ci, b.id, Rect2(z.get_center() - Vector2(112, 112), Vector2(224, 224)) if wahn == "spirale" else z.grow(-34) if wahn != "" else z); Stil.zeile(ci, Vector2(272, 684), "Seite %d" % (Schichtbuch.D.keys().find(b.id) + 1), 18, Color(TINTE, 0.55), "kursiv"); return
 			_text(ci, Buchsatz.RECHTS, d.titel, d.von, Schichtbuch.abschnitte(b.id), 29, Schichtbuch.MARKEN.get(b.id, []))
 		"wesen":
 			var k := Buchsatz.kapitel(b.id, st.fort); var w := Wesen.daten(b.id.substr(2)); var h: Dictionary = Schichtbuch.HAENDE.eigen
-			if links and b.n == 0: _zeichnung(ci, b.id, Rect2(Buchsatz.LINKS.position.x + 6, 116, Buchsatz.LINKS.size.x - 12, 470)); _hand(ci, Vector2(Buchsatz.LINKS.get_center().x, 628), w.name, h, 38, h.farbe, true); _hand(ci, Vector2(Buchsatz.LINKS.get_center().x, 660), w.bei, h, 26, Color(h.farbe, 0.75), true); return
+			if links and b.n == 0: _zeichnung(ci, b.id, Rect2(238, 104, 380, 486)); _hand(ci, Vector2(Buchsatz.LINKS.get_center().x, 628), w.name, h, 38, h.farbe, true); _hand(ci, Vector2(Buchsatz.LINKS.get_center().x, 660), w.bei, h, 26, Color(h.farbe, 0.75), true); return
 			var i: int = b.n * 2 - (1 if links else 0)
 			if i < k.size(): _text(ci, Buchsatz.LINKS if links else Buchsatz.RECHTS, k[i][0], "", [[k[i][1], "eigen", _stimmung(b), false]])
 			elif w.rat is Array and k.size() >= Wesen.KAPITEL: _text(ci, Rect2(Buchsatz.RECHTS.position + Vector2(0, 170), Vector2(Buchsatz.RECHTS.size.x, 300)), "", "", [["„%s“" % w.rat[1], "eigen", [1.0, 1.6], false]], 34)
@@ -155,7 +155,7 @@ func _strich(ci: CanvasItem, p: Vector2, b: float, f: Color) -> void:
 func _kleckse(ci: CanvasItem, b: Dictionary, r: Rect2, links: bool, m: float, saat: float) -> void:
 	var h: Dictionary = Schichtbuch.HAENDE[Schichtbuch.D[b.id].hand if b.art == "seite" else "eigen"]
 	for i in int(m * (1.4 if links else 0.8)):
-		var p := r.position + r.size * (Vector2(0.03 + 0.94 * float(Tinte.wuerfel(i, saat) > 0.0), 0.5 + Tinte.wuerfel(i, saat + 1.0) * 0.96) if links and b.art == "seite" else Vector2(0.5 + Tinte.wuerfel(i, saat) * 0.8, 0.985 + Tinte.wuerfel(i, saat + 1.0) * 0.04)) + Vector2(Tinte.wuerfel(i, saat + 2.0) * 24.0, 0)
+		var p := r.position + r.size * (Vector2(0.03 + 0.94 * float(Tinte.wuerfel(i, saat) > 0.0), 0.5 + Tinte.wuerfel(i, saat + 1.0) * 0.96) if links else Vector2(0.5 + Tinte.wuerfel(i, saat) * 0.8, 0.985 + Tinte.wuerfel(i, saat + 1.0) * 0.04)) + Vector2(Tinte.wuerfel(i, saat + 2.0) * 24.0, 0)
 		Tinte.klecks(ci, p, 3.5 + m * 2.6 * (Tinte.wuerfel(i, saat + 3.0) + 0.6), Color(h.farbe, 0.8), saat + i, _uhr(), minf(_seit * 3.0, 60.0) if m > 2.5 and i % 2 == 0 and p.y < 560.0 else 0.0)
 ## Immer dieselben Worte rund um die Zeichnung, jedes Mal schiefer
 func _rand(ci: CanvasItem, id: String, d: Dictionary, wahn: String) -> void:
@@ -201,7 +201,7 @@ func _klebestelle(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_rect(r, Color(TINTE, 0.05))
 ## Die Zeichnung einer Seite, leicht schief. Manche sind auf Zettel gemalt und eingeklebt, die uebrigen stehen direkt im Buch
 func _zeichnung(ci: CanvasItem, id: String, r: Rect2) -> void:
-	var h := absi(id.hash()); var n := "buch/" + id; var fertig_ := Stil.gibt(n); var t := Stil.bild(n if fertig_ else "weg/buch"); var g := t.get_size(); var m := minf(r.size.x / g.x, r.size.y / g.y) * (0.9 if fertig_ else 0.45); g *= m
+	var h := absi(id.hash()); var n := "buch/" + id; var fertig_ := Stil.gibt(n); var t := Stil.bild(n if fertig_ else "weg/buch"); var g := t.get_size(); var m := minf(r.size.x / g.x, r.size.y / g.y) * ((0.86 if h % 3 == 0 and not id.begins_with("g_") else 0.97) if fertig_ else 0.45); g *= m
 	var kleb := h % 3 == 0 and not id.begins_with("g_"); var dreh := (float(h / 7 % 100) / 100.0 - 0.5) * 0.07
 	ci.draw_set_transform_matrix(_lage * Transform2D(dreh, r.get_center()) * Transform2D(0, -r.get_center()))
 	var z := Rect2(r.get_center() - g * 0.5, g)

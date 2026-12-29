@@ -56,6 +56,8 @@ func _buch() -> void:
 	f.wesen["fuenfte"] = 1; var alle := Buchsatz.blaetter(f); var n := 0
 	for t: String in Schichtbuch.TEILE: var l := Schichtbuch.im_teil(t); n += l.size(); ok(l.size() >= 5 and l.size() <= 40, "%s hat %d Seiten" % [t, l.size()])
 	gleich(n, 65, "Jede Seite in genau einem Register")
+	for b: Dictionary in alle: if b.art != "teil": ok(Stil.gibt("buch/" + b.id), b.id + " hat eine Zeichnung")
+	for w: String in Wesen.D: ok(Stil.gibt("ort/wesen_" + w), w + " hat ein Gemaelde")
 	for id: String in Schichtbuch.D:
 		var d: Dictionary = Schichtbuch.D[id]; ok(Schichtbuch.TEILE.has(d.teil) and Schichtbuch.HAENDE.has(d.hand), id + ": Register und Hand"); gleich(alle.filter(func(b: Dictionary) -> bool: return b.id == id).size(), 1, id + " hat ein Blatt"); _passt(id, d.titel, d.von, Schichtbuch.abschnitte(id), Buchsatz.RECHTS); gleich(" ".join(Schichtbuch.abschnitte(id).map(func(a: Array) -> String: return a[0])).replace("\n\n", " "), d.text.replace("\n\n", " "), id + ": Beim Zerlegen geht nichts verloren"); gleich(Schichtbuch.abschnitte(id).size(), 1 + Schichtbuch.STIMMEN.get(id, []).size(), id + ": Schreiber")
 	for id: String in Schichtbuch.MARKEN: for q: Array in Schichtbuch.MARKEN[id]: ok(not Tinte.finde(Array(Schichtbuch.D[id].text.replace("\n\n", " ").split(" ")), q[1]).is_empty(), "%s: nicht im Text: %s" % [id, q[1]])
