@@ -150,7 +150,7 @@ func _segen() -> void:
 	# Schlafpulver: drei leichte Kaempfe, die weder Patina noch Unversehrt zaehlen
 	l = Lauf.neu(3, {}, {"segen": true, "warm": true}); gleich(l.angebot.wahl[0].art, "warm", "Schlafpulver"); l.nimm_segen(0); l.relikte.assign(["glocke"])
 	for i in 4:
-		l.phase = "kampf"; l.etage = 0; l.spalte = l.plan[0].keys()[0]; l.angebot = {"gegner": ["puppe"]}; var k := l.beginne_kampf(true); gleich(k.gegner[0].leben, 1 if i < 3 else 200, "Kampf %d" % i); k.ausgang = "sieg"; l.beende_kampf(k); l.nimm_beute(-1)
+		l.phase = "kampf"; l.etage = 0; l.spalte = l.plan[0].keys()[0]; l.angebot = {"gegner": ["puppe"]}; var k := l.beginne_kampf(true); gleich(k.gegner[0].leben, 1 if i < 3 else _hart("leicht"), "Kampf %d" % i); k.ausgang = "sieg"; l.beende_kampf(k); l.nimm_beute(-1)
 	gleich([l.stat.get("unversehrt", 0), l.reife.get("glocke", 0)], [1, 1], "Geschenktes zaehlt nicht")
 
 func _schrein() -> void:
@@ -172,7 +172,7 @@ func _feuer() -> void:
 		gleich(f, mini(2, b), "Zwei brennen"); l.nimm_verwerfung("glimmende_brocken"); f = 0; for e: Dictionary in l.plan: for k: Dictionary in e.values(): f += int(k.has("brennt"))
 		gleich(f, b, "Glimmende Brocken: alle"); var w := l.waechter(); gleich(Lauf.laden(l.sichern()).waechter(), w, "Der Waechter steht fest"); l.etage = Weg.ETAGEN - 1; l.spalte = l.plan[l.etage].keys()[0]; l.gehe(-1 if l.moeglich().is_empty() else l.moeglich()[0]); gleich(l.angebot.gegner, w[0], "Vorschau stimmt")
 	var l := Lauf.neu(4); var wo := []; for e in l.plan.size(): for s: int in l.plan[e]: if l.plan[e][s].has("brennt"): wo = [e, s]
-	l.etage = wo[0]; l.spalte = wo[1]; _kampf(l, ["puppe"]); l.nimm_relikt("schlagwetter_zeiger"); var k := l.beginne_kampf(true); ok(k.gegner[0].leben in [160, 200], "Schlagwetter-Zeiger: %d" % k.gegner[0].leben); k.ausgang = "sieg"; var g := l.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(); l.beende_kampf(k)
+	l.etage = wo[0]; l.spalte = wo[1]; _kampf(l, ["puppe"]); l.nimm_relikt("schlagwetter_zeiger"); var k := l.beginne_kampf(true); ok(k.gegner[0].leben in [roundi(_hart("brocken") * 0.8), _hart("brocken")], "Schlagwetter-Zeiger: %d" % k.gegner[0].leben); k.ausgang = "sieg"; var g := l.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(); l.beende_kampf(k)
 	ok(l.angebot.has("relikt") and l.angebot.get("trank", "") != "" and l.angebot.has("geschaerft"), "Beute vom Feuer"); gleich([l.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(), l.stat.sieg_brennend, l.brocken_sohle], [g + 1, 1, 1], "geschaerft und gezaehlt")
 	# Troedler und Fuellort
 	for s in 60: l = Lauf.neu(s, {}, {"aspekt": Helden.ASPEKTE.keys()[s % Helden.ASPEKTE.size()]}); l._lade_laden(); var ids: Array = l.angebot.waren.map(func(x: Dictionary) -> String: return x.was + x.id); gleich([ids.size(), ids.filter(func(x: String) -> bool: return ids.count(x) > 1)], [13, []], "Auslage %d ohne Doppelte" % s)
@@ -181,15 +181,17 @@ func _feuer() -> void:
 	l = Lauf.neu(5); l.phase = "rast"; l.leben = 40; l.staehle(); gleich([l.phase, l.leben, l.gestaehlt], ["weg", 45, true], "Staehlen"); _kampf(l, ["puppe"]); k = l.beginne_kampf(true); gleich(k.h.wucht, 2, "2 Wucht"); k.ausgang = "sieg"; l.beende_kampf(k); _kampf(l, ["puppe"]); gleich(l.beginne_kampf(true).h.wucht, 0, "nur einmal")
 	l.phase = "rast"; l.saeubere(); l.waehle_karte(0); ok(l.phase == "weg" and not l.kann_saeubern(), "Saeubern einmal je Sohle"); l.sohle = 2; ok(l.kann_saeubern(), "auf der naechsten wieder")
 
+## 200 Leben, wie sie in dieser Kampfart auf Sohle 1 stehen
+func _hart(art: String) -> int: return roundi(200 * Tiefe.art_leben(art))
 func _druck() -> void:
 	gleich(Tiefe.DRUCK.size(), 20, "20 Stufen"); var brocken := [0, 0]
 	for d in 21:
 		var l := Lauf.neu(7, {}, {"tiefendruck": d}); gleich([l.druck(), l.leben_max, l.guertel(), l.deck.size()], [d, 72 if d < 14 else 66, 3 if d < 11 else 2, 10 if d < 10 else 11], "Druck %d Anfang" % d); gleich(l.leben, l.leben_max if d < 6 else l.leben_max * 90 / 100, "Druck %d Leben" % d); gleich(l._preis(100), 100 if d < 8 else 110, "Druck %d Preise" % d)
-		for a: Array in [["kampf", d >= 7, 0.0], ["brocken", d >= 7, 0.12 if d >= 3 else 0.0], ["waechter", d >= 7, 0.15 if d >= 4 else 0.0]]:
+		for a: Array in [["kampf", d >= 7, 0.0, "leicht"], ["brocken", d >= 7, 0.12 if d >= 3 else 0.0, "brocken"], ["waechter", d >= 7, 0.15 if d >= 4 else 0.0, "waechter"]]:
 			l.phase = "kampf"; l.etage = 0; l.spalte = l.plan[0].keys()[0]; l.angebot = {"gegner": ["schlaeger"]}; if a[0] == "waechter": l.etage = Weg.ETAGEN
 			elif a[0] == "brocken": l.plan[0][l.spalte].art = "brocken"
-			var k := l.beginne_kampf(true); var g: Dictionary = k.gegner[0]; ok(absf(g.leben - 200.0 * (1.1 if a[1] else 1.0) * (1.0 + a[2])) <= 1.0, "Druck %d %s Leben %d" % [d, a[0], g.leben]); gleich(g.wucht, 1 if a[0] == "brocken" and d >= 17 else 0, "Druck %d Wucht" % d); ok((g.deckung > 0) == (a[0] == "waechter" and d >= 19), "Druck %d Deckung" % d)
-			g.wucht = 0; ok(absf(k.hieb(g, 100) - 100.0 * (1.0 + (0.1 if d >= 2 else 0.0) + (0.1 if d >= 16 else 0.0)) * (1.15 if a[0] == "waechter" and d >= 4 else 1.0)) <= 1.0, "Druck %d %s Schaden %d" % [d, a[0], k.hieb(g, 100)])
+			var k := l.beginne_kampf(true); var g: Dictionary = k.gegner[0]; ok(absf(g.leben - _hart(a[3]) * (1.1 if a[1] else 1.0) * (1.0 + a[2])) <= 1.0, "Druck %d %s Leben %d" % [d, a[0], g.leben]); gleich(g.wucht, 1 if a[0] == "brocken" and d >= 17 else 0, "Druck %d Wucht" % d); ok((g.deckung > 0) == (a[0] == "waechter" and d >= 19), "Druck %d Deckung" % d)
+			g.wucht = 0; ok(absf(k.hieb(g, 100) - 100.0 * Tiefe.art_schaden(a[3]) * (1.0 + (0.1 if d >= 2 else 0.0) + (0.1 if d >= 16 else 0.0)) * (1.15 if a[0] == "waechter" and d >= 4 else 1.0)) <= 1.0, "Druck %d %s Schaden %d" % [d, a[0], k.hieb(g, 100)])
 	for s in 300: for i in 2: for e: Dictionary in Lauf.neu(s, {}, {"tiefendruck": i}).plan: for k: Dictionary in e.values(): brocken[i] += int(k.art == "brocken")
 	ok(brocken[1] > brocken[0] * 1.2 and brocken[1] < brocken[0] * 1.5, "Mehr Brocken: %s" % [brocken])
 	# Erz, zwei Waechter, frei werdende Stufen
@@ -210,7 +212,7 @@ func _tag() -> void:
 			"frisch_geschliffen": ok(l.deck.all(func(c: Dictionary) -> bool: return c.plus), m)
 			"schwere_last": gleich([l.deck.size() >= n.deck.size() + 2, l.relikte.size() >= 2], [true, true], m)
 			"duenne_haut": gleich([l.leben_max, k.h.licht], [52, 4], m)
-			"alte_bekannte": gleich([k.gegner[0].leben, k.h.wucht], [240, 2], m)
+			"alte_bekannte": gleich([k.gegner[0].leben, k.h.wucht], [roundi(_hart("leicht") * 1.2), 2], m)
 			"doppelte_brocken": ok(l.plan != n.plan, m)
 			"glutrot": ok(l.plan.all(func(e: Dictionary) -> bool: return e.values().all(func(q: Dictionary) -> bool: return q.art != "brocken" or q.has("brennt"))), m)
 			_: ok(false, "ungeprueft: " + m)

@@ -6,7 +6,12 @@ func _daten() -> void:
 	for was: Array in [["karten", Blatt.pool("", "")], ["relikte", Relikte.D.keys()], ["traenke", Traenke.D.keys().filter(func(t: String) -> bool: return not Traenke.D[t].get("nur_relikt", false))], ["funde", Funde.D.keys()], ["schluss", Relikte.SCHLUSSSTEINE.keys()], ["aspekte", Helden.ASPEKTE.keys()]]:
 		var l: Array = Faehrten.ANFANG[was[0]].duplicate(); for q: Dictionary in Faehrten.D.values(): l.append_array(q.gibt.get(was[0], []))
 		for h: String in Raenge.D: f.rang_je[h] = Raenge.zahl(h); for r in Raenge.zahl(h): l.append_array(Raenge.paket(h, r + 1).get(was[0], []))
-		gleich(f.frei(was[0]).size(), l.size(), "frei kennt alles: " + was[0]); var alle: Array = was[1].duplicate(); l.sort(); alle.sort(); gleich(l, alle, "Anfang, Faehrten und Raenge geben jedes Ding genau einmal: " + was[0])
+		if was[0] != "aspekte": gleich(f.frei(was[0]).size(), l.size(), "frei kennt alles: " + was[0])
+		var alle: Array = was[1].duplicate(); l.sort(); alle.sort()
+		if was[0] == "aspekte":      # Figuren und Aspekte duerfen zwei Wege haben, sonst kommt jedes Ding genau einmal
+			for id: String in l: ok(l.count(id) <= 2, "%s hat hoechstens zwei Wege" % id)
+			l = f.frei("aspekte"); l.sort()
+		gleich(l, alle, "Anfang, Faehrten und Raenge geben jedes Ding genau einmal: " + was[0])
 	gleich(f.plaetze(), 4, "Am Ende 4 Plaetze"); gleich(Geaeder.D.size(), 79, "79 Knoten"); gleich(Schichtbuch.D.size(), 60, "60 Seiten")
 	for r: String in Relikte.D: ok(Patina.EINS.has(r) and Patina.ZWEI[r].size() == 2 and Patina.EIGEN.has(Patina.ZWEI[r][0]) and Patina.EIGEN.has(Patina.ZWEI[r][1]), "Patina fuer " + r)
 	for id: String in Gespraeche.D: for z: String in Gespraeche.D[id].zeilen: ok(z.begins_with("O: ") or z.begins_with({"marthe": "M: ", "jost": "J: ", "hedwig": "H: ", "pirmin": "P: "}[Gespraeche.D[id].get("held", "marthe")]), "Sprecher in " + id)
@@ -118,6 +123,10 @@ func _praegung() -> void:
 	var f := Fortschritt.new(); f.gespielt = {"hauen": 900, "keil": 900, "strebe": Fortschritt.PRAEG[0]}; gleich([f.praegstufe("hauen"), f.praegstufe("keil"), f.praegstufe("strebe"), f.praegstufe("rauben")], [0, 3, 1, 0], "Praegestufen"); ok(f.schalte("strebe") and not f.schalte("hauen") and not f.schalte("keil"), "nur ein Platz"); f.faehrten.append("vierte_sohle"); ok(f.schalte("keil"), "zweiter Platz")
 	var l := Lauf.neu(1, f.ausbau()); gleich(l.deck.filter(func(c: Dictionary) -> bool: return c.get("praeg", 0) == 1).size(), 1, "Deck gepraegt")
 func _faehrten() -> void:
+	# Hedwig und Pirmin gehen auch mit Geduld auf, ohne je Sohle 3 oder 4 gesehen zu haben. Die alten Wege bleiben
+	var g := Fortschritt.new(); g.gesamt = {"sieg_waechter": 2, "sohle_hoch": 2}; g.pruefe(); gleich(g.figuren(), ["marthe", "jost"], "Zwei Waechter"); g.gesamt.sieg_waechter = 3; g.pruefe(); gleich([g.figuren(), "wettergaengerin" in g.frei("aspekte"), g.wartend.any(func(q: Dictionary) -> bool: return q.get("figur", "") == "hedwig")], [["marthe", "jost", "hedwig"], true, true], "Drei Waechter bringen Hedwig")
+	g.gesamt.sieg_waechter = 6; g.pruefe(); gleich(g.figuren().size(), 4, "Sechs Waechter bringen Pirmin"); var vorher := g.wartend.filter(func(q: Dictionary) -> bool: return q.has("figur")).size(); g.gesamt.sohle_hoch = 4; g.pruefe(); gleich(g.wartend.filter(func(q: Dictionary) -> bool: return q.has("figur")).size(), vorher, "Keine Figur wird zweimal gefeiert")
+	g = Fortschritt.new(); g.gesamt = {"sohle_hoch": 4}; g.pruefe(); ok("hedwig" in g.figuren() and "pirmin" in g.figuren(), "Die alten Wege gelten weiter")
 	var f := Fortschritt.new(); var l := Lauf.neu(2, f.ausbau()); gleich(l._schlusswahl().size(), 2, "Staub noch zu"); for i in 300: for c: Dictionary in l._karten(["kampf", "brocken", "waechter"][i % 3], 4): ok(c.id in f.frei("karten"), "Karte frei: " + c.id)
 	l._falle(); l.stat["risse_hoch"] = 26; var neu := f.verbuche(l); ok("erste_fahrt" in neu.faehrten and "tiefe_risse" in neu.faehrten and "s01" in neu.seiten, "Faehrten erledigt"); ok("schlagwetter" in f.frei("karten") and "staub" in f.frei("schluss"), "freigeschaltet"); gleich(f.wert("runs"), 1, "ein Abstieg")
 	gleich(Gespraeche.naechstes(Fortschritt.new()), "willkommen", "Begruessung"); gleich(Gespraeche.naechstes(f), "erster_fall", "Nach dem ersten Fall")

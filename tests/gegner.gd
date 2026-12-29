@@ -4,7 +4,7 @@ extends Kampfpruefer
 ## Was Gegner duerfen. Steht hier etwas Neues, muss es jede Figur treffen koennen (keine Aktion gegen Risse, Stuetzen oder Staub).
 const ERLAUBT := ["hieb", "saugt", "platzt", "laedt", "panzer", "panzer_alle", "wucht", "wucht_alle", "heilen", "heilen_alle", "schutt", "zehrung", "muerbe", "blendung", "klamm", "dunkel", "frost", "rost", "ruf", "nimmt", "flieht", "stiehlt", "anprobe", "befehl"]
 const EIGEN := ["klopfen", "gehoer", "dreht", "stempelt", "dornen", "schuppen", "kruste", "waechst", "trauer", "nebel", "hoechstens", "kehrt_wieder"]
-func _init() -> void: puppen(); _gebiete(); _aktionen(); _besondere(); _zustaende(); fertig("gegner")
+func _init() -> void: puppen(); _gebiete(); _haerte(); _aktionen(); _besondere(); _zustaende(); fertig("gegner")
 
 func _gebiete() -> void:
 	var n := 0; var genutzt := {}
@@ -17,6 +17,16 @@ func _gebiete() -> void:
 	var w := RandomNumberGenerator.new(); w.seed = 3; var jetzt := "alter_mann"
 	for s in range(2, 60): var neu := Zonen.naechste(s, jetzt, w); ok(neu != jetzt and (s > 4 or neu == Zonen.LISTE[s - 1]), "Gebiet auf Sohle %d" % s); jetzt = neu
 
+## Haerte je Kampfart: Brocken sind viel mehr als ein normaler Kampf, und jeder hat unter der Haelfte einen Zug, den er vorher nie macht
+func _haerte() -> void:
+	for i in 2: ok(Tiefe.ART.leicht[i] <= Tiefe.ART.kampf[i] and Tiefe.ART.kampf[i] * 1.15 < Tiefe.ART.brocken[i] and Tiefe.ART.probe[i] <= Tiefe.ART.leicht[i], "Reihenfolge der Haerte %d" % i)
+	for q: String in Zonen.LISTE: for g: Array in Zonen.gruppen(q, "brocken"):
+		var d: Dictionary = Gegner.D[g[0]]; ok(d.has("wut") and d.wut.any(func(z: String) -> bool: return not z in d.get("folge", []) + d.get("wahl", {}).keys()), "%s hat eine Wutphase mit eigenem Zug" % g[0])
+		var k := lage({"gegner": g, "haerte": "brocken", "saat": 5}); var n := lage({"gegner": g, "saat": 5}); gleich([k.gegner[0].max, k.hieb(k.gegner[0], 20)], [roundi(n.gegner[0].max * Tiefe.art_leben("brocken")), roundi(20 * Tiefe.art_schaden("brocken"))], g[0] + " ist haerter")
+		k.gegner[0].leben = k.gegner[0].max / 2; k.h.leben = 1000; k.beende_zug(); gleich([k.gegner[0].wut, k.gegner[0].absicht], [true, d.wut[0]], g[0] + " wird wuetend")
+	var l := Lauf.neu(4, {}); l.etage = 2; gleich([l.haerte("kampf"), l.haerte("brocken"), l.haerte("waechter")], ["leicht", "brocken", "waechter"], "Anfang der Sohle"); l.etage = 3; gleich(l.haerte("kampf"), "kampf", "Danach wird es ernst")
+	gleich(Lauf.neu(4, {}, {"probe": true}).haerte("waechter"), "probe", "Die Probeschicht ist milder")
+
 ## Jede Aktion einzeln, der Schaden muss zur gezeigten Absicht passen
 func _aktionen() -> void:
 	for id: String in Zonen.alle_gegner():
@@ -26,11 +36,12 @@ func _aktionen() -> void:
 		for a: String in d.zuege: ok(a in folge, "%s nutzt %s" % [id, a])
 		for a: String in folge:
 			ok(d.zuege.has(a), "%s kennt %s" % [id, a]); for t: Array in d.zuege[a].tun: ok(t[0] in ERLAUBT, "%s: %s" % [id, t[0]])
-			var k := lage({"gegner": [id]}); k.stuetzen.clear(); k.gegner[0].absicht = a; var droht := 0
-			for x: Array in k.absicht(0).hiebe: droht += x[0] * x[1]
-			gleich(k.drohender_schaden(), droht, id + " Drohung"); k.h.leben = 1000; k.h.max = 1000; var verlust := k.drohender_verlust(); k.ereignisse.clear(); k.beende_zug()
-			var hiebe := 0; for x: Dictionary in k.ereignisse: if x.art == "hieb": hiebe += x.schaden
-			gleich(hiebe, droht, "%s/%s trifft wie angezeigt" % [id, a]); gleich(verlust, 1000 - k.h.leben, "%s/%s Verlustanzeige" % [id, a]); ok(not k.ereignisse.is_empty(), id)
+			for wie: Dictionary in [{}, {"haerte": "brocken", "sohle": 3}, {"haerte": "waechter", "sohle": 2}]:      # so gross die Zahlen auch werden, angezeigt ist, was kommt
+				var o := {"gegner": [id]}; o.merge(wie); var k := lage(o); k.stuetzen.clear(); k.gegner[0].absicht = a; var droht := 0
+				for x: Array in k.absicht(0).hiebe: droht += x[0] * x[1]
+				gleich(k.drohender_schaden(), droht, id + " Drohung"); k.h.leben = 1000; k.h.max = 1000; var verlust := k.drohender_verlust(); k.ereignisse.clear(); k.beende_zug()
+				var hiebe := 0; for x: Dictionary in k.ereignisse: if x.art == "hieb": hiebe += x.schaden
+				gleich(hiebe, droht, "%s/%s trifft wie angezeigt %s" % [id, a, wie]); gleich(verlust, 1000 - k.h.leben, "%s/%s Verlustanzeige %s" % [id, a, wie]); ok(not k.ereignisse.is_empty(), id)
 
 func _besondere() -> void:
 	var k := lage({"gegner": ["russkind", "puppe"]}); k.gegner[0].absicht = "greifen"; k.beende_zug(); k.gegner[0].absicht = "weg"; k.beende_zug(); gleich([k.h.beute, k.lebt(0)], [-12, false], "Russkind flieht mit Lohn")
@@ -66,8 +77,8 @@ func _stars() -> void:
 	# Steiger: zeigt auf eine Karte
 	for folgt in [true, false]:
 		k = kampf({"gegner": ["steiger"], "deck": [Blatt.neu("ducken", 1), Blatt.neu("hauen", 2), Blatt.neu("steinwurf", 3)]}); var n := -1; for i in k.hand.size(): if k.hand[i].has("befehl"): n = i
-		ok(n >= 0 and not k.gegner[0].gehorcht and k.absicht(0).hiebe == [[10, 3, "hieb"]], "Er zeigt auf eine Karte"); if folgt: k.spiele(n, 0); gleich(k.absicht(0).hiebe, [[10, 1, "hieb"]], "Gehorcht")
-		k.h.deckung = 0; k.beende_zug(); gleich([k.h.leben, (k.hand + k.zieh + k.ablage).filter(func(c: Dictionary) -> bool: return c.has("befehl")).size()], [40 if folgt else 20, 1], "Steiger " + str(folgt))
+		ok(n >= 0 and not k.gegner[0].gehorcht and k.absicht(0).hiebe == [[8, 3, "hieb"]], "Er zeigt auf eine Karte"); if folgt: k.spiele(n, 0); gleich(k.absicht(0).hiebe, [[8, 1, "hieb"]], "Gehorcht")
+		k.h.deckung = 0; k.beende_zug(); gleich([k.h.leben, (k.hand + k.zieh + k.ablage).filter(func(c: Dictionary) -> bool: return c.has("befehl")).size()], [42 if folgt else 26, 1], "Steiger " + str(folgt))
 	k = lage({"gegner": ["steiger"]}); k.gegner[0].gehorcht = false; k.zieh = []; k.ablage = []; k.hand = []; k._zeige_auf_karten(); ok(k.gegner[0].gehorcht, "Ohne Karte kein Befehl")
 	# Karussell: jede Karte dreht
 	k = lage({"gegner": ["karussell"]}); var folge := []; for i in 4: folge.append(k.gegner[0].absicht); karte(k, "wegducken")

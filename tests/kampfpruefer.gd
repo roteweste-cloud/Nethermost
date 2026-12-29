@@ -3,7 +3,8 @@ extends Pruefer
 ## Gemeinsame Ausgangslagen fuer alle Kampftests: zwei Puppen mit 200 Leben, die nichts tun
 func puppen() -> void: Gegner.D = Zonen.alle_gegner().merged({"puppe": {"name": "Puppe", "leben": [200, 200], "zuege": {"nix": {"tun": []}}, "folge": ["nix"]}, "schlaeger": {"name": "Schlaeger", "leben": [200, 200], "zuege": {"hieb": {"tun": [["hieb", 10]]}}, "folge": ["hieb"]}})
 func kampf(o := {}) -> Kampf:
-	return Kampf.beginne({"held": o.get("held", "marthe"), "brand": o.get("brand", 0), "quellen": o.get("quellen", []), "leben": 50, "max": 72, "deck": o.get("deck", []), "relikte": o.get("relikte", []), "schluss": o.get("schluss", ""), "verwerfungen": o.get("verwerfungen", []), "gegner": o.get("gegner", ["puppe", "puppe"]), "sohle": o.get("sohle", 1), "traenke": o.get("traenke", []), "art": o.get("art", "kampf"), "saat": o.get("saat", 7)})
+	var mit := {"haerte": o.haerte} if o.has("haerte") else {}      # ohne Angabe die blanken Zahlen aus daten/
+	mit.merge({"held": o.get("held", "marthe"), "brand": o.get("brand", 0), "quellen": o.get("quellen", []), "leben": 50, "max": 72, "deck": o.get("deck", []), "relikte": o.get("relikte", []), "schluss": o.get("schluss", ""), "verwerfungen": o.get("verwerfungen", []), "gegner": o.get("gegner", ["puppe", "puppe"]), "sohle": o.get("sohle", 1), "traenke": o.get("traenke", []), "art": o.get("art", "kampf"), "saat": o.get("saat", 7)}); return Kampf.beginne(mit)
 func lage(o := {}) -> Kampf:
 	var k := kampf(o); k.gegner[0].risse = 9; k.stuetzen.assign([7, 4, 5]); k.h.licht = 3; k.h.deckung = 0
 	k.hand = [Ader.STAUB, Ader.STAUB, Ader.STAUB]; k.ablage = [Ader.STAUB, Ader.STAUB]; k.zieh = []; k.raus = []

@@ -1,6 +1,7 @@
 class_name Faehrten
 ## Kleine Ziele, die nach und nach die Welt oeffnen. was = Zaehler aus Fortschritt.gesamt, n = so viel davon.
 ## ep = Erfahrung fuer den Balken der Figur, mit der man sie schafft. Karten, Relikte und Traenke kommen aus den Raengen (raenge.gd).
+## Manche Figur und mancher Aspekt hat zwei Wege, einen ueber die Tiefe und einen ueber Geduld. Der leichtere steht vorn, den zeigt die Figurenwahl.
 ## gibt: funde, schluss (Kennungen), aspekte (siehe helden.gd), plaetze (Zahl der aktiven Praegungen) oder erz.
 const ANFANG := {
 	"karten": ["anreissen", "haarriss", "durchbruch", "kurze_schlaege", "abklopfen", "keil", "nachsetzen", "absplittern", "klueftung", "bergschlag", "strebe", "nachkeilen", "rauben", "schulterstoss", "verzug", "tuerstock", "gewoelbe", "einsturz", "grundpfeiler", "gebirgsdruck", "setzriss", "lampe", "schichtwechsel", "henkelmann",
@@ -26,6 +27,8 @@ const D := {
 	"zehn_kaempfe": {"name": "Eingearbeitet", "text": "Bestreite 25 Kämpfe.", "was": "kaempfe", "n": 25, "gibt": {}, "ep": 25},
 	"warmgespielt": {"name": "Warmgespielt", "text": "Spiele insgesamt 400 Karten.", "was": "karten", "n": 400, "gibt": {}, "ep": 25},
 	"erster_waechter": {"name": "Der erste Wächter", "text": "Besiege einen Wächter.", "was": "sieg_waechter", "n": 1, "gibt": {"aspekte": ["koehler"]}, "ep": 50},
+	"drei_waechter": {"name": "Wer dreimal klopft", "text": "Besiege insgesamt 3 Wächter.", "was": "sieg_waechter", "n": 3, "gibt": {"aspekte": ["wettergaengerin", "markscheiderin"]}, "ep": 25},
+	"sechs_waechter": {"name": "Man kennt sich", "text": "Besiege insgesamt 6 Wächter.", "was": "sieg_waechter", "n": 6, "gibt": {"aspekte": ["vogelwart"]}, "ep": 50},
 	"erstes_herz": {"name": "Ein fremdes Herz", "text": "Nimm ein Herzstück an.", "was": "herzen", "n": 1, "gibt": {}, "ep": 25},
 	"tageslicht": {"name": "Tageslicht", "text": "Fahre einmal lebend auf.", "was": "aufgefahren", "n": 1, "gibt": {"funde": ["markentafel"]}, "ep": 25},
 	"heimweh": {"name": "Heimweh", "text": "Fahre fünfmal lebend auf.", "was": "aufgefahren", "n": 5, "gibt": {"funde": ["lohntuete", "sprengkiste"]}, "ep": 50},
