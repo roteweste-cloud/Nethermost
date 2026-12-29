@@ -179,7 +179,7 @@ func _grenzen() -> void:
 	karte(k, "schlagwetter"); gleich([k.ausgang, k.lebende().size()], ["sieg", 0], "Sieg"); k = lage(); k.h.licht = 0; gleich(karte(k, "hauen"), false, "Ohne Licht nichts"); gleich(k.spiele(0), false, "Staub ist nicht spielbar")
 	k = lage(); k.gegner[0].leben = 0; gleich(karte(k, "hauen"), false, "Tote sind kein Ziel"); k = lage(); for i in 9: k.ziehe(1)
 	gleich(k.hand.size(), 10, "Handlimit"); k = lage(); k.hand.append(Blatt.neu("hauen", 5)); k.beende_zug([5]); gleich(k.hand.size(), 6, "Brusttasche"); k = lage(); k.h.klamm = 2; k.h.dunkel = 1; k.beende_zug(); gleich([k.hand.size(), k.h.licht], [3, 2], "Klamm und Dunkel")
-	gleich([snappedf(Tiefe.leben(10), 0.1), snappedf(Tiefe.schaden(10), 0.1)], [19.0, 6.3], "Sohle 10")
+	gleich([snappedf(Tiefe.leben(10), 0.1), snappedf(Tiefe.schaden(10), 0.1)], [22.7, 7.4], "Sohle 10")
 
 func _texte() -> void:
 	for id: String in Flueche.D: var t := Blatt.text(Blatt.neu(id, 0)); ok(t.length() < 125 and not "{" in t and Flueche.D[id].rang == "f", "Fluch " + id)

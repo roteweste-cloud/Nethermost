@@ -2,11 +2,11 @@
 
 ## 0.10.0 – 29.12.2026
 Der Berg meint es jetzt ernst. Diese Fassung ist zum Ausprobieren der neuen Schwierigkeit gedacht, bevor die 1.0 kommt. Dein Spielstand bleibt erhalten. **Ein angefangener Abstieg geht weiter, wird aber ab dem nächsten Kampf härter.**
-- **Viel schwerer, von Anfang an:** Alle Gegner halten mehr aus und schlagen härter zu, die Wächter am meisten. Den ersten Wächter schafft man nicht mehr jedes Mal, und die dritte Sohle ist ein echter Erfolg.
+- **Viel schwerer, von Anfang an:** Alle Gegner halten mehr aus und schlagen härter zu, die Wächter am meisten. Den ersten Wächter schafft man nicht mehr jedes Mal, und auf Sohle 2 und 3 reicht ein fertiges Deck allein nicht mehr.
 - **Brocken sind jetzt Brocken:** Sie sind deutlich gefährlicher als normale Kämpfe. Unter der Hälfte ihres Lebens werden sie wütend, und jeder der zwölf hat dafür einen eigenen neuen Zug. Dafür gibt es wie bisher sicher ein Relikt.
 - **Zeit zum Ankommen:** Die ersten drei Etagen jeder Sohle bleiben leichter, die Probeschicht auch.
 - **Mehr Wege zu den Figuren:** Hedwig kommt jetzt auch nach drei besiegten Wächtern, Pirmin nach sechs, egal auf welcher Sohle. Die alten Wege gelten weiter.
-- **Feinschliff an den Figuren:** Marthe und Jost halten mehr aus, und Josts Grundkarten sind etwas stärker. Hedwig hat dafür etwas weniger Leben, ihr Lotschlag und die Krumme Sieben treffen schwächer, und „Der Berg lügt“ gibt weniger Soll. Sie war allen anderen davongelaufen. Und Pirmins Lebertran macht die Vögel im Käfig nicht mehr ganz so stark.
+- **Feinschliff an den Figuren:** Marthe und Jost halten mehr aus, und Josts Grundkarten sind etwas stärker. Dafür sind „Noch ein Scheit“, „Feuerprobe“ und die geschärfte „Brandnarbe“ schwächer, damit gewann er unten fast von allein. Hedwig hat dafür etwas weniger Leben, ihr Lotschlag und die Krumme Sieben treffen schwächer, und „Der Berg lügt“ gibt weniger Soll. Sie war allen anderen davongelaufen. Und Pirmins Lebertran macht die Vögel im Käfig nicht mehr ganz so stark.
 - **Marthes Steine wiegen leichter:** Je Stein im Arm heilt sie 10 % weniger statt 15 %. Bei vollem Arm kommt damit doppelt so viel Heilung an wie bisher.
 - **Behoben:** Der Füllort hat mit Steinen im Arm mehr Heilung versprochen, als ankam. Bei geblendeten Gegnern mit mehreren Hieben stand jeder als halb da, obwohl nur die ersten halb treffen. Und Mürbe, Blendung, Bruch und der Felsarm sagen jetzt genauer, was sie tun.
 
