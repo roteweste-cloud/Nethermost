@@ -4,7 +4,7 @@ extends RefCounted
 ## Geschrieben wird immer erst eine neue Datei, dann getauscht. Die vorige bleibt als .alt liegen und springt ein, wenn die neue nicht lesbar ist.
 signal menue
 const NAME := "stand.dat"
-const OPTIONEN := {"musik": 70, "klang": 80, "vollbild": true, "bilder": 60, "schnell": 0, "ruettel": true, "buehne": true, "suchen": true, "gesehen": ""}
+const OPTIONEN := {"musik": 70, "klang": 80, "vollbild": true, "bilder": 60, "schnell": 0, "ruettel": true, "buehne": true, "hand": true, "suchen": true, "gesehen": ""}
 static var ordner := "user://"
 var fort := Fortschritt.new()
 var lauf: Lauf

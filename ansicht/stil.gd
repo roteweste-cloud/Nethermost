@@ -28,7 +28,9 @@ static func gibt(n: String) -> bool: return ResourceLoader.exists("res://kunst/"
 ## art: text, fett, kursiv, zahl (sehr fett) oder titel
 static func schrift(art := "text") -> Font:
 	if not _schriften.has(art):
-		var v := FontVariation.new(); var q: Array = {"text": ["Alegreya", 540], "fett": ["Alegreya", 760], "zahl": ["Alegreya", 900], "kursiv": ["Alegreya-Kursiv", 520], "titel": ["GrenzeGotisch", 560]}[art]; var ts := TextServerManager.get_primary_interface()
+		var v := FontVariation.new(); var q: Array = {"text": ["Alegreya", 540], "fett": ["Alegreya", 760], "zahl": ["Alegreya", 900], "kursiv": ["Alegreya-Kursiv", 520], "titel": ["GrenzeGotisch", 560],
+			"hand_reuss": ["LaBelleAurore", 400], "hand_amt": ["CedarvilleCursive", 400], "hand_lot": ["NothingYouCouldDo", 400], "hand_hedwig": ["OvertheRainbow", 400], "hand_voss": ["Zeyada", 400], "hand_hauer": ["CoveredByYourGrace", 400],
+			"hand_kind": ["GochiHand", 400], "hand_kratzer": ["JustMeAgainDownHere", 400], "hand_fluechtig": ["ReenieBeanie", 400], "hand_eigen": ["Caveat", 620], "hand_wahn": ["BethEllen", 400], "hand_arzt": ["SquarePeg", 400]}[art]; var ts := TextServerManager.get_primary_interface()
 		v.base_font = load("res://kunst/schrift/%s.ttf" % q[0]); v.variation_opentype = {ts.name_to_tag("wght"): q[1]}; v.opentype_features = {ts.name_to_tag("lnum"): 1}; v.fallbacks = [load("res://kunst/schrift/Alegreya.ttf")]; _schriften[art] = v
 	return _schriften[art]
 static func breite(s: String, gr: int, art := "text") -> float: return schrift(art).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x

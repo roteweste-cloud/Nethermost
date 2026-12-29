@@ -7,6 +7,7 @@ static func neu(st_: Stand, im_lauf_: bool) -> Menuebild: var m := Menuebild.new
 func _ready() -> void: process_mode = PROCESS_MODE_ALWAYS; super()
 func _baue() -> void:
 	var l := [["weiter", "Weiterspielen" if im_lauf else "Zurück"], ["musik", "Musik"], ["klang", "Geräusche"], ["schnell", "Kampftempo"], ["ruettel", "Bildwackeln"], ["buehne", "Bühnenlicht"], ["bilder", "Bilder je Sekunde"], ["vollbild", "Vollbild"]]
+	if not im_lauf: l.append(["hand", "Schichtbuch"])
 	if im_lauf: l.append_array([["titel", "Speichern und zum Titel"], ["neustart", "Neu beginnen" if _sicher != "neustart" else "Diesen Abstieg aufgeben? Noch einmal drücken"], ["aufgeben", "Abstieg aufgeben" if _sicher != "aufgeben" else "Wirklich aufgeben? Noch einmal drücken"]])
 	var h := minf(56.0, 580.0 / l.size()); for i in l.size(): feld(l[i][0], Rect2(390, 190 + i * h, 500, h - 8), _tu.bind(l[i][0], 1), true, {"text": l[i][1]})
 func _tu(id: String, v: int) -> void:
@@ -14,7 +15,7 @@ func _tu(id: String, v: int) -> void:
 	match id:
 		"weiter": ende("weiter"); return
 		"musik", "klang": o[id] = (o[id] + 10) % 110 if v == 1 and not _seitlich else clampi(o[id] + v * 10, 0, 100)
-		"vollbild", "ruettel", "buehne": o[id] = not o[id]
+		"vollbild", "ruettel", "buehne", "hand": o[id] = not o[id]
 		"schnell": o.schnell = posmod(int(o.schnell) + v, 3)
 		"bilder": o[id] = 40 if o[id] == 60 else 60
 		"titel": ende("titel"); return
@@ -25,14 +26,14 @@ func _tu(id: String, v: int) -> void:
 	st.opt = o; wende_an(st); Klang.spiele("tick"); st.sichere()
 var _seitlich := false
 func _richtung(v: Vector2) -> void:
-	if v.x != 0.0 and gewaehlt() in ["musik", "klang", "schnell", "vollbild", "bilder", "ruettel", "buehne"]: _seitlich = true; _tu(gewaehlt(), int(v.x)); _seitlich = false
+	if v.x != 0.0 and gewaehlt() in ["musik", "klang", "schnell", "vollbild", "bilder", "ruettel", "buehne", "hand"]: _seitlich = true; _tu(gewaehlt(), int(v.x)); _seitlich = false
 	else: super(v); if _sicher != "" and gewaehlt() != _sicher: _sicher = ""; baue()
 static func wende_an(s: Stand) -> void:
 	Klang.stelle(s.opt); Engine.max_fps = s.opt.bilder; if DisplayServer.get_name() == "headless": return
 	var voll := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]; if voll != bool(s.opt.vollbild): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if s.opt.vollbild else DisplayServer.WINDOW_MODE_WINDOWED)
 func _takt(_d: float) -> void: if zeit > 0.2 and Eingabe.gedrueckt("menue"): ende("weiter")
 func _zurueck() -> void: ende("weiter")
-func _hinweise() -> Array: return [["nein", "Zurück"], ["ja", "Ändern" if gewaehlt() in ["musik", "klang", "schnell", "vollbild", "bilder", "ruettel", "buehne"] else "Wählen"]]
+func _hinweise() -> Array: return [["nein", "Zurück"], ["ja", "Ändern" if gewaehlt() in ["musik", "klang", "schnell", "vollbild", "bilder", "ruettel", "buehne", "hand"] else "Wählen"]]
 func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.015, 0.03, 0.045, 0.95))
 func _male(ci: CanvasItem) -> void:
 	ueberschrift(ci, "Pause" if im_lauf else "Einstellungen", "", 140); var o := st.opt
@@ -42,4 +43,4 @@ func _male(ci: CanvasItem) -> void:
 		if f.id in ["weiter", "titel", "aufgeben", "neustart"]: Stil.zeile(ci, r.get_center() + Vector2(0, 8), f.text, 25, Color("ffb0a0") if rot else fa, "titel", 0); continue
 		Stil.zeile(ci, c, f.text, 25, fa, "titel"); var rx := r.end.x - 24.0
 		if f.id in ["musik", "klang"]: for i in 10: ci.draw_rect(Rect2(rx - 180 + i * 18, r.position.y + 17, 14, 16), Color("ffb24a") if i < o[f.id] / 10 else Color(0.16, 0.2, 0.22))
-		else: Stil.zeile(ci, Vector2(rx, c.y), {"schnell": ["normal", "schnell", "blitzschnell"][int(o.schnell)], "vollbild": "an" if o.vollbild else "aus", "ruettel": "an" if o.ruettel else "aus", "buehne": "geht mit der Glut aus" if o.buehne else "immer hell", "bilder": "40, schont den Akku" if o.bilder == 40 else "60"}[f.id], 22, Color("ffd98a"), "fett", 1)
+		else: Stil.zeile(ci, Vector2(rx, c.y), {"schnell": ["normal", "schnell", "blitzschnell"][int(o.schnell)], "vollbild": "an" if o.vollbild else "aus", "ruettel": "an" if o.ruettel else "aus", "buehne": "geht mit der Glut aus" if o.buehne else "immer hell", "hand": "Handschrift" if o.hand else "Druckschrift", "bilder": "40, schont den Akku" if o.bilder == 40 else "60"}[f.id], 22, Color("ffd98a"), "fett", 1)

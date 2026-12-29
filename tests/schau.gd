@@ -74,6 +74,9 @@ func _los() -> void:
 		else: s.st.lauf = null
 		while s.wechselt: await process_frame
 		s.geh(was); await process_frame; while s.wechselt: await process_frame
+		if was == "buch" and tasten.length() > 2:      # buch:s14 oder buch:t_meer oder buch:g_ebbe,2 (Blatt)  dahinter um = mitten im Umschlagen
+			var q := tasten.split(","); tasten = ""; var f: Fortschritt = s.st.fort; var b: Node = s.schirm; f.seiten.assign(Schichtbuch.D.keys().filter(func(id: String) -> bool: return id == q[0] or absi(id.hash()) % 5 > 0)); f.wesen = {"muhme": 6, "abendroth": 3, "ebbe": 6, "unruh": 2}; if q[0] == "g_fuenfte": f.wesen["fuenfte"] = 1
+			f.ungelesen.assign(["s09", "s33"]); b._blaetter = Buchsatz.blaetter(f); b._blatt = -1 + (b._teilblatt(q[0].substr(2)) if q[0].begins_with("t_") else b._wo(q[0])) + (int(q[1]) if q.size() > 1 else 0); b._schlage(b._blatt + 1); await create_timer(0.13 if "um" in q else 0.8).timeout
 		if not wende.is_empty():
 			if wende[1] == "w": s.schirm._zur_wahl(); await create_timer(1.2).timeout; s.schirm.wahl = int(wende[2])
 			elif wende[1] != "a": s.schirm._akt = "rede"; s.schirm._satz = mini(int(wende[1]), s.schirm._wort.zeilen.size() - 1); s.schirm._an = 0.0

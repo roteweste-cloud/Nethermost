@@ -1,6 +1,6 @@
 extends Kampfpruefer
 ## Das Gesinde: Texte, Reihenfolge der Kapitel, Neuladen, Relikte nach Brocken und die Herzstuecke nach dem Waechter
-func _init() -> void: _texte(); _kapitel(); _relikte(); _herzen(); _odilie(); fertig("gesinde")
+func _init() -> void: _texte(); _kapitel(); _relikte(); _herzen(); _odilie(); _buch(); print("   Schriftgrade im Schichtbuch: ", _grade); fertig("gesinde")
 func _texte() -> void:
 	gleich([Wesen.VON.keys(), Wesen.D.size()], [Zonen.LISTE, 4], "Ein Wesen je Gebiet"); var alle := []
 	for w: String in Wesen.D:
@@ -49,3 +49,25 @@ func _odilie() -> void:
 		f.gesamt["runs"] = r; f.gesamt["sohle_hoch"] = 8; f.letzter = {"ausgang": "gefallen" if r % 3 else "aufgefahren", "sohle": 1 + r % 8, "siege": 9}
 		var id := Gespraeche.meldet(f); if id != "": ok(r >= zuletzt + 2, "Zwei hintereinander"); zuletzt = r; n += 1; gleich(Gespraeche.naechstes(f), id, "Wichtiges zuerst"); Gespraeche.gefuehrt(id, f)
 	ok(n >= 4 and n <= 8, "%d Meldungen in 39 Abstiegen" % n)
+var _grade := {}
+## Schichtbuch: Jede Seite hat Register und Hand, jede Schrift kennt ihre Zeichen, und nichts laeuft ueber den Seitenrand
+func _buch() -> void:
+	var f := Fortschritt.new(); gleich(Buchsatz.blaetter(f).size(), Schichtbuch.TEILE.size(), "Leeres Buch: nur Uebersichten"); f.seiten.assign(Schichtbuch.D.keys()); for w: String in Wesen.D: f.wesen[w] = 6
+	f.wesen["fuenfte"] = 1; var alle := Buchsatz.blaetter(f); var n := 0
+	for t: String in Schichtbuch.TEILE: var l := Schichtbuch.im_teil(t); n += l.size(); ok(l.size() >= 5 and l.size() <= 40, "%s hat %d Seiten" % [t, l.size()])
+	gleich(n, 65, "Jede Seite in genau einem Register")
+	for id: String in Schichtbuch.D:
+		var d: Dictionary = Schichtbuch.D[id]; ok(Schichtbuch.TEILE.has(d.teil) and Schichtbuch.HAENDE.has(d.hand), id + ": Register und Hand"); gleich(alle.filter(func(b: Dictionary) -> bool: return b.id == id).size(), 1, id + " hat ein Blatt"); _passt(id, d.titel, d.von, Schichtbuch.abschnitte(id), Buchsatz.RECHTS); gleich(" ".join(Schichtbuch.abschnitte(id).map(func(a: Array) -> String: return a[0])).replace("\n\n", " "), d.text.replace("\n\n", " "), id + ": Beim Zerlegen geht nichts verloren"); gleich(Schichtbuch.abschnitte(id).size(), 1 + Schichtbuch.STIMMEN.get(id, []).size(), id + ": Schreiber")
+	for id: String in Schichtbuch.MARKEN: for q: Array in Schichtbuch.MARKEN[id]: ok(not Tinte.finde(Array(Schichtbuch.D[id].text.replace("\n\n", " ").split(" ")), q[1]).is_empty(), "%s: nicht im Text: %s" % [id, q[1]])
+	for id: String in Schichtbuch.RAND: ok(Schichtbuch.D[id].text.to_lower().contains(Schichtbuch.RAND[id][0].to_lower()), "%s: Randworte nicht im Text" % id); ok(Schichtbuch.stimmung(id)[1] >= 2.0, id + ": Gekritzel auf ruhiger Seite")
+	for id: String in Schichtbuch.STIMMUNG: ok(Schichtbuch.D.has(id), "Stimmung ohne Seite " + id)
+	for id: String in Schichtbuch.im_teil("gesinde"):
+		var k := Buchsatz.kapitel(id, f); ok(k.size() >= 2, id + " steht im Buch"); for i in k.size(): _passt("%s %d" % [id, i], k[i][0], "", [[k[i][1], "eigen", [1.0, 1.0], false]], Buchsatz.LINKS if i % 2 == 1 else Buchsatz.RECHTS)
+func _passt(id: String, titel: String, von: String, ab: Array, r: Rect2) -> void:
+	var h: Dictionary = Schichtbuch.HAENDE[ab[0][1]]
+	for n in ab.size():
+		var hand: Dictionary = Schichtbuch.HAENDE[ab[n][1]]; var sch: Font = (Stil.schrift(hand.schrift) as FontVariation).base_font; var fehlt := {}; for c in ((titel + von if n == 0 else "") + ab[n][0]).replace("\n", " "): if not sch.has_char(c.unicode_at(0)): fehlt[c] = true
+		ok(fehlt.is_empty(), "%s: %s kennt nicht %s" % [id, hand.schrift, fehlt.keys()])
+	for druck in [false, true]:
+		var f := Buchsatz.schrift(h, druck); ok(f.get_string_size(titel, HORIZONTAL_ALIGNMENT_LEFT, -1, Buchsatz.titelgroesse(titel, h, druck, r.size.x - 10)).x <= r.size.x, id + ": Titel zu breit"); ok(f.get_string_size(von, HORIZONTAL_ALIGNMENT_LEFT, -1, Buchsatz.grad(h, druck, 21)).x <= r.size.x - 8, id + ": Verfasser zu breit")
+		var satz := Buchsatz.setze(ab, druck, Vector2(r.size.x, r.size.y - (50.0 if titel != "" else 0.0) - (34.0 if von != "" else 0.0))); ok(satz[2], "%s passt nicht auf die Seite (%s)" % [id, "Druckschrift" if druck else h.schrift]); if not druck: _grade[satz[0]] = _grade.get(satz[0], 0) + 1

@@ -199,6 +199,10 @@ func _schritt(l: Lauf) -> void:
 			var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.id != "trank"); await _druecke(felder[randi() % felder.size()].id)
 		_: var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.an); await _druecke(felder[randi() % felder.size()].id)
 	await _bis(func() -> bool: return s.st.lauf != l or str(l.sichern()) != vor); ok(s.st.lauf == null or l.phase == "beute" or str(l.sichern()) != vor, "Schritt ohne Wirkung in " + s.wo)
+func _druecke_zurueck(b: Node) -> void:
+	if _pad: await _knopf(JOY_BUTTON_B)
+	else: await _klick(b, Vector2(1240, 780), MOUSE_BUTTON_RIGHT)
+	await create_timer(0.1).timeout
 ## Kaue: Ort betreten, etwas druecken, zurueck
 func _ort(o: String) -> void:
 	await _druecke(o); if not await _steht(o): return
@@ -212,6 +216,10 @@ func _ort(o: String) -> void:
 	elif o == "sammlung":
 		if b._figur_da(): var h: String = s.st.fort.held; await _druecke("figur"); ok(s.st.fort.held != h, "Figur wechselt nicht"); await _druecke("figur")
 		for t: String in ["relikte", "traenke", "chronik", "karten"]: await _druecke("t_" + t); ok(b.teil == t, "Reiter wechselt nicht"); if t != "karten": _erreichbar(b)
+	elif o == "buch":
+		if b._blaetter[b._blatt].art != "teil": var i: int = b._blatt; if _pad: await _knopf(JOY_BUTTON_RIGHT_SHOULDER); ok(b._blatt == mini(i + 1, b._blaetter.size() - 1), "Blaettern geht nicht"); await _druecke_zurueck(b); ok(b._blaetter[b._blatt].art == "teil", "Keine Uebersicht")
+		for t: String in ["meer", "gesinde", "zeche"]: await _druecke("t_" + t); ok(b._blaetter[b._blatt].teil == t and b._blaetter[b._blatt].art == "teil", "Register wechselt nicht"); _erreichbar(b)
+		var da: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.id.begins_with("s")); if not da.is_empty(): var id: String = da[randi() % da.size()].id; await _druecke(id); ok(b._blaetter[b._blatt].id == id and not id in s.st.fort.ungelesen, "Seite geht nicht auf"); await _druecke_zurueck(b); ok(b.gewaehlt() == id, "Zurueck landet nicht auf der Skizze")
 	if _pad: await _knopf(JOY_BUTTON_B)
 	else: await _klick(b, Vector2(1240, 780), MOUSE_BUTTON_RIGHT)
 	await _steht("kaue")
