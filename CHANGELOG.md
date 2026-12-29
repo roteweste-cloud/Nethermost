@@ -7,7 +7,9 @@ Jeder Abstieg lohnt sich, auch der kurze. Dein Spielstand bleibt erhalten, auch 
 - **Fährten** geben jetzt Erfahrung. Figuren, Aspekte, Funde und Schlusssteine öffnen sie wie bisher.
 - **Wer fährt hinab?** Alle vier machen Pause auf der Förderbühne. Wer angewählt ist, tritt ins Licht und zeigt, wie er sich spielt. Bei Gesperrten siehst du, was noch fehlt, und kannst sie gleich in der Probeschicht ausprobieren.
 - **Mehr beim Trödler:** 14 Dinge statt 11, nämlich fünf Karten deiner Figur, zwei für alle, drei Relikte, drei Tränke und das Loswerden.
-- **Neues Startbild** und scharfe Knöpfe im ganzen Spiel.
+- **Neues Startbild und Logo:** Im „o“ von Nethermost sitzt das Auge aus der Tiefe, und es sucht etwas.
+- Die vier am Schacht leben: Marthes Schal und Hedwigs Mantel wehen, Josts Ofen raucht, um Pirmin kreist ein Vogel. Und ganz unten bewegt sich auch etwas.
+- **Scharfe Knöpfe** im ganzen Spiel.
 - **Die Sammlung** sagt dir bei allem, was noch fehlt, mit welchem Rang es kommt.
 
 ## 0.7.0 – 28.12.2026
