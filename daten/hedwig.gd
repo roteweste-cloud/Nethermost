@@ -7,7 +7,7 @@ const START := ["lotschlag", "lotschlag", "lotschlag", "lotschlag", "abstand", "
 
 const KARTEN := {
 	# --- Grundkarten ---
-	"lotschlag": {"name": "Lotschlag", "art": "angriff", "kosten": 4, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 6}, "plus": {"s": 9}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"lotschlag": {"name": "Lotschlag", "art": "angriff", "kosten": 4, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 5}, "plus": {"s": 8}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
 	"abstand": {"name": "Abstand halten", "art": "handgriff", "kosten": 3, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 4}, "plus": {"d": 6}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
 	"nachrechnen": {"name": "Nachrechnen", "art": "handgriff", "kosten": 2, "ader": [], "rang": "g", "ziel": "selbst", "w": {"p": 2, "n": 1}, "plus": {"p": 4}, "tun": [["ziehen", "n"], ["peilung", "p"]], "text": "Ziehe {n} Karte. Peilung {p}."},
 

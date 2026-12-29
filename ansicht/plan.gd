@@ -2,7 +2,7 @@ class_name Planbild
 extends Schirm
 ## Der Grubenplan: 14 Etagen im Querschnitt des Bergs, ganz unten der Waechter. Man waehlt immer nur den naechsten Knoten.
 const ART := {
-	"kampf": ["Kampf", "Gegner im Weg. Danach Lohn und eine von drei Karten."], "brocken": ["Brocken", "Ein harter Gegner. Dafür Erz, viel Lohn und ein Relikt."],
+	"kampf": ["Kampf", "Gegner im Weg. Danach Lohn und eine von drei Karten."], "brocken": ["Brocken", "Viel gefährlicher als ein Kampf, unter halbem Leben wird er wütend. Dafür Erz, viel Lohn und ein Relikt."],
 	"fund": ["Fund", "Etwas, das hier nicht hingehört. Es lässt dir die Wahl."], "troedler": ["Trödler Krummholz", "Karten, Relikte und Tränke gegen Lohn. Er nimmt dir auch eine Karte ab."],
 	"fuellort": ["Füllort", "Rasten oder eine Karte schärfen."], "schrein": ["Schrein der Tiefe", "Verdoppeln, opfern oder einen Fluch auf dich nehmen. Er verlangt immer etwas Großes."], "truhe": ["Truhe", "Ein Relikt, ganz umsonst."], "waechter": ["Der Wächter der Sohle", "Wer hier vorbei will, muss durch ihn. Danach entscheidest du: auffahren oder tiefer."],
 	"dunkel": ["Unbeleuchtete Strecke", "Erst aus der Nähe erkennst du, was dort wartet. Dafür gibt es dort mehr zu holen."],

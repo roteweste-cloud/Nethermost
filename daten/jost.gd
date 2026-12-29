@@ -2,7 +2,7 @@ class_name Jost
 ## Jost Aschenbrenner, Koehler: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Seine Hand bleibt liegen, und jede Karte darauf wird heisser (siehe glut.gd). Aufbau der Eintraege wie in marthe.gd.
 ## hastig = wird je Zug zwei Stufen heisser, kuehl = wird nie heiss, waermer = kostet auch mit Hauptwert je Stufe 1 weniger, in_meiler = legt sich nach dem Ausspielen selbst in den Meiler.
-const LEBEN := 66
+const LEBEN := 72
 const START := ["stochern", "stochern", "stochern", "stochern", "mantel_zu", "mantel_zu", "mantel_zu", "abwarten", "schuerhaken", "einschichten"]
 
 const KARTEN := {
