@@ -174,27 +174,27 @@ const D := {
 }
 ## Was die Waechter in der Brust tragen: sehr stark, aber jedes hat seinen Preis. Man bekommt sie nur beim Tiefergehen, sie reifen nicht.
 const HERZ := {
-	"herz_maschine": {"name": "Maschinenherz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 1 Wucht.", "mod": {"licht": 1, "gegner_wucht": 1}},
-	"herz_ruhlos": {"name": "Ruheloses Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du kannst am Füllort nicht mehr rasten.", "mod": {"licht": 1}, "lauf": {"keine_rast": 1}},
-	"herz_gold": {"name": "Goldenes Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Nach Kämpfen gibt es keinen Lohn mehr.", "mod": {"licht": 1}, "lauf": {"lohn_p": -1000}},
-	"herz_blind": {"name": "Blindes Herz", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du siehst nicht mehr, was Gegner vorhaben.", "mod": {"licht": 1, "blind": true}},
-	"herz_flink": {"name": "Flatterndes Herz", "ader": "", "text": "In jedem Zug 2 Karten mehr. Dafür 6 höchstes Leben weniger.", "mod": {"ziehen_mehr": 2}, "lauf": {"max": -6}},
-	"herz_stein": {"name": "Steinernes Herz", "ader": "", "text": "30 höchstes Leben mehr. Am Füllort heilst du nur noch halb so viel.", "lauf": {"max": 30, "rast_p": -50}},
-	"herz_wut": {"name": "Kochendes Herz", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht, aber auch du bist 2-mal mürbe.", "haken": [["kampfstart", [["wucht", 3], ["zustand", "muerbe", 2]]]]},
-	"herz_hohl": {"name": "Hohles Herz", "ader": "", "text": "Beim Fund: 3 Relikte. Dafür 14 höchstes Leben weniger.", "lauf": {"relikte_jetzt": 3, "max": -14}},
-	"herz_warm": {"name": "Warmes Herz", "ader": "", "text": "Heile nach jedem Kampf 9 Leben. Der Trödler verlangt die Hälfte mehr.", "lauf": {"heil_nach_kampf": 9, "preis_p": 50}},
-	"herz_feuer": {"name": "Brennendes Herz", "ader": "", "text": "Zu Beginn deines Zuges: 6 Schaden an alle. Zu Kampfbeginn: 4 Zehrung.", "haken": [["zugstart", [["schaden_alle", 6]]], ["kampfstart", [["zustand", "zehrung", 4]]]]},
-	"herz_glatt": {"name": "Geschliffenes Herz", "ader": "", "text": "Beim Fund: Schärfe alle Karten. Zu Kampfbeginn: 3 Schutt in den Ziehstapel.", "haken": [["kampfstart", [["schutt_zieh", 3]]]], "lauf": {"schaerfe_jetzt": 99}},
-	"herz_trunken": {"name": "Trunkenes Herz", "ader": "", "text": "Am Gürtel ist Platz für 3 Tränke mehr, und nach jedem Kampf findest du einen. Eine Karte weniger zur Wahl.", "lauf": {"guertel": 3, "trank_p": 100, "auswahl": -1}},
+	"herz_maschine": {"name": "Maschinenherz", "sage": "Es zählt Körbe. Jede Nacht einen zu viel.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 1 Wucht.", "mod": {"licht": 1, "gegner_wucht": 1}},
+	"herz_ruhlos": {"name": "Ruheloses Herz", "sage": "Es hat nie gelernt, sich hinzusetzen, ohne auf die Uhr zu sehen.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du kannst am Füllort nicht mehr rasten.", "mod": {"licht": 1}, "lauf": {"keine_rast": 1}},
+	"herz_gold": {"name": "Goldenes Herz", "sage": "Es hat alles bezahlt. Nur nicht den, der gewartet hat.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Nach Kämpfen gibt es keinen Lohn mehr.", "mod": {"licht": 1}, "lauf": {"lohn_p": -1000}},
+	"herz_blind": {"name": "Blindes Herz", "sage": "Es hat lieber nicht hingesehen. Dafür hört es gut.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Du siehst nicht mehr, was Gegner vorhaben.", "mod": {"licht": 1, "blind": true}},
+	"herz_flink": {"name": "Flatterndes Herz", "sage": "Es war in jemanden verliebt und hat es nie gesagt.", "ader": "", "text": "In jedem Zug 2 Karten mehr. Dafür 6 höchstes Leben weniger.", "mod": {"ziehen_mehr": 2}, "lauf": {"max": -6}},
+	"herz_stein": {"name": "Steinernes Herz", "sage": "Es hat sich vorgenommen, dass das nie wieder passiert.", "ader": "", "text": "30 höchstes Leben mehr. Am Füllort heilst du nur noch halb so viel.", "lauf": {"max": 30, "rast_p": -50}},
+	"herz_wut": {"name": "Kochendes Herz", "sage": "Es hatte recht. Das hat ihm niemand gesagt.", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht, aber auch du bist 2-mal mürbe.", "haken": [["kampfstart", [["wucht", 3], ["zustand", "muerbe", 2]]]]},
+	"herz_hohl": {"name": "Hohles Herz", "sage": "Da hat einmal sehr viel hineingepasst.", "ader": "", "text": "Beim Fund: 3 Relikte. Dafür 14 höchstes Leben weniger.", "lauf": {"relikte_jetzt": 3, "max": -14}},
+	"herz_warm": {"name": "Warmes Herz", "sage": "Jemand hat es die ganze Nacht in den Händen gehalten.", "ader": "", "text": "Heile nach jedem Kampf 9 Leben. Der Trödler verlangt die Hälfte mehr.", "lauf": {"heil_nach_kampf": 9, "preis_p": 50}},
+	"herz_feuer": {"name": "Brennendes Herz", "sage": "Es hat für jemanden das Licht angelassen und vergessen, es auszumachen.", "ader": "", "text": "Zu Beginn deines Zuges: 6 Schaden an alle. Zu Kampfbeginn: 4 Zehrung.", "haken": [["zugstart", [["schaden_alle", 6]]], ["kampfstart", [["zustand", "zehrung", 4]]]]},
+	"herz_glatt": {"name": "Geschliffenes Herz", "sage": "Man hat es so oft angefasst, bis nichts mehr daran hängen blieb.", "ader": "", "text": "Beim Fund: Schärfe alle Karten. Zu Kampfbeginn: 3 Schutt in den Ziehstapel.", "haken": [["kampfstart", [["schutt_zieh", 3]]]], "lauf": {"schaerfe_jetzt": 99}},
+	"herz_trunken": {"name": "Trunkenes Herz", "sage": "Es hat auf alles angestoßen, auch auf dich.", "ader": "", "text": "Am Gürtel ist Platz für 3 Tränke mehr, und nach jedem Kampf findest du einen. Eine Karte weniger zur Wahl.", "lauf": {"guertel": 3, "trank_p": 100, "auswahl": -1}},
 }
 ## Ganz unten schlagen aeltere Herzen. Ab Sohle 5 oder wenn die anderen vergeben sind. Man kann sie mehrfach tragen, dann wirken sie mehrfach.
 const TIEFEN_HERZ := {
-	"herz_zweiter_stein": {"name": "Herz aus zweitem Stein", "ader": "", "text": "Beim Fund: noch ein Schlussstein.", "lauf": {"schluss_jetzt": 1}},
-	"herz_urlicht": {"name": "Urlicht", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 2 Wucht mehr.", "mod": {"licht": 1, "gegner_wucht": 2}},
-	"herz_bergecho": {"name": "Echo des Berges", "ader": "", "text": "Die erste Karte jedes Zuges wirkt zweimal. Beim Fund: 1 Fluch.", "mod": {"erste_doppelt": 1}, "lauf": {"fluch_jetzt": 1}},
-	"herz_tiefengier": {"name": "Tiefengier", "ader": "", "text": "In jedem Zug 1 Karte mehr. Dafür 10 höchstes Leben weniger.", "mod": {"ziehen_mehr": 1}, "lauf": {"max": -10}},
-	"herz_schachtkern": {"name": "Schachtkern", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht. Alle Gegner haben 15 % mehr Leben.", "mod": {"gegner_leben": 15}, "haken": [["kampfstart", [["wucht", 3]]]]},
-	"herz_erzherz": {"name": "Erzherz", "ader": "", "text": "Die Hälfte mehr Erz und Lohn. Der Trödler verlangt 30 % mehr.", "lauf": {"erz_p": 50, "lohn_p": 50, "preis_p": 30}},
+	"herz_zweiter_stein": {"name": "Herz aus zweitem Stein", "sage": "Unter dem ersten Stein lag noch einer. Er hat gewartet, bis du ihn aufhebst.", "ader": "", "text": "Beim Fund: noch ein Schlussstein.", "lauf": {"schluss_jetzt": 1}},
+	"herz_urlicht": {"name": "Urlicht", "sage": "So hell war es, bevor jemand gefragt hat, wofür.", "ader": "", "text": "In jedem Zug 1 Licht mehr. Alle Gegner beginnen mit 2 Wucht mehr.", "mod": {"licht": 1, "gegner_wucht": 2}},
+	"herz_bergecho": {"name": "Echo des Berges", "sage": "Es sagt alles zweimal. Beim zweiten Mal meint es dich.", "ader": "", "text": "Die erste Karte jedes Zuges wirkt zweimal. Beim Fund: 1 Fluch.", "mod": {"erste_doppelt": 1}, "lauf": {"fluch_jetzt": 1}},
+	"herz_tiefengier": {"name": "Tiefengier", "sage": "Es will nur noch dieses eine Mal. Das sagt es jedes Mal.", "ader": "", "text": "In jedem Zug 1 Karte mehr. Dafür 10 höchstes Leben weniger.", "mod": {"ziehen_mehr": 1}, "lauf": {"max": -10}},
+	"herz_schachtkern": {"name": "Schachtkern", "sage": "Alles hier ist einmal um dieses Stück herumgefallen.", "ader": "", "text": "Zu Kampfbeginn: 3 Wucht. Alle Gegner haben 15 % mehr Leben.", "mod": {"gegner_leben": 15}, "haken": [["kampfstart", [["wucht", 3]]]]},
+	"herz_erzherz": {"name": "Erzherz", "sage": "Es ist schwer, weil es sich an alles erinnert.", "ader": "", "text": "Die Hälfte mehr Erz und Lohn. Der Trödler verlangt 30 % mehr.", "lauf": {"erz_p": 50, "lohn_p": 50, "preis_p": 30}},
 }
 const SCHLUSSSTEINE := {
 	"risse": {"name": "Alter Bruch", "ader": "risse", "text": "Ein Bruch verbraucht nur die Hälfte der Risse.", "mod": {"bruch_halb": true}},

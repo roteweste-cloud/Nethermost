@@ -264,11 +264,17 @@ func beende_kampf(k: Kampf) -> void:
 	var g: Array = LOHN[art]; var n := z.randi_range(g[0], g[1]) * maxi(100 + lauf_wert("lohn_p"), 0) / 100 + (lauf_wert("lohn_nach_kampf") if lauf_wert("lohn_p") > -500 else 0)
 	if kn.dunkel: n = n * 3 / 2
 	lohn = maxi(lohn + n + int(k.h.beute), 0)
-	var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0))}
-	if art == "brocken" or aus_fund: angebot["relikt"] = _relikt()
+	var wer: String = angebot.gegner[0]; var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0))}
+	if art == "waechter": angebot["wer"] = wer
+	if art == "brocken" or aus_fund: angebot["relikt"] = _relikt(); if angebot.relikt == "": angebot["ersatz"] = _schaerfe_eine(); erz += fund_erz; angebot.erz = fund_erz * 2      # nichts mehr uebrig: doppeltes Erz und eine geschaerfte Karte
 	var chance := trank_glueck + lauf_wert("trank_p"); var hat := z.randi_range(1, 100) <= chance or feuer; trank_glueck += -TRANK_SCHRITT if hat else TRANK_SCHRITT; if hat: angebot["trank"] = zufallstrank()
-	if feuer: var vor := deck.map(func(c: Dictionary) -> bool: return c.plus); schaerfe_zufaellig(1); for i in deck.size(): if deck[i].plus != vor[i]: angebot["geschaerft"] = deck[i].id
+	if feuer: var g_id := _schaerfe_eine(); if g_id != "": angebot["geschaerft"] = g_id
 	phase = "beute"
+## Schaerft eine zufaellige Karte und sagt welche. "" = keine mehr stumpf
+func _schaerfe_eine() -> String:
+	var vor := deck.map(func(c: Dictionary) -> bool: return c.plus); schaerfe_zufaellig(1)
+	for i in deck.size(): if deck[i].plus != vor[i]: return deck[i].id
+	return ""
 ## Freiwillig umkehren zaehlt wie fallen
 func gib_auf() -> void: letzter = ""; _falle()
 func _falle() -> void: zaehle("sohle_hoch", sohle); ausgang = "gefallen"; erz = int(erz * FALLEN); phase = "ende"
@@ -315,7 +321,7 @@ func _relikt() -> String:
 func nimm_beute(karte: int) -> void:
 	if angebot.get("relikt", "") != "": nimm_relikt(angebot.relikt)
 	if karte >= 0: nimm_karte(angebot.karten[karte].id, angebot.karten[karte].plus)
-	phase = "wende" if etage >= Weg.ETAGEN else "weg"; angebot = {}
+	var wer: String = angebot.get("wer", ""); phase = "weg"; angebot = {}; if etage >= Weg.ETAGEN: phase = "wende"; angebot = {"wer": wer, "wahl": _herzen()}
 func nimm_schlussstein(id: String) -> void: schluss = id; phase = "weg"; angebot = {}
 func nimm_truhe() -> void:
 	if angebot.relikt != "": nimm_relikt(angebot.relikt)
@@ -454,13 +460,19 @@ func ausblick() -> Array:
 	if sohle >= Zonen.LISTE.size(): return []
 	var alt := [sohle, zone]; sohle += 1; zone = Zonen.LISTE[sohle - 1]; var o := [zone, waechter()]; sohle = alt[0]; zone = alt[1]; return o
 func fahre_auf() -> void: assert(phase == "wende"); zaehle("aufgefahren"); ausgang = "aufgefahren"; phase = "ende"
-func tiefer() -> void:
-	assert(phase == "wende"); sohle += 1; zone = Zonen.naechste(sohle, zone, z); etage = -1; spalte = -1; spur.clear(); brocken_sohle = 0; _neuer_plan(); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
+## Die drei Herzstuecke, die nach dem Waechter zur Wahl stehen, noch bevor man sich entscheidet. Eigener Zufall, damit Ansehen nichts verschiebt
+func _herzen() -> Array:
+	if probe() and sohle >= 2: return []
 	var h: Array = Relikte.HERZ.keys().filter(func(q: String) -> bool: return not q in relikte)
-	if sohle >= 5 or h.size() < 3: h.append_array(Relikte.TIEFEN_HERZ.keys().filter(func(q: String) -> bool: return (q != "herz_zweiter_stein" or not _steine_frei().is_empty()) and (q != "herz_tiefengier" or leben_max > 30)))
-	_mische(h); angebot = {"wahl": h.slice(0, 3)}; phase = "herzstueck"
-func _mische(l: Array) -> void: for i in range(l.size() - 1, 0, -1): var j := z.randi_range(0, i); var t: Variant = l[i]; l[i] = l[j]; l[j] = t
-## "" = keines nehmen
+	if sohle >= 4 or h.size() < 3: h.append_array(Relikte.TIEFEN_HERZ.keys().filter(func(q: String) -> bool: return (q != "herz_zweiter_stein" or not _steine_frei().is_empty()) and (q != "herz_tiefengier" or leben_max > 30)))
+	var q := _eigener("herz"); var o := []; while o.size() < 3 and not h.is_empty(): o.append(h.pop_at(q.randi_range(0, h.size() - 1)))
+	return o
+## herz = welches Herzstueck mitkommt, "" = keines
+func tiefer(herz := "") -> void:
+	assert(phase == "wende" and (herz == "" or herz in angebot.wahl)); sohle += 1; zone = Zonen.naechste(sohle, zone, z); etage = -1; spalte = -1; spur.clear(); brocken_sohle = 0; _neuer_plan(); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
+	if herz != "": nimm_relikt(herz); zaehle("herzen")
+	_verwerfe()
+## Nur noch fuer Spielstaende bis 0.8, in denen die Herzstuecke erst nach dem Tiefergehen kamen. "" = keines nehmen
 func nimm_herzstueck(id: String) -> void:
 	assert(phase == "herzstueck"); if id != "": nimm_relikt(id); zaehle("herzen")
 	_verwerfe()
@@ -491,4 +503,5 @@ static func laden(d: Dictionary) -> Lauf:
 	if l.phase == "verwerfung":
 		l.angebot.wahl = (l.angebot.wahl as Array).filter(func(v: String) -> bool: return Tiefe.gibt_es(v)); if l.angebot.wahl.is_empty(): l.angebot.wahl = ["harter_berg", "alte_rechnung"].filter(func(v: String) -> bool: return not v in l.verwerfungen)
 		if l.angebot.wahl.is_empty(): l.phase = "weg"
+	if l.phase == "wende" and not l.angebot.has("wahl"): l.angebot = {"wer": "", "wahl": l._herzen()}      # bis 0.8 kamen die Herzstuecke erst danach
 	l.z.seed = l.saat; l.z.state = d.stand; l.set_meta("letzte", d.letzte); return l

@@ -58,7 +58,7 @@ func _spiele(saat: int, sprung := -1, start := {}) -> Array:
 			"handel": l.kaufe(0); l.lege_neu_aus(); l.kaufe(l.angebot.waren.size() - 1); l.entferne(0); l.verlasse()
 			"fund": var o := range(l.fund().wahl.size()).filter(func(i: int) -> bool: return l.fund_geht(i)); l.waehle_fund(o[w.randi_range(0, o.size() - 1)])
 			"auswahl": var o := l.waehlbar(l.angebot.tun); l.waehle_karte(o[w.randi_range(0, o.size() - 1)])
-			"wende": l.tiefer()
+			"wende": gleich(l.angebot.wahl.size(), 3, "Drei Herzstuecke"); l.tiefer((l.angebot.wahl + [""])[w.randi_range(0, 3)])
 			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[0])
 		spur.append(hash([l.stein, l.leben, l.lohn, l.erz, l.sohle, l.etage, l.phase, l.deck, l.relikte, l.traenke, l.zone, l.angebot]))
 	return [l.sohle, l.etage, l.ausgang, hash(spur), spur.size()]
@@ -194,7 +194,7 @@ func _druck() -> void:
 	ok(brocken[1] > brocken[0] * 1.2 and brocken[1] < brocken[0] * 1.5, "Mehr Brocken: %s" % [brocken])
 	# Erz, zwei Waechter, frei werdende Stufen
 	var l := Lauf.neu(7, {}, {"tiefendruck": 20}); l.sohle = 3; l.zone = Zonen.LISTE[2]; gleich(l.waechter().size(), 2, "Zwei Waechter"); l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": l.waechter()[0]}; var k := l.beginne_kampf(true); var saat := k.z.seed; k.ausgang = "sieg"; k.h.leben = 30; l.beende_kampf(k)
-	gleich([l.phase, l.angebot.gegner, l.leben], ["kampf", l.waechter()[1], 30], "Der zweite folgt sofort"); l = Lauf.laden(l.sichern()); k = l.beginne_kampf(true); ok(k.z.seed != saat, "eigener Zufall"); k.ausgang = "sieg"; l.beende_kampf(k); gleich([l.phase, l.stat.druck_frei_hoch, l.stat.tiefendruck_hoch], ["beute", 20, 20], "danach Beute"); l.nimm_beute(-1); gleich(l.phase, "wende", "dann der Schacht")
+	gleich([l.phase, l.angebot.gegner, l.leben], ["kampf", l.waechter()[1], 30], "Der zweite folgt sofort"); l = Lauf.laden(l.sichern()); k = l.beginne_kampf(true); ok(k.z.seed != saat, "eigener Zufall"); k.ausgang = "sieg"; l.beende_kampf(k); gleich([l.phase, l.stat.druck_frei_hoch, l.stat.tiefendruck_hoch], ["beute", 20, 20], "danach Beute"); l.nimm_beute(-1); gleich([l.phase, l.angebot.wahl.size(), l.angebot.wer], ["wende", 3, l.waechter()[1][0]], "dann genau eine Begegnung")
 	l = Lauf.neu(7, {}, {"tiefendruck": 4}); l.sohle = 3; l.etage = Weg.ETAGEN; _kampf(l, ["puppe"]); k = l.beginne_kampf(true); k.ausgang = "sieg"; var o := Lauf.neu(7); o.sohle = 3; o.etage = Weg.ETAGEN; o.phase = "kampf"; o.angebot = {"gegner": ["puppe"]}; l.beende_kampf(k); o.beende_kampf(k); gleich([l.erz, l.stat.druck_frei_hoch, o.stat.druck_frei_hoch], [roundi(o.erz * 1.2), 5, 1], "Mehr Erz, naechste Stufe frei")
 
 func _tag() -> void:
@@ -221,7 +221,7 @@ func _tief() -> void:
 	for s in 30:
 		var l := Lauf.neu(s); l.nimm_schlussstein("risse"); l.phase = "weg"
 		for i in 30:
-			l.phase = "wende"; l.tiefer(); gleich([l.phase, l.angebot.wahl.size()], ["herzstueck", 3], "Sohle %d Herzstuecke" % l.sohle); var h: String = l.angebot.wahl[s % 3]; ok(l.sohle >= 5 or not Relikte.TIEFEN_HERZ.has(h), "Tiefenherz erst spaeter"); l.nimm_herzstueck(h); if l.phase != "verwerfung": ok(false, "keine Verwerfung auf Sohle %d" % l.sohle); break
+			l.phase = "wende"; l.angebot = {"wer": "", "wahl": l._herzen()}; gleich(l.angebot.wahl.size(), 3, "Sohle %d Herzstuecke" % l.sohle); var h: String = l.angebot.wahl[s % 3]; l.tiefer(h); ok(l.sohle >= 5 or not Relikte.TIEFEN_HERZ.has(h), "Tiefenherz erst spaeter"); ok(h in l.relikte, "Herz mitgenommen"); if l.phase != "verwerfung": ok(false, "keine Verwerfung auf Sohle %d" % l.sohle); break
 			l.nimm_verwerfung(l.angebot.wahl[s % l.angebot.wahl.size()]); ok(l.leben_max >= 10 and l.leben >= 1 and l.leben <= l.leben_max, "Leben im Rahmen"); l = Lauf.laden(l.sichern()); _kampf(l, ["schlaeger", "puppe"]); var k := l.beginne_kampf(true); ok(k.h.licht >= 0 and k.gegner[0].leben > 0, "Kampf auf Sohle %d" % l.sohle)
 		ok(l.steine().size() <= Relikte.SCHLUSSSTEINE.size() and l.sohle == 31, "Sohle 31")
 

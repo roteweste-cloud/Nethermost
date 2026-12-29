@@ -1,6 +1,12 @@
 class_name Gespraeche
 ## Was Odilie Brand, die Kauenwaerterin, zwischen den Abstiegen sagt. Das erste passende, noch nicht gefuehrte Gespraech gewinnt, die hinteren wiederholen sich.
 ## wenn = Bedingungen: runs, aufgefahren, sohle, gegner, schluss, merk, siege_unter, wert ([Zaehler, Zahl]). zeilen beginnen mit O: (Odilie), M: (Marthe), J: (Jost), H: (Hedwig) oder P: (Pirmin). held = wer es fuehrt, sonst Marthe.
+## Nur diese melden sich von selbst mit einem Ausrufezeichen, und nie nach zwei Abstiegen hintereinander. Alles andere hoert, wer Odilie anspricht.
+## Die grosse Geschichte erzaehlt das Gesinde (wesen.gd).
+const WICHTIG := ["willkommen", "erster_fall", "erste_ausfahrt", "zweite_sohle", "kind", "marke", "zwanzig", "achte_sohle",
+	"j_willkommen", "j_erster_fall", "j_ausfahrt", "j_wald", "j_marthe", "j_fuenf", "j_dritte", "j_zwanzig",
+	"h_willkommen", "h_erster_fall", "h_ausfahrt", "h_vater", "h_dritte", "h_fuenf", "h_zehn", "h_zwanzig",
+	"p_willkommen", "p_erster_fall", "p_ausfahrt", "p_klopferin", "p_haustuer", "p_tisch", "p_fuenfter", "p_zwanzig"]
 const D := {
 	"willkommen": {"wenn": {"runs": 0}, "zeilen": ["O: Du bist früh dran. Alle anderen Körbe hängen schon oben.", "M: Dann bin ich wohl spät dran.", "O: Das ist hier unten dasselbe. Nimm deine Marke. Und bring Erz mit, wenn du kannst. Der Berg gibt es ungern her, aber dir vielleicht."]},
 	"erster_fall": {"wenn": {"runs": 1, "aufgefahren": false}, "zeilen": ["O: Setz dich. Suppe steht auf dem Ofen.", "M: Ich bin gefallen. Ich weiß es genau.", "O: Ja. Und jetzt sitzt du hier. Iss, solange sie heiß ist, dann erkläre ich dir, was du mit dem Erz machen kannst."]},
@@ -142,8 +148,17 @@ static func passt(w: Dictionary, f: Fortschritt) -> bool:
 			"wert": if f.wert(w[n][0]) < int(w[n][1]): return false
 			"siege_unter": if l.is_empty() or l.ausgang != "gefallen" or int(l.siege) >= int(w[n]): return false
 	return true
-## Waehlt das naechste Gespraech. Einmalige zuerst, danach wechseln sich die wiederholbaren ab.
+## Das Gespraech, mit dem sich Odilie von selbst meldet, "" = keines
+static func meldet(f: Fortschritt) -> String:
+	if f.wert("runs") < f.gesprochen + 2: return ""
+	for id: String in WICHTIG: if D[id].get("held", "marthe") == f.held and not id in f.gesagt and passt(D[id].wenn, f): return id
+	return ""
+## Merkt sich, dass es gefuehrt wurde. Die Begruessung zaehlt nicht fuer die Pause
+static func gefuehrt(id: String, f: Fortschritt) -> void:
+	if not id in f.gesagt: f.gesagt.append(id); if id in WICHTIG and not id.ends_with("willkommen"): f.gesprochen = f.wert("runs")
+## Waehlt das naechste Gespraech. Wichtige zuerst, dann einmalige, danach wechseln sich die wiederholbaren ab.
 static func naechstes(f: Fortschritt) -> String:
 	var l := D.keys().filter(func(i: String) -> bool: return D[i].get("held", "marthe") == f.held)
-	for id: String in l: if not D[id].get("oft", false) and not id in f.gesagt and passt(D[id].wenn, f): return id
+	var w := meldet(f); if w != "": return w
+	for id: String in l: if not id in WICHTIG and not D[id].get("oft", false) and not id in f.gesagt and passt(D[id].wenn, f): return id
 	var o := l.filter(func(i: String) -> bool: return D[i].get("oft", false) and passt(D[i].wenn, f)); return o[f.wert("runs") % o.size()]

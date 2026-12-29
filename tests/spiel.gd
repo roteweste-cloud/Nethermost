@@ -187,8 +187,12 @@ func _schritt(l: Lauf) -> void:
 		"rast": await _druecke("schaerfe" if randi() % 2 == 0 and not l.waehlbar("schaerfen").is_empty() else "raste" if l.kann_rasten() else "nein"); await process_frame; if l.phase == "rast" and await _steht("schaerfen"): await _druecke(s.schirm.felder[randi() % s.schirm.felder.size()].id)
 		"fund":
 			var frei: Array = range(l.fund().wahl.size()).filter(func(i: int) -> bool: return l.fund_geht(i)); ok(not frei.is_empty(), "Fund ohne Ausweg: " + str(l.angebot)); await _druecke("f%d" % frei[randi() % frei.size()]); await create_timer(0.14).timeout; await _druecke("weiter")
-		"wende": await _druecke("tiefer" if l.sohle < (2 if l.probe() else 3) else "auf")
+		"wende":
+			var n := 0; while b._akt != "wahl" and n < 14: n += 1; await _druecke("weiter"); await process_frame
+			ok(b._akt == "wahl" and l.angebot.get("gehoert", false), "Erzaehlung endet nicht"); await _bis(func() -> bool: return not b.felder.is_empty()); _erreichbar(b); _gesehen["wesen"] = true; _gespeichert(); vor = str(l.sichern())
+			var herz: Array = l.angebot.wahl + ["tiefer"]; await _druecke(herz[randi() % herz.size()] if l.sohle < (2 if l.probe() else 3) else "auf")
 		"beute":
+			if b._moment: _erreichbar(b); _gesehen["relikt"] = true; await _druecke("mitnehmen"); ok(not b._moment, "Relikt-Moment endet nicht")
 			if b._voll and randi() % 2 == 0:
 				var neu: String = l.angebot.trank; await _druecke("trank"); _erreichbar(b); await _druecke("g%d" % (randi() % l.traenke.size())); ok(neu in l.traenke and l.angebot.trank == "", "Tausch am Guertel"); _gesehen["tausch"] = true; vor = str(l.sichern())
 			else: ok(b._voll or l.angebot.get("trank", "") == "", "Trank nicht eingesteckt")
@@ -213,6 +217,7 @@ func _ort(o: String) -> void:
 	await _steht("kaue")
 ## Deck, Gepaeck und Menue auf und wieder zu, ohne dass sich etwas aendert
 func _nebenbei() -> void:
+	if s.wo == "wende" and s.schirm._akt != "wahl": s.schirm._zur_wahl(); await create_timer(0.7).timeout      # vorher gibt es keine Kopfleiste
 	var vor := str(s.st.lauf.sichern()); var b: Node = s.schirm; var knoepfe: Array = b._kopfknoepfe()
 	for i in 3:
 		if _pad: await _knopf([JOY_BUTTON_START, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER][i])

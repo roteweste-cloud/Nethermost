@@ -42,6 +42,7 @@ func _pruefe() -> void:
 	for z: String in Zonen.LISTE: for g: Array in Zonen.gruppen(z, "waechter"): if not Deutung.WAECHTER.has(g[0]): fehlt.append("Hinweis " + g[0])
 	for id: String in Funde.D: if Stil.bild("fund/" + id) == null: fehlt.append("fund/" + id)
 	for id: String in Figur.D.keys() + ["haustuer_offen"] + _heldenbilder(): for q: String in ["", "_glut"]: if Stil.bild("figur/" + id + q) == null: fehlt.append("figur/" + id + q)
+	for w: String in Wesen.D.keys() + ["fuenfte"]: if not Stil.gibt("ort/wesen_" + w): fehlt.append("ort/wesen_" + w)
 	for id: String in ["plan", "kaue", "troedler", "rast", "geaeder", "buch", "wende"] + Zonen.LISTE + Zonen.LISTE.map(func(q: String) -> String: return _waechterort(q)): if Stil.bild("ort/" + id) == null: fehlt.append("ort/" + id)
 	fehlt.append_array(Klang.fehlt()); print("START %s %s %s" % ["ok" if fehlt.is_empty() else "FEHLT " + ", ".join(fehlt), ProjectSettings.get_setting("application/config/version"), Engine.get_architecture_name()]); get_tree().quit(0 if fehlt.is_empty() else 1)
 func _process(_d: float) -> void: if menue == null and not wechselt and wo != "" and Eingabe.gedrueckt("menue"): oeffne_menue()
@@ -114,11 +115,7 @@ func _bau(w: String) -> Node2D:
 			elif l.kann_abschlagen(): o.wahl.append({"id": "abschlagen", "titel": "Abschlagen", "text": "Ein Stein weniger im Arm, %d bleiben.\nAngriffe −1, Heilung +%d %%." % [l.stein - 1, Ader.STEIN_HEIL], "farbe": Color("8fd0dc"), "bild": "ding/faust"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			if not darf: o["knopf"] = "Weitergehen"
 			return Wahlschirm.neu(st, o)
-		"wende":
-			var s := l.sohle; var rekord := st.fort.wert("sohle_hoch"); var aus := l.ausblick(); var wohin := "Wohin der Berg dich diesmal führt, weiß niemand."
-			if not aus.is_empty(): wohin = "Darunter: %s. Dort wartet: %s." % [Zonen.D[aus[0]].name, " und ".join(aus[1].map(func(g: Array) -> String: return Gegner.D[g[0]].name))] if st.fort.wert("ort_" + aus[0]) > 0 else "Was dort liegt, steht auf keinem Plan."
-			if l.probe() and s >= 2: return Wahlschirm.neu(st, {"titel": "Schichtende", "unter": "Der Bürgermeister hat das Protokoll geschlossen. Mehr war für heute nicht vorgesehen.", "ort": "ort/wende", "dunkel": 0.12, "b": 370.0, "h": 360.0, "y": 210.0, "wahl": [{"id": "auf", "titel": "Auffahren", "text": "Die Probeschicht endet hier.\nDu nimmst alle %d Erz mit nach oben." % l.erz, "farbe": Color("ffd08a"), "bild": "weg/abstieg", "fuss": "%d Erz sicher" % l.erz}]})
-			return Wahlschirm.neu(st, {"titel": "Der Schacht", "unter": "Der Wächter von Sohle %d ist still. %s" % [s, "Tiefer als Sohle %d warst du noch nie." % rekord if s >= rekord else "Dein Rekord ist Sohle %d." % rekord], "ort": "ort/wende", "dunkel": 0.12, "b": 370.0, "h": 430.0, "y": 190.0, "wahl": [{"id": "auf", "titel": "Auffahren", "text": "Der Abstieg endet hier, bei Tageslicht.\nDu nimmst alle %d Erz mit nach oben." % l.erz, "farbe": Color("ffd08a"), "bild": "weg/abstieg", "fuss": "%d Erz sicher" % l.erz}, {"id": "tiefer", "titel": "Tiefer", "text": "Sohle %d: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden. Du heilst die Hälfte deiner Wunden, findest Herzstücke und bekommst eine Verwerfung dazu.\nFällst du, bleiben dir 60 %% vom Erz.\n%s" % [s + 1, roundi((Tiefe.leben(s + 1) / Tiefe.leben(s) - 1.0) * 100), roundi((Tiefe.schaden(s + 1) / Tiefe.schaden(s) - 1.0) * 100), wohin], "farbe": Color("ff7a8a"), "bild": "weg/waechter", "schrift": 17, "fuss": "etwa %d Erz mehr" % l.erz_erwartung()}]})
+		"wende": return Begegnung.neu(st)
 		"verwerfung": return Wahlschirm.neu(st, {"titel": "Eine Verwerfung", "unter": "Das Gestein ist hier verrutscht. Such dir aus, womit du leben kannst.", "ort": "ort/wende", "dunkel": 0.5, "wahl": (l.angebot.wahl as Array).map(func(v: String) -> Dictionary: var d := Tiefe.verwerfung(v); return {"id": v, "titel": d.name, "text": d.text, "farbe": Color("ff8a6a"), "bild": Deutung.VERWERFUNG[v], "fuss": "bleibt bis zum Ende"})})
 	push_error("Unbekannter Ort " + w); return Titelbild.neu(st)
 func _bau_segen() -> Node2D:
@@ -198,7 +195,7 @@ func _fertig(was: Variant) -> void:
 		"wende":
 			if was == "auf": l.fahre_auf()
 			else:
-				l.tiefer(); if l.sohle > st.fort.wert("sohle_hoch"): meldungen.zeige("weg/abstieg", "Neuer Rekord: Sohle %d" % l.sohle, "So tief warst du noch nie.", Color("ffd25a"), "sieg")
+				l.tiefer("" if was == "tiefer" else was); if l.sohle > st.fort.wert("sohle_hoch"): meldungen.zeige("weg/abstieg", "Neuer Rekord: Sohle %d" % l.sohle, "So tief warst du noch nie.", Color("ffd25a"), "sieg")
 			weiter()
 		"herzstueck": l.nimm_herzstueck("" if was == "nein" else was); weiter()
 		"verwerfung": l.nimm_verwerfung(was); weiter()

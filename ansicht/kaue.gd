@@ -5,11 +5,11 @@ const ORTE := [["reden", "Odilie Brand", Rect2(292, 300, 170, 420)], ["abstieg",
 var _odilie: Figur
 var _rede: Array = []                # noch offene Zeilen des Gespraechs
 var _rede_id := ""
-var _neu_gesagt := false
+var _meldet := false                 # Odilie hat etwas Wichtiges zu sagen
 static func neu(st_: Stand) -> Kauenbild: var k := Kauenbild.new(); k.st = st_; return k
 func _ready() -> void:
 	grund("ort/kaue", 0.06); super(); _odilie = Figur.neu("odilie", 1.0); _odilie.ort = Vector2(376, 716); add_child(_odilie); move_child(_odilie, 2)
-	_rede_id = Gespraeche.naechstes(st.fort); _neu_gesagt = not Gespraeche.D[_rede_id].get("oft", false); waehle("reden" if _neu_gesagt else "abstieg")
+	_rede_id = Gespraeche.naechstes(st.fort); _meldet = Gespraeche.meldet(st.fort) != ""; waehle("reden" if _meldet else "abstieg")
 func _baue() -> void:
 	if not _rede.is_empty(): feld("weiter", Rect2(120, 590, 1040, 170), _naechste_zeile); return
 	for o: Array in ORTE: feld(o[0], o[2], _betritt.bind(o[0]), true, {"name": o[1]})
@@ -18,8 +18,7 @@ func _betritt(o: String) -> void:
 	_rede = Gespraeche.D[_rede_id].zeilen.duplicate(); wahl = 0; zeit = 0.0; baue(); Klang.spiele("seite")
 func _naechste_zeile() -> void:
 	_rede.pop_front(); zeit = 0.05; if not _rede.is_empty(): Klang.spiele("tick"); return
-	if not _rede_id in st.fort.gesagt: st.fort.gesagt.append(_rede_id)
-	if _neu_gesagt: st.sichere(); _rede_id = Gespraeche.naechstes(st.fort); _neu_gesagt = not Gespraeche.D[_rede_id].get("oft", false)
+	Gespraeche.gefuehrt(_rede_id, st.fort); st.sichere(); _rede_id = Gespraeche.naechstes(st.fort); _meldet = Gespraeche.meldet(st.fort) != ""
 	baue(); waehle("abstieg")
 func _zurueck() -> void:
 	if not _rede.is_empty(): _naechste_zeile()
@@ -28,7 +27,7 @@ func _hinweise() -> Array: return [["ja", "Weiter"]] if not _rede.is_empty() els
 func _marke(o: String) -> int:
 	var f := st.fort
 	match o:
-		"reden": return 1 if _neu_gesagt else 0
+		"reden": return 1 if _meldet else 0
 		"buch": return f.ungelesen.size()
 		"geaeder": return Geaeder.D.keys().filter(func(k: String) -> bool: return f.kaufbar(k) and Geaeder.passt(f.held, k) and not k.ends_with("b")).size() + (1 if f.glut.size() < mini(f.glut_max(), f.eigene_adern() - 1) else 0)
 		"sammlung": return f.reife.keys().filter(func(r: String) -> bool: return Patina.stufe(f.reife[r]) >= 2 and not f.eigen.has(r)).size()

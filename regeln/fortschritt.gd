@@ -37,6 +37,8 @@ var seiten: Array[String] = []            # gefundene Seiten in der Reihenfolge,
 var ungelesen: Array[String] = []
 var merk := {}
 var gesagt: Array[String] = []            # Gespraeche, die schon gefuehrt sind
+var wesen := {}                           # Gesinde: Wesen -> gehoerte Kapitel, <Wesen>_z -> Zwischenworte, <Wesen>_<Figur> -> schon begruesst, fuenfte
+var gesprochen := -9                      # bei welchem Abstieg Odilie zuletzt etwas Wichtiges gesagt hat
 var kaue: Array[String] = []              # bezahlte Ausbauten
 var chronik: Array = []                   # die letzten Abstiege, der neueste zuerst
 var tage := {}                            # Tages-Abstieg: Datum -> tiefste Sohle, Etage und Erz
@@ -180,7 +182,11 @@ func pruefe() -> Dictionary:
 	for s: String in Schichtbuch.D: if not s in seiten and wert(Schichtbuch.D[s].was) >= int(Schichtbuch.D[s].n): seiten.append(s); ungelesen.append(s); o.seiten.append(s)
 	return o
 
-const FELDER := ["erz", "gekauft", "held", "glut_je", "reife", "eigen", "gespielt", "aktiv_je", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage", "ep_je", "rang_je", "entdeckt", "wartend"]
+## Merkt sich, was das Wesen gerade erzaehlt hat (Wesen.waehle). Ein neues Kapitel steht danach ungelesen im Schichtbuch
+func hoere(wort: Dictionary) -> void:
+	for k: String in wort.dazu: wesen[k] = maxi(int(wesen.get(k, 0)), int(wort.dazu[k]))
+	if wort.dazu.has(wort.wer) and not "g_" + wort.wer in ungelesen: ungelesen.append("g_" + wort.wer)
+const FELDER := ["erz", "gekauft", "held", "glut_je", "reife", "eigen", "gespielt", "aktiv_je", "gesamt", "faehrten", "seiten", "ungelesen", "merk", "gesagt", "letzter", "kaue", "chronik", "tage", "ep_je", "rang_je", "entdeckt", "wartend", "wesen", "gesprochen"]
 func sichern() -> Dictionary:
 	var d := {}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v

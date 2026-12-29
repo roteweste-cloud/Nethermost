@@ -34,7 +34,7 @@ func _los() -> void:
 	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste", "pirmin_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
 	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; if _q.has("frei"): st.fort.faehrten.append_array((_q.frei as String).split(","))
 	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
-	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0
+	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0; var wende := []
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
 		var zone := t.get_slice("@", 1) if "@" in t else "alter_mann"; var w := t.get_slice("@", 0).split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau(), mit); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
@@ -48,14 +48,18 @@ func _los() -> void:
 					if tasten.is_valid_int(): tasten = ""
 					l.verwerfungen.assign(["harter_berg", "tieferer_druck", "tieferer_druck"] if l.sohle > 2 else [])
 				"fund": l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "fund"; l.angebot = {"id": tasten.get_slice(",", 0)}; tasten = tasten.get_slice(",", 1) if "," in tasten else ""
-				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "stimmgabel" if tasten != "k" else "", "trank": "mondmilch" if Traenke.D.has("mondmilch") else "eisenbier"}; l.wuehlen = 1
+				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "" if tasten in ["k", "e"] else "stimmgabel", "trank": "mondmilch" if Traenke.D.has("mondmilch") else "eisenbier"}; l.wuehlen = 1; if was == "beute" and tasten == "e": l.angebot["ersatz"] = l.deck[0].id; tasten = ""
 				"waechter": l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": Zonen.gruppen(zone, "waechter")[nr % Zonen.gruppen(zone, "waechter").size()]}; was = "kampf"
 				"handel": l.gehe(l.moeglich()[0]); l.phase = "handel"; l._lade_laden()
 				"schlussstein": l.phase = was; l.angebot = {"wahl": ["risse", "stuetzen", "staub"]}
 				"truhe": l.gehe(l.moeglich()[0]); l.phase = was; l.angebot = {"relikt": "taschenuhr"}
 				"rast", "schaerfen": l.gehe(l.moeglich()[0]); l.phase = "rast"; l.stein = int(_q.get("stein", "0")); l.brand = int(_q.get("brand", "0")); for w_: String in (_q.get("gefangen", "") as String).split(",", false): l.gefangen.append({"id": w_, "n": Schwarm.zahm(w_)})
-				"schichtende": l.start["probe"] = true; l.sohle = 2; l.phase = "wende"; was = "wende"
-				"wende": l.phase = was
+				"schichtende": l.start["probe"] = true; l.sohle = 2; l.phase = "wende"; l.angebot = {"wer": "buergermeister", "wahl": []}; was = "wende"
+				"wende":      # wende:<Kapitel>,<Satz oder w fuer die Wahl>,<Herz 0 bis 4>  fuenfte: wende:7
+					var q := (tasten + ",0,0").split(","); tasten = ""; l.phase = was; l.angebot = {"wer": Zonen.gruppen(zone, "waechter")[nr % 3][0], "wahl": l._herzen()}; st = s.st; st.fort.wesen = {}
+					for n: String in Wesen.D: st.fort.wesen[n] = mini(int(q[0]), 6)
+					if int(q[0]) == 6: st.fort.wesen["fuenfte"] = 1
+					wende = q
 				"segen": l = Lauf.neu(int(_q.saat) + nr, st.fort.ausbau().merged({"kaue": ["odilie_plus"]}, true), {"segen": true, "warm": tasten == "w"}); s.st.lauf = l; s.st.fort.kaue.assign(["odilie_plus"])
 				"schrein": l.phase = was; l._lade_schrein()
 				"ergebnis": s._ergebnis = ["Odilies Segen", "Du findest: Taschenuhr.\nEin Fluch heftet sich an dich: Grubenzweifel.", "weg/truhe"]
@@ -70,6 +74,10 @@ func _los() -> void:
 		else: s.st.lauf = null
 		while s.wechselt: await process_frame
 		s.geh(was); await process_frame; while s.wechselt: await process_frame
+		if not wende.is_empty():
+			if wende[1] == "w": s.schirm._zur_wahl(); await create_timer(1.2).timeout; s.schirm.wahl = int(wende[2])
+			elif wende[1] != "a": s.schirm._akt = "rede"; s.schirm._satz = mini(int(wende[1]), s.schirm._wort.zeilen.size() - 1); s.schirm._an = 0.0
+			wende = []
 		if was == "abschluss" and "," in tasten: await _akt(tasten); tasten = ""
 		elif was == "wahl" and tasten != "":
 			await create_timer(0.8).timeout; s.schirm.waehle("h_" + tasten.get_slice(",", 0)); if s.schirm._wer != tasten.get_slice(",", 0): s.schirm._zeige(tasten.get_slice(",", 0))

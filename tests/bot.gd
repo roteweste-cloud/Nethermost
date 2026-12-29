@@ -445,7 +445,9 @@ func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 				if art != "zufall": i = _schaerfste(l) if l.angebot.tun == "schaerfen" else _schlechteste(l) if l.angebot.tun in ["entfernen", "tauschen"] else _beste(l)
 				l.waehle_karte(i)
 			"wende": if l.sohle >= bis_sohle or (l.sohle >= auf and l.leben < l.leben_max * 0.7): l.fahre_auf()
-			else: l.tiefer()
-			"herzstueck": var h: Array = l.angebot.wahl.duplicate(); h.sort_custom(func(a: String, b: String) -> bool: return HERZWERT[a] > HERZWERT[b]); l.nimm_herzstueck(h[0] if HERZWERT[h[0]] > 0 else "")
+			else: l.tiefer(_herz(l))
+			"herzstueck": l.nimm_herzstueck(_herz(l))
 			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[w.randi_range(0, l.angebot.wahl.size() - 1)])
 	return l
+## Das beste Herzstueck im Angebot, "" = lieber keines
+func _herz(l: Lauf) -> String: var h: Array = l.angebot.wahl.duplicate(); h.sort_custom(func(a: String, b: String) -> bool: return HERZWERT[a] > HERZWERT[b]); return h[0] if not h.is_empty() and HERZWERT[h[0]] > 0 else ""
