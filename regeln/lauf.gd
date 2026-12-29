@@ -274,18 +274,20 @@ func gib_auf() -> void: letzter = ""; _falle()
 func _falle() -> void: zaehle("sohle_hoch", sohle); ausgang = "gefallen"; erz = int(erz * FALLEN); phase = "ende"
 ## Die erste Karte jedes Angebots passt meist zur staerksten Ader des Decks, die zweite ist meist eine Bruecke
 ## zwischen den beiden staerksten Adern. Der Rest ist frei gewuerfelt, davon ist etwa jede dritte Karte eine fuer alle Figuren.
-func _karten(art: String, n: int) -> Array:
-	var o := []; var g: Array = KARTENRANG[art]; var ad := adern(); var versuche := 0; n = mini(n, pool().size())
+## nur = "eigen": bloss Karten der Figur, "alle": bloss die fuer alle, "" = gemischt
+func _karten(art: String, n: int, nur := "") -> Array:
+	var o := []; var g: Array = KARTENRANG[art]; var ad := adern(); var versuche := 0; var teil := func(x: String) -> bool: return nur == "" or Blatt.fuer_alle(x) == (nur == "alle")
+	n = mini(n, pool().filter(teil).size()); if nur == "alle": ad = []
 	while o.size() < n:
 		versuche += 1
-		var w := z.randi_range(1, 100); var l := pool("h" if w <= g[0] else "s" if w <= g[0] + g[1] else "k"); var alle := l
+		var w := z.randi_range(1, 100); var l := pool("h" if w <= g[0] else "s" if w <= g[0] + g[1] else "k").filter(teil); var alle := l
 		if not ad.is_empty() and z.randf() < 0.6:
 			if o.is_empty(): l = l.filter(func(x: String) -> bool: return ad[0] in Blatt.daten(x).ader)
 			elif o.size() == 1: l = pool().filter(func(x: String) -> bool: var a: Array = Blatt.daten(x).ader; return a.size() == 2 and ad[0] in a and (ad.size() < 2 or ad[1] in a))
-			else: l = _mische_alle(l)
-		elif not ad.is_empty(): l = _mische_alle(l)
+			elif nur == "": l = _mische_alle(l)
+		elif not ad.is_empty() and nur == "": l = _mische_alle(l)
 		if l.is_empty(): l = alle
-		if l.is_empty() or versuche > 24: l = pool()      # anfangs sind manche Raenge noch fast leer
+		if l.is_empty() or versuche > 24: l = pool().filter(teil)      # anfangs sind manche Raenge noch fast leer
 		var id: String = l[z.randi_range(0, l.size() - 1)]
 		if not o.any(func(k: Dictionary) -> bool: return k.id == id): o.append({"id": id, "plus": z.randf() < minf(0.08 * (sohle - 1), 0.5) * (100 + lauf_wert("scharf_p")) / 100.0})
 	return o
@@ -337,14 +339,18 @@ func staehle() -> void: assert(phase == "rast" and hat_kaue("fuellort_plus")); g
 func raste() -> void: assert(kann_rasten()); heile(rastwert()); phase = "weg"
 func schaerfe(platz: int) -> void: deck[platz].plus = true; heile(lauf_wert("schaerf_heil")); phase = "weg"
 func _preis(n: int) -> int: return n * maxi(100 + lauf_wert("preis_p") - (20 if etage >= 0 and knoten().dunkel else 0), 30) / 100
+## Vierzehn Dinge: fuenf Karten der Figur, zwei fuer alle, drei Relikte, drei Traenke, eine Karte loswerden
 func _lade_laden() -> void:
 	var w := []
-	for k: Dictionary in _karten("brocken", 5): var r: String = Blatt.daten(k.id).rang; w.append({"was": "karte", "id": k.id, "plus": k.plus, "preis": _preis({"h": 45, "s": 70, "k": 130}[r] + z.randi_range(-5, 5))})
-	for i in 2: var r := _relikt(); if r != "" and not w.any(func(x: Dictionary) -> bool: return x.id == r): w.append({"was": "relikt", "id": r, "plus": false, "preis": _preis(z.randi_range(135, 160))})
-	for i in 3: var t := zufallstrank(); if not w.any(func(x: Dictionary) -> bool: return x.id == t): w.append({"was": "trank", "id": t, "plus": false, "preis": _preis(z.randi_range(38, 52))})
+	for k: Dictionary in _karten("brocken", 5, "eigen") + _karten("brocken", 2, "alle"): var r: String = Blatt.daten(k.id).rang; w.append({"was": "karte", "id": k.id, "plus": k.plus, "preis": _preis({"h": 45, "s": 70, "k": 130}[r] + z.randi_range(-5, 5))})
+	_ware(w, "relikt", 3, _relikt, 135, 160); _ware(w, "trank", 3, zufallstrank, 38, 52)
 	var je := {}; for i in w.size(): w[i]["platz"] = i; w[i]["reihe"] = je.get(w[i].was, 0); je[w[i].was] = w[i].reihe + 1      # bleibt beim Kauf der anderen, damit die Auslage nicht verrutscht
 	var l := w.filter(func(x: Dictionary) -> bool: return x.was == "karte"); var halb: Dictionary = l[_eigener("halb%d_%d" % [etage, angebot.get("neu", 0)]).randi_range(0, l.size() - 1)]; halb["halb"] = true; halb.preis = maxi(halb.preis / 2, 1)
 	angebot = {"waren": w, "entfernen": angebot.get("entfernen", _preis(60 + 25 * entfernt)), "neu": angebot.get("neu", 0)}
+## Zieht n verschiedene Dinge. Sind keine verschiedenen mehr da, bleibt die Reihe kuerzer
+func _ware(w: Array, was: String, n: int, zieh: Callable, von: int, bis: int) -> void:
+	var da := []; var versuche := 0
+	while da.size() < n and versuche < 40: versuche += 1; var id: String = zieh.call(); if id != "" and not id in da: da.append(id); w.append({"was": was, "id": id, "plus": false, "preis": _preis(z.randi_range(von, bis))})
 ## Krummholz raeumt alles ein und legt anderes aus. Das kostet jedes Mal mehr. -1 = geht nicht (mehr)
 func preis_neu() -> int: return NEU_AUSLEGEN[angebot.neu] if hat_kaue("laden_reroll") and angebot.get("neu", 99) < NEU_AUSLEGEN.size() else -1
 func lege_neu_aus() -> bool:
