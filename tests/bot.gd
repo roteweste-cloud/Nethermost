@@ -1,7 +1,11 @@
 class_name Bot
-## Spielt ganze Runs ohne Anzeige. art: "zufall", "gierig" (eine Karte voraus), "plan" (Strahlsuche ueber den ganzen Zug) oder "meister" (dieselbe Suche, viel breiter).
+## Spielt ganze Runs ohne Anzeige. art: "zufall", "gierig" (eine Karte voraus), "plan" (Strahlsuche ueber den ganzen Zug), "meister" (dieselbe Suche, viel breiter)
+## oder "experte" (spielt seine besten Zuege dazu zwei Runden weiter durch, mit neu gemischtem Stapel, und nimmt den, der im Schnitt am besten ausgeht).
 ## vorliebe: Adern, aus denen er Karten nimmt. Leer = wahllos.
-const STRAHL := {"gierig": 1, "plan": 6, "meister": 20}
+const STRAHL := {"gierig": 1, "plan": 6, "meister": 20, "experte": 12}
+## experte: so viele Zuege vergleicht er, so oft spielt er jeden durch, so viele Runden weit
+const PROBEN := [4, 3, 2]
+const PROBEN_PIRMIN := [3, 2, 1]      # seine Fluege machen jeden Zug zehnmal so teuer
 const TIEFE := 9
 ## Grobe Einschaetzung fuer die Kartenwahl, 0 bis 10
 const WERT := {
@@ -48,6 +52,8 @@ const SCHICHTWERT := {"klueftung": 9.0, "sollbruch": 5.0, "zimmerung": 4.0, "gru
 ## Lieblinge unter den Herzstuecken. Das blinde zaehlt wenig, weil der Bot die Absichten trotzdem saehe
 const HERZWERT := {"herz_maschine": 9, "herz_flink": 8, "herz_wut": 8, "herz_hohl": 8, "herz_gold": 7, "herz_glatt": 7, "herz_warm": 7, "herz_ruhlos": 6, "herz_stein": 6, "herz_feuer": 6, "herz_trunken": 5, "herz_blind": 0,
 	"herz_zweiter_stein": 8, "herz_urlicht": 7, "herz_bergecho": 8, "herz_tiefengier": 6, "herz_schachtkern": 7, "herz_erzherz": 5}
+## Verwerfungen, die harmloseste zuerst
+const HARMLOS := ["alte_rechnung", "truebes_licht", "magerer_lohn", "undichter_guertel", "schwere_brocken", "enge_taschen", "knappes_oel", "kalte_sohle", "loser_schutt", "rostige_nieten", "harter_berg", "giftige_wetter", "schwere_waechter", "glimmende_brocken", "wilder_berg", "steigende_preise", "rissiger_schacht", "zaeher_berg", "tieferer_druck"]
 ## So viel Leben muss der Arm sparen, damit sich der naechste Stein lohnt. Der letzte schliesst ihn, das ist teurer
 static var ARMPREIS := [9.0, 10.0, 11.0, 13.0, 18.0]
 ## So viel muss es bringen, wenn Jost eine Karte ins Feuer wirft: ein Brandmal kostet hoechstes Leben, und die Karte ist weg
@@ -66,10 +72,14 @@ static var KRAFTWERT := 1.1
 static var FLUGWERT := 0.4
 static var GESANGWERT := 0.3
 static var FANGWERT := [3.0, 0.7]
+## Ab dem sechsten Zug zaehlt jeder Lebenspunkt der Gegner mehr, sonst mauert er ewig. Und so viel vom Leben eines Gegners koennen seine Risse hoechstens wert sein, sonst sammelt er sie und schlaegt nie zu
+static var EILE := 0.06
+static var RISSDECKEL := 0.15
 ## So viel muss ein Trank einbringen, damit der Bot ihn trinkt
 const TRANKWERT := {"kampf": 10.0, "brocken": 5.0, "waechter": 2.0}
 
 var schau := Callable()       # wird vor jeder Entscheidung im Abstieg gerufen: schau.call(Lauf, null), und zu Beginn jedes Zuges: schau.call(null, Kampf)
+var mut := 0.75               # ab so viel Leben (Anteil) geht er freiwillig zu einem Brocken. 9 = nie, 0 = immer
 var abschlag := 5             # ab so viel Stein schlaegt er am Fuellort einen ab, wenn es ihm gut geht
 var art := "plan"
 var vorliebe: Array = []
@@ -160,7 +170,8 @@ func _behalte(k: Kampf) -> Array:
 	var l := k.hand.filter(func(c: Dictionary) -> bool: return not Blatt.hindernis(c.id)); l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _haltewert(a) > _haltewert(b))
 	return l.slice(0, k.taschen()).map(func(c: Dictionary) -> int: return c.nr)
 func _haltewert(c: Dictionary) -> float: return WERT.get(c.id, 0) + (1.0 if c.plus else 0.0) + Blatt.kosten(c) * 0.5
-func _plane(k: Kampf) -> void:
+## echt = false: nur durchgespielt, nichts davon wird gezaehlt
+func _plane(k: Kampf, echt := true) -> void:
 	var runden := 0
 	while k.ausgang == "":
 		var weg := _suche(k); if weg.is_empty(): return
@@ -168,27 +179,28 @@ func _plane(k: Kampf) -> void:
 		for s: Array in weg:
 			# Karten ueber ihre Kennung wiederfinden, die Reihenfolge der Hand kann sich aendern
 			var n := -1
-			if s[0] == "arm": k.hebe_arm(s[2]); _zaehle("arm", "gespielt"); continue
-			if s[0] == "feuer": k.ins_feuer(s[1], s[2]); antworte(k); _zaehle("feuer", "gespielt"); break
-			if s[0] == "irre": k.irre(); antworte(k); _zaehle("irre", "gespielt"); break
-			if s[0] == "oben": _zaehle(k.zieh[-1].id, "gespielt"); k.spiele_oben(s[2]); antworte(k); break
+			if s[0] == "arm": k.hebe_arm(s[2]); _merke(echt, "arm", "gespielt"); continue
+			if s[0] == "feuer": k.ins_feuer(s[1], s[2]); antworte(k); _merke(echt, "feuer", "gespielt"); break
+			if s[0] == "irre": k.irre(); antworte(k); _merke(echt, "irre", "gespielt"); break
+			if s[0] == "oben": _merke(echt, k.zieh[-1].id, "gespielt"); k.spiele_oben(s[2]); antworte(k); break
 			if s[0] == "flug":
 				var da := k.hand.size(); if not k.fliege(s[1], s[2], s[3]): break
-				antworte(k); _zaehle("flug", "gespielt"); if k.ausgang != "" or k.hand.size() != da: break
+				antworte(k); _merke(echt, "flug", "gespielt"); if k.ausgang != "" or k.hand.size() != da: break
 				continue
-			if s[0] == "fang": k.fange(s[2]); _zaehle("fang", "gespielt"); break
-			if s[0].begins_with("!"): k.trinke(k.traenke.find(s[0].substr(1)), s[2]); antworte(k); _zaehle(s[0], "gespielt"); break
+			if s[0] == "fang": k.fange(s[2]); _merke(echt, "fang", "gespielt"); break
+			if s[0].begins_with("!"): k.trinke(k.traenke.find(s[0].substr(1)), s[2]); antworte(k); _merke(echt, s[0], "gespielt"); break
 			for i in k.hand.size(): if _kenn(k.hand[i]) == s[1] and k.kann(i): n = i; break
 			if n < 0 or not k.kann(n): break
 			var vorher := k.hand.size(); var id: String = s[0]
 			if not k.spiele(n, s[2]): break
-			_zaehle(id, "gespielt"); if not k.wahl.is_empty(): antworte(k); break
+			_merke(echt, id, "gespielt"); if not k.wahl.is_empty(): antworte(k); break
 			if k.ausgang != "" or k.hand.size() != vorher - 1: break       # etwas gezogen: neu nachdenken
-func _suche(k: Kampf) -> Array: _sucht = true; var o := _suche_(k); _sucht = false; return o
+func _merke(echt: bool, id: String, was: String) -> void: if echt: _zaehle(id, was)
+func _suche(k: Kampf) -> Array: var vor := _sucht; _sucht = true; var o := _suche_(k); _sucht = vor; return o
 func _suche_(k: Kampf) -> Array:
 	_spaeter = clampf(k.lebende().reduce(func(s: int, i: int) -> int: return s + int(k.gegner[i].leben), 0) / k.f_leben / 45.0, 0.2, 1.0)
 	var a := k.kopie(w.randi()); var da_ := a.obere(); da_.reverse(); a.zieh = a.zieh.slice(0, a.zieh.size() - da_.size()); a.mische(a.zieh); a.zieh.append_array(da_); var bester := bewerte(a); var weg := []; var strahl := [[a, [], bester]]; var breite: int = STRAHL[art]
-	var wann := 0
+	var wann := 0; var alle := [strahl[0]]
 	for t in TIEFE:
 		var neu := []; var da := {}
 		var platz := -1
@@ -224,10 +236,29 @@ func _suche_(k: Kampf) -> Array:
 					if da.has(h): continue
 					da[h] = true; neu.append([d, s[1] + [[c.id, kn, ziel]], p])
 		if neu.is_empty(): break
-		neu.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2]); strahl = neu.slice(0, breite)
+		neu.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2]); strahl = neu.slice(0, breite); if art == "experte": alle.append_array(strahl)
 		if strahl[0][2] > bester + 0.001: bester = strahl[0][2]; weg = strahl[0][1]; wann = t
 		elif art == "gierig" or (k.held == "pirmin" and t - wann >= 3): break      # bei Pirmin sind es sonst zu viele Zuege, die nichts mehr bringen
-	return weg
+	return weg if art != "experte" or bester >= 1000.0 else _durchspielen(alle, weg)
+## Nimmt die besten Lagen am Zugende, spielt jede mehrmals zwei Runden weiter und gibt den Weg zurueck, der im Schnitt am besten ausgeht
+func _durchspielen(alle: Array, weg: Array) -> Array:
+	var wie: Array = PROBEN_PIRMIN if alle[0][0].held == "pirmin" else PROBEN
+	alle.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2]); var da := {}; var l := []
+	for s: Array in alle:
+		var h := snappedf(s[2], 0.05); if da.has(h) or s[0].ausgang != "" or s[2] < alle[0][2] - 7.0: continue
+		da[h] = true; l.append(s); if l.size() >= wie[0]: break
+	if l.size() < 2 or _spaeter <= 0.2: return weg      # fast gewonnen, da lohnt das Nachspielen nicht
+	var spaeter := _spaeter; art = "gierig"; var bp := -9999.0; var o := weg; var saaten := []; for m in wie[1]: saaten.append(w.randi())
+	for s: Array in l:
+		var p := 0.0
+		for m in wie[1]:
+			var d: Kampf = s[0].kopie(saaten[m]); var oben := d.obere(); oben.reverse(); d.zieh = d.zieh.slice(0, d.zieh.size() - oben.size()); d.mische(d.zieh); d.zieh.append_array(oben)
+			for n in wie[2]:
+				d.beende_zug(_behalte(d)); if d.ausgang == "": antworte(d); _plane(d, false)
+				if d.ausgang != "": break
+			p += d.h.leben + d.traenke.size() * _trank + 4.0 if d.ausgang == "sieg" else -150.0 if d.ausgang == "tod" else bewerte(d)
+		if p > bp: bp = p; o = s[1]
+	art = "experte"; _spaeter = spaeter; return o
 
 ## Wohin dieser Vogel jetzt kann: der schwaechste und der staerkste Gegner, Pirmin, der Kaefig und fuer den staerksten Vogel die Handkarte, der er am meisten bringt
 func _flugziele(k: Kampf, v: int) -> Array:
@@ -258,9 +289,10 @@ func bewerte(k: Kampf) -> float:
 	p += minf(maxi(int(k.h.deckung) - k.drohender_schaden(), 0), k.schichten.get("festung", 0)) * 0.5
 	var fl := k.f_leben; var masse := 0.0; if k.h.arm >= 0: p -= ARMPREIS[mini(k.h.stein, 4)]
 	p += k.h.nein * 6.0 - k.h.stein * 0.5
+	var eile := 1.0 + minf(maxi(k.zug - 5, 0) * EILE, 2.0)
 	for i in k.lebende():
-		var g := k.gegner[i]; var lp: int = g.leben + (0 if g.wieder else int(g.max) * k.eigen(i, "kehrt_wieder") / 100); masse += lp; p -= (lp + g.deckung * 0.5) * 0.36 / fl + 3.0 + g.wucht * 0.8; p += minf(g.muerbe, 4) * 1.6 + minf(maxi(g.blendung - 1, 0), 3) * 1.8 - g.karten.size() * 1.0
-		if g.risse > 0: p += minf(g.risse * (1.0 if _hat.get("risse", 0) > 0 else 0.25), g.leben * 0.3) / fl
+		var g := k.gegner[i]; var lp: int = g.leben + (0 if g.wieder else int(g.max) * k.eigen(i, "kehrt_wieder") / 100); masse += lp; p -= ((lp + g.deckung * 0.5) * 0.36 / fl + 3.0) * eile + g.wucht * 0.8; p += minf(g.muerbe, 4) * 1.6 + minf(maxi(g.blendung - 1, 0), 3) * 1.8 - g.karten.size() * 1.0
+		if g.risse > 0: p += minf(g.risse * (1.0 if _hat.get("risse", 0) > 0 else 0.25), g.leben * RISSDECKEL) / fl
 	var bleibt := clampf(masse / fl / 45.0, 0.2, 2.2)
 	var weg: int = 0 if k.m("splittert_nie", false) else maxi(2 - int(k.schichten.get("zimmerung", 0)), 0)
 	for n: int in st: p += maxf(n - weg, 0) * 0.42 + (0.8 if _hat.get("stuetzen", 0) > 0 else 0.2)
@@ -329,7 +361,7 @@ func waehle(karten: Array, deck: Array) -> int:
 func _wegwert(l: Lauf, e: int, s: int, tief: int) -> float:
 	var k: Dictionary = l.plan[e][s]; var anteil := float(l.leben) / l.leben_max; var p := 0.0
 	match k.art:
-		"brocken": p = 3.5 if anteil > 0.75 and l.deck.size() > 13 else -3.0
+		"brocken": p = 3.5 if anteil > mut and l.deck.size() > 13 else -3.0
 		"fuellort": p = 1.5 + (1.0 - anteil) * 3.0
 		"troedler": p = 2.5 if l.lohn > 140 else 0.5
 		"schrein": p = 1.6
@@ -407,7 +439,7 @@ func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 				l.gehe(b)
 			"kampf":
 				var k := l.beginne_kampf(true); _zaehle("stein_%d_%d" % [l.sohle, l.stein], "gesehen"); var vor := l.leben; var n := "%d %s" % [l.sohle, "+".join(l.angebot.gegner)]; var kn: String = l.kampfart(); kaempfe(k, l.deck, kn); l.beende_kampf(k)
-				var g: Array = protokoll.gegner.get(n, [0, 0, 0, 0, kn]); g[0] += 1; g[1] += vor - k.h.leben; g[2] += 1 if k.ausgang == "tod" else 0; g[3] += k.zug; protokoll.gegner[n] = g
+				var g: Array = protokoll.gegner.get(n, [0, 0, 0, 0, "leicht" if kn == "kampf" and l.etage < 3 else kn, 0, 0]); g[0] += 1; g[1] += vor - k.h.leben; g[2] += 1 if k.ausgang == "tod" else 0; g[3] += k.zug; g[5] += k.h.max; g[6] += 1 if k.zug > 25 else 0; protokoll.gegner[n] = g
 			"beute":
 				if art != "zufall" and l.wuehlen > 0 and l.angebot.lohn > 0 and not vorliebe.is_empty() and waehle(l.angebot.karten, l.deck) < 0: l.wuehle()
 				var n := waehle(l.angebot.karten, l.deck) if art != "zufall" else w.randi_range(-1, l.angebot.karten.size() - 1)
@@ -422,7 +454,7 @@ func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 					var p := 0.0; for t: Array in l.angebot.wahl[i].tun: p += _fundwert(l, t) if t[0] != "lohn" else maxf(t[1], -l.lohn) * 0.11
 					if p > bp: bp = p; b = i
 				b = w.randi_range(0, l.angebot.wahl.size() - 1) if art == "zufall" else b; l.nimm_segen(b); _zaehle("segen %d" % b, "gewaehlt")
-			"schrein": l.nimm_schrein("verdoppeln" if art != "zufall" or l.angebot.opfer == "" else ["opfern", "fluch", ""][w.randi_range(0, 2)])
+			"schrein": l.nimm_schrein(("opfern" if l.angebot.opfer != "" else "verdoppeln") if art != "zufall" or l.angebot.opfer == "" else ["opfern", "fluch", ""][w.randi_range(0, 2)])
 			"rast":
 				var s := _schaerfste(l); var weg := _schlechteste(l)
 				if l.kann_abschlagen() and ((l.stein >= abschlag or l.brand >= Glut.BRAND_MAX or l.abweichung >= Mass.ABW_MAX) and l.leben > l.leben_max * 0.7 if art != "zufall" else w.randf() < 0.3): l.schlage_ab(); _zaehle("abgeschlagen", "gewaehlt")
@@ -447,7 +479,9 @@ func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 			"wende": if l.sohle >= bis_sohle or (l.sohle >= auf and l.leben < l.leben_max * 0.7): l.fahre_auf()
 			else: l.tiefer(_herz(l))
 			"herzstueck": l.nimm_herzstueck(_herz(l))
-			"verwerfung": l.nimm_verwerfung(l.angebot.wahl[w.randi_range(0, l.angebot.wahl.size() - 1)])
+			"verwerfung":
+				var v: Array = l.angebot.wahl.duplicate(); if art != "zufall": v.sort_custom(func(x: String, y: String) -> bool: return HARMLOS.find(x) < HARMLOS.find(y))
+				l.nimm_verwerfung(v[0] if art != "zufall" else v[w.randi_range(0, v.size() - 1)])
 	return l
 ## Das beste Herzstueck im Angebot, "" = lieber keines
 func _herz(l: Lauf) -> String: var h: Array = l.angebot.wahl.duplicate(); h.sort_custom(func(a: String, b: String) -> bool: return HERZWERT[a] > HERZWERT[b]); return h[0] if not h.is_empty() and HERZWERT[h[0]] > 0 else ""

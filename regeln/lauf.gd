@@ -241,7 +241,9 @@ func beginne_kampf(stumm := false) -> Kampf:
 	if art == "brocken": lf *= (1.0 + lauf_wert("brocken_p") / 100.0) * (1.0 - (lauf_wert("erster_brocken") / 100.0 if brocken_sohle == 0 else 0.0))
 	elif art == "waechter": lf *= 1.0 + lauf_wert("waechter_p") / 100.0; sf *= 1.0 + lauf_wert("waechter_p") / 100.0
 	return Kampf.beginne({"held": held(), "leben": leben, "max": leben_max, "deck": deck, "relikte": relikte, "schluss": schluss, "schluss_mehr": schluss_mehr, "verwerfungen": verwerfungen, "patina": ausbau.get("patina", {}), "quellen": q, "funke": funke, "stein": stein, "brand": brand, "abweichung": abweichung, "gefangen": gefangen, "gegner": angebot.gegner, "art": art, "traenke": traenke, "sohle": sohle, "saat": hash([saat, sohle, etage, spalte] + ([2] if zweiter else [])), "stumm": stumm,
-		"brennt": brennt(), "leben_f": lf, "schaden_f": sf, "schwach": warm > 0})
+		"brennt": brennt(), "leben_f": lf, "schaden_f": sf, "schwach": warm > 0, "haerte": haerte(art)})
+## Nach welcher Zeile der Haertetabelle (tiefe.gd) gekaempft wird
+func haerte(art: String) -> String: return "probe" if probe() else "leicht" if art == "kampf" and etage < 3 else art
 
 # --- Nach dem Kampf ---
 func beende_kampf(k: Kampf) -> void:

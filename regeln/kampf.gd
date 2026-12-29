@@ -13,6 +13,7 @@ var sohle := 1
 static func beginne(o: Dictionary) -> Kampf:
 	var k := Kampf.new(); k.held = o.get("held", "marthe"); k.z.seed = o.saat; k.h.leben = o.leben; k.h.max = o.max; k.stumm = o.get("stumm", false); k.sohle = o.sohle; k.traenke = o.get("traenke", []).duplicate(); k.mod["gross"] = o.get("art", "kampf") != "kampf"; k.mod["waechter"] = o.get("art", "") == "waechter"; k.h.stein = o.get("stein", 0); k.h.brand = o.get("brand", 0); k.h.abweichung = o.get("abweichung", 0)
 	k.f_leben = Tiefe.leben(o.sohle) * o.get("leben_f", 1.0); k.f_schaden = Tiefe.schaden(o.sohle) * o.get("schaden_f", 1.0)
+	if o.has("haerte"): k.f_leben *= Tiefe.art_leben(o.haerte); k.f_schaden *= Tiefe.art_schaden(o.haerte)
 	for r: String in o.get("relikte", []): k._quelle(Relikte.mit(r, o.get("patina", {}).get(r, [0, -1]), k.held), r)
 	for q: Dictionary in o.get("quellen", []): k._quelle(q)
 	if o.get("funke", false): k.mod.erase("funke")
