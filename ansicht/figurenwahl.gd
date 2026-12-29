@@ -2,18 +2,22 @@ class_name Figurenwahl
 extends Schirm
 ## Wer faehrt hinab? Alle vier machen Pause auf der Foerderbuehne. Wer angewaehlt ist, tritt aus dem Schatten, daneben steht, wie sie sich spielt.
 ## Darunter ihre drei Faehigkeiten, jede mit einem Satz. Nach dem Waehlen lassen sie sich anwaehlen, dann liegt die ganze Beispielkarte daneben.
+## Los geht es mit der Uebersicht: niemand ist angewaehlt, alle vier sitzen im Licht. Dorthin fuehrt auch jedes Zurueck.
 ## Erst waehlen, dann bestaetigen. Endet mit {held}, mit {aspekt, probe ...} fuer die Probeschicht eines Gesperrten oder mit "nein".
 const FOLGE := ["marthe", "jost", "hedwig", "pirmin"]      # wie in wahl.gdshader
 const ORT := {"marthe": Rect2(125, 420, 400, 368), "jost": Rect2(805, 330, 445, 440), "hedwig": Rect2(725, 66, 275, 402), "pirmin": Rect2(110, 16, 606, 402)}
 const FARBE := {"marthe": Color("ff7038"), "jost": Color("ffa030"), "hedwig": Color("5f96ff"), "pirmin": Color("ffd23c")}
 const SCHILD := {"marthe": Vector2(320, 690), "jost": Vector2(1010, 640), "hedwig": Vector2(890, 462), "pirmin": Vector2(400, 372)}     # hier steht bei einem Gesperrten, was noch fehlt
+const MITTE := Rect2(538, 668, 256, 96)          # die Uebersicht, sie ist das fuenfte Feld
 const TAFEL := Vector2(470, 652)
-var _wer := ""
+var _wer := ""                        # leer = Uebersicht
+var _leer := 0.0                      # so lange zeigt die Maus schon auf niemanden
 var _fest := false                    # gewaehlt, jetzt fehlt nur noch das Ja
 var _geht := false
 var _an := PackedFloat32Array([0, 0, 0, 0])
 var _da := 0.0
 var _seit := 0.0
+var _bitte := 0.0                     # klingt ab, nachdem in der Uebersicht jemand auf Waehlen gedrueckt hat
 var _nah := 1.0
 var _mitte := Vector2(640, 440)
 var _blitz := 0.0
@@ -25,11 +29,13 @@ static func neu(st_: Stand) -> Figurenwahl: var b := Figurenwahl.new(); b.st = s
 func _ready() -> void:
 	grund("ort/wahl", 0.86); _stoff.shader = load("res://ansicht/wahl.gdshader"); _stoff.set_shader_parameter("maske", Stil.bild("ort/wahl_maske")); _stoff.set_shader_parameter("schein", Stil.bild("ort/wahl_schein"))
 	_stoff.set_shader_parameter("farbe", PackedVector3Array(FOLGE.map(func(h: String) -> Vector3: var f: Color = FARBE[h]; return Vector3(f.r, f.g, f.b)))); var f := FOLGE.map(func(h: String) -> float: return 1.0 if _frei(h) else 0.0); _stoff.set_shader_parameter("frei", Vector4(f[0], f[1], f[2], f[3]))
-	_bild.texture = Stil.bild("ort/wahl"); _bild.centered = false; _bild.material = _stoff; super(); add_child(_bild); move_child(_bild, 1); waehle("h_" + st.fort.held)
+	_bild.texture = Stil.bild("ort/wahl"); _bild.centered = false; _bild.material = _stoff; super(); add_child(_bild); move_child(_bild, 1); waehle("h_")
 func _frei(h: String) -> bool: return h in st.fort.figuren()
 func _baue() -> void:
 	grund("ort/wahl", 0.86); if ob < -1.0: _grund.modulate = Color(0.03, 0.045, 0.06)      # im hohen Fenster saehe man sonst oben alle Koepfe doppelt
-	_stoff.set_shader_parameter("rand", Vector2(0.05 if li < -1.0 else 0.0, 0.06 if ob < -1.0 else 0.0)); if not _fest: for h: String in ["pirmin", "hedwig", "marthe", "jost"]: feld("h_" + h, ORT[h], _nimm.bind(h))
+	_stoff.set_shader_parameter("rand", Vector2(0.05 if li < -1.0 else 0.0, 0.06 if ob < -1.0 else 0.0)); if not _fest:
+		feld("h_", MITTE, func() -> void: _bitte = 1.0)
+		for h: String in ["pirmin", "hedwig", "marthe", "jost"]: feld("h_" + h, ORT[h], _nimm.bind(h))
 	else:
 		for i in 3: feld("a%d" % i, _zeilenfeld(i), _zeige_karte.bind(i))
 		var x := _tafel().position.x; feld("los", Rect2(x, 704, 290, 64), _los); feld("anders", Rect2(x + 304, 704, 166, 64), _zurueck)
@@ -37,7 +43,7 @@ func _baue() -> void:
 func _tafel() -> Rect2: return Rect2(Vector2(40 + li * 0.5 if _wer in ["hedwig", "jost"] else 1240 - TAFEL.x - li * 0.5, 38), TAFEL)
 func _zeilenfeld(i: int) -> Rect2: var r := _tafel(); return Rect2(r.position.x + 12, r.end.y - 246 + i * 73.0, r.size.x - 24, 70)
 func _zeige(h: String) -> void:
-	_wer = h; _seit = 0.0; _da = 0.0; _zeige_karte(-1); if h == "": return
+	_wer = h; _seit = 0.0; _da = 0.0; _zeige_karte(-1); if h == "": Stil.wer = ""; return
 	Stil.wer = h; Klang.spiele("karte", 0.92 + 0.05 * FOLGE.find(h), -4.0)
 ## Neben der Tafel, zur Bildmitte hin
 func _kartenort() -> Vector2: var r := _tafel(); return Vector2(r.end.x + 132.0 if r.position.x < 400.0 else r.position.x - 132.0, 520)
@@ -51,7 +57,8 @@ func _nimm(h: String) -> void:
 	_fest = true; baue(); waehle("los"); Klang.spiele("kiste" if _frei(h) else "nein", 1.2, -8.0)
 func _zurueck() -> void:
 	if _geht: return
-	if _fest: _fest = false; baue(); waehle("h_" + _wer); Klang.spiele("tick")
+	if _fest: _fest = false; baue(); waehle("h_"); Klang.spiele("tick")
+	elif _wer != "" and not Eingabe.maus: waehle("h_"); Klang.spiele("tick")
 	else: Stil.wer = ""; ende("nein")
 func _los() -> void:
 	if _geht: return
@@ -59,17 +66,18 @@ func _los() -> void:
 	ende({"held": _wer} if _frei(_wer) else {"aspekt": Helden.D[_wer].aspekte[0], "tiefendruck": 0, "saat": 0, "tag": 0, "mods": [], "probe": true})
 func _blaettere(v: int) -> void:
 	if _geht: return
-	_zeige(naechste_figur(_wer if _wer != "" else st.fort.held, v, true)); baue(); waehle("los" if _fest else "h_" + _wer)
+	var l: Array = ([] if _fest else [""]) + Helden.D.keys(); _zeige(l[posmod(l.find(_wer) + v, l.size())]); baue(); waehle("los" if _fest else "h_" + _wer)
 func _takt(d: float) -> void:
 	_seit += d; _da = minf(_da + d * 4.5, 1.0); _blitz = maxf(_blitz - d * 1.6, 0.0)
 	if Eingabe.gedrueckt("zieh"): _blaettere(-1)
 	elif Eingabe.gedrueckt("ablage"): _blaettere(1)
-	if not _fest and zeit > 0.5 and (_wer != "" or not Eingabe.maus or unter(Eingabe.maus_in(self)) >= 0) and gewaehlt() != "h_" + _wer: _zeige(gewaehlt().substr(2))
+	_bitte = maxf(_bitte - d * 1.4, 0.0); _leer = _leer + d if Eingabe.maus and not _fest and unter(Eingabe.maus_in(self)) < 0 else 0.0; if _leer > 0.25: waehle("h_")
+	if not _fest and zeit > 0.5 and (_wer != "" or not Eingabe.maus or _leer == 0.0) and gewaehlt() != "h_" + _wer: _zeige(gewaehlt().substr(2))
 	for i in 4: _an[i] = move_toward(_an[i], 1.0 if FOLGE[i] == _wer else 0.0, d * 4.5)
 	_zeige_karte(int(gewaehlt().substr(1)) if _fest and not _geht and gewaehlt() in ["a0", "a1", "a2"] else -1); if _karte: _karte.modulate.a = minf(_karte.modulate.a + d * 7.0, 1.0)
 	var w := 1.0 - exp(-5.0 * d); _nah = lerpf(_nah, (1.13 if _geht else 1.08) if _fest else 1.03 if _wer != "" else 1.0, w); _mitte = _mitte.lerp((ORT[_wer] as Rect2).get_center() if _wer != "" else Vector2(640, 440), w)
 	_bild.scale = Vector2(1280, 800) / _bild.texture.get_size() * _nah; _bild.position = _mitte * (1.0 - _nah); _stoff.set_shader_parameter("an", Vector4(_an[0], _an[1], _an[2], _an[3])); _stoff.set_shader_parameter("ruhe", maxf(maxf(_an[0], _an[1]), maxf(_an[2], _an[3]))); _stoff.set_shader_parameter("blitz", _blitz * _blitz)
-func _hinweise() -> Array: return [["nein", "Andere Figur" if _fest else "Zurück"], ["zieh", ""], ["ablage", "Blättern"]] if _zeile >= 0 else [["nein", "Andere Figur" if _fest else "Zurück"], ["zieh", ""], ["ablage", "Blättern"], ["ja", "Wählen" if not _fest else "Hinab" if _frei(_wer) else "Ausprobieren"]]
+func _hinweise() -> Array: return [["nein", "Übersicht"], ["zieh", ""], ["ablage", "Blättern"]] if _zeile >= 0 else [["nein", "Zurück"], ["zieh", ""], ["ablage", "Blättern"]] if _wer == "" else [["nein", "Übersicht"], ["zieh", ""], ["ablage", "Blättern"], ["ja", "Wählen" if not _fest else "Hinab" if _frei(_wer) else "Ausprobieren"]]
 ## Welche Faehrte eine Figur bringt: [Text, Stand, Ziel, Beschriftung]
 func _fehlt(h: String) -> Array:
 	for id: String in Faehrten.D:
@@ -77,7 +85,9 @@ func _fehlt(h: String) -> Array:
 		var n := mini(st.fort.wert(f.was), f.n); return [f.text, n, f.n, "Sohle %d von %d erreicht" % [n, f.n] if f.was == "sohle_hoch" else "%d von %d" % [n, f.n]]
 	return ["", 0, 1, ""]
 func _male(ci: CanvasItem) -> void:
-	var weg := 1.0 - _da if _wer != "" else clampf(zeit * 1.5 - 0.3, 0.0, 1.0); if weg > 0.0: Stil.zeile(ci, Vector2(640, 716), "Wer fährt hinab?", 50, Color(Stil.GOLD, weg), "titel", 0, 14); Stil.zeile(ci, Vector2(640, 746), "Noch machen sie Pause.", 21, Color(Stil.BEIN, weg), "kursiv", 0, 7)
+	var weg := 1.0 - _da if _wer != "" else minf(clampf(zeit * 1.5 - 0.3, 0.0, 1.0), _da)
+	if weg > 0.0: Stil.zeile(ci, Vector2(666, 716), "Wer fährt hinab?", 50 + roundi(4.0 * sin(_bitte * PI)), Color(Stil.GOLD, weg), "titel", 0, 14); Stil.zeile(ci, Vector2(666, 746), "Such dir jemanden aus." if _bitte > 0.0 else "Noch machen sie Pause.", 21, Color(Stil.BEIN, weg), "kursiv", 0, 7)
+	if _wer == "": for h: String in FOLGE: if _frei(h): var p: Vector2 = SCHILD[h]; p = _mitte + (p - _mitte) * _nah; Stil.zeile(ci, p, Helden.D[h].name, 32, Color((FARBE[h] as Color).lightened(0.35), weg), "titel", 0, 10); Stil.zeile(ci, p + Vector2(0, 24), Helden.D[h].beruf, 18, Color(Stil.BEIN, weg), "kursiv", 0, 7)
 	for h: String in FOLGE: if not _frei(h) and not (h == _wer and _zeile >= 0): _male_schloss(ci, h)
 	if _wer != "": _male_tafel(ci, _da * _da * (3.0 - 2.0 * _da))
 	for f in felder:

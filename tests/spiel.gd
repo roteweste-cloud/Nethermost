@@ -164,6 +164,7 @@ func _abstieg(n: int, woher: String) -> void:
 	if not await _steht(woher): return
 	await _druecke("spielen" if woher == "titel" else "abstieg"); if not await _steht("wahl"): return
 	var frei: Array = s.st.fort.frei("aspekte").filter(func(q: String) -> bool: return _figur in ["", Helden.von(q)]); var a: String = frei[randi() % frei.size()]; var h := Helden.von(a); var w: Node = s.schirm
+	if _pad: ok(w._wer == "" and w.gewaehlt() == "h_", "Figurenwahl steht nicht auf der Uebersicht"); await _druecke("h_marthe"); await _druecke("anders"); await create_timer(0.1).timeout; ok(w._wer == "" and not w._fest, "Zurueck fuehrt nicht zur Uebersicht")
 	for q: String in Helden.D: if not q in s.st.fort.figuren(): await _druecke("h_" + q); ok(w._fest and w._wer == q, "Gesperrte Figur zeigt sich nicht"); _erreichbar(w); await _druecke("anders"); _gesehen["gesperrt"] = true; break
 	await _druecke("h_" + h); ok(w._fest and w._wer == h, "Figur nicht gewaehlt"); _erreichbar(w); await _druecke("los"); if not await _steht("abstieg"): return
 	var b: Node = s.schirm; _erreichbar(b); _gesehen["abstieg"] = true; ok(s.st.fort.held == h and b.figur == h, "Am Schacht steht %s statt %s" % [b.figur, h])
