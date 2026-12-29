@@ -2,7 +2,7 @@ class_name Hedwig
 ## Hedwig Lot, Markscheiderin: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Sie hat kein Licht. "kosten" ist hier die Zahl der Karte (siehe mass.gd). Aufbau der Eintraege wie in marthe.gd.
 ## passt = nimmt sich, was bis zum Soll noch fehlt, hoechstens m. Festpunkte setzt "fest", Peilung "peilung".
-const LEBEN := 56
+const LEBEN := 60
 const START := ["lotschlag", "lotschlag", "lotschlag", "lotschlag", "abstand", "abstand", "abstand", "nachrechnen", "krumme_sieben", "passstueck"]
 
 const KARTEN := {
