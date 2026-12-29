@@ -2,7 +2,7 @@ class_name Bot
 ## Spielt ganze Runs ohne Anzeige. art: "zufall", "gierig" (eine Karte voraus), "plan" (Strahlsuche ueber den ganzen Zug), "meister" (dieselbe Suche, viel breiter)
 ## oder "experte" (spielt seine besten Zuege dazu zwei Runden weiter durch, mit neu gemischtem Stapel, und nimmt den, der im Schnitt am besten ausgeht).
 ## vorliebe: Adern, aus denen er Karten nimmt. Leer = wahllos.
-const STRAHL := {"gierig": 1, "plan": 6, "meister": 20, "experte": 12}
+const STRAHL := {"gierig": 1, "plan": 6, "meister": 20, "experte": 20}
 ## experte: so viele Zuege vergleicht er, so oft spielt er jeden durch, so viele Runden weit
 const PROBEN := [4, 3, 2]
 const PROBEN_PIRMIN := [3, 2, 1]      # seine Fluege machen jeden Zug zehnmal so teuer
@@ -75,6 +75,11 @@ static var FANGWERT := [3.0, 0.7]
 ## Ab dem sechsten Zug zaehlt jeder Lebenspunkt der Gegner mehr, sonst mauert er ewig. Und so viel vom Leben eines Gegners koennen seine Risse hoechstens wert sein, sonst sammelt er sie und schlaegt nie zu
 static var EILE := 0.06
 static var RISSDECKEL := 0.15
+## experte: So viel besser muss ein anderer Zug beim Durchspielen sein, damit er von seinem ersten Plan abgeht. Drei Proben schwanken sonst zu sehr
+static var RUCK := 3.0
+## Am Fuellort: unter so viel Leben (Anteil) rastet er, statt zu schaerfen, und am letzten vor dem Waechter schon unter so viel
+static var RAST := 0.7
+static var RASTVOR := 0.9
 ## So viel muss ein Trank einbringen, damit der Bot ihn trinkt
 const TRANKWERT := {"kampf": 10.0, "brocken": 5.0, "waechter": 2.0}
 
@@ -257,6 +262,7 @@ func _durchspielen(alle: Array, weg: Array) -> Array:
 				d.beende_zug(_behalte(d)); if d.ausgang == "": antworte(d); _plane(d, false)
 				if d.ausgang != "": break
 			p += d.h.leben + d.traenke.size() * _trank + 4.0 if d.ausgang == "sieg" else -150.0 if d.ausgang == "tod" else bewerte(d)
+		p /= wie[1]; if s[1] == weg: p += RUCK
 		if p > bp: bp = p; o = s[1]
 	art = "experte"; _spaeter = spaeter; return o
 
@@ -459,7 +465,7 @@ func weiter(l: Lauf, bis_sohle := 12, auf := 99) -> Lauf:
 				var s := _schaerfste(l); var weg := _schlechteste(l)
 				if l.kann_abschlagen() and ((l.stein >= abschlag or l.brand >= Glut.BRAND_MAX or l.abweichung >= Mass.ABW_MAX) and l.leben > l.leben_max * 0.7 if art != "zufall" else w.randf() < 0.3): l.schlage_ab(); _zaehle("abgeschlagen", "gewaehlt")
 				elif art != "zufall" and l.kann_saeubern() and WERT[l.deck[weg].id] < 0 and l.leben > l.leben_max * 0.6: l.saeubere()
-				elif s >= 0 and (l.leben > l.leben_max * 0.6 or not l.kann_rasten()): l.schaerfe(s)
+				elif s >= 0 and (l.leben > l.leben_max * (RASTVOR if l.etage >= Weg.ETAGEN - 1 else RAST) or not l.kann_rasten()): l.schaerfe(s)
 				elif l.kann_rasten(): l.raste()
 				else: l.geh_weiter()
 			"handel":
