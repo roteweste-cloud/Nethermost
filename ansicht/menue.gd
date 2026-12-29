@@ -2,14 +2,17 @@ class_name Menuebild
 extends Schirm
 ## Pausenmenue und Einstellungen. Liegt ueber allem und haelt das Spiel an.
 var im_lauf := false
+var _frage := false                  # fragt gerade, ob wirklich aller Fortschritt weg soll
 var _sicher := ""                    # dieser Punkt wartet auf den zweiten Druck
 static func neu(st_: Stand, im_lauf_: bool) -> Menuebild: var m := Menuebild.new(); m.st = st_; m.im_lauf = im_lauf_; return m
 func _ready() -> void: process_mode = PROCESS_MODE_ALWAYS; super()
 func _baue() -> void:
+	if _frage: feld("behalten", Rect2(390, 520, 500, 60), _frag.bind(false), true, {"text": "Nein, alles behalten"}); feld("loeschen", Rect2(390, 600, 500, 60), ende.bind("zurueckgesetzt"), true, {"text": "Ja, alles löschen"}); return
 	var l := [["weiter", "Weiterspielen" if im_lauf else "Zurück"], ["musik", "Musik"], ["klang", "Geräusche"], ["schnell", "Kampftempo"], ["ruettel", "Bildwackeln"], ["buehne", "Bühnenlicht"], ["erklaeren", "Karten erklären"], ["bilder", "Bilder je Sekunde"], ["vollbild", "Vollbild"]]
-	if not im_lauf: l.append(["hand", "Schichtbuch"])
+	if not im_lauf: l.append_array([["hand", "Schichtbuch"], ["zuruecksetzen", "Fortschritt zurücksetzen …"]])
 	if im_lauf: l.append_array([["titel", "Speichern und zum Titel"], ["neustart", "Neu beginnen" if _sicher != "neustart" else "Diesen Abstieg aufgeben? Noch einmal drücken"], ["aufgeben", "Abstieg aufgeben" if _sicher != "aufgeben" else "Wirklich aufgeben? Noch einmal drücken"]])
 	var h := minf(56.0, 580.0 / l.size()); for i in l.size(): feld(l[i][0], Rect2(390, 190 + i * h, 500, h - 8), _tu.bind(l[i][0], 1), true, {"text": l[i][1]})
+func _frag(an: bool) -> void: _frage = an; Klang.spiele("tick"); baue(); waehle("behalten" if an else "zuruecksetzen"); zeit = 0.0
 func _tu(id: String, v: int) -> void:
 	var o := st.opt
 	match id:
@@ -19,6 +22,7 @@ func _tu(id: String, v: int) -> void:
 		"schnell": o.schnell = posmod(int(o.schnell) + v, 3)
 		"bilder": o[id] = 40 if o[id] == 60 else 60
 		"titel": ende("titel"); return
+		"zuruecksetzen": _frag(true); return
 		"aufgeben", "neustart":
 			if _sicher == id: ende(id)
 			else: _sicher = id; baue()
@@ -31,16 +35,27 @@ func _richtung(v: Vector2) -> void:
 static func wende_an(s: Stand) -> void:
 	Erklaerung.an = bool(s.opt.erklaeren); Klang.stelle(s.opt); Engine.max_fps = s.opt.bilder; if DisplayServer.get_name() == "headless": return
 	var voll := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]; if voll != bool(s.opt.vollbild): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if s.opt.vollbild else DisplayServer.WINDOW_MODE_WINDOWED)
-func _takt(_d: float) -> void: if zeit > 0.2 and Eingabe.gedrueckt("menue"): ende("weiter")
-func _zurueck() -> void: ende("weiter")
+func _takt(_d: float) -> void: if zeit > 0.2 and Eingabe.gedrueckt("menue"): _zurueck()
+func _zurueck() -> void:
+	if _frage: _frag(false)
+	else: ende("weiter")
 func _hinweise() -> Array: return [["nein", "Zurück"], ["ja", "Ändern" if gewaehlt() in ["musik", "klang", "schnell", "vollbild", "bilder", "ruettel", "buehne", "hand", "erklaeren"] else "Wählen"]]
 func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.015, 0.03, 0.045, 0.95))
+## Was alles verschwindet, in Zahlen
+func _verlust() -> Array:
+	var f := st.fort; var l := ["%d Erz und dein ganzes Geäder" % f.erz, "%d Abstiege im Schichtbuch, tiefste Sohle %d" % [f.wert("runs"), f.wert("sohle_hoch")], "%d Fährten und ihre Andenken in der Kaue" % f.faehrten.size(), "alle Ränge, Figuren, Karten und gereiften Relikte"]
+	if st.lauf != null: l.append("dein laufender Abstieg mit %s" % Helden.D[st.lauf.held()].name)
+	return l
 func _male(ci: CanvasItem) -> void:
-	ueberschrift(ci, "Pause" if im_lauf else "Einstellungen", "", 140); var o := st.opt
+	ueberschrift(ci, "Alles zurücksetzen?" if _frage else "Pause" if im_lauf else "Einstellungen", "", 140); var o := st.opt
+	if _frage:
+		Stil.zeile(ci, Vector2(640, 214), "Das wird für immer gelöscht:", 25, Color("ffb0a0"), "titel", 0); var y := 262.0
+		for s: String in _verlust(): Stil.zeile(ci, Vector2(640, y), s, 23, Stil.BEIN, "text", 0); y += 38.0
+		Stil.zeile(ci, Vector2(640, 482), "Deine Einstellungen bleiben. Rückgängig machen geht nicht.", 19, Stil.MATT, "kursiv", 0)
 	for f in felder:
 		var r: Rect2 = f.r; var an := ist(f); if an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(60, 26, 60, 26), false, Color(1.0, 0.6, 0.25, 0.35))
-		var rot: bool = f.id in ["aufgeben", "neustart"]; Stil.tafel(ci, r, (Color("ff7a5c") if rot else Stil.GOLD) if an else Color(0.5, 0.45, 0.35, 0.5), Color(0.09, 0.15, 0.18) if an else Color(0.05, 0.08, 0.10)); var c := r.position + Vector2(24, r.size.y * 0.5 + 9.0); var fa := Color("ffe3ae") if an else Stil.BEIN
-		if f.id in ["weiter", "titel", "aufgeben", "neustart"]: Stil.zeile(ci, r.get_center() + Vector2(0, 8), f.text, 25, Color("ffb0a0") if rot else fa, "titel", 0); continue
+		var rot: bool = f.id in ["aufgeben", "neustart", "zuruecksetzen", "loeschen"]; Stil.tafel(ci, r, (Color("ff7a5c") if rot else Stil.GOLD) if an else Color(0.5, 0.45, 0.35, 0.5), Color(0.09, 0.15, 0.18) if an else Color(0.05, 0.08, 0.10)); var c := r.position + Vector2(24, r.size.y * 0.5 + 9.0); var fa := Color("ffe3ae") if an else Stil.BEIN
+		if f.id in ["weiter", "titel", "aufgeben", "neustart", "zuruecksetzen", "behalten", "loeschen"]: Stil.zeile(ci, r.get_center() + Vector2(0, 8), f.text, 25, Color("ffb0a0") if rot else fa, "titel", 0); continue
 		Stil.zeile(ci, c, f.text, 25, fa, "titel"); var rx := r.end.x - 24.0
 		if f.id in ["musik", "klang"]: for i in 10: ci.draw_rect(Rect2(rx - 180 + i * 18, r.get_center().y - 8, 14, 16), Color("ffb24a") if i < o[f.id] / 10 else Color(0.16, 0.2, 0.22))
 		else: Stil.zeile(ci, Vector2(rx, c.y), {"schnell": ["normal", "schnell", "blitzschnell"][int(o.schnell)], "vollbild": "an" if o.vollbild else "aus", "ruettel": "an" if o.ruettel else "aus", "buehne": "geht mit der Glut aus" if o.buehne else "immer hell", "erklaeren": "an" if o.erklaeren else "aus", "hand": "Handschrift" if o.hand else "Druckschrift", "bilder": "40, schont den Akku" if o.bilder == 40 else "60"}[f.id], 22, Color("ffd98a"), "fett", 1)

@@ -71,6 +71,7 @@ func _menue_zu(was: Variant) -> void:
 	menue.queue_free(); menue = null; get_tree().paused = false; if schirm is Kampfbild: schirm.tempo = _kampftempo(); schirm.ruettel = st.opt.ruettel; schirm.buehne = st.opt.buehne
 	match was:
 		"titel": st.sichere(); geh("titel")
+		"zurueckgesetzt": st.setze_zurueck(); _ende_lauf = null; _ende_neu = {}; _ergebnis = []; _woher = "titel"; Klang.spiele("stempel"); geh("titel")
 		"aufgeben": st.lauf.gib_auf(); st.kampf = {}; weiter()
 		"neustart": var w: Dictionary = st.lauf.start.duplicate(true); st.lauf.gib_auf(); st.fort.verbuche(st.lauf); st.lauf = null; w["saat"] = w.tag if int(w.get("tag", 0)) > 0 else 0; beginne(w)
 

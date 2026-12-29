@@ -34,8 +34,9 @@ func _erreichbar(b: Node) -> void:
 		var fehlt := range(b.felder.size()).filter(func(i: int) -> bool: return not da.has(i)).map(func(i: int) -> String: return b.felder[i].id)
 		ok(fehlt.is_empty(), "%s: von %s aus nicht erreichbar: %s" % [s.wo, b.felder[start].id if start < b.felder.size() and start >= 0 else "?", ", ".join(fehlt)])
 ## Waehlt ein Feld aus und drueckt. Mit dem Controller geht es wirklich ueber das Steuerkreuz
-func _druecke(id: String) -> void:
-	var b: Node = s.schirm; var ziel := -1; for i in b.felder.size(): if b.felder[i].id == id: ziel = i
+func _druecke(id: String, b: Node = null) -> void:
+	if b == null: b = s.schirm
+	var ziel := -1; for i in b.felder.size(): if b.felder[i].id == id: ziel = i
 	ok(ziel >= 0, "%s: Feld %s fehlt" % [s.wo, id]); if ziel < 0: return
 	if not _pad:
 		var schutz := 0; while (b.felder[ziel].r as Rect2).get_center().y > 760.0 and schutz < 40: schutz += 1; var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_WHEEL_DOWN; e.pressed = true; Input.parse_input_event(e); await process_frame; await process_frame
@@ -109,6 +110,7 @@ func _los() -> void:
 			await _schritt(l)
 		await _auswertung(n % 3); await _steht("kaue"); if _pad: await _knopf(JOY_BUTTON_B)
 		else: await _klick(s.schirm, Vector2(640, 780), MOUSE_BUTTON_RIGHT)
+	await _zuruecksetzen()
 	for n in DirAccess.get_files_at(Stand.ordner): DirAccess.remove_absolute(Stand.ordner + n)
 	DirAccess.remove_absolute(Stand.ordner); print("TESTS spiel_%s: %d, Fehler %d   (%d Abstiege, tiefste Sohle %d, %d Schritte, gesehen: %s)" % [a[0], _n, _bad, int(a[2]), tief, schritte, ", ".join(_gesehen.keys())]); quit(1 if _bad else 0)
 ## Ein Besuch bei allem, was in der Kaue steht
@@ -230,6 +232,19 @@ func _ort(o: String) -> void:
 	if _pad: await _knopf(JOY_BUTTON_B)
 	else: await _klick(b, Vector2(1240, 780), MOUSE_BUTTON_RIGHT)
 	await _steht("kaue")
+## Einstellungen vom Titel aus: erst Nein, dann Zurueck, dann wirklich alles loeschen
+func _zuruecksetzen() -> void:
+	if not await _steht("titel"): return
+	s.st.opt.musik = 30; s.st.lauf = Lauf.neu(5, s.st.fort.ausbau()); s.st.sichere(); var vor := str(s.st.fort.sichern()); var leer := str(Stand.new().fort.sichern()); ok(vor != leer, "Nichts zum Loeschen da")
+	for i in 3:
+		s.oeffne_menue(); await create_timer(0.25).timeout; await _druecke("zuruecksetzen", s.menue); await create_timer(0.25).timeout; ok(s.menue._frage and s.menue.gewaehlt() == "behalten", "Nachfrage steht nicht auf Nein"); _erreichbar(s.menue)
+		if i < 2:
+			if i == 0: await _druecke("behalten", s.menue)
+			else: s.menue._zurueck()
+			await process_frame; ok(s.menue != null and not s.menue._frage and str(s.st.fort.sichern()) == vor and s.st.lauf != null, "Nein loescht trotzdem"); s.menue._zurueck(); await create_timer(0.2).timeout; continue
+		await _druecke("loeschen", s.menue); await create_timer(0.3).timeout
+	await _steht("titel"); ok(s.menue == null and not paused, "Menue bleibt offen"); ok(str(s.st.fort.sichern()) == leer and s.st.lauf == null and s.st.kampf.is_empty(), "Fortschritt noch da")
+	var g: Stand = s.st.lade(); ok(str(g.fort.sichern()) == leer and g.lauf == null and int(g.opt.musik) == 30, "Geloeschtes kommt aus der Datei zurueck"); DirAccess.remove_absolute(Stand.ordner + Stand.NAME); ok(str(Stand.lade().fort.sichern()) == leer, "Geloeschtes kommt aus der Sicherheitskopie zurueck"); s.st.sichere(); await _druecke("kaue")
 ## Deck, Gepaeck und Menue auf und wieder zu, ohne dass sich etwas aendert
 func _nebenbei() -> void:
 	if s.wo == "wende" and s.schirm._akt != "wahl": s.schirm._zur_wahl(); await create_timer(0.7).timeout      # vorher gibt es keine Kopfleiste

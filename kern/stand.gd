@@ -21,6 +21,8 @@ func sichere() -> bool:
 		if o.file_exists(NAME + ".alt"): o.remove(NAME + ".alt")
 		o.rename(NAME, NAME + ".alt")
 	return o.rename(NAME + ".neu", NAME) == OK
+## Alles auf Anfang, nur die Einstellungen bleiben. Zweimal gesichert, damit auch die Sicherheitskopie leer ist
+func setze_zurueck() -> bool: fort = Fortschritt.new(); lauf = null; kampf = {}; return sichere() and sichere()
 static func _lies(p: String) -> Dictionary:
 	if not FileAccess.file_exists(p): return {}
 	var f := FileAccess.open(p, FileAccess.READ); if f == null or f.get_length() < 8: return {}
