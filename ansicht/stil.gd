@@ -110,7 +110,7 @@ const STICHWORT := {
 	"rost": ["Rost", "So oft bekommst du nur die Hälfte an Deckung."],
 	"schutt": ["Schutt", "Nicht spielbar. Liegt im Weg, bis der Kampf vorbei ist."],
 	"echo": ["Echo", "Dein nächster Angriff wirkt zweimal."],
-	"stein": ["Stein im Arm", "Je Stein machen deine Angriffe 1 Schaden mehr, und jede Heilung wirkt 15 % schwächer. Bei 5 ist der Arm voll und fängt nichts mehr. Am Füllort kannst du Stein abschlagen."],
+	"stein": ["Stein im Arm", "Je Stein machen deine Angriffe 1 Schaden mehr, und jede Heilung wirkt 10 % schwächer. Bei 5 ist der Arm voll und fängt nichts mehr. Am Füllort kannst du Stein abschlagen."],
 	"nein": ["Der Berg sagt nein", "So viele Hiebe treffen den, der sie führt."],
 	"starr": ["Starr", "Setzt so viele Züge aus und bleibt bei seinem Vorhaben."],
 	"geist": ["Geistesgegenwart", "Bis zu deinem nächsten Zug macht jeder Hieb höchstens 1 Schaden."],

@@ -11,7 +11,7 @@ const RISSE_JE := 3          # so viele Risse geben allem Schaden der Heldin +1,
 const STUETZEN_MAX := 4
 const SPLITTERN := 2
 const STEIN_MAX := 5          # so viel Stein traegt der Arm, dann faengt er nichts mehr
-const STEIN_HEIL := 15       # Prozent, um die jeder Stein jede Heilung schmaelert
+const STEIN_HEIL := 10       # Prozent, um die jeder Stein jede Heilung schmaelert
 const STAUB := {"id": "staub", "plus": false, "nr": -1}
 const SCHUTT := {"id": "schutt", "plus": false, "nr": -1}      # legen Gegner ins Deck, trifft jede Figur gleich
 

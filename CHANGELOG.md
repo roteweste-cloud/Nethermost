@@ -1,12 +1,14 @@
 # Neuigkeiten
 
-## 0.10.0 – Probe
+## 0.10.0 – 29.12.2026
 Der Berg meint es jetzt ernst. Diese Fassung ist zum Ausprobieren der neuen Schwierigkeit gedacht, bevor die 1.0 kommt. Dein Spielstand bleibt erhalten. **Ein angefangener Abstieg geht weiter, wird aber ab dem nächsten Kampf härter.**
 - **Viel schwerer, von Anfang an:** Alle Gegner halten mehr aus und schlagen härter zu, die Wächter am meisten. Den ersten Wächter schafft man nicht mehr jedes Mal, und die dritte Sohle ist ein echter Erfolg.
 - **Brocken sind jetzt Brocken:** Sie sind deutlich gefährlicher als normale Kämpfe. Unter der Hälfte ihres Lebens werden sie wütend, und jeder der zwölf hat dafür einen eigenen neuen Zug. Dafür gibt es wie bisher sicher ein Relikt.
 - **Zeit zum Ankommen:** Die ersten drei Etagen jeder Sohle bleiben leichter, die Probeschicht auch.
 - **Mehr Wege zu den Figuren:** Hedwig kommt jetzt auch nach drei besiegten Wächtern, Pirmin nach sechs, egal auf welcher Sohle. Die alten Wege gelten weiter.
-- **Feinschliff an den Figuren:** Jost hält etwas mehr aus, Hedwigs Lotschlag trifft etwas schwächer.
+- **Feinschliff an den Figuren:** Marthe, Jost und Pirmin halten mehr aus, und die Grundkarten von Jost und Pirmin sind etwas stärker. Hedwig hat dafür etwas weniger Leben, ihr Lotschlag und die Krumme Sieben treffen schwächer, und „Der Berg lügt“ gibt weniger Soll. Sie war allen anderen davongelaufen.
+- **Marthes Steine wiegen leichter:** Je Stein im Arm heilt sie 10 % weniger statt 15 %. Bei vollem Arm kommt damit doppelt so viel Heilung an wie bisher.
+- **Behoben:** Der Füllort hat mit Steinen im Arm mehr Heilung versprochen, als ankam. Und Mürbe, Blendung, Bruch und der Felsarm sagen jetzt genauer, was sie tun.
 
 ## 0.9.0 – 29.12.2026
 Der Berg hat Dienstboten, und sie haben dir etwas zu erzählen. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
