@@ -2,7 +2,7 @@ class_name Marthe
 ## Marthe Kolk, Hauerin: 75 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 6 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## rang: g Grundkarte, h haeufig, s selten, k kostbar. ziel: einer, alle, selbst.
 ## w = Werte, plus = was sich beim Schaerfen aendert. tun verweist mit Namen auf w.
-const LEBEN := 72
+const LEBEN := 76
 const START := ["hauen", "hauen", "hauen", "hauen", "ducken", "ducken", "ducken", "durchatmen", "anreissen", "strebe"]
 
 const KARTEN := {

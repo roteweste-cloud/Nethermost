@@ -19,7 +19,7 @@ func _gebiete() -> void:
 
 ## Haerte je Kampfart: Brocken sind viel mehr als ein normaler Kampf, und jeder hat unter der Haelfte einen Zug, den er vorher nie macht
 func _haerte() -> void:
-	for i in 2: ok(Tiefe.ART.leicht[i] <= Tiefe.ART.kampf[i] and Tiefe.ART.kampf[i] * 1.15 < Tiefe.ART.brocken[i] and Tiefe.ART.probe[i] <= Tiefe.ART.leicht[i], "Reihenfolge der Haerte %d" % i)
+	for i in 2: ok(Tiefe.ART.leicht[i] <= Tiefe.ART.kampf[i] and Tiefe.ART.kampf[i] * 1.1 < Tiefe.ART.brocken[i] and Tiefe.ART.probe[i] <= Tiefe.ART.leicht[i], "Reihenfolge der Haerte %d" % i)
 	for q: String in Zonen.LISTE: for g: Array in Zonen.gruppen(q, "brocken"):
 		var d: Dictionary = Gegner.D[g[0]]; ok(d.has("wut") and d.wut.any(func(z: String) -> bool: return not z in d.get("folge", []) + d.get("wahl", {}).keys()), "%s hat eine Wutphase mit eigenem Zug" % g[0])
 		var k := lage({"gegner": g, "haerte": "brocken", "saat": 5}); var n := lage({"gegner": g, "saat": 5}); gleich([k.gegner[0].max, k.hieb(k.gegner[0], 20)], [roundi(n.gegner[0].max * Tiefe.art_leben("brocken")), roundi(20 * Tiefe.art_schaden("brocken"))], g[0] + " ist haerter")

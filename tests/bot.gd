@@ -367,7 +367,7 @@ func waehle(karten: Array, deck: Array) -> int:
 func _wegwert(l: Lauf, e: int, s: int, tief: int) -> float:
 	var k: Dictionary = l.plan[e][s]; var anteil := float(l.leben) / l.leben_max; var p := 0.0
 	match k.art:
-		"brocken": p = 3.5 if anteil > mut and l.deck.size() > 13 else -3.0
+		"brocken": p = 3.5 if anteil > mut and l.kaempfe > 3 else -3.0
 		"fuellort": p = 1.5 + (1.0 - anteil) * 3.0
 		"troedler": p = 2.5 if l.lohn > 140 else 0.5
 		"schrein": p = 1.6
@@ -382,8 +382,8 @@ func _liebste(l: Lauf) -> String:
 	for a: String in l.adern(): if a in vorliebe and a in l.angebot.wahl: return a
 	return l.angebot.wahl.filter(func(a: String) -> bool: return a in vorliebe)[0]
 func _schlechteste(l: Lauf) -> int:
-	var b := 0; var bp := 99.0
-	for i in l.deck.size(): var p: float = WERT[l.deck[i].id] + (2 if l.deck[i].plus else 0) + (0.0 if passt(l.deck[i].id) else -1.5); if p < bp: bp = p; b = i
+	var b := 0; var bp := 99.0; var knapp := _zaehl_angriffe(l.deck) < l.deck.size() * 0.42      # wer kaum noch zuschlagen kann, gibt keinen Angriff her
+	for i in l.deck.size(): var p: float = WERT[l.deck[i].id] + (2 if l.deck[i].plus else 0) + (0.0 if passt(l.deck[i].id) else -1.5) + (1.6 if knapp and Blatt.daten(l.deck[i].id).art == "angriff" else 0.0); if p < bp: bp = p; b = i
 	return b
 func _beste(l: Lauf) -> int:
 	var b := 0; var bp := -99.0

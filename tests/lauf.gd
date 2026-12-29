@@ -73,8 +73,8 @@ func _gleichlauf() -> void:
 	print("   tiefster Zufallsrun: Sohle ", tief)
 
 func _wirtschaft() -> void:
-	var l := Lauf.neu(1); gleich([l.deck.size(), l.leben, l.lohn, l.sohle], [10, 72, 60, 1], "Anfang"); l.erz = 50; l._falle(); gleich([l.erz, l.ausgang], [30, "gefallen"], "60 % Erz beim Fallen")
-	l = Lauf.neu(1); l.leben = 10; gleich(l.rastwert(), 21, "Fuellort heilt 30 %"); l.nimm_verwerfung("knappes_oel"); gleich(l.rastwert(), 14, "Knappes Oel"); l.raste(); gleich(l.leben, 24, "Rast")
+	var l := Lauf.neu(1); gleich([l.deck.size(), l.leben, l.lohn, l.sohle], [10, 76, 60, 1], "Anfang"); l.erz = 50; l._falle(); gleich([l.erz, l.ausgang], [30, "gefallen"], "60 % Erz beim Fallen")
+	l = Lauf.neu(1); l.leben = 10; gleich(l.rastwert(), 22, "Fuellort heilt 30 %"); l.nimm_verwerfung("knappes_oel"); gleich(l.rastwert(), 15, "Knappes Oel"); l.raste(); gleich(l.leben, 25, "Rast"); for st in 6: l = Lauf.neu(1); l.leben = 10; l.stein = st; var sagt := l.rastheilung(); l.raste(); gleich(l.leben - 10, sagt, "Der Fuellort verspricht nicht zu viel, %d Stein" % st)
 	l.schaerfe(0); ok(l.deck[0].plus, "Schaerfen"); l._lade_laden(); var arten := {}; for x: Dictionary in l.angebot.waren: arten[x.was] = arten.get(x.was, 0) + 1
 	gleich([arten, l.angebot.entfernen, l.angebot.waren.slice(0, 7).map(func(x: Dictionary) -> bool: return Blatt.fuer_alle(x.id))], [{"karte": 7, "relikt": 3, "trank": 3}, 60, [false, false, false, false, false, true, true]], "Laden: 14 Dinge"); l.lohn = 1000; var n := l.deck.size() + l.relikte.size() + l.traenke.size(); ok(l.kaufe(0) and l.kaufe(6) and l.kaufe(l.angebot.waren.size() - 1), "Kauf"); gleich(l.deck.size() + l.relikte.size() + l.traenke.size(), n + 3, "Ware da")
 	n = l.deck.size(); ok(l.entferne(0) and not l.entferne(0), "nur einmal entfernen"); gleich(l.deck.size(), n - 1, "Karte weg"); l.nimm_verwerfung("alte_rechnung"); gleich(l._preis(100), 140, "Alte Rechnung"); l.lohn = 0; l._lade_laden(); ok(not l.kaufe(0), "Ohne Lohn kein Kauf")
@@ -186,7 +186,7 @@ func _hart(art: String) -> int: return roundi(200 * Tiefe.art_leben(art))
 func _druck() -> void:
 	gleich(Tiefe.DRUCK.size(), 20, "20 Stufen"); var brocken := [0, 0]
 	for d in 21:
-		var l := Lauf.neu(7, {}, {"tiefendruck": d}); gleich([l.druck(), l.leben_max, l.guertel(), l.deck.size()], [d, 72 if d < 14 else 66, 3 if d < 11 else 2, 10 if d < 10 else 11], "Druck %d Anfang" % d); gleich(l.leben, l.leben_max if d < 6 else l.leben_max * 90 / 100, "Druck %d Leben" % d); gleich(l._preis(100), 100 if d < 8 else 110, "Druck %d Preise" % d)
+		var l := Lauf.neu(7, {}, {"tiefendruck": d}); gleich([l.druck(), l.leben_max, l.guertel(), l.deck.size()], [d, 76 if d < 14 else 70, 3 if d < 11 else 2, 10 if d < 10 else 11], "Druck %d Anfang" % d); gleich(l.leben, l.leben_max if d < 6 else l.leben_max * 90 / 100, "Druck %d Leben" % d); gleich(l._preis(100), 100 if d < 8 else 110, "Druck %d Preise" % d)
 		for a: Array in [["kampf", d >= 7, 0.0, "leicht"], ["brocken", d >= 7, 0.12 if d >= 3 else 0.0, "brocken"], ["waechter", d >= 7, 0.15 if d >= 4 else 0.0, "waechter"]]:
 			l.phase = "kampf"; l.etage = 0; l.spalte = l.plan[0].keys()[0]; l.angebot = {"gegner": ["schlaeger"]}; if a[0] == "waechter": l.etage = Weg.ETAGEN
 			elif a[0] == "brocken": l.plan[0][l.spalte].art = "brocken"
@@ -211,7 +211,7 @@ func _tag() -> void:
 			"zahltag": gleich(l._preis(100), 150, m)
 			"frisch_geschliffen": ok(l.deck.all(func(c: Dictionary) -> bool: return c.plus), m)
 			"schwere_last": gleich([l.deck.size() >= n.deck.size() + 2, l.relikte.size() >= 2], [true, true], m)
-			"duenne_haut": gleich([l.leben_max, k.h.licht], [52, 4], m)
+			"duenne_haut": gleich([l.leben_max, k.h.licht], [56, 4], m)
 			"alte_bekannte": gleich([k.gegner[0].leben, k.h.wucht], [roundi(_hart("leicht") * 1.2), 2], m)
 			"doppelte_brocken": ok(l.plan != n.plan, m)
 			"glutrot": ok(l.plan.all(func(e: Dictionary) -> bool: return e.values().all(func(q: Dictionary) -> bool: return q.art != "brocken" or q.has("brennt"))), m)

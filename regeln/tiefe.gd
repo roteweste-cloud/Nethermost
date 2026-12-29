@@ -1,7 +1,7 @@
 class_name Tiefe
 ## Steigerung des endlosen Abstiegs. Sohle 1 bis 3 sind von Hand gestimmt, danach waechst alles gleichmaessig vervielfachend.
-const LEBEN := [1.0, 1.4, 1.75]
-const SCHADEN := [1.0, 1.15, 1.25]
+const LEBEN := [1.0, 1.4, 1.8]
+const SCHADEN := [1.0, 1.18, 1.32]
 const LEBEN_JE := 1.40
 const SCHADEN_JE := 1.25
 ## Haerte je Kampfart: [Leben, Schaden]. Hier wird nachgestellt, wenn etwas zu leicht oder zu schwer ist. Die Werte in daten/ beschreiben nur, wie sich Gegner

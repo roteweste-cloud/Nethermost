@@ -2,7 +2,7 @@ class_name Hedwig
 ## Hedwig Lot, Markscheiderin: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Sie hat kein Licht. "kosten" ist hier die Zahl der Karte (siehe mass.gd). Aufbau der Eintraege wie in marthe.gd.
 ## passt = nimmt sich, was bis zum Soll noch fehlt, hoechstens m. Festpunkte setzt "fest", Peilung "peilung".
-const LEBEN := 60
+const LEBEN := 56
 const START := ["lotschlag", "lotschlag", "lotschlag", "lotschlag", "abstand", "abstand", "abstand", "nachrechnen", "krumme_sieben", "passstueck"]
 
 const KARTEN := {
@@ -12,7 +12,7 @@ const KARTEN := {
 	"nachrechnen": {"name": "Nachrechnen", "art": "handgriff", "kosten": 2, "ader": [], "rang": "g", "ziel": "selbst", "w": {"p": 2, "n": 1}, "plus": {"p": 4}, "tun": [["ziehen", "n"], ["peilung", "p"]], "text": "Ziehe {n} Karte. Peilung {p}."},
 
 	# --- Mass ---
-	"krumme_sieben": {"name": "Krumme Sieben", "art": "angriff", "kosten": 7, "ader": ["mass"], "rang": "h", "ziel": "einer", "w": {"s": 12}, "plus": {"s": 16}, "tun": [["krumme_sieben", "s"]], "text": "{s} Schaden. Punktlandung: an alle Gegner."},
+	"krumme_sieben": {"name": "Krumme Sieben", "art": "angriff", "kosten": 7, "ader": ["mass"], "rang": "h", "ziel": "einer", "w": {"s": 10}, "plus": {"s": 14}, "tun": [["krumme_sieben", "s"]], "text": "{s} Schaden. Punktlandung: an alle Gegner."},
 	"passstueck": {"name": "Passstück", "art": "handgriff", "kosten": 4, "passt": true, "ader": ["mass"], "rang": "h", "ziel": "selbst", "w": {"m": 4, "j": 2}, "plus": {"m": 5}, "tun": [["je_zahl_deckung", "j"]], "text": "Nimmt sich, was bis zum Soll fehlt, höchstens {m}. Je Maß {j} Deckung."},
 	"eins_dazu": {"name": "Eins dazu", "art": "angriff", "kosten": 1, "ader": ["mass"], "rang": "h", "ziel": "einer", "w": {"s": 3}, "plus": {"s": 5}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
 	"zwei_finger": {"name": "Zwei Fingerbreit", "art": "handgriff", "kosten": 2, "ader": ["mass"], "rang": "h", "ziel": "selbst", "w": {"d": 4}, "plus": {"d": 6}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},

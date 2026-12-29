@@ -83,7 +83,7 @@ func _wirkungen() -> void:
 	k = _kampf(_g("lampe_2a"), fuenf); gleich(k.h.deckung, 7, "Dicker Docht"); gleich(_kampf(_g("lampe_2b"), fuenf + ["hauen", "hauen"]).hand.size(), 6, "Volle Lungen")
 	k = _kampf(_g("lampe_4a"), fuenf); k.verliere(999); gleich([k.h.leben, k.ausgang], [8, ""], "Letzter Funke"); k.verliere(999); gleich(k.ausgang, "tod", "nur einmal"); k = _kampf(_g("lampe_4a"), fuenf, {"funke": true}); k.verliere(999); gleich(k.ausgang, "tod", "schon verbraucht")
 	var f := Fortschritt.new(); f.erz = 9999; f.faehrten.append("erste_fahrt"); for id: String in Geaeder.D: if Geaeder.passt("marthe", id): f.kaufe(id)
-	f.glut.assign(["lampe_1", "lampe_3", "risse_3"]); var lauf := Lauf.neu(4, f.ausbau()); gleich([lauf.leben_max, lauf.lohn, lauf.wuehlen], [78, 140, 1], "Startwerte"); gleich(lauf.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(), 1, "Eine geschaerfte Startkarte")
+	f.glut.assign(["lampe_1", "lampe_3", "risse_3"]); var lauf := Lauf.neu(4, f.ausbau()); gleich([lauf.leben_max, lauf.lohn, lauf.wuehlen], [82, 140, 1], "Startwerte"); gleich(lauf.deck.filter(func(c: Dictionary) -> bool: return c.plus).size(), 1, "Eine geschaerfte Startkarte")
 	f.glut.assign(["staub_3", "stuetzen_3", "lampe_4b"]); lauf = Lauf.neu(4, f.ausbau()); gleich(lauf.deck.filter(func(c: Dictionary) -> bool: return c.id == "schraemen").size(), 1, "Schwarzes Erbe"); lauf.leben = 20; lauf.schaerfe(0); gleich(lauf.leben, 30, "Warme Glut")
 func _patina() -> void:
 	gleich([Patina.stufe(0), Patina.stufe(Patina.SCHWELLE[0]), Patina.stufe(Patina.SCHWELLE[2] - 1), Patina.stufe(Patina.SCHWELLE[2])], [0, 1, 2, 3], "Stufen")

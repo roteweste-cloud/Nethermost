@@ -156,7 +156,7 @@ func _relikte() -> void:
 	k = kampf({"relikte": ["taschenuhr"]}); k.beende_zug(); gleich(k.h.licht, 3, "Taschenuhr Zug 2"); k.beende_zug(); gleich(k.h.licht, 4, "Taschenuhr Zug 3")
 	k = lage({"relikte": ["oelkanne"]}); karte(k, "haarriss"); gleich(k.h.deckung, 3, "Oelkaennchen")
 	k = kampf({"relikte": ["handschuh"], "deck": deck}); k.beende_zug([k.hand[0].nr, k.hand[1].nr, k.hand[2].nr]); gleich(k.hand.size(), 7, "Fremder Handschuh")
-	var l := Lauf.neu(3); l.nimm_relikt("hering"); gleich([l.leben, l.leben_max], [82, 82], "Salzhering")
+	var l := Lauf.neu(3); l.nimm_relikt("hering"); gleich([l.leben, l.leben_max], [86, 86], "Salzhering")
 	l.nimm_relikt("korb"); l.nimm_relikt("lohnbeutel"); l.nimm_relikt("knochenwuerfel"); gleich([l.lauf_wert("heil_nach_kampf"), l.lauf_wert("lohn_p"), l.lauf_wert("auswahl")], [4, 25, 1], "Henkelkorb, Lohnbeutel, Knochenwuerfel")
 
 func _schluss() -> void:
@@ -179,7 +179,7 @@ func _grenzen() -> void:
 	karte(k, "schlagwetter"); gleich([k.ausgang, k.lebende().size()], ["sieg", 0], "Sieg"); k = lage(); k.h.licht = 0; gleich(karte(k, "hauen"), false, "Ohne Licht nichts"); gleich(k.spiele(0), false, "Staub ist nicht spielbar")
 	k = lage(); k.gegner[0].leben = 0; gleich(karte(k, "hauen"), false, "Tote sind kein Ziel"); k = lage(); for i in 9: k.ziehe(1)
 	gleich(k.hand.size(), 10, "Handlimit"); k = lage(); k.hand.append(Blatt.neu("hauen", 5)); k.beende_zug([5]); gleich(k.hand.size(), 6, "Brusttasche"); k = lage(); k.h.klamm = 2; k.h.dunkel = 1; k.beende_zug(); gleich([k.hand.size(), k.h.licht], [3, 2], "Klamm und Dunkel")
-	gleich([snappedf(Tiefe.leben(10), 0.1), snappedf(Tiefe.schaden(10), 0.1)], [23.2, 7.2], "Sohle 10")
+	gleich([snappedf(Tiefe.leben(10), 0.1), snappedf(Tiefe.schaden(10), 0.1)], [19.0, 6.3], "Sohle 10")
 
 func _texte() -> void:
 	for id: String in Flueche.D: var t := Blatt.text(Blatt.neu(id, 0)); ok(t.length() < 125 and not "{" in t and Flueche.D[id].rang == "f", "Fluch " + id)

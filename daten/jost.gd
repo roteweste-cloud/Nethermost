@@ -7,8 +7,8 @@ const START := ["stochern", "stochern", "stochern", "stochern", "mantel_zu", "ma
 
 const KARTEN := {
 	# --- Grundkarten ---
-	"stochern": {"name": "Stochern", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 5}, "plus": {"s": 8}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
-	"mantel_zu": {"name": "Mantel zu", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 5}, "plus": {"d": 8}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"stochern": {"name": "Stochern", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 6}, "plus": {"s": 9}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"mantel_zu": {"name": "Mantel zu", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 6}, "plus": {"d": 9}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
 	"abwarten": {"name": "Abwarten", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 3, "n": 1}, "plus": {"d": 6}, "tun": [["deckung", "d"], ["ziehen", "n"]], "text": "{d} Deckung. Ziehe {n} Karte."},
 
 	# --- Glut ---

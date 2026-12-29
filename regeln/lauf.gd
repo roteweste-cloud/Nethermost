@@ -331,6 +331,8 @@ func nimm_truhe() -> void:
 
 # --- Fuellort, Troedler, Fund ---
 func rastwert() -> int: return leben_max * (45 if etage >= 0 and knoten().dunkel else 30) * maxi(100 + lauf_wert("rast_p"), 0) / 10000 + lauf_wert("rast_plus")
+## Was davon wirklich ankommt, denn jeder Stein im Arm nimmt etwas weg
+func rastheilung() -> int: return Ader.heilwert(rastwert(), stein)
 func kann_rasten() -> bool: return lauf_wert("keine_rast") == 0
 ## Statt zu rasten nimmt sie die Spur der Eigenkraft ein Stueck zurueck: einen Stein aus dem Arm, ein Brandmal, eine Abweichung oder den schwaechsten Gefangenen
 func kann_abschlagen() -> bool: return stein > 0 or brand > 0 or abweichung > 0 or not gefangen.is_empty()

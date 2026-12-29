@@ -1,13 +1,13 @@
 class_name Pirmin
 ## Pirmin Zeisig, Vogelwart: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Aufbau der Eintraege wie in marthe.gd, was die Voegel tun, steht in schwarm.gd. Lockruf n = n Fluege mehr in diesem Zug.
-const LEBEN := 58
+const LEBEN := 62
 const START := ["stockhieb", "stockhieb", "stockhieb", "stockhieb", "kragen_hoch", "kragen_hoch", "kragen_hoch", "pfiff", "neuzugang", "hin_und_her"]
 
 const KARTEN := {
 	# --- Grundkarten ---
-	"stockhieb": {"name": "Stockhieb", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 5}, "plus": {"s": 8}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
-	"kragen_hoch": {"name": "Kragen hoch", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 5}, "plus": {"d": 8}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
+	"stockhieb": {"name": "Stockhieb", "art": "angriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "einer", "w": {"s": 6}, "plus": {"s": 9}, "tun": [["schaden", "s"]], "text": "{s} Schaden."},
+	"kragen_hoch": {"name": "Kragen hoch", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"d": 6}, "plus": {"d": 9}, "tun": [["deckung", "d"]], "text": "{d} Deckung."},
 	"pfiff": {"name": "Pfiff", "art": "handgriff", "kosten": 1, "ader": [], "rang": "g", "ziel": "selbst", "w": {"f": 2, "n": 1}, "plus": {"f": 3}, "tun": [["lockruf", "f"], ["ziehen", "n"]], "text": "Lockruf {f}. Ziehe {n} Karte."},
 
 	# --- Schwarm ---
