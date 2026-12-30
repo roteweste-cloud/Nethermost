@@ -5,6 +5,8 @@ extends RefCounted
 ## ausbau = was der dauerhafte Fortschritt mitgibt (siehe fortschritt.gd). Leer = alles freigeschaltet, nichts verstaerkt.
 
 const KARTENRANG := {"kampf": [64, 30, 6], "brocken": [42, 44, 14], "waechter": [0, 0, 100]}   # haeufig, selten, kostbar
+const LEGENDE := {"kampf": 0, "brocken": 15, "waechter": 100}      # Prozent, zu denen eine der Karten legendaer ist
+static var ohne_legenden := false      # nur fuer Messungen (tests/messe.gd)
 const LOHN := {"kampf": [12, 20], "brocken": [28, 38], "waechter": [60, 75]}
 const ERZ := {"kampf": 2, "brocken": 7, "waechter": 18}
 const TRANK := 35              # Prozent, zu denen nach einem Kampf ein Trank liegen bleibt. Steigt nach jedem Kampf ohne, faellt nach jedem mit
@@ -266,7 +268,7 @@ func beende_kampf(k: Kampf) -> void:
 	var g: Array = LOHN[art]; var n := z.randi_range(g[0], g[1]) * maxi(100 + lauf_wert("lohn_p"), 0) / 100 + (lauf_wert("lohn_nach_kampf") if lauf_wert("lohn_p") > -500 else 0)
 	if kn.dunkel: n = n * 3 / 2
 	lohn = maxi(lohn + n + int(k.h.beute), 0)
-	var wer: String = angebot.gegner[0]; var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0))}
+	var wer: String = angebot.gegner[0]; var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _mit_legende(art, _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0)))}
 	if art == "waechter": angebot["wer"] = wer
 	if art == "brocken" or aus_fund: angebot["relikt"] = _relikt(); if angebot.relikt == "": angebot["ersatz"] = _schaerfe_eine(); erz += fund_erz; angebot.erz = fund_erz * 2      # nichts mehr uebrig: doppeltes Erz und eine geschaerfte Karte
 	var chance := trank_glueck + lauf_wert("trank_p"); var hat := z.randi_range(1, 100) <= chance or feuer; trank_glueck += -TRANK_SCHRITT if hat else TRANK_SCHRITT; if hat: angebot["trank"] = zufallstrank()
@@ -299,6 +301,14 @@ func _karten(art: String, n: int, nur := "") -> Array:
 		var id: String = l[z.randi_range(0, l.size() - 1)]
 		if not o.any(func(k: Dictionary) -> bool: return k.id == id): o.append({"id": id, "plus": z.randf() < minf(0.08 * (sohle - 1), 0.5) * (100 + lauf_wert("scharf_p")) / 100.0})
 	return o
+## Eine legendaere Karte an Stelle einer anderen: nach einem Waechter immer, nach einem Brocken manchmal, nie eine, die schon im Deck ist.
+## Ob sie da ist, steht je Kampf fest. Neu aufdecken bringt hoechstens eine andere
+func _mit_legende(art: String, l: Array) -> Array:
+	var frei := Blatt.legenden(held()).filter(func(id: String) -> bool: return not deck.any(func(k: Dictionary) -> bool: return k.id == id))
+	if ohne_legenden or frei.is_empty() or l.is_empty() or _eigener("legende%d" % etage).randi_range(1, 100) > int(LEGENDE[art]): return l
+	var q := _eigener("welche%d_%d" % [etage, wuehlen]); var ad := adern().slice(0, 2); var gut := frei.filter(func(id: String) -> bool: return Blatt.daten(id).ader.is_empty() or Blatt.daten(id).ader[0] in ad)
+	if not gut.is_empty() and q.randi_range(1, 100) <= 75: frei = gut      # meist passt sie zum Deck
+	l[l.size() / 2] = {"id": frei[q.randi_range(0, frei.size() - 1)], "plus": false}; return l
 ## Die Karten fuer alle sind viele. Damit sie die eigenen nicht verdraengen, wuerfelt erst, aus welchem Topf die Karte kommt
 func _mische_alle(l: Array) -> Array: var fuer := z.randi_range(1, 100) <= 32; return l.filter(func(x: String) -> bool: return Blatt.fuer_alle(x) == fuer)
 ## Adern des Decks, staerkste zuerst, der Schlussstein zaehlt wie drei Karten. Nur was mindestens zwei Karten hat.
@@ -315,7 +325,7 @@ func _aus_rang(rang: String) -> Array[String]:
 func pool(rang := "") -> Array[String]:
 	var l := Blatt.pool(rang, held()); return l if not ausbau.has("karten") else l.filter(func(id: String) -> bool: return id in ausbau.karten)
 func wuehle() -> void:
-	assert(phase == "beute" and wuehlen > 0); wuehlen -= 1; angebot.karten = _karten(angebot.get("als", "kampf"), angebot.karten.size())
+	assert(phase == "beute" and wuehlen > 0); wuehlen -= 1; var art: String = angebot.get("als", "kampf"); angebot.karten = _mit_legende(art, _karten(art, angebot.karten.size()))
 func _relikt() -> String:
 	var frei: Array = (ausbau.get("relikte", Relikte.D.keys()) as Array).filter(func(r: String) -> bool: return not r in relikte and Helden.passt(held(), Relikte.D[r].ader))
 	return "" if frei.is_empty() else frei[z.randi_range(0, frei.size() - 1)]
@@ -442,7 +452,7 @@ func waehlbar(tun: String) -> Array:
 	var o := []
 	for i in deck.size():
 		var fluch := Blatt.hindernis(deck[i].id)
-		if tun == "schaerfen" and (deck[i].plus or fluch) or tun == "verdoppeln" and fluch: continue
+		if tun == "schaerfen" and (deck[i].plus or fluch) or tun == "verdoppeln" and (fluch or Blatt.legendaer(deck[i].id)): continue
 		if tun in ["entfernen", "tauschen"] and deck.size() <= 5 and not fluch: continue      # Flueche darf man immer loswerden
 		o.append(i)
 	return o

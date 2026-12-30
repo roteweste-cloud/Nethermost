@@ -340,7 +340,7 @@ func _male_kistentext(ci: CanvasItem) -> void:
 	if _kiste.is_empty(): return
 	Stil.zeile(ci, Vector2(640, 78), _kiste.name, 58, Stil.GOLD, "titel", 0, 13); Stil.zeile(ci, Vector2(640, 112), "%s, Rang %s" % [Helden.D[_kiste.held].name, str(_kiste.rang) if _kiste.ab == _kiste.rang else "%d bis %d" % [_kiste.ab, _kiste.rang]], 21, Stil.BEIN, "kursiv", 0, 6); if _kiste_da < 1.0: return
 	knopf(ci, felder[-1], "Weiter", 24)
-	for q in _karten: if q.offen and q.mass > 1.0: Stil.zeile(ci, q.ort + Vector2(0, Fundkarte.G.y * 0.5 * q.mass + 30), ["", "Gewöhnlich", "Selten", "Kostbar"][q.stufe] if q.was == "karten" else Fundkarte.ART[q.was], 18, Fundkarte.FARBE[q.stufe], "fett", 0, 6)
+	for q in _karten: if q.offen and q.mass > 1.0: Stil.zeile(ci, q.ort + Vector2(0, Fundkarte.G.y * 0.5 * q.mass + 30), ["", "Gewöhnlich", "Selten", "Kostbar", "Legendär"][q.stufe] if q.was == "karten" else Fundkarte.ART[q.was], 18, Fundkarte.FARBE[q.stufe], "fett", 0, 6)
 	for i in _karten.size(): if gewaehlt() == "k%d" % i and _karten[i].was == "karten": Erklaerung.neben(ci, {"id": _karten[i].id, "plus": false}, _karten[i].ort, _karten[i].mass * 1.07)
 func _male_figur(ci: CanvasItem) -> void:
 	var d: Dictionary = Helden.D[_figur]; var v: Dictionary = Helden.VORSTELLUNG[_figur]; var a := clampf(_licht * 1.6 - 0.6, 0.0, 1.0); Stil.zeile(ci, Vector2(930, 180), "Jemand Neues am Schacht" if _licht > 0.1 else "Da steht jemand im Dunkeln", 25, Color(Stil.BEIN, clampf(_seit * 1.5, 0.0, 1.0)), "kursiv", 0, 8); if a <= 0.0: return

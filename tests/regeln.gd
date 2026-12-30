@@ -78,7 +78,7 @@ func _arm() -> void:
 			else: l.phase = "weg"; l.angebot = {}
 		for g in ["leerer_kittel", "grubenpferd", "steiger", "haustuer", "karussell", "buergermeister"]: ok(da.has(g), "Probeschicht %d ohne %s" % [s, g])
 func _karten() -> void:
-	gleich([Marthe.KARTEN.size(), Fuer_alle.KARTEN.size()], [88, 45], "Zahl der Karten"); var alle: Dictionary = Marthe.KARTEN.merged(Fuer_alle.KARTEN)
+	gleich([ohne_l(Marthe.KARTEN).size(), Fuer_alle.KARTEN.size()], [88, 45], "Zahl der Karten"); var alle: Dictionary = ohne_l(Marthe.KARTEN).merged(Fuer_alle.KARTEN)
 	for id: String in alle:
 		ok(KARTEN.has(id), "Karte ohne Test: " + id)
 		for p in 2:

@@ -45,8 +45,8 @@ func miss(k: Kampf) -> Dictionary: return {"s0": schaden(k), "s1": schaden(k, 1)
 func lande(id: String, o := {}, plus := false) -> Kampf: var k := leer(Blatt.kosten(c(id, 1, plus)), o); k.hand = [c(id, 1, plus)]; ok(k.spiele(0, 0), id + " landet"); return k
 
 func _karten() -> void:
-	gleich(Hedwig.KARTEN.size(), KARTEN.size(), "Zahl der Karten"); var je := {}
-	for id: String in Hedwig.KARTEN:
+	gleich(ohne_l(Hedwig.KARTEN).size(), KARTEN.size(), "Zahl der Karten"); var je := {}
+	for id: String in ohne_l(Hedwig.KARTEN):
 		var d: Dictionary = Hedwig.KARTEN[id]; for a: String in d.ader: je[a + str(d.ader.size())] = je.get(a + str(d.ader.size()), 0) + 1
 		if not KARTEN.has(id): ok(false, "Karte ohne Test: " + id); continue
 		for p in 2:

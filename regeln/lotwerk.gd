@@ -82,3 +82,8 @@ func w_fest_narbe(t: Array, w: Dictionary, _i: int) -> void:
 	festpunkt(b, _v(t, 1, w))
 func w_je_landung(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) + _v(t, 2, w) * int(h.landungen))
 func w_offen_schaden(t: Array, w: Dictionary, _i: int) -> void: schade_alle(_v(t, 1, w) + _v(t, 2, w) * offen())
+
+# --- Legendaere Karten ---
+func w_nullpunkt(t: Array, w: Dictionary, _i: int) -> void: if h.nullpunkt == 0: h.nullpunkt = 1; soll_plus(_v(t, 1, w))
+func w_grosses_lot(t: Array, w: Dictionary, i: int) -> void: treffe(i, mini(int(h.soll) * _v(t, 1, w), _v(t, 2, w)))
+func w_offenlegen(t: Array, w: Dictionary, _i: int) -> void: h.offene = maxi(h.offene, mini(_v(t, 1, w), zieh.size())); e("offengelegt")

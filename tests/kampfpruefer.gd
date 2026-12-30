@@ -15,3 +15,7 @@ func karte(k: Kampf, id: String, plus := false, ziel := 0) -> bool:
 func mess(k: Kampf) -> Dictionary:
 	var hs := Ader.staub_in(k.hand)
 	return {"s0": 200 - k.gegner[0].leben, "s1": 200 - k.gegner[1].leben, "r0": k.gegner[0].risse, "r1": k.gegner[1].risse, "st": k.stuetzen, "d": k.h.deckung, "l": k.h.licht, "hs": hs, "as": Ader.staub_in(k.ablage), "hk": k.hand.size() - hs, "raus": k.raus.size(), "hp": k.h.leben}
+## Die legendaeren Karten haben eine eigene Pruefung (legenden.gd)
+func ohne_l(karten: Dictionary) -> Dictionary:
+	var o := {}; for id: String in karten: if karten[id].rang != "l": o[id] = karten[id]
+	return o

@@ -7,7 +7,8 @@ extends Mass
 const PIRMIN := -1
 const KAEFIG := -2
 const KARTE := -3
-const NAMEN := ["Lotte", "Kasimir", "Piep", "Der Dicke", "Fräulein Amsel", "Oskar", "Nummer Sieben", "Elfriede"]
+const NAMEN := ["Lotte", "Kasimir", "Piep", "Der Dicke", "Fräulein Amsel", "Oskar", "Nummer Sieben", "Elfriede", "Der Neunte"]
+const NEUNTER := 8            # kommt nur mit einer legendaeren Karte und zaehlt nicht zum vollen Schwarm
 const ANFANG := [1, 1, 1]      # Kraft der drei, mit denen er kommt
 const SCHWARM_MAX := 8
 const VOGEL_KRAFT := 2         # ein neuer Vogel
@@ -118,6 +119,7 @@ func schutzwert(v: int) -> int: return int(voegel[v].kraft) + int(schichten.get(
 func _schwarm_am_zugende() -> void:
 	_raeume_auf(); var leit := staerkster(range(voegel.size()))
 	for v in voegel.size(): if voegel[v].ort >= 0: picke(v, 1 + (int(schichten.get("leitvogel", 0)) if v == leit else 0))
+	if schichten.has("ueberall"): for v in voegel.size(): if voegel[v].ort in [PIRMIN, KARTE]: for q: int in schichten.ueberall: var z_ := zufallsziel(); if z_ >= 0: _pick(v, z_)
 	for g: Dictionary in gefangen: beisse(g)
 	if ausgang != "": return
 	var d := 0; for v in auf(PIRMIN): d += schutzwert(v)

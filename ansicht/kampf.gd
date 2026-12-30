@@ -200,6 +200,7 @@ func _zeige(ev: Dictionary) -> void:
 		"gemischt": _fx.wolke(hand.stapel, 5, Color("7fb6c4"), 20, 40); await warte(0.18)
 		"hand_weg", "zugende": hand.gleiche_ab(b.hand, von); await warte(0.22)
 		"licht": _lampe = 1.0; _fx.zahl(Vector2(li + LAMPE.x, LAMPE.y - 62), "+%d" % n, Stil.GOLD, 32); await warte(0.1)
+		"noch_einmal": held.leuchte(Stil.GOLD, 0.5); _fx.ring(held.mitte(), Stil.GOLD, 190, 0.45, 12); _fx.zahl(held.kopf(), "Noch einmal", Stil.GOLD, 30); await warte(0.15)
 		"wucht": held.leuchte(Color("ff9a3c")); _fx.zahl(held.kopf(), "+%d" % n, Color("ffb05a"), 34, "zeichen/wucht"); await warte(0.12)
 		"leben":
 			Klang.spiele("schmerz" if n < 0 else "heilen", clampf(1.1 + n * 0.012, 0.75, 1.1) if n < 0 else 1.0)
@@ -1027,7 +1028,7 @@ func _winkel(ci: CanvasItem, r: Rect2, f: Color) -> void:
 	r = r.intersection(Rect2(li + 4, ob + 60, re - li - 8, 640)); var l := 26.0
 	for q: Array in [[r.position, 1, 1], [Vector2(r.end.x, r.position.y), -1, 1], [r.end, -1, -1], [Vector2(r.position.x, r.end.y), 1, -1]]: ci.draw_polyline(PackedVector2Array([q[0] + Vector2(l * q[1], 0), q[0], q[0] + Vector2(0, l * q[2])]), Color(f, 0.95), 4.0, true)
 const ARTNAME := {"angriff": "Angriff", "handgriff": "Handgriff", "schicht": "Schicht", "staub": "Hindernis", "fluch": "Fluch"}
-const RANGNAME := {"g": "Grundkarte", "h": "häufig", "s": "selten", "k": "kostbar", "-": "", "f": ""}
+const RANGNAME := {"g": "Grundkarte", "h": "häufig", "s": "selten", "k": "kostbar", "l": "legendär", "-": "", "f": ""}
 func _erklaere_karte(ci: CanvasItem, c: Kartenbild) -> void:
 	var d := Blatt.daten(c.karte.id); var l := []; var ad := " und ".join((d.ader as Array).map(func(x: String) -> String: return Stil.ADERNAME[x])); var kopf: Array = [ARTNAME[d.art]] + ([ad] if ad != "" else []) + ([RANGNAME[d.rang]] if RANGNAME[d.rang] != "" else []); if Erklaerung.an: l.append(["", " · ".join(kopf), Stil.MATT, Kartenbild.ART[d.art][0] if Kartenbild.ART.has(d.art) else ""]); l.append_array(Erklaerung.begriffe(c.karte))
 	if c.karte.has("befehl"): var i := int(c.karte.befehl) - 1; if i < b.gegner.size() and b.gegner[i].leben > 0: l.append(["Die da", "Der Steiger meint diese Karte. Spielst du sie, schlägt er einmal zu. Spielst du sie nicht, dreimal.", Color("ffd25a"), "zeichen/stock"])

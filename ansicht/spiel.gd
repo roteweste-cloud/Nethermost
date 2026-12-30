@@ -36,6 +36,8 @@ func _heldenbilder() -> Array:
 ## Selbstprobe eines Pakets: jedes Bild und jede Schrift muss da sein, dann Ende
 func _pruefe() -> void:
 	var fehlt := []; for id: String in Blatt.D: if id != "verdeckt" and Stil.bild("karte/" + id) == null: fehlt.append("karte/" + id)
+	for id: String in Blatt.D: if Blatt.legendaer(id): for q: String in ["_ort", "_frei"]: if Stil.bild("karte/" + id + q) == null: fehlt.append("karte/" + id + q)
+	for i in Schwarm.NAMEN.size(): for q: String in ["sitz", "auf", "ab"]: if Stil.bild("vogel/%d_%s" % [i, q]) == null: fehlt.append("vogel/%d_%s" % [i, q])
 	for id: String in Relikte.D.keys() + Relikte.HERZ.keys() + Relikte.TIEFEN_HERZ.keys() + Relikte.SCHLUSSSTEINE.keys().map(func(a: String) -> String: return "ss_" + a): if Stil.bild("relikt/" + id) == null: fehlt.append("relikt/" + id)
 	for id: String in Traenke.D.keys() + ["leer", "trank", "scherben"]: if Stil.bild("trank/" + id) == null: fehlt.append("trank/" + id)
 	for id: String in Gegner.D: if not Figur.D.has(id): fehlt.append("Figur.D " + id)

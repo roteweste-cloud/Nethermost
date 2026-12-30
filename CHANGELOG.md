@@ -1,5 +1,17 @@
 # Neuigkeiten
 
+## 1.3.0 – 30.12.2026
+Legendäre Karten: 16 neue, die alles auf den Kopf stellen, und ein Aussehen, an dem du jeden Rang sofort erkennst. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+
+**Neu**
+- **16 legendäre Karten,** vier für jede Figur. Marthe lässt den Berg brechen, Jost wirft seine ganze Hand ins Feuer, Hedwig hebt den Berg im Kopf an, und bei Pirmin landet ein neunter Vogel.
+- **Nach jedem Wächter** ist unter den Karten zur Auswahl immer mindestens eine legendäre. Auch Brocken lassen manchmal eine zurück.
+- **In der Sammlung** bleiben legendäre Karten verdeckt, bis du sie einmal gespielt hast.
+
+**Verbessert**
+- **Der Rang steckt in der Karte:** Häufige haben einen schlichten Blechrahmen, seltene einen Riss, und bei kostbaren zieht sich die Ader durch den ganzen Rahmen. Bei legendären sprengt sie ihn, und die Figur tritt heraus.
+- **Angriff, Handgriff oder Schicht:** Die Zeichen dafür sind jetzt gemalt und sitzen immer an derselben Stelle, auch in einer vollen Hand gut zu sehen.
+
 ## 1.2.0 – 30.12.2026
 Jeder Wächter hat jetzt seine eigene Musik, und je tiefer du kommst, desto seltsamer klingt der Berg. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 

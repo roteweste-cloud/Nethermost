@@ -1,5 +1,5 @@
 class_name Pirmin
-## Pirmin Zeisig, Vogelwart: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
+## Pirmin Zeisig, Vogelwart: 84 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine, 4 legendaere. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Aufbau der Eintraege wie in marthe.gd, was die Voegel tun, steht in schwarm.gd. Lockruf n = n Fluege mehr in diesem Zug.
 const LEBEN := 58
 const START := ["stockhieb", "stockhieb", "stockhieb", "stockhieb", "kragen_hoch", "kragen_hoch", "kragen_hoch", "pfiff", "neuzugang", "hin_und_her"]
@@ -98,6 +98,11 @@ const KARTEN := {
 	"koeder": {"name": "Köder", "art": "handgriff", "kosten": 0, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {"p": 50, "n": 1}, "plus": {"n": 2}, "tun": [["koeder", "p"], ["ziehen", "n"]], "text": "In diesem Kampf geht der Käfig schon bei {p} % Leben zu. Ziehe {n}."},
 	"gute_pflege": {"name": "Gute Pflege", "art": "schicht", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 5}, "tun": [["schicht", "gute_pflege", "n"]], "text": "Jeder Gefangene schlägt {n} härter zu."},
 	"freilassen": {"name": "Freilassen", "art": "handgriff", "kosten": 1, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"s": 26}, "plus": {"s": 36}, "tun": [["freilassen", "s"]], "text": "Dein schwächster Gefangener ist für immer frei. {s} Schaden an alle."},
+	# --- legendaer (rang l): nur vom Waechter, selten von einem Brocken, siehe lauf.gd ---
+	"neunter_vogel": {"name": "Der neunte Vogel", "art": "handgriff", "kosten": 2, "ader": ["schwarm"], "rang": "l", "ziel": "selbst", "einmalig": true, "w": {"n": 5}, "plus": {"n": 7}, "tun": [["neunter_vogel", "n"]], "text": "Ein neunter Vogel mit Kraft {n} kommt dazu und pickt sofort alle Gegner."},
+	"ueberall": {"name": "Überall zugleich", "art": "schicht", "kosten": 3, "ader": ["lockruf"], "rang": "l", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 2}, "tun": [["schicht", "ueberall", "n"]], "text": "Am Zugende picken auch die Vögel auf dir und deinen Karten, jeder einen zufälligen Gegner."},
+	"freiheit": {"name": "Freiheit", "art": "angriff", "kosten": 3, "ader": ["kaefig"], "rang": "l", "ziel": "einer", "einmalig": true, "w": {"m": 6}, "plus": {"m": 10}, "tun": [["freiheit", "m"]], "text": "Käfig auf: Wer herausfliegt, hat doppelte Kraft, höchstens +{m}, und pickt sofort."},
+	"platz_fuer_alle": {"name": "Platz für alle", "art": "handgriff", "kosten": 1, "ader": [], "rang": "l", "ziel": "selbst", "einmalig": true, "w": {"d": 8, "j": 4, "p": 40}, "plus": {"d": 11, "j": 6}, "tun": [["fuetterung", "d", "j"], ["koeder", "p"], ["noch_einmal", "zu_weg"]], "text": "{d} Deckung, +{j} je Gefangenem. Du darfst noch einen fangen, schon ab {p} % Leben."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Aufgeplustert, Scharfe Schnaebel, Leitvogel, Trillerpfeife, Sturzflug, Eingewoehnt, Langer Winter und Gute Pflege wirken direkt in schwarm.gd.
@@ -119,4 +124,5 @@ const SCHICHTEN := {
 	"wieder_da": {"haken": [["kaefig_auf", [["vogel", 1, "x"]]]]},
 	"rein_raus": {"haken": [["eingesperrt", [["schaden_alle", "x"]]], ["kaefig_auf", [["schaden_alle", "x"]]]]},
 	"gute_pflege": {},
+	"ueberall": {},
 }

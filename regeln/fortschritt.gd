@@ -83,6 +83,8 @@ func baue_aus(id: String) -> bool:
 func druck_max() -> int: return clampi(maxi(wert("druck_frei_hoch"), 1 if wert("sohle_hoch") > 3 else 0), 0, Tiefe.DRUCK.size())
 # --- Patina und Praegung ---
 func patina(r: String) -> Array: return [Patina.stufe(int(reife.get(r, 0))), int(eigen.get(r, -1))]
+## Legendaere Karten zeigt die Sammlung, sobald sie einmal gespielt sind
+func kennt_karte(id: String) -> bool: return gespielt.has(id) if Blatt.legendaer(id) else id in frei("karten")
 func praegstufe(k: String) -> int:
 	var s := 0; if not Blatt.D.has(k) or not Blatt.D[k].rang in ["h", "s", "k"]: return 0      # Grundkarten nehmen keine Praegung an
 	for g: int in PRAEG: if int(gespielt.get(k, 0)) >= g: s += 1

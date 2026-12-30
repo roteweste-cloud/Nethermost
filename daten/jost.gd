@@ -1,5 +1,5 @@
 class_name Jost
-## Jost Aschenbrenner, Koehler: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
+## Jost Aschenbrenner, Koehler: 84 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine, 4 legendaere. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Seine Hand bleibt liegen, und jede Karte darauf wird heisser (siehe glut.gd). Aufbau der Eintraege wie in marthe.gd.
 ## hastig = wird je Zug zwei Stufen heisser, kuehl = wird nie heiss, waermer = kostet auch mit Hauptwert je Stufe 1 weniger, in_meiler = legt sich nach dem Ausspielen selbst in den Meiler.
 const LEBEN := 72
@@ -98,6 +98,11 @@ const KARTEN := {
 	"noch_ein_scheit": {"name": "Noch ein Scheit", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 2, "t": 1}, "plus": {"n": 4}, "tun": [["ziehen", "n"], ["licht_voll"], ["brandmal", "t"]], "text": "Ziehe {n} Karten. Dein Licht ist wieder voll. {t} Brandmal."},
 	"zu_asche": {"name": "Zu Asche", "art": "angriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "einer", "einmalig": true, "w": {"n": 16, "q": 4}, "plus": {"n": 24}, "tun": [["zu_asche", "n", "q"]], "text": "Hat das Ziel höchstens {n} Leben, zerfällt es: {q} Rauch."},
 	"kohlen_holen": {"name": "Kastanien aus dem Feuer", "art": "handgriff", "kosten": 1, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 5, "n": 1}, "plus": {"d": 8}, "tun": [["deckung", "d"], ["erinnere", "n"]], "text": "{d} Deckung. Hole {n} Karte aus der Ablage."},
+	# --- legendaer (rang l): nur vom Waechter, selten von einem Brocken, siehe lauf.gd ---
+	"alles_ins_feuer": {"name": "Alles ins Feuer", "art": "angriff", "kosten": 3, "ader": ["glut"], "rang": "l", "ziel": "alle", "einmalig": true, "w": {"n": 3}, "plus": {"n": 4}, "tun": [["alles_ins_feuer", "n"]], "text": "Deine ganze Hand verbrennt: {n} Schaden an alle je Karte und je Stufe Glut."},
+	"ewiges_feuer": {"name": "Das ewige Feuer", "art": "schicht", "kosten": 2, "ader": ["rauch"], "rang": "l", "ziel": "selbst", "w": {"n": 1}, "plus": {"kosten": 1}, "tun": [["schicht", "ewiges_feuer", "n"]], "text": "Die erste Karte, die in einem Zug verbrennt, kommt kalt auf deine Hand zurück."},
+	"koehlerfest": {"name": "Köhlerfest", "art": "handgriff", "kosten": 2, "ader": ["meiler"], "rang": "l", "ziel": "selbst", "einmalig": true, "w": {}, "plus": {"kosten": 1}, "tun": [["koehlerfest"]], "text": "Alles im Meiler ist sofort fertig. Dann füllt er sich vom Ziehstapel."},
+	"blosse_haende": {"name": "Mit bloßen Händen", "art": "angriff", "kosten": 2, "ader": [], "rang": "l", "ziel": "alle", "einmalig": true, "w": {"s": 10, "j": 4}, "plus": {"s": 14, "j": 5}, "tun": [["blosse_haende", "s", "j"], ["noch_einmal", "feuer_weg"]], "text": "{s} Schaden an alle, +{j} je Brandmal. Du darfst noch einmal etwas ins Feuer werfen."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Breiter Grund wirkt direkt in glut.gd, Zwei Eisen in kampf.gd.
@@ -116,4 +121,5 @@ const SCHICHTEN := {
 	"glutnest": {"haken": [["meiler_fertig", [["fache_alle", "x"]]]]},
 	"funken_im_qualm": {"haken": [["verbrannt", [["funken_im_qualm", "x"]]]]},
 	"schwelbrand": {"haken": [["zugende", [["schwelbrand", "x"]]]]},
+	"ewiges_feuer": {"haken": [["verbrannt", [["ewiges_feuer", "x"]]]]},
 }

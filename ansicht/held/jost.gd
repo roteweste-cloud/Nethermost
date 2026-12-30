@@ -96,12 +96,13 @@ static func male_karte(c: Kartenbild) -> void:
 	var k := c.karte; var s := Glut.stufe(k); var m := c.masse; if laenger < 0 or (s <= 0 and not k.has("halt")): return
 	if s > 0:
 		var f: Color = GLUTFARBE[s]; c.draw_polyline(c._rand(2.0), Color(f, 0.30 + 0.12 * s), (4.0 + 2.5 * s) * m, true); c.draw_polyline(c._rand(3.0), Color(f.lightened(0.25), 0.95), 2.0 * m, true)
-		var u := (Vector2(78, 137) - Kartenbild.G * 0.5) * m
+		var u := (Vector2(78, 137 if Kartenbild.rang(k) != "l" else 86 if k.has("halt") or brennt_gleich(k) and not k.has("opfer") else 122) - Kartenbild.G * 0.5) * m
 		for i in Glut.WEISS: var q := u + Vector2((i - 1) * 19.0, 0) * m; c.draw_circle(q, 10.0 * m, Color(0.04, 0.03, 0.05, 0.92)); Stil.symbol(c, "zeichen/glut", q, 19.0 * m, Color.WHITE if i < s else Color(0.3, 0.3, 0.38, 0.8))
 	if k.has("halt"): _band(c, "bleibt, wie sie ist", Color("8fd0e0"))
 	elif brennt_gleich(k) and not k.has("opfer"): _band(c, "verbrennt am Zugende", Color("ff7a4a"))
+## Auf legendaeren Karten steht das Band ueber dem Namen, unten ist alles Text
 static func _band(c: Kartenbild, s: String, f: Color) -> void:
-	var m := c.masse; var r := Rect2((Vector2(12, 198) - Kartenbild.G * 0.5) * m, Vector2(132, 17) * m); c.draw_colored_polygon(Stil.achteck(r, 4.0 * m), Color(0.08, 0.03, 0.03, 0.94)); Stil.zeile(c, r.get_center() + Vector2(0, 4.6) * m, s, roundi(13.0 * m), f, "fett", 0)
+	var m := c.masse; var r := Rect2((Vector2(12, 96 if Kartenbild.rang(c.karte) == "l" else 198) - Kartenbild.G * 0.5) * m, Vector2(132, 17) * m); c.draw_colored_polygon(Stil.achteck(r, 4.0 * m), Color(0.08, 0.03, 0.03, 0.94)); Stil.zeile(c, r.get_center() + Vector2(0, 4.6) * m, s, roundi(13.0 * m), f, "fett", 0)
 static var laenger := -1              # Ruhige Hand: so viele Zuege darf Weissglut laenger liegen. -1 = es kaempft gar nicht Jost
 static func brennt_gleich(k: Dictionary) -> bool: return Glut.stufe(k) + int(k.get("lang", 0)) >= Glut.WEISS + laenger and Glut.brennbar(k)
 

@@ -1,6 +1,6 @@
 class_name Marthe
-## Marthe Kolk, Hauerin: 75 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 6 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
-## rang: g Grundkarte, h haeufig, s selten, k kostbar. ziel: einer, alle, selbst.
+## Marthe Kolk, Hauerin: 79 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 6 allgemeine, 4 legendaere. Dazu kommen die Karten fuer alle (fuer_alle.gd).
+## rang: g Grundkarte, h haeufig, s selten, k kostbar, l legendaer. ziel: einer, alle, selbst.
 ## w = Werte, plus = was sich beim Schaerfen aendert. tun verweist mit Namen auf w.
 const LEBEN := 76
 const START := ["hauen", "hauen", "hauen", "hauen", "ducken", "ducken", "ducken", "durchatmen", "anreissen", "strebe"]
@@ -106,6 +106,11 @@ const KARTEN := {
 	"kopf_wand": {"name": "Mit dem Kopf durch die Wand", "art": "angriff", "kosten": 2, "ader": [], "rang": "s", "ziel": "einer", "w": {"s": 14, "j": 3}, "plus": {"s": 19, "j": 4}, "tun": [["kopf", "s", "j"]], "text": "{s} Schaden, +{j} je Stein in deinem Arm. Deckung zählt nicht."},
 	"noch_eine_sohle": {"name": "Noch eine Sohle", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"n": 5, "t": 1}, "plus": {"n": 7}, "tun": [["neue_hand", "n"], ["licht_voll"], ["stein", "t"]], "text": "Lege die Hand ab. Ziehe {n} Karten. Dein Licht ist wieder voll. {t} Stein in den Arm."},
 	"schicht_schacht": {"name": "Schicht im Schacht", "art": "handgriff", "kosten": 1, "ader": [], "rang": "s", "ziel": "selbst", "einmalig": true, "w": {"n": 15}, "plus": {"n": 25}, "tun": [["feierabend", "n"]], "text": "Hat kein Gegner mehr als {n} Leben, ist der Kampf vorbei."},
+	# --- legendaer (rang l): nur vom Waechter, selten von einem Brocken, siehe lauf.gd ---
+	"berg_bricht": {"name": "Der Berg bricht", "art": "angriff", "kosten": 3, "ader": ["risse"], "rang": "l", "ziel": "alle", "einmalig": true, "w": {"n": 6, "j": 5}, "plus": {"n": 10}, "tun": [["berg_bricht", "n", "j"]], "text": "Alle Gegner: {n} Risse, dann Bruch mit {j} Schaden je Riss."},
+	"kathedrale": {"name": "Kathedrale", "art": "schicht", "kosten": 3, "ader": ["stuetzen"], "rang": "l", "ziel": "selbst", "w": {"n": 1}, "plus": {"n": 2}, "tun": [["schicht", "kathedrale", "n"]], "text": "Deine Stützen splittern nicht mehr. Am Zugende: Alle Stützen +{n}."},
+	"grosser_atem": {"name": "Großer Atem", "art": "schicht", "kosten": 2, "ader": ["staub"], "rang": "l", "ziel": "selbst", "w": {"n": 3}, "plus": {"n": 4}, "tun": [["schicht", "grosser_atem", "n"]], "text": "In jedem Zug: 2 Staub auf die Hand, dann verpufft aller Staub, je {n} Schaden an alle."},
+	"felsherz": {"name": "Herz aus Fels", "art": "handgriff", "kosten": 2, "ader": [], "rang": "l", "ziel": "selbst", "einmalig": true, "w": {"d": 12, "j": 4}, "plus": {"d": 16, "j": 6}, "tun": [["felsherz", "d", "j"], ["noch_einmal", "arm_weg"]], "text": "{d} Deckung, +{j} je Stein in deinem Arm. Der Arm kann noch einmal fangen."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Zimmerung wirkt direkt beim Splittern.
@@ -125,4 +130,6 @@ const SCHICHTEN := {
 	"staubteufel": {"haken": [["zugende", [["staubteufel", "x"]]]]},
 	"grubenbrand": {"haken": [["verpufft", [["je_staub_schaden", "x"], ["grubenbrand"]]]]},
 	"glutader": {"haken": [["verpufft", [["risse_alle", "x"]]]]},
+	"kathedrale": {"haken": [["zugende", [["staerke", "x"]]]]},
+	"grosser_atem": {"haken": [["gezogen", [["grosser_atem", "x"]]]]},
 }

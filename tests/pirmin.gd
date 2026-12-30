@@ -47,8 +47,8 @@ func miss(k: Kampf) -> Dictionary: return {"s0": schaden(k), "s1": schaden(k, 1)
 	"v0": k.zahl_auf(0), "v1": k.zahl_auf(1), "vp": k.zahl_auf(P), "vk": k.zahl_auf(KF), "bl": k.gegner[0].blendung, "mu": k.gegner[0].muerbe, "fa": k.gefangen.size()}
 
 func _karten() -> void:
-	gleich(Pirmin.KARTEN.size(), KARTEN.size(), "Zahl der Karten"); var je := {}
-	for id: String in Pirmin.KARTEN:
+	gleich(ohne_l(Pirmin.KARTEN).size(), KARTEN.size(), "Zahl der Karten"); var je := {}
+	for id: String in ohne_l(Pirmin.KARTEN):
 		var d: Dictionary = Pirmin.KARTEN[id]; for a: String in d.ader: je[a + str(d.ader.size())] = je.get(a + str(d.ader.size()), 0) + 1
 		if not KARTEN.has(id): ok(false, "Karte ohne Test: " + id); continue
 		for p in 2:

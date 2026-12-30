@@ -1,9 +1,9 @@
 class_name Fundkarte
 extends Node2D
 ## Ein Ding aus der Kiste: kommt verdeckt, bebt und dreht sich um. Karten zeigen sich als Kartenbild, Relikte, Traenke und Erz auf einer eigenen Tafel.
-## stufe 1 = gewoehnlich, 2 = selten, 3 = kostbar. Davon haengen Farbe, Klang und Wucht ab.
+## stufe 1 = gewoehnlich, 2 = selten, 3 = kostbar, 4 = legendaer. Davon haengen Farbe, Klang und Wucht ab.
 const G := Kartenbild.G
-const FARBE := [Color.WHITE, Color("7fd0dc"), Color("c48bff"), Color("ffc94a")]
+const FARBE := [Color.WHITE, Color("7fd0dc"), Color("c48bff"), Color("ffc94a"), Color("ff8a4a")]
 const ART := {"relikte": "Relikt", "traenke": "Trank", "erz": "Erz", "karten": "Karte"}
 var was := "karten"
 var id := ""
@@ -22,7 +22,7 @@ var _dauer := 0.25
 var _zeit := 0.0
 static func neu(was_: String, id_: String, m: float) -> Fundkarte:
 	var k := Fundkarte.new(); k.was = was_; k.id = id_; k.mass = m; k._m = m; k._zeit = randf() * 9.0
-	k.stufe = {"h": 1, "s": 2, "k": 3}.get(Blatt.daten(id_).rang, 1) if was_ == "karten" else 2 if was_ == "relikte" else 1; return k
+	k.stufe = {"h": 1, "s": 2, "k": 3, "l": 4}.get(Blatt.daten(id_).rang, 1) if was_ == "karten" else 2 if was_ == "relikte" else 1; return k
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _hinten = Kartenbild.neu({"id": "verdeckt", "plus": false, "nr": -1}); _hinten.verdeckt = true; _hinten.frei = true; _hinten.masse = _m; add_child(_hinten)
 	if was == "karten": var b := Kartenbild.neu({"id": id, "plus": false, "nr": -1}); b.frei = true; b.masse = _m; _vorn = b
@@ -45,8 +45,8 @@ func _draw() -> void:
 	var stark := (0.16 * stufe + 0.06 * sin(_zeit * 3.0) if offen else 0.0) + 0.5 * _an + 0.75 * bebt; if stark > 0.0: draw_texture_rect(w, r.grow_individual(r.size.x * 0.42, r.size.y * 0.32, r.size.x * 0.42, r.size.y * 0.32), false, Color(f, minf(stark, 0.95)))
 func _male_vorn() -> void:
 	var c := _vorn; var m := _m; var o := -G * 0.5; var bf := Kartenbild.BILDFELD; var f := Rect2((bf.position + o) * m, bf.size * m); var fa: Color = FARBE[stufe] if was != "traenke" else Color("74f0b4"); if was == "erz": fa = Color("ffb24a")
-	c.draw_texture_rect(Stil.bild("karte/schein"), Rect2((o - Vector2(18, 14)) * m, (G + Vector2(40, 40)) * m), false, Color(0, 0, 0, 0.5)); c.draw_rect(f, Color("10232b")); c.draw_texture_rect(Effekt.weich(), f.grow(8 * m), false, Color(fa, 0.55))
-	c.draw_texture_rect(Stil.bild("karte/rahmen_allgemein_" + ("s" if was == "relikte" else "h")), Rect2(o * m, G * m), false); Stil.symbol(c, "weg/erz" if was == "erz" else ("relikt/" if was == "relikte" else "trank/") + id, f.get_center(), 88 * m)
+	c.draw_texture_rect(Stil.bild("karte/schein"), Rect2((o - Vector2(18, 14)) * m, (G + Vector2(40, 40)) * m), false, Color(0, 0, 0, 0.5)); Kartenbild.lage(c, "email_h", Rect2(Vector2.ZERO, G), m, Kartenbild.EMAIL[""][0], Color.WHITE, false); c.draw_rect(f, Color("10232b")); c.draw_texture_rect(Effekt.weich(), f.grow(8 * m), false, Color(fa, 0.55))
+	c.draw_texture_rect(Stil.bild("karte/rahmen_%s_x" % ("s" if was == "relikte" else "h")), Rect2(o * m, G * m), false); Stil.symbol(c, "weg/erz" if was == "erz" else ("relikt/" if was == "relikte" else "trank/") + id, f.get_center(), 88 * m)
 	var t: Array = ["%s Erz" % id, "Für das Geäder und den Ausbau der Kaue."] if was == "erz" else Schirm.relikttext(id, null) if was == "relikte" else Schirm.tranktext(id, null); var gr := 17; while gr > 9 and Stil.breite(t[0], roundi(gr * m), "titel") > 132 * m: gr -= 1
 	Stil.zeile(c, (Vector2(78, 28.6 + gr * 0.27) + o) * m, t[0], roundi(gr * m), Color("1a1410"), "titel", 0); var tf := Rect2((Kartenbild.TEXTFELD.position + o) * m, Kartenbild.TEXTFELD.size * m); var tg := 14.0; while tg > 9.5 and Stil.satzhoehe(t[1], roundi(tg * m), tf.size.x) > tf.size.y: tg -= 0.5
 	Stil.satz(c, tf, t[1], roundi(tg * m), Stil.BEIN, true, true)

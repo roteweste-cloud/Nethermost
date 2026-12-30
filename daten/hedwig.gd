@@ -1,5 +1,5 @@
 class_name Hedwig
-## Hedwig Lot, Markscheiderin: 80 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine. Dazu kommen die Karten fuer alle (fuer_alle.gd).
+## Hedwig Lot, Markscheiderin: 84 Karten, naemlich 3 Grundkarten, je Ader 18, 12 Bruecken, 11 allgemeine, 4 legendaere. Dazu kommen die Karten fuer alle (fuer_alle.gd).
 ## Sie hat kein Licht. "kosten" ist hier die Zahl der Karte (siehe mass.gd). Aufbau der Eintraege wie in marthe.gd.
 ## passt = nimmt sich, was bis zum Soll noch fehlt, hoechstens m. Festpunkte setzt "fest", Peilung "peilung".
 const LEBEN := 60
@@ -98,6 +98,11 @@ const KARTEN := {
 	"haengt_schief": {"name": "Hängt schief", "art": "handgriff", "kosten": 3, "ader": [], "rang": "h", "ziel": "selbst", "w": {"d": 5, "j": 2}, "plus": {"d": 6, "j": 3}, "tun": [["haengt_schief", "d", "j"]], "text": "{d} Deckung, +{j} je Abweichung."},
 	"berg_luegt": {"name": "Der Berg lügt", "art": "handgriff", "kosten": 0, "ader": [], "rang": "k", "ziel": "selbst", "einmalig": true, "w": {"m": 8, "n": 2, "t": 1}, "plus": {"m": 12}, "tun": [["soll", "m"], ["ziehen", "n"], ["abweichung", "t"]], "text": "Soll +{m}. Ziehe {n} Karten. {t} Abweichung."},
 	"libelle": {"name": "Ruhige Libelle", "art": "handgriff", "kosten": 3, "ader": [], "rang": "s", "ziel": "selbst", "w": {"d": 4, "n": 1}, "plus": {"d": 7}, "tun": [["deckung", "d"], ["sicher", "n"]], "text": "{d} Deckung. Die nächste Karte, für die du Maß zahlst, ist auf jeden Fall eine Punktlandung."},
+	# --- legendaer (rang l): nur vom Waechter, selten von einem Brocken, siehe lauf.gd ---
+	"nullpunkt": {"name": "Nullpunkt", "art": "schicht", "kosten": 8, "ader": ["mass"], "rang": "l", "ziel": "selbst", "w": {"n": 6}, "plus": {"kosten": 6}, "tun": [["schicht", "nullpunkt", "n"]], "text": "Nach der ersten Punktlandung jedes Zuges: Soll +{n}."},
+	"grosses_lot": {"name": "Das große Lot", "art": "angriff", "kosten": 10, "ader": ["festpunkt"], "rang": "l", "ziel": "einer", "einmalig": true, "w": {"n": 1, "f": 2, "h": 60}, "plus": {"n": 2}, "tun": [["fest_alle", "n"], ["grosses_lot", "f", "h"]], "text": "{n} Festpunkt auf jeden Gegner. Dann {f} × Soll Schaden, höchstens {h}."},
+	"berg_im_kopf": {"name": "Der Berg im Kopf", "art": "handgriff", "kosten": 5, "ader": ["peilung"], "rang": "l", "ziel": "selbst", "einmalig": true, "w": {"n": 6, "m": 1}, "plus": {"n": 8, "m": 2}, "tun": [["offenlegen", "n"], ["suche", "m"]], "text": "Die obersten {n} Karten liegen offen. Suche {m} aus dem Ziehstapel aus."},
+	"recht_behalten": {"name": "Recht behalten", "art": "handgriff", "kosten": 4, "ader": [], "rang": "l", "ziel": "selbst", "einmalig": true, "w": {"d": 8, "n": 1}, "plus": {"d": 12, "n": 2}, "tun": [["deckung", "d"], ["ziehen", "n"], ["noch_einmal", "irrt_weg"]], "text": "{d} Deckung. Ziehe {n}. Der Berg kann sich noch einmal irren."},
 }
 
 ## Was eine Schicht tut, solange sie liegt. "x" ist ihre Staerke. Goldener Schnitt, Ungefaehr genau, Alles haengt zusammen und Der sechste Punkt wirken direkt in mass.gd, Ich weiss in kampf.gd.
@@ -118,4 +123,5 @@ const SCHICHTEN := {
 	"grenzstein": {"haken": [["landung", [["fest_alle", "x"]]]]},
 	"vorhergesehen": {"haken": [["gepeilt", [["fest_wenigste", "x"]]]]},
 	"rechthaberei": {"haken": [["zugstart", [["soll", "x"]]]]},
+	"nullpunkt": {"haken": [["landung", [["nullpunkt", "x"]]]]},
 }

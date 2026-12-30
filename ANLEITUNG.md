@@ -52,6 +52,7 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 - **Licht:** Die Glut deiner Figur ist dein Licht. Je weniger übrig ist, desto dunkler wird die Bühne. Zahlen und Karten bleiben hell, und unter Einstellungen → *Bühnenlicht* lässt es sich abschalten.
 - **Probeschicht:** Ein kurzer Abstieg über zwei Sohlen, zu finden am Schacht und bei jeder gesperrten Figur. Dort triffst du sicher auf alle sechs Gegner mit eigener Regel.
 - **Adern:** Jede Figur hat drei. Marthes *Risse* sammeln sich am Gegner und lösen sich in einem Bruch, ihre *Stützen* fangen Schaden ab und splittern langsam, ihr *Staub* ist im Weg, bis du ihn verpuffen lässt. Josts Adern heißen *Glut*, *Meiler* und *Rauch*, die von Hedwig *Maß*, *Peilung* und *Festpunkte*, die von Pirmin *Schwarm*, *Lockruf* und *Käfig*. Viele Karten verbinden zwei davon.
+- **Rang:** Karten sind häufig, selten, kostbar oder legendär. Je seltener, desto weiter bricht die Ader durch den Rahmen. *Legendäre* findest du nach jedem Wächter und manchmal nach einem Brocken, sonst nirgends.
 - **Auswahl:** Manche Karten lassen dich mitten im Kampf wählen. Mit L1 (Tastatur: Q) siehst du dabei auf die Bühne. Was du in einem Zug gespielt hast, kommt frühestens im nächsten Zug zurück.
 - **Flüche** bleiben im Deck, bis du sie beim Trödler, im Nachtlager oder am Schrein loswirst.
 - **Tränke** hängen am Gürtel, drei Plätze hast du am Anfang. Sie kosten kein Licht und wirken sofort, jeder nur einmal. Ist der Gürtel voll, darfst du tauschen. Im Gepäck kannst du einen Trank weggießen.

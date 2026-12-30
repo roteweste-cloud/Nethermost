@@ -20,7 +20,9 @@ static func hindernis(id: String) -> bool: return D[id].art in ["staub", "fluch"
 static func fluch(id: String) -> bool: return D[id].art == "fluch"
 ## Karten, die Karten erschaffen, zurueckholen oder das Licht ganz auffuellen. Sie lassen sich selbst nicht erschaffen oder zurueckholen, sonst entstuenden endlose Ketten.
 const SCHAFFT := ["zwilling", "losglueck", "erinnern", "spaltblick", "bauplan", "stollen_echo", "grubenplan", "spiegelstollen", "asche_zu_glut", "noch_eine_sohle", "aus_der_asche", "kohlen_holen", "meisterstueck", "noch_ein_scheit", "nachtpeilung", "plan_des_berges", "berg_luegt", "freilassen"]
-static func schafft(id: String) -> bool: return id in SCHAFFT
+## Legendaere Karten gibt es nur einmal: Auch sie lassen sich nicht kopieren oder zurueckholen
+static func schafft(id: String) -> bool: return id in SCHAFFT or legendaer(id)
+static func legendaer(id: String) -> bool: return D[id].rang == "l"
 static func werte(k: Dictionary) -> Dictionary:
 	var pr: int = k.get("praeg", 0); var gl: int = k.get("glut", 0); var s: String = k.id + ("+" if k.plus else "") + "*".repeat(pr) + "^".repeat(gl); var sa: int = k.get("sang", 0); if sa > 0: s += "~%d" % sa
 	if not _w.has(s):
@@ -64,6 +66,10 @@ static func held(id: String) -> String:
 static func pool(rang := "", wer := "marthe") -> Array[String]:
 	var o: Array[String] = []
 	for id: String in D: if D[id].rang in ["h", "s", "k"] and (rang == "" or D[id].rang == rang) and (wer == "" or held(id) in ["", wer]): o.append(id)
+	return o
+## Die legendaeren Karten einer Figur. Sie stehen in keinem anderen Vorrat
+static func legenden(wer: String) -> Array[String]:
+	var o: Array[String] = []; for id: String in EIGENE[wer]: if legendaer(id): o.append(id)
 	return o
 ## Karten, die jede Figur finden kann
 static func fuer_alle(id: String) -> bool: return Fuer_alle.KARTEN.has(id)

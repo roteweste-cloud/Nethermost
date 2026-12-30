@@ -1,7 +1,7 @@
 extends SceneTree
 ## Balancemessung: godot --headless --script res://tests/messe.gd -- <art> <adern mit + oder "alle"> <ab> <zahl> <Ausgabedatei> [Leben Schaden [Ausbau [bis Sohle [probe]]]]
 ## Umgebung: FRISCH=1 = wie am allerersten Tag, nichts freigeschaltet und nichts ausgebaut (sonst gilt alles als frei), SEGEN=1 = mit Odilies Segen wie im echten Spiel,
-## BIS=3 = nach dem Waechter dieser Sohle ist Schluss, DRUCK=5 = mit Tiefendruck, ASPEKT, ABSCHLAG und MUT siehe balance.sh, STELL="EILE=0.06,RISSDECKEL=0.15" stellt Werte des Bots um
+## BIS=3 = nach dem Waechter dieser Sohle ist Schluss, DRUCK=5 = mit Tiefendruck, OHNE=1 = ohne legendaere Karten, ASPEKT, ABSCHLAG und MUT siehe balance.sh, STELL="EILE=0.06,RISSDECKEL=0.15" stellt Werte des Bots um
 func _init() -> void:
 	var a := OS.get_cmdline_user_args(); var b := Bot.new(); b.art = a[0]; b.abschlag = int(_env("ABSCHLAG", str(b.abschlag))); b.mut = float(_env("MUT", str(b.mut))); b.vorliebe = [] if a[1] == "alle" else Array(a[1].split("+")); var runs := []; if a.size() > 5: Tiefe.probe_leben = float(a[5]); Tiefe.probe_schaden = float(a[6])
 	for q in _env("STELL").split(",", false): (b.get_script() as Script).set(q.get_slice("=", 0), float(q.get_slice("=", 1)))
@@ -9,6 +9,7 @@ func _init() -> void:
 	var start := {}; var asp := _env("ASPEKT"); if asp == "" and not b.vorliebe.is_empty() and Helden.ader_von(b.vorliebe[0]) != "marthe": asp = Helden.D[Helden.ader_von(b.vorliebe[0])].aspekte[0]
 	if a.size() > 9: start["probe"] = true; start["segen"] = true
 	if asp != "": start["aspekt"] = asp
+	Lauf.ohne_legenden = _env("OHNE") != ""
 	if _env("SEGEN") != "": start["segen"] = true
 	if _env("DRUCK") != "": start["tiefendruck"] = int(_env("DRUCK"))
 	var ausbau: Dictionary = {}

@@ -21,7 +21,7 @@ var h := {"leben": 72, "max": 72, "deckung": 0, "licht": 3, "lichtmax": 3, "wuch
 	"stein": 0, "arm": -1, "arm_weg": 0, "nein": 0,
 	"rauch": 0, "brand": 0, "feuer_weg": 0, "eisen": 0,
 	"soll": 0, "soll_dann": 0, "morgen_soll": 0, "sicher": 0, "landungen": 0, "offene": 0, "abweichung": 0, "irrt_weg": 0, "wieder": -2, "wieder_zahl": 0,
-	"fluege": 0, "umgesetzt": 0, "zu_weg": 0, "koeder": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt. Hedwig: siehe mass.gd, wieder = Ziel der letzten Karte dieses Zuges (-2 = noch keine). Pirmin: Fluege, die er noch hat, in diesem Zug umgesetzt, Kaefig zu schon benutzt, Koeder = Fanggrenze in Prozent
+	"fluege": 0, "umgesetzt": 0, "zu_weg": 0, "koeder": 0, "ewig": 0, "nullpunkt": 0}      # Felsarm: Stein darin, Gegner, dessen naechsten Hieb er faengt (-1 = keiner), in diesem Kampf schon benutzt. nein = so viele Hiebe treffen den, der sie fuehrt. Jost: Rauch, Brandmale, Ins Feuer schon benutzt, Zwei Eisen in diesem Zug schon benutzt. Hedwig: siehe mass.gd, wieder = Ziel der letzten Karte dieses Zuges (-2 = noch keine). Pirmin: Fluege, die er noch hat, in diesem Zug umgesetzt, Kaefig zu schon benutzt, Koeder = Fanggrenze in Prozent. ewig und nullpunkt = so oft hat die legendaere Schicht in diesem Zug schon gewirkt
 var stuetzen: Array[int] = []            # Staerke je Stuetze, vorn steht Platz 0
 var gegner: Array[Dictionary] = []
 var zieh: Array = []                     # oberste Karte liegt am Ende
@@ -171,7 +171,7 @@ func entferne_stuetze(k: int, wie: String) -> void:
 	stuetzen.remove_at(k); e("stuetze_weg", {"platz": k, "wie": wie}); loese("stuetze_weg")
 func splittere() -> void:
 	var n := maxi(SPLITTERN + int(m("splittern")) - int(schichten.get("zimmerung", 0)), 0)
-	if n == 0 or m("splittert_nie", false) or zug < int(m("splittern_ab")): return
+	if n == 0 or m("splittert_nie", false) or schichten.has("kathedrale") or zug < int(m("splittern_ab")): return
 	for k in stuetzen.size(): stuetzen[k] = maxi(stuetzen[k] - n, 0)
 	while stuetzen.rfind(0) >= 0: entferne_stuetze(stuetzen.rfind(0), "gesplittert")
 	e("splittern", {"n": n})

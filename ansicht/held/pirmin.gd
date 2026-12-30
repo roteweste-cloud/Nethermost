@@ -30,7 +30,7 @@ var _kaefig := Vector2.ZERO
 func _init(bild: Kampfbild) -> void: a = bild
 func voegel() -> Array: return a.b.get("voegel", [])
 func gefangen() -> Array: return a.b.get("gefangen", [])
-static func bild(wer: int, haltung: String) -> Texture2D: return Stil.bild("vogel/%d_%s" % [wer % 8, haltung])
+static func bild(wer: int, haltung: String) -> Texture2D: return Stil.bild("vogel/%d_%s" % [wer, haltung])
 ## Bildstufe: Kaefig leer, einer oder zwei darin, voll. Umgerechnet auf die Zaehlweise von Figur.steinstufe
 func stein() -> int: return [0, 2, 2, 5][mini(gefangen().size(), 3)]
 
@@ -75,7 +75,7 @@ func zeige(ev: Dictionary) -> bool:
 		"kraft": _v[ev.vogel].puls = 1.0; fx.zahl(p - Vector2(0, 34), "%+d" % n, GRUEN if n > 0 else Stil.ROT, 24); await a.warte(0.05)
 		"neuer_vogel":
 			_v[ev.vogel].p = Vector2(a.li - 40.0, 180.0); _v[ev.vogel].von = _v[ev.vogel].p; _v[ev.vogel].t = 0.0; _v[ev.vogel].puls = 1.0
-			fx.zahl(h.kopf() + Vector2(20, 40), Schwarm.NAMEN[int(voegel()[ev.vogel].wer) % 8], GOLD, 30, "zeichen/schwarm"); await a.warte(0.18)
+			fx.zahl(h.kopf() + Vector2(20, 40), Schwarm.NAMEN[int(voegel()[ev.vogel].wer)], GOLD, 30, "zeichen/schwarm"); await a.warte(0.18)
 		"pick": _v[ev.vogel].pick = 1.0; _v[ev.vogel].zu = a._fig(ev.ziel).mitte() if a._fig(ev.ziel) else p; await a.warte(0.085)
 		"gesang":
 			var c := _karte(ev.karte.nr); _v[ev.vogel].puls = 1.0; a.hand.gleiche_ab(a.b.hand, a.hand.stapel); a._faerbe_hand(); if c: c.blitze(); fx.zahl(c.position - Vector2(-10, 110), "+%d" % (int(voegel()[ev.vogel].kraft) * Schwarm.GESANG) if int(ev.karte.get("billig", 0)) == 0 else "billiger", GOLD, 28)
@@ -245,7 +245,7 @@ func male_ansage(ci: CanvasItem) -> void:
 		var f := a._fig(a.ziel); if f == null: return
 		a._bogen_zum_ziel(ci, _kaefig, PURPUR); Stil.zeile(ci, Vector2(640, 76), "%s: schlägt jeden Zug für %d, frisst %d Leben je Kampf" % [Gegner.D[a.b.gegner[a.ziel].id].name, Schwarm.zahm(a.b.gegner[a.ziel].id), Schwarm.FUTTER], 27, Color("ffc0cc"), "titel", 0, 8); return
 	if vogel < 0 or vogel >= voegel().size(): return
-	var q: Dictionary = voegel()[vogel]; var name: String = Schwarm.NAMEN[int(q.wer) % 8]; var s := name + (": nehmen?" if stufe == 0 else ": wohin?")
+	var q: Dictionary = voegel()[vogel]; var name: String = Schwarm.NAMEN[int(q.wer)]; var s := name + (": nehmen?" if stufe == 0 else ": wohin?")
 	if stufe == 1 and not platz.is_empty():
 		var alle: bool = q.ort == Schwarm.KAEFIG; var zu := _ziel_ort(); s = ("Tür auf, alle zusammen " if alle else name + " ") + satz(platz[0], q); if not Eingabe.maus: _bogen(ci, _v[vogel].p - Vector2(0, 20), zu)
 		if platz[0] >= 0: a._winkel(ci, a._fig(platz[0]).flaeche().grow(4.0 + 3.0 * sin(a._zeit * 6.0)), GOLD)
@@ -276,7 +276,7 @@ func vogeltafel(v: int) -> Array:
 		Schwarm.KAEFIG: wo = "Sitzt im Käfig und wird jeden Zug um 1 stärker. Holst du einen heraus, kommen alle mit."
 		Schwarm.KARTE: wo = "Sitzt auf einer Karte. Am Zugende bleibt sie auf der Hand und bekommt %d dazu." % m[0]
 		_: wo = "Sitzt auf dem Gegner, pickt am Zugende für %d und macht jeden seiner Hiebe um 1 schwächer." % m[0]
-	return [Schwarm.NAMEN[int(q.wer) % 8] + ", Kraft %d" % q.kraft, wo + ((" Zieh ihn, wohin du willst." if Eingabe.maus else " Umsetzen: %s." % Eingabe.name_von("zieh")) if a.k.kann_fliegen() else ""), GOLD, "zeichen/schwarm"]
+	return [Schwarm.NAMEN[int(q.wer)] + ", Kraft %d" % q.kraft, wo + ((" Zieh ihn, wohin du willst." if Eingabe.maus else " Umsetzen: %s." % Eingabe.name_von("zieh")) if a.k.kann_fliegen() else ""), GOLD, "zeichen/schwarm"]
 func fluegtafel() -> Array: var n: int = a.b.h.fluege; return ["Kein Flug mehr" if n == 0 else "1 Flug" if n == 1 else "%d Flüge" % n, "Ein Flug setzt einen Vogel um: auf einen Gegner, auf Pirmin, auf eine Karte oder in den Käfig. Jeden Zug ist einer umsonst.", Color("7fe0d8"), "zeichen/lockruf"]
 func knopftafel() -> Array:
 	var n := gefangen().size(); var wie := "Der Käfig ist voll." if n >= Schwarm.FANG_MAX else "In diesem Kampf sitzt schon einer." if a.b.h.zu_weg > 0 else "Einmal je Kampf fängst du einen Gegner, der höchstens %d %% Leben hat. Wächter passen nicht hinein." % a.k.fanggrenze()

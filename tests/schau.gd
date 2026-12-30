@@ -2,6 +2,7 @@ extends SceneTree
 ## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus|taste saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
 ## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b), z. B. kaue:a
 ## wahl:hedwig,2.5 waehlt eine Figur an und wartet so lange, ein drittes Feld "fest" nimmt sie. frei=dritte_sohle,vierte_sohle erledigt Faehrten vorab
+## waechterbeute = Beute mit einer legendaeren Karte, legenden=3 kennt je Figur schon drei
 ## Mit @gebiet geht es dorthin, z. B. weg:4@meer. beute:v = voller Guertel
 var _q := {"geraet": "pad", "saat": "5", "runs": "6", "bilder": "titel"}
 var s: Node
@@ -33,6 +34,7 @@ func _los() -> void:
 	if _q.get("reif", "") != "": for k: String in st.fort.gespielt.keys(): st.fort.gespielt[k] *= 9
 	if _q.get("aspekt", "") != "": st.fort.faehrten.append_array(["jost_erste", "hedwig_erste", "pirmin_erste"]); st.fort.held = Helden.von(_q.aspekt)      # als waere die Figur schon gespielt
 	var mit := {"aspekt": _q.get("aspekt", "hauerin")}; if _q.has("frei"): st.fort.faehrten.append_array((_q.frei as String).split(","))
+	if _q.has("legenden"): for h: String in Helden.D: for id in Blatt.legenden(h).slice(0, int(_q.legenden)): st.fort.gespielt[id] = 3
 	if _q.has("andenken"): st.fort.faehrten.assign(Faehrten.D.keys()); st.fort.abgeholt.assign(Faehrten.D.keys()); if _q.andenken == "alt": st.fort.aufgestellt.assign(Andenken.D.keys())
 	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
 	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0; var wende := []
@@ -49,6 +51,7 @@ func _los() -> void:
 					if tasten.is_valid_int(): tasten = ""
 					l.verwerfungen.assign(["harter_berg", "tieferer_druck", "tieferer_druck"] if l.sohle > 2 else [])
 				"fund": l.phase = "weg"; l.gehe(l.moeglich()[0]); l.phase = "fund"; l.angebot = {"id": tasten.get_slice(",", 0)}; tasten = tasten.get_slice(",", 1) if "," in tasten else ""
+				"waechterbeute": l.gehe(l.moeglich()[0]); was = "beute"; l.phase = was; l.angebot = {"lohn": 80, "erz": 20, "als": "waechter", "karten": l._mit_legende("waechter", l._karten("waechter", 3)), "relikt": ""}
 				"beute", "kampf": l.gehe(l.moeglich()[0]); if was == "beute": l.phase = "beute"; l.angebot = {"lohn": 34, "erz": 7, "als": "brocken", "karten": l._karten("brocken", 3), "relikt": "" if tasten in ["k", "e"] else "stimmgabel", "trank": "mondmilch" if Traenke.D.has("mondmilch") else "eisenbier"}; l.wuehlen = 1; if was == "beute" and tasten == "e": l.angebot["ersatz"] = l.deck[0].id; tasten = ""
 				"waechter": l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": Zonen.gruppen(zone, "waechter")[nr % Zonen.gruppen(zone, "waechter").size()]}; was = "kampf"
 				"handel": l.gehe(l.moeglich()[0]); l.phase = "handel"; l._lade_laden()

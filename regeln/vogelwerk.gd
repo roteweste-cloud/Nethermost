@@ -74,3 +74,15 @@ func w_los_fass(_t: Array, _w: Dictionary, i: int) -> void:
 	for g: Dictionary in gefangen: if ausgang == "": var z_ := i if lebt(i) else lebende()[0]; e("biss", {"wer": g.id, "ziel": z_}); schade(z_, bisswert(g))
 func w_koeder(t: Array, w: Dictionary, _i: int) -> void: h.koeder = maxi(h.koeder, _v(t, 1, w)); e("koeder")
 func w_freilassen(t: Array, w: Dictionary, _i: int) -> void: if lass_frei(): schade_alle(_v(t, 1, w))
+
+# --- Legendaere Karten ---
+## Der neunte passt immer noch dazu. Ist er schon da, wird er staerker
+func w_neunter_vogel(t: Array, w: Dictionary, _i: int) -> void:
+	if held != "pirmin": return
+	var v := -1; for q in voegel.size(): if voegel[q].wer == NEUNTER: v = q
+	if v >= 0: staerke_vogel(v, _v(t, 1, w))
+	else: v = voegel.size(); voegel.append({"wer": NEUNTER, "kraft": _v(t, 1, w), "ort": PIRMIN, "karte": 0}); zaehl["voegel_hoch"] = maxi(int(zaehl.get("voegel_hoch", 0)), voegel.size()); e("neuer_vogel", {"vogel": v}); loese("neuer_vogel", -1, voegel.size())
+	for k in lebende(): _pick(v, k)
+func w_freiheit(t: Array, w: Dictionary, i: int) -> void:
+	for v in auf(KAEFIG): staerke_vogel(v, mini(int(voegel[v].kraft), _v(t, 1, w)))
+	oeffne(i, 1)

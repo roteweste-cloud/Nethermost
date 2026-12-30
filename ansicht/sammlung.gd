@@ -19,7 +19,7 @@ func _wechsle(t: String) -> void:
 	teil = t; _roll = 0.0; for c in _karten: c.queue_free()
 	_karten.clear()
 	if t == "karten":
-		var frei := st.fort.frei("karten"); _ids = Blatt.pool("", st.fort.held); _ids.sort_custom(func(a: String, b: String) -> bool: return ("0" if a in frei else "1") + Stapelbild._rang({"id": a, "plus": false}) < ("0" if b in frei else "1") + Stapelbild._rang({"id": b, "plus": false}))
+		_ids = Blatt.pool("", st.fort.held); var frei: Array = st.fort.frei("karten") + Blatt.legenden(st.fort.held).filter(st.fort.kennt_karte); _ids.append_array(Blatt.legenden(st.fort.held)); _ids.sort_custom(func(a: String, b: String) -> bool: return ("0" if a in frei else "1") + Stapelbild._rang({"id": a, "plus": false}) < ("0" if b in frei else "1") + Stapelbild._rang({"id": b, "plus": false}))
 		for i in _ids.size(): var c := Kartenbild.neu({"id": _ids[i], "plus": false, "nr": -i, "praeg": st.fort.praegstufe(_ids[i]) if _ids[i] in st.fort.aktiv else 0}); c.verdeckt = not _ids[i] in frei; _karten.append(c); add_child(c); c.setze(_ort(i), 0.0, 0.9)
 	elif t == "chronik": _ids = range(st.fort.chronik.size()).map(func(i: int) -> String: return "c%d" % i)
 	else: var frei := st.fort.frei(t); _ids = Relikte.D.keys() if t == "relikte" else Traenke.D.keys(); _ids.sort_custom(func(a: String, b: String) -> bool: return (0 if a in frei else 1) < (0 if b in frei else 1))
@@ -40,9 +40,9 @@ func _andere_figur() -> void: st.fort.held = naechste_figur(st.fort.held, 1, fal
 func _druecke(id: String) -> void:
 	var f := st.fort
 	if teil == "karten":
-		if not id in f.frei("karten"): return
+		if not f.kennt_karte(id): return
 		if f.schalte(id): Klang.spiele("schaerfen" if id in f.aktiv else "tick"); var c := _karten[_ids.find(id)]; c.karte["praeg"] = f.praegstufe(id) if id in f.aktiv else 0; c.queue_redraw()
-		else: _ruettel = 1.0; Klang.spiele("nein"); _klage = "Diese Karte ist noch blank. Spiele sie öfter." if f.praegstufe(id) == 0 else "Es wirken schon %d Prägungen. Nimm erst eine andere zurück." % f.plaetze(); _klage_zeit = 2.4
+		else: _ruettel = 1.0; Klang.spiele("nein"); _klage = "Legendäre Karten nehmen keine Prägung an." if Blatt.legendaer(id) else "Diese Karte ist noch blank. Spiele sie öfter." if f.praegstufe(id) == 0 else "Es wirken schon %d Prägungen. Nimm erst eine andere zurück." % f.plaetze(); _klage_zeit = 2.4
 	elif teil == "chronik": DisplayServer.clipboard_set(str(f.chronik[int(id.substr(1))].saat)); Klang.spiele("tick"); _klage = "Saat kopiert."; _klage_zeit = 2.0; return
 	elif teil == "relikte" and Patina.stufe(int(f.reife.get(id, 0))) >= 2: f.eigen[id] = 1 - int(f.eigen.get(id, 1)); Klang.spiele("ader")
 	st.sichere()
@@ -78,7 +78,7 @@ func _male(ci: CanvasItem) -> void:
 	kopfstreifen(ci, "ort/sammlung", ob + 120.0, Color(0.8, 0.8, 0.83), li, 904); Stil.zeile(ci, Vector2(li + 40, ob + 48), "Sammlung", 46, Stil.GOLD, "titel", -1, 6)
 	if _figur_da(): var h := felder[TEILE.size()]; Stil.tafel(ci, h.r, Stil.GOLD if ist(h) else Color(0.4, 0.42, 0.42, 0.6), Color(0.05, 0.08, 0.1), 7.0); kopfbild(ci, f.held, Rect2(h.r.position + Vector2(5, 4), Vector2(38, 38))); Stil.zeile(ci, h.r.position + Vector2(52, 31), Helden.D[f.held].name, 24, Color("ffe3ae"), "titel")
 	for i in TEILE.size(): var q := felder[i]; var hier: bool = q.id == "t_" + teil; Stil.tafel(ci, q.r, Stil.GOLD if hier or ist(q) else Color(0.4, 0.42, 0.42, 0.6), Color(0.14, 0.22, 0.25) if hier else Color(0.05, 0.08, 0.1), 7.0); Stil.zeile(ci, (q.r as Rect2).get_center() + Vector2(0, 8), ["Karten", "Relikte", "Tränke", "Chronik"][i], 24, Color("ffe3ae") if hier else Stil.MATT, "titel", 0)
-	var frei: Array = [] if teil == "chronik" else f.frei(teil).filter(func(q: String) -> bool: return q in _ids); Stil.zeile(ci, Vector2(890, ob + 26), "Die letzten %d Abstiege" % _ids.size() if teil == "chronik" else "%d von %d entdeckt" % [frei.size(), _ids.size()], 20, Stil.BEIN, "text", 1); if teil == "karten": Stil.zeile(ci, Vector2(890, ob + 50), "Prägungen im Einsatz: %d von %d" % [f.aktiv.size(), f.plaetze()], 19, Color("ffd98a"), "fett", 1)
+	var frei: Array = [] if teil == "chronik" else _ids.filter(f.kennt_karte) if teil == "karten" else f.frei(teil).filter(func(q: String) -> bool: return q in _ids); Stil.zeile(ci, Vector2(890, ob + 26), "Die letzten %d Abstiege" % _ids.size() if teil == "chronik" else "%d von %d entdeckt" % [frei.size(), _ids.size()], 20, Stil.BEIN, "text", 1); if teil == "karten": Stil.zeile(ci, Vector2(890, ob + 50), "Prägungen im Einsatz: %d von %d" % [f.aktiv.size(), f.plaetze()], 19, Color("ffd98a"), "fett", 1)
 	var id := gewaehlt()
 	if id in _ids:
 		if teil == "karten": _karte_info(ci, id, id in frei)

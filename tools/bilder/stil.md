@@ -88,7 +88,7 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - **Figurenwahl „Plattform am Abgrund“** (`ort/wahl`, ebenso): Alle machen Pause, jede Figur in ihrer Ecke. Marthe blickt nachdenklich in den Abgrund. Pirmins acht Vögel sehen aus wie im Spiel und sitzen nicht alle in einer Reihe.
   Seit 1.1.0 bewegt es sich: `feinschliff/wahl_ruhig` ist dasselbe Bild ohne Vögel, Käfig, Lot, Flügel, Schal, Zopf, Rockzipfel und Rauch, `wahlbild.py` schneidet die Teile (`kunst/wahl/*`), `ansicht/wahl_leben.gd` bewegt sie, Atem und Feuer macht `wahl.gdshader`. Vorgabe des Nutzers vom 30.12.2026: dezent, vor allem die Vögel, und jede Figur bewegt sich gleich viel.
 - **Sammlung** (`ort/sammlung`): ruhige Bretterwand mit Schiefertafel. `sammlung.py` zieht das gemalte Bild auf die Aufteilung von `ansicht/sammlung.gd` und hängt die Laterne über die Tafel. Die Regalbretter malt das Spiel, weil sie mitrollen.
-- **Kartenart** (`karte/art_*`): weiße Schattenrisse aus `kartenart.py`, gekreuzte Hauer, Hand, Gesteinslagen. Farben und Orte stehen in `Kartenbild.ART`.
+- **Kartenart** (`karte/art_*`): gemalte Zeichen in Messing, gekreuzte Hauer, Hand, Gesteinslagen. In jedem Rang gleich, vom Nutzer am 30.12.2026 so gewollt. Orte stehen in `Kartenbild.ZEICHEN`.
 - **Änderungen an einem fertigen Bild** macht Geminis Bildbearbeitung („Bearbeiten“ am Bild, dazu die Vorlage hochladen), nicht ein neuer Prompt. So bleibt der Rest, wie er ist. Danach alle Kleinigkeiten nachzählen: Beim ersten Mal fehlten Elfriedes Brille und das Seil am Käfig.
 - **Farbschablone** (`wahl_maske`): dasselbe Bild mit flachen Farben für jede Figur (rot, grün, blau, gelb). `welt.py belohnung` macht daraus Maske und Schein, `ansicht/wahl.gdshader` das Licht.
 - **Dinge** (Kiste zu und offen, Lore, Siegel, Knopfplatten): ein Bogen, geschnitten mit `bogen.py belohnung`. Knopfplatten sind 700 × 250 und werden in drei Teilen gezeichnet (`Schirm.platte`), damit die Enden nie verzerrt sind.
@@ -105,3 +105,10 @@ Neun Bilder wie bei Jost, geschnitten von `helden.py`. Dazu acht Vögel (`vogel/
 - **Andenken** (`andenken/<id>`, 192 × 192): ein Bogen mit 16 Dingen, dabei auch das Bett für `weg/fuellort` und Josts Hellebarde.
 - **Schacht „vier Nischen“, „Fächerschrank“, Ledertasche und Kartentisch** (`ort/schacht`, `brett`, `gepaeck`, `tisch`, 2048 × 1152): In der Mitte bleibt Platz. `brett`, `gepaeck` und `tisch` hängen am Raster der Felder (`Schirm.fest`), was daneben frei bleibt, wird dunkel.
 - **Prompts** stehen in `prompts_1.0.md`.
+
+## Karten nach Rang, „Die Ader bricht durch“
+Vom Nutzer am 30.12.2026 aus drei Entwürfen gewählt. Normale Karten sehen normal aus, legendäre besonders, aber ohne Bling-Bling: keine Strahlen, kein Glitzer, kein wandernder Lichtstreifen.
+- **Rang ist Material:** Grundkarte schlichtes Blech, häufig heil, selten mit einem Riss, kostbar mit der Ader im ganzen Rahmen, legendär mit gesprengtem Rahmen, und die Figur tritt heraus. `rahmen.py` baut alles, was dazu gehört.
+- **Legendär** (`legende.py`, Prompts in `prompts_legenden.py`): Jede Karte zeigt ihre Figur selbst, freigestellt auf glattem Beigegrau gemalt. Daraus entstehen drei Bilder: `<id>_ort.jpg` (weicher Hintergrund aus den Orten des Spiels), `<id>_frei.png` (die Figur, sie darf oben und an den Seiten über den Rahmen ragen) und `<id>.jpg` (beides zusammen für kleine Ansichten). Die Tabelle `D` in `legende.py` steuert Ort, Ausschnitt, Größe und Lage.
+- **Beim Malen:** harte Kanten, kein Schein und kein Schatten im Hintergrund, sonst lässt sich die Figur nicht sauber freistellen. Rauch am Bildrand läuft in `legende.py` weich aus. Oben ragt ein Teil des Motivs heraus, zum Beispiel Zopf, Rauch, Flügel oder Berg.
+- **Der neunte Vogel** (`vogel/8_*`): nachtblau und violett mit goldener Krone und goldenen Schwanzfedern. Auf der Karte und auf der Bühne derselbe.

@@ -327,3 +327,22 @@ func w_brandnarbe(t: Array, w: Dictionary, i: int) -> void: treffe(i, _v(t, 1, w
 func w_brandmal(t: Array, w: Dictionary, _i: int) -> void: brandmal(_v(t, 1, w))
 func w_zu_asche(t: Array, w: Dictionary, i: int) -> void:
 	if lebt(i) and gegner[i].leben <= _v(t, 1, w): gegner[i].leben = 0; e("zu_asche", {"ziel": i}); _stirbt(i); rauch(_v(t, 2, w))
+
+# --- Legendaere Karten ---
+## ["noch_einmal", Feld]: Was einmal je Kampf geht (Felsarm, Ins Feuer, Der Berg irrt sich, Kaefig zu), geht noch einmal
+func w_noch_einmal(t: Array, _w: Dictionary, _i: int) -> void: h[t[1]] = 0; e("noch_einmal", {"was": t[1]})
+func w_berg_bricht(t: Array, w: Dictionary, _i: int) -> void:
+	risse_alle(_v(t, 1, w)); for k in lebende(): bruch(k, _v(t, 2, w))
+func w_grosser_atem(t: Array, w: Dictionary, _i: int) -> void: staub_hand(2); schade_alle(verpuffe() * _v(t, 1, w))
+func w_felsherz(t: Array, w: Dictionary, _i: int) -> void: decke(_v(t, 1, w) + _v(t, 2, w) * int(h.stein))
+func w_alles_ins_feuer(t: Array, w: Dictionary, _i: int) -> void:
+	var l := hand; var n := l.size(); for k: Dictionary in l: n += stufe(k)
+	hand = []; for k: Dictionary in l: if ausgang == "": verbrenne(k)
+	schade_alle(n * _v(t, 1, w))
+## Was gerade verbrannt ist, liegt zuoberst auf dem Verbrauchten. Nur was Asche waere, kommt zurueck
+func w_ewiges_feuer(t: Array, w: Dictionary, _i: int) -> void:
+	if h.ewig >= _v(t, 1, w) or raus.is_empty() or not raus[-1].has("asche") or hand.size() >= HAND_MAX: return
+	h.ewig += 1; var k: Dictionary = raus.pop_back().duplicate(); k.erase("asche"); hand.append(k); e("hand_neu")
+func w_koehlerfest(_t: Array, _w: Dictionary, _i: int) -> void:
+	meiler_reift(99); w_nachtwache(["", MEILER_MAX + 9], {}, -1)
+func w_blosse_haende(t: Array, w: Dictionary, _i: int) -> void: var n := _v(t, 1, w) + _v(t, 2, w) * int(h.brand); for k in lebende(): treffe(k, n)

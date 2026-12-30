@@ -77,6 +77,7 @@ func zaehlerstand() -> Dictionary:
 const LEBENDIG := {"krumme_sieben": "s", "vorausberechnet": "s", "kreuzblick": "s", "fluchtlinie": "s", "dreimal_gemessen": "s", "hier_nach_dort": "s", "rueckblick": "s", "schiefes_lot": "s", "schlussrechnung": "s", "lot_haengt": "d", "toter_winkel": "d", "haengt_schief": "d",
 	"schaden": "s", "treffer_alle": "s", "nachsetzen": "s", "schulterstoss": "s", "balkenwurf": "s", "faust": "s", "kerbschlag": "s", "zuendriss": "s", "ausnutzen": "s", "hinterhalt": "s", "schlussakkord": "s", "lehrgeld": "s", "alles_schaden": "s", "funken": "s", "flamme": "ss", "drei_kurz": "s", "felsfaust": "f", "kopf": "s",
 	"schaden_alle": "a", "deckung": "d", "staubtuch": "d", "gewoelbe": "dd", "wachsam": "d", "alles_deckung": "d", "stuetze": "p", "russbalken": "p",
+	"felsherz": "d", "blosse_haende": "s",
 	"schnabel": "s", "geflatter": "s", "hin_und_her": "s", "abflug": "s", "kunstflug": "s", "gitterstab": "s", "federkleid": "d", "landeplatz": "d", "hinter_gittern": "d", "fuetterung": "d"}
 ## Die Werte der Karte, wie sie jetzt gegen dieses Ziel wirken wuerden. Nur was sich vom Aufdruck unterscheidet: Name -> Wert
 func live(k: Dictionary, ziel := -1) -> Dictionary:
@@ -129,7 +130,7 @@ static func laden(d: Dictionary) -> Kampf:
 
 # --- Zug der Heldin ---
 func _zugbeginn() -> void:
-	zug += 1; gespielt = 0; ruht = []; zug_schaden = 0; zaehl.staub_zug = 0; zaehl.angriffe_zug = 0; h.deckung = mini(h.deckung, int(schichten.get("festung", 0))); h.wucht_zug = 0; h.geist = 0; h.eisen = 0
+	zug += 1; gespielt = 0; ruht = []; zug_schaden = 0; zaehl.staub_zug = 0; zaehl.angriffe_zug = 0; h.deckung = mini(h.deckung, int(schichten.get("festung", 0))); h.wucht_zug = 0; h.geist = 0; h.eisen = 0; h.ewig = 0; h.nullpunkt = 0
 	for g in gegner: g.heute = 0
 	if zug > 1: splittere()
 	if held == "pirmin": _fluege_neu()

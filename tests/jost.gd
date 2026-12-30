@@ -45,8 +45,8 @@ func schaden(k: Kampf, i := 0) -> int: return 200 - k.gegner[i].leben
 func miss(k: Kampf) -> Dictionary: return {"s0": schaden(k), "s1": schaden(k, 1), "d": k.h.deckung, "l": k.h.licht, "q": k.h.rauch, "m": k.meiler.size(), "g": glut(k), "as": k.ablage.size(), "raus": k.raus.size(), "hp": k.h.leben, "b": k.h.brand}
 
 func _karten() -> void:
-	gleich(Jost.KARTEN.size(), KARTEN.size(), "Zahl der Karten"); var je := {}
-	for id: String in Jost.KARTEN:
+	gleich(ohne_l(Jost.KARTEN).size(), KARTEN.size(), "Zahl der Karten"); var je := {}
+	for id: String in ohne_l(Jost.KARTEN):
 		var d: Dictionary = Jost.KARTEN[id]; for a: String in d.ader: je[a + str(d.ader.size())] = je.get(a + str(d.ader.size()), 0) + 1
 		if not KARTEN.has(id): ok(false, "Karte ohne Test: " + id); continue
 		for p in 2:

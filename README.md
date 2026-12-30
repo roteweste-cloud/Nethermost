@@ -19,7 +19,7 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Ein Abstieg ohne Ende, der mit jeder Sohle schwerer wird. Nach jedem Wächter entscheidest du: auffahren oder tiefer.
 - Vier Gebiete mit 70 Gegnern und Wächtern
 - Vier Figuren, die sich ganz verschieden spielen, jede mit drei Adern, die ineinandergreifen, und vier Aspekten mit eigenem Startdeck: Marthe (Risse, Stützen, Staub), Jost (Glut, Meiler, Rauch), Hedwig (Maß, Peilung, Festpunkte) und Pirmin (Schwarm, Lockruf, Käfig)
-- 382 Karten, 154 Relikte, 56 Tränke und 61 Funde
+- 398 Karten, 154 Relikte, 56 Tränke und 61 Funde
 - Ein Grubenplan mit Kämpfen, Truhen, Schreinen, Nachtlagern und einem Trödler
 - Tiefendruck in 20 Stufen, ein Tages-Abstieg und Saaten zum Teilen
 - Nach jedem Abstieg eine Auswertung mit Erfahrung, Rängen und Kisten: 20 Ränge je Figur schalten Karten, Relikte und Tränke frei
@@ -27,12 +27,15 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Eine Kaue, die lebt und mit dir wächst: 14 Andenken und die Spuren deiner Figuren
 - Ein eigenes Gemälde für jeden der 16 Aspekte
 - Eigene Musik für jeden der zwölf Wächter, und je tiefer die Sohle, desto verstimmter klingt der Berg
+- 16 legendäre Karten, bei denen die Figur aus dem Rahmen tritt
 - Karten, die ihre Begriffe selbst erklären, auf Wunsch abschaltbar
 - Das Gesinde des Berges: vier gemalte Wesen, die dir nach jedem Wächter ein Stück ihrer Geschichte erzählen
 - Ein gekritzeltes Schichtbuch zum Blättern, mit 60 Zeichnungen und vielen Handschriften
 - Controller, Tastatur, Maus und Touch. Sprache: Deutsch
 
 ![Marthe, Jost, Hedwig und Pirmin im Kampf](docs/figuren.jpg)
+
+![Die 16 legendären Karten](docs/legendaer.jpg)
 
 | | |
 |---|---|
