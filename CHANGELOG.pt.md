@@ -5,6 +5,7 @@ Cada nível mais fundo agora tem sua própria imagem, seu personagem não fica m
 
 **New**
 - **Quatro novos mapas da mina:** a partir do segundo nível, não há mais luz do dia. Hollern de Baixo repousa na rocha como uma cidade inteira, no mar dorme uma baleia, no céu de baixo as casas pendem de cabeça para baixo e, lá no fundo, alguém espera. Olhe com calma.
+- **A partir do sexto nível, tudo fica sombrio de verdade:** as quatro regiões voltam, mas não como você se lembra delas. Não vamos contar mais nada.
 - **Quanto mais fundo, mais estranho:** a montanha se deforma, janelas se apagam e os combates também escurecem. Se preferir sossego, desligue o tremor da tela nas configurações.
 - **Cartas em tamanho grande:** aperte F, Y no controle, ou clique na lupa. Funciona nos espólios, com o mascate, ao afiar, na coleção e em qualquer outro lugar onde você escolhe cartas. Com esquerda e direita você passa para a próxima, e com um toque vê a versão afiada.
 

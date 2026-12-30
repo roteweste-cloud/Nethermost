@@ -5,6 +5,7 @@ Jede tiefere Sohle hat jetzt ihr eigenes Bild, deine Figur steht im Kampf nicht 
 
 **Neu**
 - **Vier neue Grubenpläne:** Ab der zweiten Sohle siehst du kein Tageslicht mehr. Unterhollern liegt als Stadt im Gestein, im Meer schläft ein Wal, im unteren Himmel hängen die Häuser kopfüber, und ganz unten wartet jemand. Schau ruhig etwas länger hin.
+- **Ab der sechsten Sohle wird es finster:** Alle vier Gebiete kommen wieder, aber nicht so, wie du sie kennst. Mehr verraten wir nicht.
 - **Je tiefer, desto seltsamer:** Der Berg verzieht sich, Fenster gehen aus, und auch in den Kämpfen wird es dunkler. Wer es ruhig mag, schaltet in den Einstellungen das Bildwackeln aus.
 - **Karten groß ansehen:** Drück F, am Controller Y, oder klick auf die Lupe. Das geht bei der Beute, beim Trödler, beim Schärfen, in der Sammlung und überall sonst, wo du Karten auswählst. Mit links und rechts blätterst du weiter, und mit einem Druck siehst du die geschärfte Fassung.
 

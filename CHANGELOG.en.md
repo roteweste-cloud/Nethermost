@@ -5,6 +5,7 @@ Every deeper level now has a picture of its own, your character no longer stands
 
 **New**
 - **Four new mine maps:** from the second level on, there is no more daylight. Underhollern lies in the rock as a whole town, a whale sleeps in the sea, houses hang upside down in the lower sky, and at the very bottom somebody is waiting. Take your time looking.
+- **From the sixth level on, it gets truly dark:** all four areas return, but not the way you remember them. We won't say more.
 - **The deeper, the stranger:** the mountain warps, windows go dark, and the fights grow darker too. If you prefer it calm, turn off screen shake in the settings.
 - **See cards up close:** press F, Y on a controller, or click the magnifying glass. It works for loot, at the peddler's, when sharpening, in the collection and anywhere else you pick cards. Left and right take you to the next card, and one press shows you the sharpened version.
 

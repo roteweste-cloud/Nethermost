@@ -5,6 +5,7 @@ Cada nivel más profundo tiene ahora su propia imagen, tu personaje ya no se que
 
 **New**
 - **Cuatro planos de la mina nuevos:** a partir del segundo nivel ya no hay luz del día. Hollern de Abajo yace en la roca como una ciudad entera, en el mar duerme una ballena, en el cielo de abajo las casas cuelgan boca abajo y, en lo más hondo, alguien espera. Míralos con calma.
+- **A partir del sexto nivel, todo se vuelve tenebroso:** las cuatro zonas regresan, pero no como las recuerdas. No diremos más.
 - **Cuanto más hondo, más extraño:** la montaña se deforma, las ventanas se apagan y también los combates se oscurecen. Si prefieres la calma, desactiva el temblor de pantalla en los ajustes.
 - **Las cartas, en grande:** pulsa F, Y en el mando, o haz clic en la lupa. Funciona con el botín, con el buhonero, al afilar, en la colección y en cualquier otro sitio donde elijas cartas. Con izquierda y derecha pasas a la siguiente, y con una pulsación ves la versión afilada.
 
