@@ -23,13 +23,16 @@ var _mitte := Vector2(640, 440)
 var _blitz := 0.0
 var _bild := Sprite2D.new()
 var _stoff := ShaderMaterial.new()
+var _leben := WahlLeben.new()         # Voegel, Lot, Schal ... im selben Licht wie das Bild
 var _karte: Kartenbild                # Beispielkarte zur angewaehlten Faehigkeit
 var _zeile := -1
 static func neu(st_: Stand) -> Figurenwahl: var b := Figurenwahl.new(); b.st = st_; return b
 func _ready() -> void:
-	grund("ort/wahl", 0.86); _stoff.shader = load("res://ansicht/wahl.gdshader"); _stoff.set_shader_parameter("maske", Stil.bild("ort/wahl_maske")); _stoff.set_shader_parameter("schein", Stil.bild("ort/wahl_schein"))
-	_stoff.set_shader_parameter("farbe", PackedVector3Array(FOLGE.map(func(h: String) -> Vector3: var f: Color = FARBE[h]; return Vector3(f.r, f.g, f.b)))); var f := FOLGE.map(func(h: String) -> float: return 1.0 if _frei(h) else 0.0); _stoff.set_shader_parameter("frei", Vector4(f[0], f[1], f[2], f[3]))
-	_bild.texture = Stil.bild("ort/wahl"); _bild.centered = false; _bild.material = _stoff; super(); add_child(_bild); move_child(_bild, 1); waehle("h_")
+	grund("ort/wahl", 0.86); _stoff.shader = load("res://ansicht/wahl.gdshader"); _stoff.set_shader_parameter("maske", Stil.bild("ort/wahl_maske")); _lichte("schein", Stil.bild("ort/wahl_schein"))
+	_lichte("farbe", PackedVector3Array(FOLGE.map(func(h: String) -> Vector3: var f: Color = FARBE[h]; return Vector3(f.r, f.g, f.b)))); var f := FOLGE.map(func(h: String) -> float: return 1.0 if _frei(h) else 0.0); _lichte("frei", Vector4(f[0], f[1], f[2], f[3])); _leben.frei = FOLGE.map(_frei); _leben.ruhig = not st.opt.ruettel; _stoff.set_shader_parameter("regung", 0.0 if _leben.ruhig else 1.0)
+	_bild.texture = Stil.bild("ort/wahl"); _bild.centered = false; _bild.material = _stoff; _bild.add_child(_leben); super(); add_child(_bild); move_child(_bild, 1); waehle("h_")
+## Ein Wert des Lichts fuer das Bild und alles, was sich darauf bewegt
+func _lichte(n: String, w: Variant) -> void: _stoff.set_shader_parameter(n, w); _leben.licht(n, w)
 func _frei(h: String) -> bool: return h in st.fort.figuren()
 func _baue() -> void:
 	grund("ort/wahl", 0.86); if ob < -1.0: _grund.modulate = Color(0.03, 0.045, 0.06)      # im hohen Fenster saehe man sonst oben alle Koepfe doppelt
@@ -44,7 +47,7 @@ func _tafel() -> Rect2: return Rect2(Vector2(40 + li * 0.5 if _wer in ["hedwig",
 func _zeilenfeld(i: int) -> Rect2: var r := _tafel(); return Rect2(r.position.x + 12, r.end.y - 246 + i * 73.0, r.size.x - 24, 70)
 func _zeige(h: String) -> void:
 	_wer = h; _seit = 0.0; _da = 0.0; _zeige_karte(-1); if h == "": Stil.wer = ""; return
-	Stil.wer = h; Klang.spiele("karte", 0.92 + 0.05 * FOLGE.find(h), -4.0)
+	Stil.wer = h; _leben.reagiere(h); Klang.spiele("karte", 0.92 + 0.05 * FOLGE.find(h), -4.0)
 ## Neben der Tafel, zur Bildmitte hin
 func _kartenort() -> Vector2: var r := _tafel(); return Vector2(r.end.x + 132.0 if r.position.x < 400.0 else r.position.x - 132.0, 520)
 func _zeige_karte(i: int) -> void:
@@ -76,7 +79,7 @@ func _takt(d: float) -> void:
 	for i in 4: _an[i] = move_toward(_an[i], 1.0 if FOLGE[i] == _wer else 0.0, d * 4.5)
 	_zeige_karte(int(gewaehlt().substr(1)) if _fest and not _geht and gewaehlt() in ["a0", "a1", "a2"] else -1); if _karte: _karte.modulate.a = minf(_karte.modulate.a + d * 7.0, 1.0)
 	var w := 1.0 - exp(-5.0 * d); _nah = lerpf(_nah, (1.13 if _geht else 1.08) if _fest else 1.03 if _wer != "" else 1.0, w); _mitte = _mitte.lerp((ORT[_wer] as Rect2).get_center() if _wer != "" else Vector2(640, 440), w)
-	_bild.scale = Vector2(1280, 800) / _bild.texture.get_size() * _nah; _bild.position = _mitte * (1.0 - _nah); _stoff.set_shader_parameter("an", Vector4(_an[0], _an[1], _an[2], _an[3])); _stoff.set_shader_parameter("ruhe", maxf(maxf(_an[0], _an[1]), maxf(_an[2], _an[3]))); _stoff.set_shader_parameter("blitz", _blitz * _blitz)
+	_bild.scale = Vector2(1280, 800) / _bild.texture.get_size() * _nah; _bild.position = _mitte * (1.0 - _nah); _lichte("an", Vector4(_an[0], _an[1], _an[2], _an[3])); _lichte("ruhe", maxf(maxf(_an[0], _an[1]), maxf(_an[2], _an[3]))); _lichte("blitz", _blitz * _blitz); _stoff.set_shader_parameter("zeit", _leben._t); var sch := _leben.schub; _stoff.set_shader_parameter("schub", Vector4(sch[0], sch[1], sch[2], sch[3]))
 func _hinweise() -> Array: return [["nein", "Übersicht"], ["zieh", ""], ["ablage", "Blättern"]] if _zeile >= 0 else [["nein", "Zurück"], ["zieh", ""], ["ablage", "Blättern"]] if _wer == "" else [["nein", "Übersicht"], ["zieh", ""], ["ablage", "Blättern"], ["ja", "Wählen" if not _fest else "Hinab" if _frei(_wer) else "Ausprobieren"]]
 ## Welche Faehrte eine Figur bringt: [Text, Stand, Ziel, Beschriftung]
 func _fehlt(h: String) -> Array:

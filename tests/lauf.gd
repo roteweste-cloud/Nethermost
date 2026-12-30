@@ -212,7 +212,7 @@ func _tag() -> void:
 			"frisch_geschliffen": ok(l.deck.all(func(c: Dictionary) -> bool: return c.plus), m)
 			"schwere_last": gleich([l.deck.size() >= n.deck.size() + 2, l.relikte.size() >= 2], [true, true], m)
 			"duenne_haut": gleich([l.leben_max, k.h.licht], [56, 4], m)
-			"alte_bekannte": gleich([k.gegner[0].leben, k.h.wucht], [roundi(_hart("leicht") * 1.2), 2], m)
+			"alte_bekannte": gleich([k.gegner[0].leben, k.h.wucht], [roundi(200 * Tiefe.art_leben("leicht") * 1.2), 2], m)
 			"doppelte_brocken": ok(l.plan != n.plan, m)
 			"glutrot": ok(l.plan.all(func(e: Dictionary) -> bool: return e.values().all(func(q: Dictionary) -> bool: return q.art != "brocken" or q.has("brennt"))), m)
 			_: ok(false, "ungeprueft: " + m)

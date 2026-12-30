@@ -5,7 +5,7 @@ var im_lauf := false
 var _frage := false                  # fragt gerade, ob wirklich aller Fortschritt weg soll
 var _sicher := ""                    # dieser Punkt wartet auf den zweiten Druck
 static func neu(st_: Stand, im_lauf_: bool) -> Menuebild: var m := Menuebild.new(); m.st = st_; m.im_lauf = im_lauf_; return m
-func _ready() -> void: process_mode = PROCESS_MODE_ALWAYS; super()
+func _ready() -> void: process_mode = PROCESS_MODE_ALWAYS; schleier(_hinten, 0.42); super()
 func _baue() -> void:
 	if _frage: feld("behalten", Rect2(390, 520, 500, 60), _frag.bind(false), true, {"text": "Nein, alles behalten"}); feld("loeschen", Rect2(390, 600, 500, 60), ende.bind("zurueckgesetzt"), true, {"text": "Ja, alles löschen"}); return
 	var l := [["weiter", "Weiterspielen" if im_lauf else "Zurück"], ["musik", "Musik"], ["klang", "Geräusche"], ["schnell", "Kampftempo"], ["ruettel", "Bildwackeln"], ["buehne", "Bühnenlicht"], ["erklaeren", "Karten erklären"], ["bilder", "Bilder je Sekunde"], ["vollbild", "Vollbild"]]
@@ -40,14 +40,14 @@ func _zurueck() -> void:
 	if _frage: _frag(false)
 	else: ende("weiter")
 func _hinweise() -> Array: return [["nein", "Zurück"], ["ja", "Ändern" if gewaehlt() in ["musik", "klang", "schnell", "vollbild", "bilder", "ruettel", "buehne", "hand", "erklaeren"] else "Wählen"]]
-func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.015, 0.03, 0.045, 0.95))
+func _male_hinten(ci: CanvasItem) -> void: male_schleier(ci)
 ## Was alles verschwindet, in Zahlen
 func _verlust() -> Array:
 	var f := st.fort; var l := ["%d Erz und dein ganzes Geäder" % f.erz, "%d Abstiege im Schichtbuch, tiefste Sohle %d" % [f.wert("runs"), f.wert("sohle_hoch")], "%d Fährten und ihre Andenken in der Kaue" % f.faehrten.size(), "alle Ränge, Figuren, Karten und gereiften Relikte"]
 	if st.lauf != null: l.append("dein laufender Abstieg mit %s" % Helden.D[st.lauf.held()].name)
 	return l
 func _male(ci: CanvasItem) -> void:
-	ueberschrift(ci, "Alles zurücksetzen?" if _frage else "Pause" if im_lauf else "Einstellungen", "", 140); var o := st.opt
+	staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800), 22); ueberschrift(ci, "Alles zurücksetzen?" if _frage else "Pause" if im_lauf else "Einstellungen", "", 140); var o := st.opt
 	if _frage:
 		Stil.zeile(ci, Vector2(640, 214), "Das wird für immer gelöscht:", 25, Color("ffb0a0"), "titel", 0); var y := 262.0
 		for s: String in _verlust(): Stil.zeile(ci, Vector2(640, y), s, 23, Stil.BEIN, "text", 0); y += 38.0

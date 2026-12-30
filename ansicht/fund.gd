@@ -5,7 +5,7 @@ var _d := {}
 var _id := ""
 var _dann := ""
 static func neu(st_: Stand) -> Fundbild: var f := Fundbild.new(); f.st = st_; f.kopf = true; return f
-func _ready() -> void: _d = st.lauf.fund(); _id = st.lauf.angebot.id; grund("fund/" + _id, 0.8); super()
+func _ready() -> void: _d = st.lauf.fund(); _id = st.lauf.angebot.id; grund("fund/" + _id, 0.66); super()
 func _baue() -> void:
 	if _dann != "": feld("weiter", Rect2(800, 640, 250, 64), ende); return
 	var n: int = _d.wahl.size(); for i in n: feld("f%d" % i, Rect2(640, 716 - (n - i) * 92.0, 600, 80), _waehle.bind(i), st.lauf.fund_geht(i))
@@ -17,6 +17,7 @@ func _waehle(i: int) -> void:
 	if l.erz != vor[2]: t.append("%+d Erz" % (l.erz - vor[2]))
 	_folge = "     ".join(t).replace("-", "−"); Klang.spiele("treffer" if l.leben < vor[0] else "fund"); wahl = 0; zeit = 0.0; baue(); st.sichere()
 var _folge := ""
+func _male_hinten(ci: CanvasItem) -> void: staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800))
 func _male(ci: CanvasItem) -> void:
 	var t := Stil.bild("fund/" + _id); var r := Rect2(40, 168, 560, 560.0 * t.get_height() / t.get_width()); r.position.y = 400 - r.size.y * 0.5; ci.draw_texture_rect(Effekt.weich(), r.grow(90), false, Color(0, 0, 0, 0.75)); ci.draw_texture_rect(t, r, false); ci.draw_polyline(_zu(Stil.achteck(r.grow(5), 9)), Color("b98a3c"), 3.0, true)
 	Stil.zeile(ci, Vector2(640, 146), Funde.folge(_d.name, st.lauf.held()), 46, Stil.GOLD, "titel", -1, 9); var h := Stil.prosa(ci, Rect2(640, 172, 600, 0), Funde.folge(_d.text if _dann == "" else _dann, st.lauf.held()), 23)

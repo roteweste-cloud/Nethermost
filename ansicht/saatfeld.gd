@@ -3,7 +3,7 @@ extends Schirm
 ## Ziffernfeld fuer die Saat, mit Controller, Maus oder Tastatur. Endet mit der Zahl als Text, "" = zufaellig, null = abgebrochen
 const STELLEN := 10
 var wert := ""
-func _ready() -> void: super(); waehle("z5")
+func _ready() -> void: schleier(_hinten, 0.42); super(); waehle("z5")
 func _baue() -> void:
 	for i in 9: feld("z%d" % (i + 1), Rect2(500 + i % 3 * 96, 290 + i / 3 * 78, 88, 70), _tippe.bind(str(i + 1)))
 	feld("weg", Rect2(500, 524, 88, 70), func() -> void: wert = wert.left(-1)); feld("z0", Rect2(596, 524, 88, 70), _tippe.bind("0")); feld("leer", Rect2(692, 524, 88, 70), func() -> void: wert = "")
@@ -17,7 +17,7 @@ func _hole() -> void:
 func _takt(_d: float) -> void: for i in 10: if Eingabe.gedrueckt("k%d" % i): Klang.spiele("tick"); _tippe(str(i))
 func _zurueck() -> void: ende(null)
 func _hinweise() -> Array: return [["nein", "Zurück"], ["ja", "Drücken"]]
-func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.02, 0.035, 0.05, 0.96))
+func _male_hinten(ci: CanvasItem) -> void: male_schleier(ci)
 func _male(ci: CanvasItem) -> void:
-	ueberschrift(ci, "Saat", "Dieselbe Zahl ergibt denselben Berg.", 130); Stil.tafel(ci, Rect2(460, 206, 360, 62), Stil.GOLD); Stil.zeile(ci, Vector2(640, 250), wert if wert != "" else "zufällig", 38, Color("ffe3ae") if wert != "" else Stil.MATT, "zahl", 0)
+	staub(ci, zeit, Rect2(li, 0, re - li, 800), 22); ueberschrift(ci, "Saat", "Dieselbe Zahl ergibt denselben Berg.", 130); Stil.tafel(ci, Rect2(460, 206, 360, 62), Stil.GOLD); Stil.zeile(ci, Vector2(640, 250), wert if wert != "" else "zufällig", 38, Color("ffe3ae") if wert != "" else Stil.MATT, "zahl", 0)
 	for f in felder: knopf(ci, f, {"weg": "←", "leer": "C", "holen": "Einfügen", "fertig": "Fertig"}.get(f.id, f.id.substr(1)), 26 if f.r.size.x < 100 else 24)

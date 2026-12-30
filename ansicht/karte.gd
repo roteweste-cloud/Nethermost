@@ -36,6 +36,8 @@ static func neu(k: Dictionary) -> Kartenbild: var b := Kartenbild.new(); b.karte
 static func rahmen(k: Dictionary) -> String:
 	var d := Blatt.daten(k.id); if Blatt.hindernis(k.id): return "karte/rahmen_%s_h" % ("fluch" if d.art == "fluch" else "muell")
 	var a: Array = d.ader; return "karte/rahmen_%s_%s" % ["allgemein" if a.is_empty() else "_".join(a), "s" if d.rang == "s" else "k" if d.rang == "k" else "h"]
+## Kartenart -> [Zeichen, Farbton, kleine Marke am Bild]
+const ART := {"angriff": ["karte/art_angriff", Color("f27a50"), true], "handgriff": ["karte/art_handgriff", Color("4fa9bd"), true], "schicht": ["karte/art_schicht", Color("d9a53c"), true], "fluch": ["zeichen/fluch", Color("9a6ab8"), false], "staub": ["zeichen/schutt", Color("8a8f94"), false]}
 static func farbe(k: Dictionary) -> Color: var a: Array = Blatt.daten(k.id).ader; return Stil.ADER["" if a.is_empty() else a[0]]
 func _process(d: float) -> void:
 	_pruefe_glanz(); if frei: return
@@ -66,6 +68,10 @@ func _draw() -> void:
 	var grau := Color.WHITE if spielbar else Color(0.62, 0.66, 0.72); var d := Blatt.daten(karte.id)
 	var t := Stil.bild("karte/" + karte.id); var bg := t.get_size(); var q := Vector2(bg.x, bg.x * BILDFELD.size.y / BILDFELD.size.x); draw_texture_rect_region(t, _r(BILDFELD), Rect2(Vector2(0, (bg.y - q.y) * 0.5), q), grau)
 	draw_texture_rect(Stil.bild(rahmen(karte)), _r(Rect2(Vector2.ZERO, G)), false, grau)
+	# Kartenart: Ton und grosses blasses Zeichen hinter dem Text, dazu eine kleine Marke am Bild, die auch in der aufgefaecherten Hand zu sehen ist
+	var za: Array = ART.get(d.art, []); if not za.is_empty():
+		var ton: Color = za[1]; draw_colored_polygon(Stil.achteck(_r(Rect2(11, 136.5, 134, 72)), 3 * m), Color(ton.darkened(0.66), 0.62 if spielbar else 0.4)); Stil.symbol(self, za[0], (Vector2(78, 172.5) - G * 0.5) * m, 64 * m, Color(ton, 0.24 if spielbar else 0.14))
+		if za[2]: var ma := Rect2(8.5, 40, 25, 25); draw_colored_polygon(Stil.achteck(_r(ma), 5 * m), Color(0.03, 0.045, 0.06, 0.92)); draw_colored_polygon(Stil.achteck(_r(ma.grow(-1.6)), 4 * m), (ton.darkened(0.42) if spielbar else Color("3a4046"))); Stil.symbol(self, za[0], (ma.get_center() - G * 0.5) * m, 17.5 * m, Color("fff3dc") if spielbar else Color(0.7, 0.72, 0.74))
 	# Name
 	var n := Blatt.name(karte); var gr := 17; var zu := 13.0 if Hedwigbild.eigen(karte) and not Blatt.hindernis(karte.id) else 0.0; while gr > 12 and Stil.breite(n, roundi(gr * m), "titel") > (132 - zu * 1.2) * m: gr -= 1      # links sitzt ihre Zahl
 	Stil.zeile(self, (Vector2(78 + zu * 0.6, 28.6 + gr * 0.27) - G * 0.5) * m, n, roundi(gr * m), Color("1a1410") if not karte.plus else Color("0d3a1e"), "titel", 0)

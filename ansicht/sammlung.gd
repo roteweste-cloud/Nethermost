@@ -12,7 +12,7 @@ var _karten: Array[Kartenbild] = []
 var _ids: Array = []
 var _roll := 0.0
 static func neu(st_: Stand) -> Sammlungsbild: var s := Sammlungsbild.new(); s.st = st_; return s
-func _ready() -> void: _wechsle("relikte" if _wartet_relikt() else "karten"); super()
+func _ready() -> void: fest = true; grund("ort/sammlung", 0.08); _wechsle("relikte" if _wartet_relikt() else "karten"); super()
 func _wartet_relikt() -> bool: return st.fort.reife.keys().any(func(r: String) -> bool: return Patina.stufe(st.fort.reife[r]) >= 2 and not st.fort.eigen.has(r))
 func _wechsle(t: String) -> void:
 	Stil.wer = st.fort.held
@@ -27,8 +27,8 @@ func _wechsle(t: String) -> void:
 ## Je Reiter: Spalten, Zeilenhoehe, Feldgroesse
 func _je() -> int: return 1 if teil == "chronik" else JE_K
 func _hoch() -> float: return 208.0 if teil == "karten" else 68.0 if teil == "chronik" else 142.0
-func _gr() -> Vector2: return Vector2(144, 202) if teil == "karten" else Vector2(860, 62) if teil == "chronik" else Vector2(130, 130)
-func _ort(i: int) -> Vector2: return Vector2(480, 168 + i * 68.0 - _roll) if teil == "chronik" else Vector2(112 + (i % JE_K) * 150.0, 250 + (i / JE_K) * 208.0 - _roll) if teil == "karten" else Vector2(104 + (i % JE_R) * 142.0, 206 + (i / JE_R) * 142.0 - _roll)
+func _gr() -> Vector2: return Vector2(144, 202) if teil == "karten" else Vector2(846, 62) if teil == "chronik" else Vector2(130, 130)
+func _ort(i: int) -> Vector2: return Vector2(474, 168 + i * 68.0 - _roll) if teil == "chronik" else Vector2(101 + (i % JE_K) * 146.0, 250 + (i / JE_K) * 208.0 - _roll) if teil == "karten" else Vector2(104 + (i % JE_R) * 142.0, 206 + (i / JE_R) * 142.0 - _roll)
 func _baue() -> void:
 	Stil.wer = st.fort.held
 	for i in TEILE.size(): feld("t_" + TEILE[i], Rect2(li + 40 + i * 158, ob + 62, 150, 46), _wechsle.bind(TEILE[i]))
@@ -68,22 +68,25 @@ func _takt(d: float) -> void:
 		var g := _gr(); felder[i + R].r.position = _ort(i) - g * 0.5
 		if teil == "karten": var c := _karten[i]; var an := wahl == i + R; c.ziel_ort = _ort(i); c.ziel_mass = 1.0 if an else 0.9; c.schein = 1.0 if an else 0.0; c.z_index = 5 if an else 0; c.visible = _ort(i).y > ob - 100 and _ort(i).y < 920
 func _blaettere(v: int) -> void: Klang.spiele("seite"); _wechsle(TEILE[posmod(TEILE.find(teil) + v, TEILE.size())]); wahl = R if not _ids.is_empty() else TEILE.find(teil)
-func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.035, 0.055, 0.075)); ci.draw_rect(Rect2(946, ob, re - 946, 800 - ob), Color(0.05, 0.09, 0.115)); ci.draw_line(Vector2(946, ob), Vector2(946, 800), Color(0.7, 0.55, 0.3, 0.6), 2.0)
+func _male_hinten(ci: CanvasItem) -> void: 
+	laterne(ci, zeit, Rect2(1114 - 230, 66 - 230, 460, 460), 0.30); laterne(ci, zeit + 7.0, Rect2(-220, -120, 560, 560), 0.10)
+	for q: Array in [[Vector2(30, 712), Color(0.25, 0.95, 0.9), 0.0], [Vector2(80, 732), Color(1.0, 0.55, 0.2), 2.1]]: ci.draw_texture_rect(Effekt.weich(), Rect2(q[0] - Vector2(110, 110), Vector2(220, 220)), false, Color(q[1], 0.16 + 0.09 * sin(zeit * 1.3 + q[2])))
+	umrande(ci); staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, 904 - li, 800), 18)
 func _male(ci: CanvasItem) -> void:
 	var f := st.fort; if teil == "chronik": _chronik(ci)
 	elif teil != "karten": _dinge(ci)
-	ci.draw_rect(Rect2(li, ob, 946 - li, 120), Color(0.035, 0.055, 0.075, 0.97)); Stil.zeile(ci, Vector2(li + 40, ob + 48), "Sammlung", 46, Stil.GOLD, "titel", -1, 6)
+	kopfstreifen(ci, "ort/sammlung", ob + 120.0, Color(0.8, 0.8, 0.83), li, 904); Stil.zeile(ci, Vector2(li + 40, ob + 48), "Sammlung", 46, Stil.GOLD, "titel", -1, 6)
 	if _figur_da(): var h := felder[TEILE.size()]; Stil.tafel(ci, h.r, Stil.GOLD if ist(h) else Color(0.4, 0.42, 0.42, 0.6), Color(0.05, 0.08, 0.1), 7.0); kopfbild(ci, f.held, Rect2(h.r.position + Vector2(5, 4), Vector2(38, 38))); Stil.zeile(ci, h.r.position + Vector2(52, 31), Helden.D[f.held].name, 24, Color("ffe3ae"), "titel")
 	for i in TEILE.size(): var q := felder[i]; var hier: bool = q.id == "t_" + teil; Stil.tafel(ci, q.r, Stil.GOLD if hier or ist(q) else Color(0.4, 0.42, 0.42, 0.6), Color(0.14, 0.22, 0.25) if hier else Color(0.05, 0.08, 0.1), 7.0); Stil.zeile(ci, (q.r as Rect2).get_center() + Vector2(0, 8), ["Karten", "Relikte", "Tränke", "Chronik"][i], 24, Color("ffe3ae") if hier else Stil.MATT, "titel", 0)
-	var frei: Array = [] if teil == "chronik" else f.frei(teil).filter(func(q: String) -> bool: return q in _ids); Stil.zeile(ci, Vector2(926, ob + 26), "Die letzten %d Abstiege" % _ids.size() if teil == "chronik" else "%d von %d entdeckt" % [frei.size(), _ids.size()], 20, Stil.BEIN, "text", 1); if teil == "karten": Stil.zeile(ci, Vector2(926, ob + 50), "Prägungen im Einsatz: %d von %d" % [f.aktiv.size(), f.plaetze()], 19, Color("ffd98a"), "fett", 1)
+	var frei: Array = [] if teil == "chronik" else f.frei(teil).filter(func(q: String) -> bool: return q in _ids); Stil.zeile(ci, Vector2(890, ob + 26), "Die letzten %d Abstiege" % _ids.size() if teil == "chronik" else "%d von %d entdeckt" % [frei.size(), _ids.size()], 20, Stil.BEIN, "text", 1); if teil == "karten": Stil.zeile(ci, Vector2(890, ob + 50), "Prägungen im Einsatz: %d von %d" % [f.aktiv.size(), f.plaetze()], 19, Color("ffd98a"), "fett", 1)
 	var id := gewaehlt()
 	if id in _ids:
 		if teil == "karten": _karte_info(ci, id, id in frei)
 		elif teil == "chronik": _chronik_info(ci, f.chronik[int(id.substr(1))])
 		elif teil == "relikte": _relikt_info(ci, id, id in frei)
 		else: _trank_info(ci, id, id in frei)
-	if teil == "karten" and id in _ids: var c := _karten[_ids.find(id)]; if not c.verdeckt: Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 940.0, 126.0)
-	verlauf(ci, Rect2(li, 735, 946 - li, 65), Color(0.035, 0.055, 0.075, 0), Color(0.035, 0.055, 0.075, 0.97)); if _klage_zeit > 0.0: Stil.zeile(ci, Vector2(460, 752), _klage, 21, Color(Stil.ROT, minf(_klage_zeit * 2.0, 1.0)), "fett", 0, 8)
+	if teil == "karten" and id in _ids: var c := _karten[_ids.find(id)]; if not c.verdeckt: Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 902.0, 126.0)
+	verlauf(ci, Rect2(li, 735, 904 - li, 65), Color(0.03, 0.045, 0.06, 0), Color(0.03, 0.045, 0.06, 0.9)); if _klage_zeit > 0.0: Stil.zeile(ci, Vector2(460, 752), _klage, 21, Color(Stil.ROT, minf(_klage_zeit * 2.0, 1.0)), "fett", 0, 8)
 	if Eingabe.maus: Stil.zeile(ci, Vector2(li + 20, 788), "Rechtsklick: zurück", 16, Stil.MATT, "text", -1, 4)
 static func _datum(s: String) -> String: var t := s.split("-"); return "%d.%d.%s" % [int(t[2]), int(t[1]), t[0]] if t.size() == 3 else s
 func _chronik(ci: CanvasItem) -> void:
@@ -95,7 +98,7 @@ func _chronik(ci: CanvasItem) -> void:
 		for n in mini(q.relikte.size(), 10): if Stil.gibt("relikt/" + q.relikte[n]): Stil.symbol(ci, "relikt/" + q.relikte[n], r.position + Vector2(376 + n * 32, 31), 30)
 		Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 27), _datum(q.datum), 17, Stil.BEIN, "text", 1); Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 50), "%d Erz" % q.erz, 17, Color("ffd98a"), "zahl", 1)
 func _chronik_info(ci: CanvasItem, q: Dictionary) -> void:
-	var x := _x(); var b := 294.0; Stil.zeile(ci, Vector2(x, 60), "Sohle %d" % q.sohle, 32, Stil.GOLD, "titel"); var g: String = q.gegner; var y := 72.0
+	var x := _x(); var b := 294.0; Stil.zeile(ci, Vector2(x, 178), "Sohle %d" % q.sohle, 32, Stil.GOLD, "titel"); var g: String = q.gegner; var y := 190.0
 	y += Stil.satz(ci, Rect2(x, y, b, 0), "Mit allem Erz aufgefahren." if q.ausgang == "aufgefahren" else "Gefallen: " + Gegner.D[g].name if Gegner.D.has(g) else "Aufgegeben.", 18) + 4.0; y += Stil.satz(ci, Rect2(x, y, b, 0), "%d Kämpfe, Saat %d" % [q.kaempfe, q.saat], 17, Stil.MATT) + 10.0
 	var alle: Array = q.schluss.map(func(s: String) -> String: return "ss_" + s) + q.relikte; var m := clampf(b / maxf(ceilf(alle.size() / 3.0), 7.0), 18.0, 40.0); var je := maxi(int(b / m), 1); var n := 0
 	for r: String in alle: if Stil.gibt("relikt/" + r): Stil.symbol(ci, "relikt/" + r, Vector2(x + (n % je + 0.5) * m, y + (n / je + 0.5) * m), m * 0.94); n += 1
@@ -118,10 +121,15 @@ func _leiste(ci: CanvasItem, r: Rect2, n: int, stufen: Array) -> void:
 	ci.draw_colored_polygon(Stil.achteck(r, 5), Color(0.02, 0.04, 0.05)); for i in stufen.size(): var ab: int = 0 if i == 0 else stufen[i - 1]; var t := clampf(float(n - ab) / (stufen[i] - ab), 0.0, 1.0); var q := Rect2(r.position.x + 2 + i * r.size.x / stufen.size(), r.position.y + 2, (r.size.x / stufen.size() - 4) * t, r.size.y - 4); if t > 0.0: ci.draw_rect(q, Color("ffb24a") if i < s else Color("c98a4a"))
 func _dinge(ci: CanvasItem) -> void:
 	var f := st.fort; var frei := f.frei(teil); var rel := teil == "relikte"
+	for i in range(0, _ids.size(), JE_R):      # Regalbretter, sie rollen mit
+		var y := _ort(i).y + 48.0; if y < ob or y > 860: continue
+		ci.draw_rect(Rect2(22, y + 15, 878, 13), Color(0, 0, 0, 0.28)); ci.draw_rect(Rect2(18, y, 884, 16), Color("4a3020")); ci.draw_rect(Rect2(18, y, 884, 4), Color("7d5535")); ci.draw_rect(Rect2(18, y + 15, 884, 1.5), Color("20140e"))
 	for i in _ids.size():
 		var c := _ort(i); if c.y < ob - 40 or c.y > 880: continue
 		var id: String = _ids[i]; var an := wahl == i + R; var da := id in frei; var s := Patina.stufe(int(f.reife.get(id, 0))); var r := Rect2(c - Vector2(62, 62), Vector2(124, 124)); if an: ci.draw_texture_rect(Effekt.weich(), r.grow(36), false, Color(Stil.GOLD, 0.5))
-		Stil.tafel(ci, r, Stil.GOLD if an else Color(0.45, 0.42, 0.35, 0.6), Color(0.09, 0.14, 0.17)); Stil.symbol(ci, ("relikt/" if rel else "trank/") + id, c - Vector2(0, 6 if rel else 0), 92 if rel else 104, Color.WHITE if da else Color(0.02, 0.03, 0.05, 0.9)); if rel: for k in 3: ci.draw_circle(c + Vector2(-14 + k * 14, 50), 4.5, Color("ffb24a") if k < s else Color(0.2, 0.24, 0.26), true, -1.0, true)
+		ci.draw_texture_rect(Effekt.weich(), Rect2(c + Vector2(-50, 34), Vector2(100, 26)), false, Color(0, 0, 0, 0.55)); var wiegt := 0.05 * sin(zeit * 3.4) if an and da and st.opt.ruettel else 0.0
+		ci.draw_set_transform(c + Vector2(0, 46), wiegt); Stil.symbol(ci, ("relikt/" if rel else "trank/") + id, Vector2(0, -51), 100 if an else 94, Color.WHITE if da else Color(0.02, 0.035, 0.045, 0.82)); ci.draw_set_transform(Vector2.ZERO); if an: ci.draw_polyline(_zu(Stil.achteck(r, 9)), Color(Stil.GOLD, 0.85), 1.5, true)
+		if rel: for k in 3: ci.draw_circle(c + Vector2(-14 + k * 14, 57), 4.5, Color("ffb24a") if k < s else Color(0.2, 0.24, 0.26), true, -1.0, true)
 		if rel and s >= 2 and not f.eigen.has(id): ci.draw_circle(c + Vector2(54, -54), 12, Color("d8432f"), true, -1.0, true); Stil.zeile(ci, c + Vector2(54, -47), "!", 19, Color.WHITE, "zahl", 0)
 func _trank_info(ci: CanvasItem, id: String, frei: bool) -> void:
 	var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("traenke", id), 19, Stil.MATT); return

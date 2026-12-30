@@ -45,8 +45,7 @@ func _hinweise() -> Array: return [["nein", "Andere Figur"], ["ja", "Hinab" if g
 static func _farbe(a: String) -> Color: var d: Dictionary = Helden.ASPEKTE[a]; return Stil.ADER[d.ader] if d.ader != "" else Color("ffcf7a")
 func _male_hinten(ci: CanvasItem) -> void:
 	verlauf(ci, Rect2(li, ob, re - li, 120), Color(0.02, 0.03, 0.06, 0.8), Color(0.02, 0.03, 0.06, 0)); verlauf(ci, Rect2(li, 470, re - li, 330), Color(0.02, 0.03, 0.06, 0), Color(0.02, 0.03, 0.06, 0.88))
-	var t := zeit if st.opt.ruettel else 0.0
-	for i in 26: var q := fposmod(t * (0.035 + 0.02 * fposmod(i * 0.37, 1.0)) + i * 0.618, 1.0); ci.draw_circle(Vector2(lerpf(li, re, fposmod(i * 0.381, 1.0)) + 24.0 * sin(t * 0.5 + i), 800.0 - 780.0 * q), 1.4 + fposmod(i * 0.7, 1.0) * 1.4, Color(1.0, 0.72, 0.38, 0.55 * sin(q * PI)))
+	staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800))
 func _male(ci: CanvasItem) -> void:
 	var held := Helden.von(_hier()); Stil.zeile(ci, Vector2(640, 62), "Heute fährt %s hinab" % Helden.ASPEKTE[_hier()].name if tages else "Wie fährt %s hinab?" % Helden.D[held].name, 46, Stil.GOLD, "titel", 0, 12); figurenschild(ci, felder[0], true); var oben := {}
 	for q in felder:

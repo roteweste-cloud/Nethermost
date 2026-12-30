@@ -17,7 +17,7 @@ def orte(*nur):
         f = G / f"{n}.jpeg"
         if f.exists() and (not nur or n in nur): im = lies(f); jpg(W / f"kunst/ort/{n}.jpg", cv2.resize(im, (b, round(im.shape[0] * b / im.shape[1])), interpolation=cv2.INTER_AREA))
 def belohnung():
-    """Startbild und Figurenwahl. Die Maske sagt, wo wer sitzt: rot Marthe, gruen Jost, blau Hedwig, gelb (rot und gruen) Pirmin. wahl_schein ist dieselbe Maske, weit verlaufen"""
+    """Startbild und Figurenwahl. Die Maske sagt, wo wer sitzt: rot Marthe, gruen Jost, blau Hedwig, gelb (rot und gruen) Pirmin. wahl_schein ist dieselbe Maske, weit verlaufen. Danach muss wahlbild.py laufen, es legt den ruhigen Grund ohne die beweglichen Teile darueber"""
     q = W / "art_raw/gemini/belohnung"; q = q if q.exists() else ROH / "gemini/belohnung"
     jpg(W / "kunst/ort/wahl.jpg", lies(q / "wahl_c3.jpeg"), 90); m = cv2.resize(lies(q / "wahl_maske.jpeg"), (1280, 800), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; b, g, r = [np.clip((m[..., i] - .3) / .4, 0, 1) for i in range(3)]
     je = {"marthe": g * (1 - r), "jost": g * r, "hedwig": b, "pirmin": r * (1 - g)}; je = {k: cv2.GaussianBlur(cv2.dilate(v, np.ones((3, 3), np.uint8)), (0, 0), .8) for k, v in je.items()}

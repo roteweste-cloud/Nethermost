@@ -18,7 +18,7 @@ func _ready() -> void:
 		var c := Kartenbild.neu(st.lauf.deck[_platz[0]]); add_child(c); c.setze(Vector2(1050 + n * 10, 330 + n * 40), 0.0, 1.42); c.z_index = 30
 		if n == 0: _gross = c
 		else: _neu = c; c.vergleich = tun == "schaerfen"
-	_fx.z_index = 70; add_child(_fx); super()
+	fest = true; grund("ort/tisch", 0.4); _fx.z_index = 70; add_child(_fx); super()
 func _ort(i: int) -> Vector2: return Vector2(130 + (i % JE) * 160.0, 262 + (i / JE) * 220.0 - _roll)
 func _baue() -> void: for i in _platz.size(): feld("p%d" % _platz[i], Rect2(_ort(i) - Vector2(75, 105), Vector2(150, 210)), _nimm.bind(i))
 ## Schaerfen bekommt seinen Schlag auf den Amboss, alles andere geht sofort
@@ -43,9 +43,9 @@ func _takt(d: float) -> void:
 		if tun == "schaerfen": q.plus = true
 		else: _gross.ziel_ort = Vector2(1010, 380)
 		_neu.karte = q; _neu.queue_redraw(); _neu.ziel_ort = Vector2(1050, 562) if tun == "schaerfen" else Vector2(1100, 410); _neu.ziel_mass = 1.42 if tun == "schaerfen" else 1.5; _neu.schein = 0.9; _neu.scheinfarbe = Stil.GRUEN if tun == "schaerfen" else Stil.GOLD
-func _male_hinten(ci: CanvasItem) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.035, 0.055, 0.075)); ci.draw_rect(Rect2(880, ob, re - 880, 800 - ob), Color(0.05, 0.09, 0.115)); ci.draw_line(Vector2(880, ob), Vector2(880, 800), Color(0.7, 0.55, 0.3, 0.6), 2.0)
+func _male_hinten(ci: CanvasItem) -> void: laterne(ci, zeit, Rect2(-190, -170, 620, 620), 0.26); umrande(ci); ci.draw_rect(Rect2(880, ob, re - 880, 800 - ob), Color(0.03, 0.05, 0.075, 0.66)); ci.draw_line(Vector2(880, ob), Vector2(880, 800), Color(0.7, 0.55, 0.3, 0.6), 2.0); staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800), 16)
 func _male(ci: CanvasItem) -> void:
-	ci.draw_rect(Rect2(li, ob, 880 - li, 132 - ob), Color(0.035, 0.055, 0.075, 0.97)); Stil.zeile(ci, Vector2(460, 114), TITEL[tun][0], 44, Stil.GOLD, "titel", 0, 8)
+	kopfstreifen(ci, "ort/tisch", 132, Color(0.30, 0.31, 0.36), li, 880); Stil.zeile(ci, Vector2(460, 114), TITEL[tun][0], 44, Stil.GOLD, "titel", 0, 8)
 	if Eingabe.maus: Stil.zeile(ci, Vector2(1050, 772), "Anklicken: " + TITEL[tun][1], 18, Stil.MATT, "text", 0, 4); if zurueck: Stil.zeile(ci, Vector2(li + 20, 786), "Rechtsklick: zurück", 17, Stil.MATT, "text", -1, 4)
 	var c := _karten[wahl]; Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 874.0, 140.0)
 	if tun == "tauschen": Stil.zeile(ci, Vector2(1050, 622), "gegen eine zufällige seltene Karte", 19, Stil.BEIN, "kursiv", 0, 5)

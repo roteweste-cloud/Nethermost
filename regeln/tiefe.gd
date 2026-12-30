@@ -6,7 +6,7 @@ const LEBEN_JE := 1.40
 const SCHADEN_JE := 1.25
 ## Haerte je Kampfart: [Leben, Schaden]. Hier wird nachgestellt, wenn etwas zu leicht oder zu schwer ist. Die Werte in daten/ beschreiben nur, wie sich Gegner
 ## derselben Art zueinander verhalten. leicht = die ersten drei Etagen jeder Sohle, probe = Probeschicht, dort soll man die Figuren kennenlernen.
-const ART := {"leicht": [1.25, 1.3], "kampf": [1.3, 1.4], "brocken": [1.75, 1.6], "waechter": [1.6, 1.5], "probe": [1.0, 1.0]}
+const ART := {"leicht": [1.188, 1.235], "kampf": [1.235, 1.33], "brocken": [1.663, 1.52], "waechter": [1.52, 1.425], "probe": [1.0, 1.0]}
 static func art_leben(art: String) -> float: return ART[art][0]
 static func art_schaden(art: String) -> float: return ART[art][1]
 ## Zusaetzlicher Faktor fuer Messungen: um wie viel darf der Gegner wachsen, bis die Siegquote wieder dieselbe ist

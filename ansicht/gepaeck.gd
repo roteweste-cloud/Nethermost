@@ -29,7 +29,7 @@ func _takt(_d: float) -> void:
 	if zeit > 0.2 and Eingabe.gedrueckt("ablage"): ende()
 func _hinweise() -> Array: return [["nein", "Zurück"]] + ([["ja", "Weggießen" if _weg < 0 else "Wirklich weggießen"]] if _ist_trank(gewaehlt()) else [])
 func _ist_trank(id: String) -> bool: return id.length() == 2 and id[0] == "t" and id.substr(1).is_valid_int()
-func _male_hinten(ci: CanvasItem) -> void: umrande(ci); var f := 0.8 + 0.12 * sin(zeit * 5.3) * sin(zeit * 2.1) + 0.08 * sin(zeit * 1.4); ci.draw_texture_rect(Effekt.weich(), Rect2(-30, -70, 480, 480), false, Color(1.0, 0.62, 0.22, 0.24 * f))
+func _male_hinten(ci: CanvasItem) -> void: umrande(ci); laterne(ci, zeit, Rect2(-30, -70, 480, 480), 0.24)
 ## Eine aufgenaehte Ledertasche. an = angewaehlt, warnt = rot
 func _tasche(ci: CanvasItem, r: Rect2, an: bool, warnt := false, leer := false) -> void:
 	var f := Color("5a3420") if an else Color("3a2217"); ci.draw_colored_polygon(Stil.achteck(Rect2(r.position + Vector2(2, 4), r.size), 9), Color(0, 0, 0, 0.35)); ci.draw_colored_polygon(Stil.achteck(r, 9), Color(f, 0.5 if leer else 0.94)); if an: ci.draw_texture_rect(Effekt.weich(), r.grow(r.size.x * 0.12), false, Color(1.0, 0.72, 0.34, 0.42 + 0.08 * sin(zeit * 4.0)))

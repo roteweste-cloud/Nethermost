@@ -55,13 +55,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		zu.emit()
 	get_viewport().set_input_as_handled()
 func _draw() -> void:
-	var t := Stil.bild("ort/tisch"); var b := t.get_width() * 800.0 / t.get_height(); draw_rect(Rect2(-1000, -800, 3300, 2400), Color("0d1016")); draw_texture_rect(t, Rect2(640 - b * 0.5, 0, b, 800), false, Color(0.62, 0.64, 0.7)); _licht(self)
+	var t := Stil.bild("ort/tisch"); var b := t.get_width() * 800.0 / t.get_height(); draw_rect(Rect2(-1000, -800, 3300, 2400), Color("0d1016")); draw_texture_rect(t, Rect2(640 - b * 0.5, 0, b, 800), false, Color(0.62, 0.64, 0.7)); Schirm.laterne(self, _t, Rect2(-190, -170, 620, 620), 0.26)
 	var s := get_viewport_rect().size; Schirm.rahme(self, 640 - s.x * 0.5, 640 + s.x * 0.5, 800 - s.y, 640 - b * 0.5, Color("0d1016"))
-## Die Laterne links oben flackert ueber den Tisch
-func _licht(ci: CanvasItem) -> void: var f := 0.8 + 0.12 * sin(_t * 5.3) * sin(_t * 2.1) + 0.08 * sin(_t * 1.4); ci.draw_texture_rect(Effekt.weich(), Rect2(-190, -170, 620, 620), false, Color(1.0, 0.62, 0.22, 0.26 * f))
 func _male_kopf(ci: CanvasItem) -> void:
 	# Oben liegt der Tisch noch einmal ueber den Karten, die darunter wegrollen
-	var t := Stil.bild("ort/tisch"); var m := t.get_height() / 800.0; var b := t.get_width() / m; ci.draw_rect(Rect2(-1000, -800, 3300, 801), Color("0d1016")); ci.draw_texture_rect_region(t, Rect2(640 - b * 0.5, 0, b, 104), Rect2(0, 0, t.get_width(), 104 * m), Color(0.30, 0.31, 0.36)); Schirm.verlauf(ci, Rect2(640 - b * 0.5, 104, b, 16), Color(0, 0, 0, 0.45), Color(0, 0, 0, 0))
+	Schirm.kopfstreifen(ci, "ort/tisch", 104, Color(0.30, 0.31, 0.36))
 	Stil.zeile(ci, Vector2(640, 52), "%s · %d" % [_titel, _karten.size()], 42, Stil.GOLD, "titel", 0, 6); Stil.zeile(ci, Vector2(640, 76), fassung(_karten.map(func(c: Kartenbild) -> Dictionary: return c.karte)), 18, Stil.BEIN, "text", 0)
 	if _unter != "": Stil.zeile(ci, Vector2(640, 95), _unter, 16, Stil.MATT, "kursiv", 0)
 	var a := _arten(); for i in a.size(): var r := _knopf(i); var an: bool = a[i] == _sortiert; Stil.tafel(ci, r, Stil.GOLD if an else Color(0.4, 0.42, 0.42, 0.6), Color(0.14, 0.22, 0.25) if an else Color(0.05, 0.08, 0.1), 6.0); Stil.zeile(ci, r.get_center() + Vector2(0, 6), {"ader": "Ader", "kosten": "Zahl" if Stil.wer == "hedwig" else "Kosten", "folge": "Reihenfolge"}[a[i]], 17, Color("ffe3ae") if an else Stil.MATT, "fett", 0)

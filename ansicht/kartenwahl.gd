@@ -37,7 +37,7 @@ var _oben := Leinwand.neu(_male)
 static func neu(q_: Dictionary) -> Kartenwahl: var s := Kartenwahl.new(); s.q = q_; return s
 func einzeln() -> bool: return q.min == 1 and q.max == 1
 func _ready() -> void:
-	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; Schirm.schleier(self, 0.32)
 	for k: Dictionary in q.karten: var c := Kartenbild.neu(k); _karten.append(c); add_child(c)
 	for i in _karten.size(): _karten[i].setze(_ort(i) + Vector2(0, 50), 0.0, 1.0)
 	_oben.z_index = 60; add_child(_oben)
@@ -83,7 +83,7 @@ func klick(p: Vector2) -> void:
 	if blick().has_point(p): versteckt = true; return
 	var i := unter(p); if i >= 0: wahl = i; druecke(i)
 func rolle(v: float) -> void: _roll = clampf(_roll + v, 0.0, _bis())
-func _draw() -> void: if not versteckt: draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.02, 0.035, 0.05, 0.84 * minf(_zeit * 6.0, 1.0)))
+func _draw() -> void: if not versteckt: Schirm.male_schleier(self, minf(_zeit * 6.0, 1.0))
 func _male(ci: CanvasItem) -> void:
 	var w: Array = WORTE[q.was]
 	if versteckt: Stil.tafel(ci, Rect2(480, 118, 320, 40)); Stil.zeile(ci, Vector2(640, 145), "Klicken: zurück zur Auswahl" if Eingabe.maus else "Beliebige Taste: zurück zur Auswahl", 19, Stil.BEIN, "text", 0); return

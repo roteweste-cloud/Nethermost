@@ -50,7 +50,7 @@ var _licht := 0.0
 var _kopiert := false
 static func neu(st_: Stand, l: Lauf, neu_: Dictionary) -> Abschlussbild: var a := Abschlussbild.new(); a.st = st_; a._l = l; a._neu = neu_; return a
 func _ready() -> void:
-	grund("ort/wende" if _auf() else "ort/" + _l.zone, 0.55 if _auf() else 0.76); _rang = _neu.vor[0]; _ep = _neu.vor[1]; Stil.wer = _l.held()
+	grund("ort/wende" if _auf() else "ort/" + _l.zone, 0.45 if _auf() else 0.58); _rang = _neu.vor[0]; _ep = _neu.vor[1]; Stil.wer = _l.held()
 	for q: Array in _neu.ep: _zeilen.append({"s": q[0], "n": q[1], "ep": q[2], "k": -1.0})
 	if not _neu.faehrten.is_empty(): _zeilen.append({"s": "Fährten", "n": _neu.faehrten.size(), "ep": _neu.faehrten.reduce(func(x: int, f: String) -> int: return x + int(Faehrten.D[f].ep), 0), "k": -1.0})
 	for n: String in REKORD: if n in _neu.rekorde and _stempel.size() < 2: _stempel.append({"s": REKORD[n], "n": int(_l.stat[n]), "t": -1.0})
@@ -235,7 +235,8 @@ func _uebersicht() -> void:
 # --- Malen ---
 func _male_hinten(ci: CanvasItem) -> void:
 	verlauf(ci, Rect2(li, ob, re - li, 300 - ob), Color(0.015, 0.025, 0.05, 0.75), Color(0.015, 0.025, 0.05, 0.0)); verlauf(ci, Rect2(li, 480, re - li, 330), Color(0.015, 0.025, 0.05, 0.0), Color(0.015, 0.025, 0.05, 0.85))
-	if _akt in ["kiste", "figur", "funde", "eigen"]: ci.draw_rect(Rect2(li - 20, ob - 20, re - li + 40, 860 - ob), Color(0.01, 0.02, 0.04, minf(_seit * 4.0, 1.0) * (0.86 if _akt == "figur" else 0.66)))
+	if _akt in ["kiste", "figur", "funde", "eigen"]: ci.draw_rect(Rect2(li - 20, ob - 20, re - li + 40, 860 - ob), Color(0.01, 0.02, 0.04, minf(_seit * 4.0, 1.0) * (0.68 if _akt == "figur" else 0.46)))
+	staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800))
 	if _akt == "kiste": var h := _deckel * 0.55 + 0.05 * sin(zeit * 3.0); ci.draw_texture_rect(Effekt.weich(), Rect2(640 - 620, 400 - 420, 1240, 840), false, Color(1.0, 0.62, 0.2, h * 0.6))
 	if _akt == "figur": ci.draw_texture_rect(Effekt.weich(), Rect2(330 - 460, 400 - 460, 920, 920), false, Color(Color(Helden.D[_figur].schrift) if _figur != "" else Color.WHITE, 0.12 + 0.03 * sin(zeit * 2.0) + 0.34 * _licht))
 	if _akt == "kiste" and not _kiste.is_empty(): _male_kiste(ci)

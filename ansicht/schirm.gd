@@ -89,6 +89,23 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.button_index == MOUSE_BUTTON_RIGHT: _zurueck()
 func ende(was: Variant = null) -> void: if not gesperrt: gesperrt = true; fertig.emit(was)
 
+# --- Was auf den Hintergruenden lebt ---
+## Schwebende Lichtpunkte, die langsam aufsteigen
+static func staub(ci: CanvasItem, t: float, r: Rect2, n := 26, f := Color(1.0, 0.72, 0.38, 0.55)) -> void:
+	for i in n: var q := fposmod(t * (0.035 + 0.02 * fposmod(i * 0.37, 1.0)) + i * 0.618, 1.0); ci.draw_circle(Vector2(r.position.x + r.size.x * fposmod(i * 0.381, 1.0) + 24.0 * sin(t * 0.5 + i), r.end.y - r.size.y * 0.975 * q), 1.4 + fposmod(i * 0.7, 1.0) * 1.4, Color(f, f.a * sin(q * PI)))
+## Flackernder Schein einer gemalten Laterne
+static func laterne(ci: CanvasItem, t: float, r: Rect2, a: float) -> void: ci.draw_texture_rect(Effekt.weich(), r, false, Color(1.0, 0.62, 0.22, a * (0.8 + 0.12 * sin(t * 5.3) * sin(t * 2.1) + 0.08 * sin(t * 1.4))))
+## Der obere Streifen eines festen Hintergrunds noch einmal, ueber allem, was darunter wegrollt
+static func kopfstreifen(ci: CanvasItem, n: String, hoch: float, f: Color, x0 := -1000.0, x1 := 2300.0) -> void:
+	var t := Stil.bild(n); var m := t.get_height() / 800.0; var li_ := 640.0 - t.get_width() / m * 0.5; var a := maxf(x0, li_); var b := minf(x1, 1280.0 - li_)
+	ci.draw_rect(Rect2(x0, -800, x1 - x0, 800.0 + minf(hoch, 1.0)), Color("0d1016")); if hoch <= 0.0: return
+	if x0 < li_: ci.draw_rect(Rect2(x0, 0, li_ - x0, hoch), Color("0d1016"))
+	if x1 > 1280.0 - li_: ci.draw_rect(Rect2(1280.0 - li_, 0, x1 - 1280.0 + li_, hoch), Color("0d1016"))
+	ci.draw_texture_rect_region(t, Rect2(a, 0, b - a, hoch), Rect2((a - li_) * m, 0, (b - a) * m, hoch * m), f); verlauf(ci, Rect2(x0, hoch, x1 - x0, 16), Color(0, 0, 0, 0.45), Color(0, 0, 0, 0))
+## Zeichenflaeche ci zeigt, was hinter ihr liegt, unscharf und dunkel. Gemalt wird darauf nur mit male_schleier
+static func schleier(ci: CanvasItem, hell := 0.34) -> void: var m := ShaderMaterial.new(); m.shader = preload("res://ansicht/schleier.gdshader"); m.set_shader_parameter("hell", hell); ci.material = m
+static func male_schleier(ci: CanvasItem, a := 1.0) -> void: ci.draw_rect(Rect2(-1000, -800, 3300, 2400), Color(0.012, 0.022, 0.034, a))
+
 # --- Ueberlagerungen ---
 func lege_auf(n: Node2D, sig: Signal) -> void: _ueber = n; n.z_index = 200; add_child(n); sig.connect(func(_x: Variant = null) -> void: schliesse(), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 func schliesse() -> void: if _ueber != null: _ueber.queue_free(); _ueber = null; zeit = 0.0; baue()

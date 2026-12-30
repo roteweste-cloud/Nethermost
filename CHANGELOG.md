@@ -1,5 +1,13 @@
 # Neuigkeiten
 
+## 1.1.0 – 30.12.2026
+Mehr Leben in der Grube, Karten, die man auf einen Blick versteht, und ein etwas leichterer Abstieg. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+- **Wer fährt hinab?** Die vier atmen, während sie Pause machen. Marthes Schal weht, Hedwigs Lot pendelt, bei Jost flackert der Ofen, und auch Pirmins Vögel sitzen nicht mehr ganz still.
+- **Angriff, Handgriff oder Schicht?** Das siehst du jetzt an jeder Karte: am Zeichen hinter dem Text und an der kleinen Marke am Bild, auch in der aufgefächerten Hand.
+- **Die Sammlung** steht in einem richtigen Regal, mit Laterne und Kristallen.
+- **Schärfen, Entfernen und Verdoppeln** finden am Kartentisch statt. Hinter dem Menü siehst du, wo du gerade bist.
+- **Etwas leichter:** Alle Gegner haben 5 % weniger Leben und machen 5 % weniger Schaden. Ein Kampf, der schon läuft, behält seine alten Werte.
+
 ## 1.0.0 – 29.12.2026
 Nethermost ist fertig. Die Kaue lebt, der Schacht hat ein eigenes Gesicht, und jede Karte erklärt sich selbst. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 - **Eine neue Kaue:** ein schiefes Haus in einer Höhle, mit Ofen, Laternen und Körben, die an ihren Ketten schwingen. Und sie wächst mit dir: 14 Andenken und die Spuren deiner Figuren finden dort nach und nach ihren Platz.
