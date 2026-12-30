@@ -56,7 +56,9 @@ func _gross(b: Node) -> void:
 	var q: Dictionary = b._ansehen(); ok(not q.is_empty(), "%s: keine Karte zum Ansehen" % s.wo); if q.is_empty(): return
 	var vor := str(s.st.lauf.sichern()) if s.st.lauf != null else str(s.st.fort.sichern()); var id: String = b.gewaehlt()
 	if _pad: await _knopf(JOY_BUTTON_Y)
-	else: await _klick(b, load("res://ansicht/grosskarte.gd").lupe(q.ort, q.mass).get_center())
+	else:      # erst auf die Karte, dann erscheint ihre Lupe
+		var m := InputEventMouseMotion.new(); m.position = b.get_global_transform_with_canvas() * q.ort; m.global_position = m.position; m.relative = Vector2(9, 9); Input.parse_input_event(m); await process_frame; await process_frame; ok(b._ansehen().get("i", -1) == q.i, "%s: Zeiger waehlt die Karte nicht an" % s.wo)
+		await _klick(b, load("res://ansicht/grosskarte.gd").lupe(q.ort, q.mass).get_center())
 	await create_timer(0.16).timeout; var g: Node = b._ueber; ok(g != null and "scharf" in g, "%s: Karte geht nicht gross auf" % s.wo); if g == null or not "scharf" in g: return
 	if g.karten.size() > 1: var war: int = g.i; await _weiter(g); ok(g.i == (war + 1) % g.karten.size(), "Grosse Karte blaettert nicht")
 	if g.kann_scharf():
