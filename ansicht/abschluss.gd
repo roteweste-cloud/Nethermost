@@ -139,8 +139,8 @@ func _akt_funde() -> void:
 ## [Bild, Titel, Text, Farbe] eines Fundstuecks, fuer die kleine Tafel und die Uebersicht
 func _kurz(q: Dictionary) -> Array:
 	match q.art:
-		"reif": return ["relikt/" + q.id, Relikte.D[q.id].name, "ist jetzt " + Patina.STUFENNAME[Patina.stufe(st.fort.reife[q.id])], Color("ffbe7a")]
-		"praeg": return ["ding/kosten", Blatt.D[q.id].name, "%s, %s" % [Fortschritt.PRAEGNAME[st.fort.praegstufe(q.id)], "wirkt schon" if q.id in st.fort.aktiv else "ruht in der Sammlung"], Color("9fd6e0")]
+		"reif": return ["relikt/" + q.id, Relikte.D[q.id].name, Sprache.f("ist jetzt %s", Patina.STUFENNAME[Patina.stufe(st.fort.reife[q.id])]), Color("ffbe7a")]
+		"praeg": return ["ding/kosten", Blatt.D[q.id].name, Sprache.f("%s, %s", [Fortschritt.PRAEGNAME[st.fort.praegstufe(q.id)], "wirkt schon" if q.id in st.fort.aktiv else "ruht in der Sammlung"]), Color("9fd6e0")]
 		"faehrte": return ["weg/faehrten", Faehrten.D[q.id].name, "Fährte erledigt, wartet am Brett", Stil.GOLD]
 	return ["weg/buch", Schichtbuch.D[q.id].titel, "Neue Seite im Schichtbuch", Color("e6d2a4")]
 const FUND_B := 372.0
@@ -153,7 +153,7 @@ func _fundort(i: int) -> Rect2:
 func _vorher_nachher(id: String) -> Array:
 	var s := Patina.stufe(st.fort.reife[id]); var e := int(st.fort.eigen.get(id, -1)); if s <= 1: return [Relikte.D[id].text, Patina.EINS[id].text]
 	if e < 0: return ["", "Es bekommt eine Eigenheit. Du hast die Wahl zwischen zweien."]
-	var q := Patina.eigen_von(id, e, _l.held()); return ["" if s == 2 else Patina.eigen_text(q, 2), "%s: %s" % [Patina.EIGEN[q].name, Patina.eigen_text(q, s)]]
+	var q := Patina.eigen_von(id, e, _l.held()); return ["" if s == 2 else Patina.eigen_text(q, 2), Sprache.f("%s: %s", [Patina.EIGEN[q].name, Patina.eigen_text(q, s)])]
 ## Ein Relikt, das reif genug ist, bekommt seine Eigenheit gleich hier. „Später“ geht immer, die Sammlung erinnert daran
 func _akt_eigen() -> void:
 	for id: String in _neu.reif:
@@ -177,12 +177,12 @@ func _akt_balken() -> void:
 	_topf_soll = 0.0; _topf = 0.0; await _warte(0.25); _gross[0] = ""; await _oeffne(st.fort.wartend.filter(func(q: Dictionary) -> bool: return q.has("rang")))
 func _spitze() -> Vector2: return Vector2(BALKEN.position.x + BALKEN.size.x * clampf(_ep / Raenge.kosten(_rang + 1), 0.0, 1.0), BALKEN.get_center().y)
 func _aufstieg() -> void:
-	_laut("rang", 1.0, -3.0); _stark(0.6); _blitz = 0.35; _puls = 1.0; _rang += 1; _ep = 0.0; _druck_voll = 0.0; _gross = ["Rang %d" % _rang, 0.0]
+	_laut("rang", 1.0, -3.0); _stark(0.6); _blitz = 0.35; _puls = 1.0; _rang += 1; _ep = 0.0; _druck_voll = 0.0; _gross = [Sprache.f("Rang %d", _rang), 0.0]
 	if not _sprung: _fx.ring(BALKEN.get_center(), Color("ffd27a"), 420, 0.6, 14); _fx.funken(BALKEN.get_center(), 26, 620, Color("ffd98a"))
 	await _warte(0.55)
 ## Eine Kiste fuer alles, was wartet: jeden neuen Rang und auch Schichten, deren Auswertung nie zu Ende lief
 func _zusammen(l: Array) -> Dictionary:
-	var k := {"held": l[-1].held, "rang": l[-1].rang, "ab": l[0].rang, "name": l[-1].name if l.size() == 1 else "%d neue Ränge" % l.size(), "erz": 0}; for was: String in Raenge.TEILE: k[was] = []
+	var k := {"held": l[-1].held, "rang": l[-1].rang, "ab": l[0].rang, "name": l[-1].name if l.size() == 1 else Sprache.f("%d neue Ränge", l.size()), "erz": 0}; for was: String in Raenge.TEILE: k[was] = []
 	for q: Dictionary in l: k.erz += int(q.erz); for was: String in Raenge.TEILE: for id: String in q[was]: if not id in k[was]: k[was].append(id)
 	return k
 func _oeffne(alle: Array) -> void:
@@ -259,7 +259,7 @@ func _male(ci: CanvasItem) -> void:
 	elif Eingabe.maus and _akt in ["schicht", "funde", "balken"]: Stil.zeile(ci, Vector2(re - 18, 786), "Klicken: schneller, halten: überspringen", 16, Stil.MATT, "text", 1, 4)
 func _kopf(ci: CanvasItem) -> void:
 	Stil.zeile(ci, Vector2(640, 84), "Tageslicht" if _auf() else "Deine Marke bleibt unten", 66, Stil.GOLD if _auf() else Color("b9c6d6"), "titel", 0, 13)
-	Stil.zeile(ci, Vector2(640, 118), ("Du fährst auf, mit allem Erz in den Taschen." if _auf() else "Gefallen auf Sohle %d%s. Drei Fünftel deines Erzes kommen trotzdem oben an." % [_l.sohle, "" if _l.letzter == "" else ", " + Gegner.D[_l.letzter].name]), 20, Stil.BEIN, "kursiv", 0, 6)
+	Stil.zeile(ci, Vector2(640, 118), ("Du fährst auf, mit allem Erz in den Taschen." if _auf() else Sprache.f("Gefallen auf Sohle %d%s. Drei Fünftel deines Erzes kommen trotzdem oben an.", [_l.sohle, "" if _l.letzter == "" else Sprache.reihe(["", Gegner.D[_l.letzter].name], ", ")])), 20, Stil.BEIN, "kursiv", 0, 6)
 func _male_schicht(ci: CanvasItem) -> void:
 	for i in _zeilen.size():
 		var q := _zeilen[i]; if q.k < 0.0: continue
@@ -276,7 +276,7 @@ func _male_funde(ci: CanvasItem) -> void:
 	Stil.zeile(ci, Vector2(640, 84), "Das bringst du mit", 46, Stil.GOLD, "titel", 0, 11)
 	for i in _funde.size():
 		var q := _funde[i]; if q.t < 0.0: continue
-		var r := _fundort(i); if r.end.y > 556.0: Stil.zeile(ci, Vector2(640, 566), "und %d weitere" % (_funde.size() - i), 18, Stil.MATT, "kursiv", 0, 5); break
+		var r := _fundort(i); if r.end.y > 556.0: Stil.zeile(ci, Vector2(640, 566), Sprache.f("und %d weitere", (_funde.size() - i)), 18, Stil.MATT, "kursiv", 0, 5); break
 		var a := clampf(q.t * 6.0, 0.0, 1.0); r.position.y += 16.0 * (1.0 - a) * (1.0 - a); var k := _kurz(q); var f: Color = k[3]
 		if _gross_da(i): _male_reif(ci, r, q, k, a); continue
 		Stil.tafel(ci, r, Color(f, 0.65 * a), Color(0.05, 0.08, 0.10, 0.94 * a), 8.0)
@@ -319,9 +319,9 @@ func _balken(ci: CanvasItem) -> void:
 	var c := Vector2(r.position.x - 34, r.get_center().y); var gr := 43.0 * (1.0 + 0.35 * _puls); for q: Array in [[gr + 5, Color("1b1512")], [gr, Color("c98a3a")], [gr - 6, Color("3a2415")]]: ci.draw_colored_polygon(Stil.achteck(Rect2(c - Vector2(q[0], q[0]), Vector2(q[0], q[0]) * 2.0), q[0] * 0.55), q[1])
 	Stil.zeile(ci, c + Vector2(0, -14), "Rang", 14, Color("ffd98a"), "fett", 0); Stil.zeile(ci, c + Vector2(0, 21), str(_rang), 38, Color("ffe3ae"), "zahl", 0)
 	var k := Vector2(r.end.x + 46, r.get_center().y - 4); ci.draw_texture_rect(Effekt.weich(), Rect2(k - Vector2(80, 80), Vector2(160, 160)), false, Color(1.0, 0.7, 0.3, 0.16 + 0.6 * _druck_voll)); Stil.symbol(ci, "ding/kiste", k + beb * 1.6, 96.0 * (1.0 + 0.12 * _druck_voll))
-	if _topf >= 0.5 and not _akt in ["uebersicht", "eigen"]: Stil.zeile(ci, TOPF + Vector2(0, 8), "+%d Erfahrung" % roundi(_topf), roundi(34 * (1.0 + 0.16 * _puls)), Color("ffd98a"), "zahl", 0, 9)
-	if _akt in ["balken", "uebersicht"]: Stil.zeile(ci, Vector2(640, 672), "Noch %d Erfahrung bis Rang %d" % [ganz - roundi(_ep), _rang + 1] if roundi(_ep) < ganz else "Rang %d" % (_rang + 1), 25, Stil.BEIN, "fett", 0, 7)
-	else: Stil.zeile(ci, Vector2(640, 668), "%s, Rang %d" % [Helden.D[_l.held()].name, _rang], 21, Stil.BEIN, "kursiv", 0, 6)
+	if _topf >= 0.5 and not _akt in ["uebersicht", "eigen"]: Stil.zeile(ci, TOPF + Vector2(0, 8), Sprache.f("+%d Erfahrung", roundi(_topf)), roundi(34 * (1.0 + 0.16 * _puls)), Color("ffd98a"), "zahl", 0, 9)
+	if _akt in ["balken", "uebersicht"]: Stil.zeile(ci, Vector2(640, 672), Sprache.f("Noch %d Erfahrung bis Rang %d", [ganz - roundi(_ep), _rang + 1]) if roundi(_ep) < ganz else Sprache.f("Rang %d", (_rang + 1)), 25, Stil.BEIN, "fett", 0, 7)
+	else: Stil.zeile(ci, Vector2(640, 668), Sprache.f("%s, Rang %d", [Helden.D[_l.held()].name, _rang]), 21, Stil.BEIN, "kursiv", 0, 6)
 ## Was der naechste Rang bringt, als Schattenriss
 func _naechstes(ci: CanvasItem, a: float) -> void:
 	var p := Raenge.paket(_l.held(), _rang + 1); var l := []; for was: String in Raenge.TEILE: for id: String in p[was]: if not id in _bekannt(was): l.append([was, id])
@@ -331,14 +331,14 @@ func _naechstes(ci: CanvasItem, a: float) -> void:
 		var q: Array = l[l.size() - 1 - i]; var c := Vector2(x + (i - (n - 1) * 0.5) * 38.0, y)
 		if q[0] == "karten": ci.draw_colored_polygon(Stil.achteck(Rect2(c - Vector2(15, 21), Vector2(30, 42)), 4), Color(0.05, 0.035, 0.03, a)); ci.draw_polyline(_zu(Stil.achteck(Rect2(c - Vector2(15, 21), Vector2(30, 42)), 4)), Color(0.95, 0.66, 0.30, 0.8 * a), 1.5, true); Stil.zeile(ci, c + Vector2(0, 9), "?", 26, Color(0.8, 0.6, 0.3, 0.75 * a), "titel", 0)
 		else: Stil.symbol(ci, ("relikt/" if q[0] == "relikte" else "trank/") + q[1], c, 50, Color(0.95, 0.66, 0.30, 0.55 * a)); Stil.symbol(ci, ("relikt/" if q[0] == "relikte" else "trank/") + q[1], c, 45, Color(0.05, 0.035, 0.03, a))
-	Stil.zeile(ci, Vector2(x, y - 32), "Rang %d: %s" % [_rang + 1, p.name], 19, Color(Color("ffd98a"), a), "titel", 0, 6)
+	Stil.zeile(ci, Vector2(x, y - 32), Sprache.f("Rang %d: %s", [_rang + 1, p.name]), 19, Color(Color("ffd98a"), a), "titel", 0, 6)
 var _merk_frei := {}
 func _bekannt(was: String) -> Array:
 	if not _merk_frei.has(was): _merk_frei[was] = st.fort.frei(was)
 	return _merk_frei[was]
 func _male_kistentext(ci: CanvasItem) -> void:
 	if _kiste.is_empty(): return
-	Stil.zeile(ci, Vector2(640, 78), _kiste.name, 58, Stil.GOLD, "titel", 0, 13); Stil.zeile(ci, Vector2(640, 112), "%s, Rang %s" % [Helden.D[_kiste.held].name, str(_kiste.rang) if _kiste.ab == _kiste.rang else "%d bis %d" % [_kiste.ab, _kiste.rang]], 21, Stil.BEIN, "kursiv", 0, 6); if _kiste_da < 1.0: return
+	Stil.zeile(ci, Vector2(640, 78), _kiste.name, 58, Stil.GOLD, "titel", 0, 13); Stil.zeile(ci, Vector2(640, 112), Sprache.f("%s, Rang %s", [Helden.D[_kiste.held].name, str(_kiste.rang) if _kiste.ab == _kiste.rang else Sprache.f("%d bis %d", [_kiste.ab, _kiste.rang])]), 21, Stil.BEIN, "kursiv", 0, 6); if _kiste_da < 1.0: return
 	knopf(ci, felder[-1], "Weiter", 24)
 	for q in _karten: if q.offen and q.mass > 1.0: Stil.zeile(ci, q.ort + Vector2(0, Fundkarte.G.y * 0.5 * q.mass + 30), ["", "Gewöhnlich", "Selten", "Kostbar", "Legendär"][q.stufe] if q.was == "karten" else Fundkarte.ART[q.was], 18, Fundkarte.FARBE[q.stufe], "fett", 0, 6)
 	for i in _karten.size(): if gewaehlt() == "k%d" % i and _karten[i].was == "karten": Erklaerung.neben(ci, {"id": _karten[i].id, "plus": false}, _karten[i].ort, _karten[i].mass * 1.07)
@@ -349,8 +349,8 @@ func _male_figur(ci: CanvasItem) -> void:
 	for i in 3: var ad: String = d.adern[i]; Stil.zeile(ci, Vector2(770 + i * 160, y), Stil.ADERNAME[ad], 25, Color(Stil.ADER[ad], a), "titel", 0, 7)
 	if _licht >= 1.0 and felder.size() > 1: knopf(ci, felder[0], "Gleich spielen"); knopf(ci, felder[1], "Später", 23)
 func _male_uebersicht(ci: CanvasItem) -> void:
-	Stil.zeile(ci, Vector2(640, 70), "Schichtende", 58, Stil.GOLD if _auf() else Color("b9c6d6"), "titel", 0, 13); var t := "Sohle %d, %d Kämpfe" % [_l.sohle, _l.kaempfe] if _l.kaempfe != 1 else "Sohle %d, ein Kampf" % _l.sohle; Stil.zeile(ci, Vector2(640, 102), t, 20, Stil.BEIN, "kursiv", 0, 6)
-	Stil.symbol(ci, "weg/erz", Vector2(re - 236, ob + 40), 50); Stil.zeile(ci, Vector2(re - 206, ob + 52), "%d Erz" % st.fort.erz, 32, Color("ffd98a"), "zahl", -1, 8); if _neu.erz > 0: Stil.zeile(ci, Vector2(re - 206, ob + 76), "+%d aus dieser Schicht" % _neu.erz, 17, Stil.MATT, "text", -1, 5)
+	Stil.zeile(ci, Vector2(640, 70), "Schichtende", 58, Stil.GOLD if _auf() else Color("b9c6d6"), "titel", 0, 13); var t := Sprache.f("Sohle %d, %d Kämpfe", [_l.sohle, _l.kaempfe]) if _l.kaempfe != 1 else Sprache.f("Sohle %d, ein Kampf", _l.sohle); Stil.zeile(ci, Vector2(640, 102), t, 20, Stil.BEIN, "kursiv", 0, 6)
+	Stil.symbol(ci, "weg/erz", Vector2(re - 236, ob + 40), 50); Stil.zeile(ci, Vector2(re - 206, ob + 52), Sprache.f("%d Erz", st.fort.erz), 32, Color("ffd98a"), "zahl", -1, 8); if _neu.erz > 0: Stil.zeile(ci, Vector2(re - 206, ob + 76), Sprache.f("+%d aus dieser Schicht", _neu.erz), 17, Stil.MATT, "text", -1, 5)
 	if not _bekommen.is_empty(): Stil.zeile(ci, Vector2(815, 146), "Neu für deine nächsten Abstiege" if _bekommen.size() > 1 else "Neu für deinen nächsten Abstieg", 26, Color("ffe3ae"), "titel", 0, 8)
 	else: Stil.zeile(ci, Vector2(815, 250), "Heute keine Kiste.", 34, Color("ffe3ae"), "titel", 0, 9); Stil.zeile(ci, Vector2(815, 284), "Aber viel fehlt nicht mehr." if _ep > Raenge.kosten(_rang + 1) * 0.5 else "Jede Schicht füllt die Ader ein Stück.", 21, Stil.BEIN, "kursiv", 0, 6)
 	var n := mini(_ablage.size(), 6); for i in n:

@@ -1,3 +1,5 @@
+[English](MANUAL.md)
+
 # Nethermost: Anleitung
 
 ## Auf dem Steam Deck starten
@@ -12,6 +14,9 @@
 3. `Nethermost.exe` starten. Das Spiel ist nicht signiert, deshalb kann Windows beim ersten Mal warnen: **Weitere Informationen → Trotzdem ausführen**.
 
 Das Spiel startet im Vollbild, das lässt sich in den Einstellungen abschalten.
+
+## Sprache
+Das Spiel startet in der Sprache deines Geräts, oder auf Englisch, wenn es die nicht kennt. Ändern kannst du sie im Titelbild über die Flagge oder in den Einstellungen. Zur Wahl stehen Deutsch, Englisch, Chinesisch (vereinfacht), Russisch, Spanisch und Portugiesisch (Brasilien).
 
 ## Aktualisieren
 Beim Start fragt das Spiel bei GitHub nach der neuesten Version. Gibt es eine, steht im Titelbild **„Update auf …“**. Dort **Jetzt aktualisieren** wählen: Das Spiel lädt das Paket, prüft es, startet neu und zeigt, was sich geändert hat. Dein Spielstand bleibt erhalten.

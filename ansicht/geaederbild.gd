@@ -24,20 +24,20 @@ func nachbar(i: int, v: Vector2) -> int:
 func _nimm_figur(h: String) -> void: st.fort.held = h; Klang.spiele("seite"); st.sichere(); baue(); waehle("h_" + h)
 func _baue_aus(id: String) -> void:
 	if st.fort.baue_aus(id): Klang.spiele("amboss"); _puls = 1.0; _puls_ort = felder[wahl].r.get_center(); st.sichere(); return
-	_ruettel = 1.0; Klang.spiele("nein"); _klage = "Das steht schon." if id in st.fort.kaue else "Dafür fehlen %d Erz." % (int(Fortschritt.KAUE[id].preis) - st.fort.erz); _klage_zeit = 2.6
+	_ruettel = 1.0; Klang.spiele("nein"); _klage = "Das steht schon." if id in st.fort.kaue else Sprache.f("Dafür fehlen %d Erz.", (int(Fortschritt.KAUE[id].preis) - st.fort.erz)); _klage_zeit = 2.6
 func _ausbau(ci: CanvasItem, q: Dictionary) -> void:
 	var id: String = q.id.substr(5); var d: Dictionary = Fortschritt.KAUE[id]; var da := id in st.fort.kaue; var r: Rect2 = q.r; r.position += _versatz(q); var an := ist(q); var kann := st.fort.erz >= int(d.preis); if an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(44, 30, 44, 30), false, Color(1.0, 0.6, 0.25, 0.4))
 	Stil.tafel(ci, r, Stil.GOLD if an or da else Color(0.5, 0.45, 0.35, 0.6), Color(0.13, 0.20, 0.17, 0.97) if da else Color(0.05, 0.08, 0.10, 0.95)); Stil.symbol(ci, d.bild, r.position + Vector2(32, 42), 52, Color.WHITE if da or kann else Color(0.6, 0.62, 0.66)); Stil.satz(ci, Rect2(r.position.x + 62, r.position.y + 5, 112, 44), d.name, 16, Color("ffe3ae") if da or an else Stil.BEIN, false, true)
 	if da: Stil.zeile(ci, r.position + Vector2(62, 72), "steht", 16, Stil.GRUEN, "fett")
-	else: Stil.zeile(ci, r.position + Vector2(62, 72), "%d Erz" % d.preis, 18, Color("ffd98a") if kann else Color("b98a78"), "zahl")
+	else: Stil.zeile(ci, r.position + Vector2(62, 72), Sprache.f("%d Erz", d.preis), 18, Color("ffd98a") if kann else Color("b98a78"), "zahl")
 func _druecke(id: String) -> void:
 	var f := st.fort
 	if f.hat(id):
 		if Geaeder.D[id].stufe == 0: return
 		if f.schuere(id): Klang.spiele("ader" if id in f.glut else "tick")
-		else: _ruettel = 1.0; Klang.spiele("nein"); _klage = "Mehr als %d Adern glühen noch nicht zugleich. Lass zuerst eine andere erlöschen." % f.glut_max() if f.glut_max() > 0 else "Noch kein Platz für Glut."; _klage_zeit = 2.6
+		else: _ruettel = 1.0; Klang.spiele("nein"); _klage = Sprache.f("Mehr als %d Adern glühen noch nicht zugleich. Lass zuerst eine andere erlöschen.", f.glut_max()) if f.glut_max() > 0 else "Noch kein Platz für Glut."; _klage_zeit = 2.6
 	elif f.kaufe(id): Klang.spiele("ader"); f.pruefe(); _puls = 1.0; _puls_ort = _platz(id)
-	else: _ruettel = 1.0; Klang.spiele("nein"); _klage = "Dafür fehlen %d Erz." % (f.preis(id) - f.erz) if f.offen(id) else "Der Staub schweigt noch. Beende erst einen Abstieg." if Geaeder.D[id].ast == "staub" and not "erste_fahrt" in f.faehrten else "Diese Ader ist noch verschüttet. Lege erst die davor frei."; _klage_zeit = 2.6
+	else: _ruettel = 1.0; Klang.spiele("nein"); _klage = Sprache.f("Dafür fehlen %d Erz.", (f.preis(id) - f.erz)) if f.offen(id) else "Der Staub schweigt noch. Beende erst einen Abstieg." if Geaeder.D[id].ast == "staub" and not "erste_fahrt" in f.faehrten else "Diese Ader ist noch verschüttet. Lege erst die davor frei."; _klage_zeit = 2.6
 	st.sichere()
 var _klage := ""
 var _klage_zeit := 0.0
@@ -60,7 +60,7 @@ func _male(ci: CanvasItem) -> void:
 		if an: ci.draw_texture_rect(Effekt.weich(), Rect2(c - Vector2(34, 34), Vector2(68, 68)), false, Color(1.0, 0.55, 0.2, 0.9))
 		ci.draw_circle(c, 13, Color("ffb24a") if an else Color(0.12, 0.15, 0.18, 0.9), true, -1.0, true)
 		ci.draw_arc(Vector2(li + 40 + i * 40, ob + 40), 15, 0, TAU, 24, Stil.GOLD if i < f.glut_max() else Color(0.4, 0.42, 0.45, 0.6), 2.0, true)
-	Stil.zeile(ci, Vector2(li + 24, ob + 82), "Glut %d von %d" % [f.glut.size(), f.glut_max()] + ("" if f.glut_max() >= Geaeder.GLUT.size() else ", mehr ab %d Adern" % Geaeder.GLUT[f.glut_max()]), 17, Stil.BEIN, "text", -1, 5)
+	Stil.zeile(ci, Vector2(li + 24, ob + 82), Sprache.f("Glut %d von %d", [f.glut.size(), f.glut_max()]) + ("" if f.glut_max() >= Geaeder.GLUT.size() else Sprache.f(", mehr ab %d Adern", Geaeder.GLUT[f.glut_max()])), 17, Stil.BEIN, "text", -1, 5)
 	for id: String in _knotenliste():
 		var d: Dictionary = Geaeder.D[id]; if d.stufe == 0: continue
 		var ziele := [Geaeder.davor(id)] if not d.stufe - 1 in [2, 4] else [Geaeder.davor(id) + "a", Geaeder.davor(id) + "b"]; for v: String in ziele: _ader(ci, _platz(v), _platz(id), farbe(d.ast), f.hat(id), f.aktiver(id), f.offen(id))
@@ -87,5 +87,5 @@ func _tafel(ci: CanvasItem, id: String) -> void:
 	if id == "" or id.begins_with("h_"): return
 	if id.begins_with("kaue_"): var k: Dictionary = Fortschritt.KAUE[id.substr(5)]; Stil.tafel(ci, Rect2(400, 640, 480, 104), Stil.GOLD, Color(0.045, 0.07, 0.10, 0.97)); Stil.zeile(ci, Vector2(640, 670), k.name, 27, Stil.GOLD, "titel", 0); Stil.satz(ci, Rect2(420, 680, 440, 0), k.text, 19, Stil.BEIN, true); Stil.zeile(ci, Vector2(640, 738), "Ausbau der Kaue, wirkt immer", 16, Stil.MATT, "kursiv", 0); return
 	var d: Dictionary = Geaeder.D[id]; var f := st.fort; var r := Rect2(400, 640, 480, 104); Stil.tafel(ci, r, farbe(d.ast), Color(0.045, 0.07, 0.10, 0.97)); Stil.zeile(ci, Vector2(640, 670), d.name, 27, farbe(d.ast).lerp(Color.WHITE, 0.3), "titel", 0)
-	Stil.satz(ci, Rect2(420, 680, 440, 0), d.text, 19, Stil.BEIN, true); var s := "wirkt immer" if d.stufe == 0 and f.hat(id) else "glüht" if f.aktiver(id) else "freigelegt, aber kalt" if f.hat(id) else "%d Erz" % f.preis(id) if f.offen(id) else "verschüttet"
-	Stil.zeile(ci, Vector2(640, 738), s + (", beide Seiten der Gabel zusammen, eine glüht" if d.stufe in [2, 4] and not f.hat(id) else ""), 16, Stil.MATT, "kursiv", 0)
+	Stil.satz(ci, Rect2(420, 680, 440, 0), d.text, 19, Stil.BEIN, true); var s := "wirkt immer" if d.stufe == 0 and f.hat(id) else "glüht" if f.aktiver(id) else "freigelegt, aber kalt" if f.hat(id) else Sprache.f("%d Erz", f.preis(id)) if f.offen(id) else "verschüttet"
+	Stil.zeile(ci, Vector2(640, 738), Sprache.t(s) + (Sprache.t(", beide Seiten der Gabel zusammen, eine glüht") if d.stufe in [2, 4] and not f.hat(id) else ""), 16, Stil.MATT, "kursiv", 0)

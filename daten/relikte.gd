@@ -231,5 +231,5 @@ static func gibt_es(id: String) -> bool: return D.has(id) or herz(id)
 static func mit(id: String, p: Array, held := "marthe") -> Dictionary:
 	if int(p[0]) <= 0 or herz(id): return daten(id)
 	var kn := "%s%d%d%s" % [id, p[0], p[1], held]
-	if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1], held)
+	kn += Sprache.jetzt + Stil.wer; if not _mit.has(kn): _mit[kn] = Patina.reif(id, p[0], p[1], held)
 	return _mit[kn]

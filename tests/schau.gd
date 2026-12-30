@@ -8,6 +8,8 @@ var _q := {"geraet": "pad", "saat": "5", "runs": "6", "bilder": "titel"}
 var s: Node
 var _z := ""
 func _initialize() -> void: _los.call_deferred()
+## In einer Fremdsprache: was gemalt wurde und keine Uebersetzung hat
+func _ohne() -> void: for t: String in Sprache.fehlt: print("WARN ohne Uebersetzung: ", t.replace("\n", " / "))
 func _taste(c: String) -> void:
 	var b: int = {"l": JOY_BUTTON_DPAD_LEFT, "r": JOY_BUTTON_DPAD_RIGHT, "h": JOY_BUTTON_DPAD_UP, "u": JOY_BUTTON_DPAD_DOWN, "x": JOY_BUTTON_X, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "s": JOY_BUTTON_START, "z": JOY_BUTTON_LEFT_SHOULDER, "g": JOY_BUTTON_RIGHT_SHOULDER}[c]
 	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
@@ -37,7 +39,7 @@ func _los() -> void:
 	if _q.has("legenden"): for h: String in Helden.D: for id in Blatt.legenden(h).slice(0, int(_q.legenden)): st.fort.gespielt[id] = 3
 	if _q.has("andenken"): st.fort.faehrten.assign(Faehrten.D.keys()); st.fort.abgeholt.assign(Faehrten.D.keys()); if _q.andenken == "alt": st.fort.aufgestellt.assign(Andenken.D.keys())
 	st.lauf = Lauf.neu(int(_q.saat), st.fort.ausbau(), mit); st.sichere()
-	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0; var wende := []
+	var ein := root.get_node("Eingabe"); s = load("res://ansicht/spiel.tscn").instantiate(); root.add_child(s); Sprache.pruefe = Sprache.fremd(); await process_frame; ein.pad = _q.geraet == "pad"; ein.maus = _q.geraet == "maus"; await create_timer(1.0).timeout; var nr := 0; var wende := []
 	for t: String in _q.bilder.split(";"):
 		if s.schirm: s.schirm.process_mode = Node.PROCESS_MODE_DISABLED
 		var zone := t.get_slice("@", 1) if "@" in t else "alter_mann"; var w := t.get_slice("@", 0).split(":"); var was: String = w[0]; var l := Lauf.neu(int(_q.saat) + nr, st.fort.ausbau(), mit); s.st.lauf = l; s.st.kampf = {}; var tasten := w[1] if w.size() > 1 else ""; nr += 1
@@ -90,9 +92,19 @@ func _los() -> void:
 			await create_timer(0.8).timeout; s.schirm.waehle("h_" + tasten.get_slice(",", 0)); if s.schirm._wer != tasten.get_slice(",", 0): s.schirm._zeige(tasten.get_slice(",", 0))
 			await create_timer(0.3).timeout; if "fest" in tasten: s.schirm._nimm(tasten.get_slice(",", 0)); if "zeile" in tasten: s.schirm.waehle("a" + tasten.right(1))
 			await create_timer(float(tasten.get_slice(",", 1))).timeout; tasten = ""
+		elif was == "titel" and tasten in ["chronik", "sprache"]:      # Fenster ueber dem Titelbild
+			await create_timer(1.2).timeout
+			for f in s.schirm.felder.duplicate(): if f.id == ("version" if tasten == "chronik" else "sprache"): f.tun.call(); break
+			tasten = ""; await create_timer(0.8).timeout
+		elif was == "titel" and tasten.begins_with("nimm_"):      # titel:nimm_ru waehlt die Sprache wirklich aus, nur ohne sprache=...
+			await create_timer(1.2).timeout
+			for id: String in ["sprache", "s_" + tasten.substr(5)]:
+				for f in s.schirm.felder.duplicate(): if f.id == id: f.tun.call(); break
+				await create_timer(0.4).timeout
+			tasten = ""; await create_timer(0.8).timeout
 		else: await create_timer(1.5).timeout
 		for c in tasten: if c in "lrhuabszgx": await _taste(c)
 		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])
 		if _q.has("bps"): Engine.max_fps = 0; await create_timer(0.3).timeout; var n := Engine.get_frames_drawn(); var z := Time.get_ticks_usec(); await create_timer(3.0).timeout; print("WARN %s: %.0f Bilder je Sekunde ungebremst, Skript %.2f ms" % [was, (Engine.get_frames_drawn() - n) * 1e6 / (Time.get_ticks_usec() - z), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0]); Engine.max_fps = 60
 		if s.menue: s.menue._zurueck(); await process_frame; await process_frame
-	quit()
+	_ohne(); quit()

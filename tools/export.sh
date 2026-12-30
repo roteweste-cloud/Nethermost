@@ -12,7 +12,7 @@ one "Windows x64" build/windows-x64/Nethermost.exe || bad=1
 [ $bad -eq 0 ] || exit 1
 sh tools/godot.sh --headless --path . --script res://tools/godot_lizenz.gd >/dev/null 2>&1; [ -s build/GODOT-LIZENZEN.txt ] || { echo "ABGELEHNT: Lizenztexte fehlen"; exit 1; }
 cat kunst/schrift/*-OFL.txt > build/SCHRIFT-LIZENZEN.txt; python tools/notizen.py > build/NOTIZEN.md || exit 1
-for d in deck windows windows-x64; do cp ANLEITUNG.md LIZENZEN.md build/GODOT-LIZENZEN.txt build/SCHRIFT-LIZENZEN.txt "build/$d/"; done
+for d in deck windows windows-x64; do cp ANLEITUNG.md MANUAL.md LIZENZEN.md build/GODOT-LIZENZEN.txt build/SCHRIFT-LIZENZEN.txt "build/$d/"; done
 # Windows kennt keine Ausfuehrrechte, deshalb setzt sie das Archiv
 tar -C build --transform 's,^deck,Nethermost,' --owner=0 --group=0 --mode='u=rwX,go=rX' --exclude='*.x86_64' -cf build/v.tar deck
 tar -C build --transform 's,^deck,Nethermost,' --owner=0 --group=0 --mode='0755' -rf build/v.tar deck/Nethermost.x86_64

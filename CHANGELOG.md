@@ -1,5 +1,13 @@
 # Neuigkeiten
 
+## 1.4.0 – 30.12.2026
+Nethermost spricht jetzt sechs Sprachen. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+
+**Neu**
+- **Fünf neue Sprachen:** Englisch, Chinesisch, Russisch, Spanisch und Portugiesisch. Übersetzt ist alles, von den Karten bis zur letzten Seite im Schichtbuch, und auch dort schreibt weiter jeder mit eigener Hand.
+- **Die Flagge im Titelbild** wechselt die Sprache, sofort und jederzeit. Du findest sie auch in den Einstellungen. Am Anfang richtet sich das Spiel nach deinem Gerät. Kennt es dessen Sprache nicht, startet es auf Englisch.
+- **Alle Änderungen auf einen Klick:** Klick im Titelbild auf die Versionsnummer.
+
 ## 1.3.0 – 30.12.2026
 Legendäre Karten: 16 neue, die alles auf den Kopf stellen, und ein Aussehen, an dem du jeden Rang sofort erkennst. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 

@@ -54,7 +54,7 @@ func _male(ci: CanvasItem) -> void:
 				Stil.tafel(ci, Rect2(c - Vector2(72, 86), Vector2(144, 172)), Stil.GOLD if an else Color(0.6, 0.48, 0.28, 0.6)); Stil.symbol(ci, "relikt/" + w.id, c - Vector2(0, 22), 106.0 if an else 96.0, Color.WHITE if f.an else Color(0.6, 0.62, 0.66)); Stil.satz(ci, Rect2(c.x - 68, c.y + 34, 136, 44), Relikte.daten(w.id).name, 18, Stil.BEIN, true, true)
 			_preis(ci, c + Vector2(0, 122), w.preis, f.an, an); if w.get("halb", false): var hp := c + Vector2(76, 122); ci.draw_colored_polygon(Stil.achteck(Rect2(hp.x - 32, hp.y - 14, 64, 28), 7), Color("c23a28")); Stil.zeile(ci, hp + Vector2(0, 7), "−50 %", 19, Color.WHITE, "zahl", 0)
 		elif f.id == "entfernen": var c := WEG_ORT + _versatz(f); Stil.tafel(ci, Rect2(c - Vector2(90, 44), Vector2(180, 88)), Color("ff8a6a") if an else Color(0.6, 0.35, 0.28, 0.7)); Stil.symbol(ci, "ding/ablage", c - Vector2(50, 0), 64, Color.WHITE if f.an else Color(0.55, 0.58, 0.62)); Stil.satz(ci, Rect2(c.x - 18, c.y - 40, 102, 80), "Eine Karte loswerden", 19, Stil.BEIN, true, true); _preis(ci, c + Vector2(0, 62), st.lauf.angebot.entfernen, f.an, an)
-		elif f.id == "neu": knopf(ci, f, "Neue Ware: %d" % st.lauf.preis_neu(), 22)
+		elif f.id == "neu": knopf(ci, f, Sprache.f("Neue Ware: %d", st.lauf.preis_neu()), 22)
 		else: knopf(ci, f, "Weiterziehen", 23)
 	var f: Dictionary = felder[wahl]; if zeit < 0.4 or not f.has("ware"): return
 	var l := []

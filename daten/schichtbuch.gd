@@ -43,8 +43,10 @@ const STIMMEN := {"s01": [["Anmerkung, andere Tinte:", "fluechtig", [1.5, 2.0]]]
 	"s53": [["Randbemerkung:", "fluechtig", [1.4, 2.0]]], "s57": [["„Wer da?“", "wahn", [2.0, 3.0]]], "s58": [["Note:", "lehrer", [0.4, 1.8]]]}
 ## Der Text einer Seite, zerlegt nach Schreibern: [[Text, Hand, Stimmung, neuer Absatz], ...]
 static func abschnitte(id: String) -> Array:
-	var t: String = D[id].text; var o := []; var hand: String = D[id].hand; var wie: Array = STIMMUNG.get(id, HASTIG); var neu := false
-	for q: Array in STIMMEN.get(id, []): var i := t.find(q[0]); o.append([t.left(i).strip_edges(), hand, wie, neu]); neu = t.left(i).ends_with("\n"); t = t.substr(i); hand = q[1]; wie = q[2]
+	var t := Sprache.t(D[id].text); var o := []; var hand: String = D[id].hand; var wie: Array = STIMMUNG.get(id, HASTIG); var neu := false
+	for q: Array in STIMMEN.get(id, []):
+		var i := t.find(Sprache.t(q[0])); if i < 0: continue
+		o.append([t.left(i).strip_edges(), hand, wie, neu]); neu = t.left(i).ends_with("\n"); t = t.substr(i); hand = q[1]; wie = q[2]
 	o.append([t, hand, wie, neu]); return o
 ## Wie unruhig das Blatt im Ganzen ist: der schlimmste Schreiber zaehlt
 static func stimmung(id: String) -> Array: var a := abschnitte(id); return [a[0][2][0], a.map(func(q: Array) -> float: return q[2][1]).max()]

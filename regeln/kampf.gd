@@ -277,7 +277,7 @@ func oeffne_wahl() -> void:
 			"zieh", "ablage":
 				var l: Array = get(q.was); n = mini(n, HAND_MAX - hand.size())
 				for i in l.size(): if not Blatt.hindernis(l[i].id) and not (q.was == "ablage" and Blatt.schafft(l[i].id)): platz.append(i)
-				platz.sort_custom(func(a: int, b: int) -> bool: return [Blatt.name(l[a]), a] < [Blatt.name(l[b]), b]); karten = platz.map(func(i: int) -> Dictionary: return l[i])      # nach Namen, die Reihenfolge des Stapels bleibt geheim
+				platz.sort_custom(func(a: int, b: int) -> bool: return [Blatt.urname(l[a]), a] < [Blatt.urname(l[b]), b]); karten = platz.map(func(i: int) -> Dictionary: return l[i])      # nach Namen, die Reihenfolge des Stapels bleibt geheim
 			_:
 				for i in hand.size():
 					var geht: bool = _taugt(q.was, hand[i]) if q.was in HANDWAHL else q.was == "verbrauche_hand" or not (Blatt.hindernis(hand[i].id) or (q.was == "kopiere_hand" and Blatt.schafft(hand[i].id)))

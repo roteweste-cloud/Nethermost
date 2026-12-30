@@ -42,4 +42,4 @@ func schritt(a: String) -> bool:
 	_halte[a] = _halte.get(a, 0.34) - get_process_delta_time()
 	if _halte[a] <= 0.0: _halte[a] = 0.11; return true
 	return false
-func name_von(a: String) -> String: return PAD[a] if pad else TASTE[a]
+func name_von(a: String) -> String: return PAD[a] if pad else Sprache.t(TASTE[a])

@@ -25,8 +25,8 @@ func _wert(c: Kartenbild) -> String:
 static func fassung(l: Array) -> String:
 	var n := {"angriff": 0, "handgriff": 0, "schicht": 0, "fluch": 0, "staub": 0}; var licht := 0; var zahlt := 0
 	for k: Dictionary in l: n[Blatt.daten(k.id).art] += 1; if not Blatt.hindernis(k.id): licht += maxi(Blatt.kosten(k, Stil.wer), 0); zahlt += 1
-	var o := []; for q: Array in [["angriff", "Angriff", "Angriffe"], ["handgriff", "Handgriff", "Handgriffe"], ["schicht", "Schicht", "Schichten"], ["fluch", "Fluch", "Flüche"], ["staub", "Hindernis", "Hindernisse"]]: if n[q[0]] > 0: o.append("%d %s" % [n[q[0]], q[1] if n[q[0]] == 1 else q[2]])
-	if zahlt > 0: o.append(("im Schnitt Zahl %s" if Stil.wer == "hedwig" else "im Schnitt %s Licht") % ("%.1f" % (float(licht) / zahlt)).replace(".", ","))
+	var o := []; for q: Array in [["angriff", "Angriff", "Angriffe"], ["handgriff", "Handgriff", "Handgriffe"], ["schicht", "Schicht", "Schichten‖Karten"], ["fluch", "Fluch", "Flüche"], ["staub", "Hindernis", "Hindernisse"]]: if n[q[0]] > 0: o.append(Sprache.f("%d %s", [n[q[0]], Sprache.t(q[1] if n[q[0]] == 1 else q[2])]))
+	if zahlt > 0: o.append(Sprache.f("im Schnitt Zahl %s" if Stil.wer == "hedwig" else "im Schnitt %s Licht", Sprache.komma(float(licht) / zahlt)))
 	return " · ".join(o)
 func _knopf(i: int) -> Rect2: return Rect2(960 + i * 104, 68, 98, 30)
 static func _rang(k: Dictionary) -> String: var d := Blatt.daten(k.id); return "%s|%s|%s|%d" % ["9" if Blatt.hindernis(k.id) else str((d.ader as Array).size()), "".join(d.ader), d.name, 0 if k.plus else 1]
@@ -60,7 +60,7 @@ func _draw() -> void:
 func _male_kopf(ci: CanvasItem) -> void:
 	# Oben liegt der Tisch noch einmal ueber den Karten, die darunter wegrollen
 	Schirm.kopfstreifen(ci, "ort/tisch", 104, Color(0.30, 0.31, 0.36))
-	Stil.zeile(ci, Vector2(640, 52), "%s · %d" % [_titel, _karten.size()], 42, Stil.GOLD, "titel", 0, 6); Stil.zeile(ci, Vector2(640, 76), fassung(_karten.map(func(c: Kartenbild) -> Dictionary: return c.karte)), 18, Stil.BEIN, "text", 0)
+	Stil.zeile(ci, Vector2(640, 52), Sprache.f("%s · %d", [_titel, _karten.size()]), 42, Stil.GOLD, "titel", 0, 6); Stil.zeile(ci, Vector2(640, 76), fassung(_karten.map(func(c: Kartenbild) -> Dictionary: return c.karte)), 18, Stil.BEIN, "text", 0)
 	if _unter != "": Stil.zeile(ci, Vector2(640, 95), _unter, 16, Stil.MATT, "kursiv", 0)
 	var a := _arten(); for i in a.size(): var r := _knopf(i); var an: bool = a[i] == _sortiert; Stil.tafel(ci, r, Stil.GOLD if an else Color(0.4, 0.42, 0.42, 0.6), Color(0.14, 0.22, 0.25) if an else Color(0.05, 0.08, 0.1), 6.0); Stil.zeile(ci, r.get_center() + Vector2(0, 6), {"ader": "Ader", "kosten": "Zahl" if Stil.wer == "hedwig" else "Kosten", "folge": "Reihenfolge"}[a[i]], 17, Color("ffe3ae") if an else Stil.MATT, "fett", 0)
 	Schirm.taste(ci, Vector2(940, 83), "behalten")

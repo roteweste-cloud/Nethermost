@@ -116,12 +116,12 @@ func zeige_gepaeck() -> void: var g := Gepaeck.new(); g.st = st; lege_auf(g, g.f
 func _male_alles(ci: CanvasItem) -> void:
 	_male(ci); if kopf: _male_kopf(ci)
 	if not Eingabe.maus and _ueber == null and not gesperrt: hinweise(ci, _hinweise())
-func _kopfknoepfe() -> Array: return [[Rect2(re - 60, ob + 6, 52, 40), "menue", func() -> void: st.menue.emit()], [Rect2(re - 168, ob + 6, 102, 40), "Gepäck", zeige_gepaeck], [Rect2(re - 270, ob + 6, 96, 40), "Deck %d" % st.lauf.deck.size(), zeige_deck]]
+func _kopfknoepfe() -> Array: return [[Rect2(re - 60, ob + 6, 52, 40), "menue", func() -> void: st.menue.emit()], [Rect2(re - 168, ob + 6, 102, 40), "Gepäck", zeige_gepaeck], [Rect2(re - 270, ob + 6, 96, 40), Sprache.f("Deck %d", st.lauf.deck.size()), zeige_deck]]
 func _male_kopf(ci: CanvasItem) -> void:
 	var l := st.lauf; var y := ob + 32.0; var x := li + 18.0; verlauf(ci, Rect2(li, ob - 2, re - li, 78), Color(0.015, 0.03, 0.05, 0.94), Color(0.02, 0.04, 0.06, 0))
-	Stil.zeile(ci, Vector2(x, y + 1), Helden.D[l.held()].name, 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
+	Stil.zeile(ci, Vector2(x, y + 1), Helden.D[l.held()].name, Stil.passend(Helden.D[l.held()].name, 28, 90.0, "titel"), Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [l.leben, l.leben_max], 21, Color("ff9a86"), "zahl", -1, 5)
 	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(l.lohn), 21, Color("ffd98a"), "zahl", -1, 5); Stil.symbol(ci, "weg/erz", Vector2(li + 306, y - 8), 26); Stil.zeile(ci, Vector2(li + 322, y), str(l.erz), 21, Color("ffc35a"), "zahl", -1, 5)
-	Stil.zeile(ci, Vector2(li + 372, y), "Sohle %d%s" % [l.sohle, "" if l.etage < 0 else " · Wächter" if l.etage >= Weg.ETAGEN else " · Etage %d" % (l.etage + 1)], 18, Stil.MATT, "fett", -1, 4)
+	Stil.zeile(ci, Vector2(li + 372, y), Sprache.f("Sohle %d%s", [l.sohle, "" if l.etage < 0 else " · Wächter" if l.etage >= Weg.ETAGEN else Sprache.f(" · Etage %d", (l.etage + 1))]), 18, Stil.MATT, "fett", -1, 4)
 	var alle := l.steine().map(func(q: String) -> String: return "ss_" + q) + l.relikte; var gu := maxi(l.guertel(), l.traenke.size()); var x0 := li + 566.0 + gu * 31.0; var platz := re - 296.0 - x0; var trank := -1; var je := minf(40.0, platz / maxf(alle.size(), 1.0)); var zeig := -1
 	for i in gu:
 		var c := Vector2(li + 552 + i * 31, y - 8); if Eingabe.maus and Rect2(c - Vector2(15, 20), Vector2(30, 40)).has_point(Eingabe.maus_in(self)) and i < l.traenke.size(): trank = i
@@ -173,12 +173,13 @@ func hinweise(ci: CanvasItem, l: Array) -> void:
 		var h: Array = q[i]; var w := tastenbreite(h[0]); x -= Stil.breite(h[1], 17); Stil.zeile(ci, Vector2(x, 786), h[1], 17, Stil.BEIN, "text", -1, 5); x -= w * 0.5 + (7.0 if h[1] != "" else 0.0)
 		taste(ci, Vector2(x, 781), h[0]); x -= w * 0.5 + (5.0 if i + 1 < q.size() and q[i + 1][1] == "" else 18.0)
 func ueberschrift(ci: CanvasItem, s: String, unter := "", y := 118.0) -> void:
-	Stil.zeile(ci, Vector2(640, y), s, 56, Stil.GOLD, "titel", 0, 12); if unter != "": Stil.zeile(ci, Vector2(640, y + 34), unter, 21, Stil.BEIN, "kursiv", 0, 6)
+	var gr := 56; while gr > 30 and Stil.breite(s, gr, "titel") > re - li - 120.0: gr -= 1
+	Stil.zeile(ci, Vector2(640, y), s, gr, Stil.GOLD, "titel", 0, 12); if unter != "": Stil.zeile(ci, Vector2(640, y + 34), unter, 21, Stil.BEIN, "kursiv", 0, 6)
 func ist(f: Dictionary) -> bool: return gewaehlt() == f.id
 func _versatz(f: Dictionary) -> Vector2: return Vector2(sin(zeit * 60.0) * 5.0 * _ruettel, 0) if ist(f) else Vector2.ZERO
 ## Emaille-Knopf mit Text
 func knopf(ci: CanvasItem, f: Dictionary, s: String, gr := 24, a := "") -> void:
-	var r: Rect2 = f.r; r.position += _versatz(f); var an := ist(f)
+	var r: Rect2 = f.r; r.position += _versatz(f); var an := ist(f); while gr > 13 and Stil.breite(s, gr, "titel") > r.size.x - 30.0: gr -= 1
 	if an and f.an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(zeit * 4.0)))
 	platte(ci, "ding/knopf_an" if an and f.an else "ding/knopf_aus", r, Color.WHITE if f.an else Color(0.6, 0.64, 0.7)); Stil.zeile(ci, r.get_center() + Vector2(0, gr * 0.32), s, gr, Color("fff0dc") if f.an else Stil.MATT, "titel", 0, 6)
 	if a != "": taste(ci, Vector2(r.end.x - 4, r.position.y + 4), a)

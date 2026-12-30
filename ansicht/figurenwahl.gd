@@ -85,7 +85,7 @@ func _hinweise() -> Array: return [["nein", "Übersicht"], ["zieh", ""], ["ablag
 func _fehlt(h: String) -> Array:
 	for id: String in Faehrten.D:
 		var f: Dictionary = Faehrten.D[id]; if not Helden.D[h].aspekte[0] in f.gibt.get("aspekte", []): continue
-		var n := mini(st.fort.wert(f.was), f.n); return [f.text, n, f.n, "Sohle %d von %d erreicht" % [n, f.n] if f.was == "sohle_hoch" else "%d von %d" % [n, f.n]]
+		var n := mini(st.fort.wert(f.was), f.n); return [f.text, n, f.n, Sprache.f("Sohle %d von %d erreicht", [n, f.n]) if f.was == "sohle_hoch" else Sprache.f("%d von %d", [n, f.n])]
 	return ["", 0, 1, ""]
 func _male(ci: CanvasItem) -> void:
 	var weg := 1.0 - _da if _wer != "" else minf(clampf(zeit * 1.5 - 0.3, 0.0, 1.0), _da)
@@ -94,13 +94,13 @@ func _male(ci: CanvasItem) -> void:
 	for h: String in FOLGE: if not _frei(h) and not (h == _wer and _zeile >= 0): _male_schloss(ci, h)
 	if _wer != "": _male_tafel(ci, _da * _da * (3.0 - 2.0 * _da))
 	for f in felder:
-		if f.id == "los": knopf(ci, f, "%s fährt hinab" % Helden.D[_wer].name if _frei(_wer) else "Probeschicht wagen", 28 if _frei(_wer) else 26)
+		if f.id == "los": knopf(ci, f, Sprache.f("%s fährt hinab", Helden.D[_wer].name) if _frei(_wer) else "Probeschicht wagen", 28 if _frei(_wer) else 26)
 		elif f.id == "anders": knopf(ci, f, "Andere", 24)
 ## Was bei einem Gesperrten noch fehlt, steht quer ueber seinem Schatten
 func _male_schloss(ci: CanvasItem, h: String) -> void:
 	var q := _fehlt(h); var hier := h == _wer; var m: Vector2 = SCHILD[h]; m = _mitte + (m - _mitte) * _nah; var f: Color = FARBE[h]
-	if not hier: var q_a := 0.75 if _wer == "" else 0.75 * (1.0 - _da); Stil.zeile(ci, m + Vector2(0, 8), "Noch gesperrt", 23, Color(f.lightened(0.35), q_a), "titel", 0, 8); Stil.zeile(ci, m + Vector2(0, 32), q[0].trim_suffix("."), 17, Color(Stil.BEIN, q_a), "kursiv", 0, 6); return
-	var a := _da; var r := Rect2(m - Vector2(170, 52), Vector2(340, 104)); Stil.tafel(ci, r, Color(f, a), Color(0.03, 0.05, 0.07, 0.9 * a), 12.0); Stil.zeile(ci, m + Vector2(0, -14), q[0].trim_suffix("."), 32, Color(Color("ffe3ae"), a), "titel", 0, 8)
+	if not hier: var q_a := 0.75 if _wer == "" else 0.75 * (1.0 - _da); Stil.zeile(ci, m + Vector2(0, 8), "Noch gesperrt", 23, Color(f.lightened(0.35), q_a), "titel", 0, 8); Stil.zeile(ci, m + Vector2(0, 32), Sprache.ohne_punkt(q[0]), 17, Color(Stil.BEIN, q_a), "kursiv", 0, 6); return
+	var a := _da; var r := Rect2(m - Vector2(170, 52), Vector2(340, 104)); Stil.tafel(ci, r, Color(f, a), Color(0.03, 0.05, 0.07, 0.9 * a), 12.0); Stil.zeile(ci, m + Vector2(0, -14), Sprache.ohne_punkt(q[0]), 32, Color(Color("ffe3ae"), a), "titel", 0, 8)
 	var b := Rect2(m + Vector2(-140, 0), Vector2(280, 14)); ci.draw_rect(b, Color(0.12, 0.17, 0.2, a)); var t: float = float(q[1]) / float(q[2]) * clampf(_seit * 1.8 - 0.2, 0.0, 1.0); if t > 0.0: ci.draw_rect(Rect2(b.position, Vector2(b.size.x * t, 14)), Color(f, a)); ci.draw_rect(Rect2(b.position, Vector2(b.size.x * t, 5)), Color(1, 1, 1, 0.3 * a))
 	for i in range(1, int(q[2])): ci.draw_rect(Rect2(b.position.x + b.size.x * i / q[2] - 1, b.position.y, 2, 14), Color(0.03, 0.05, 0.07, a))
 	ci.draw_rect(b, Color(f, 0.7 * a), false, 1.5); Stil.zeile(ci, m + Vector2(0, 38), q[3], 18, Color(Stil.BEIN, a), "fett", 0, 4)
@@ -116,7 +116,7 @@ func _male_tafel(ci: CanvasItem, a: float) -> void:
 		var ad: String = d.adern[i]; var q := _zeilenfeld(i); q.position.y += r.position.y - _tafel().position.y; var an := i == _zeile; var fa: Color = Stil.ADER[ad] if frei else (Stil.ADER[ad] as Color).lerp(Color("8a949c"), 0.55); ci.draw_colored_polygon(Stil.achteck(q, 8), Color(fa.darkened(0.72), (0.95 if an else 0.55) * a)); if an: ci.draw_rect(Rect2(q.position.x, q.position.y + 9, 3, q.size.y - 18), Color(fa, a))
 		_kaertchen(ci, v.zeig[i], q.position + Vector2(35, 35), 41, fa, a * (1.0 if frei else 0.6)); Stil.zeile(ci, q.position + Vector2(70, 22), Stil.ADERNAME[ad], 21, Color(fa, a), "titel"); Stil.satz(ci, Rect2(q.position + Vector2(70, 25), Vector2(q.size.x - 78, 0)), Helden.ADERSATZ[ad], 15, bein)
 	if _karte: Erklaerung.neben(ci, _karte.karte, _kartenort(), 1.12, INF if r.position.x < 400.0 else r.position.x - 200.0)
-	var hoch := st.fort.wert("sohle_%s_hoch" % _wer); Stil.zeile(ci, Vector2(m, r.end.y - 11), "Noch nicht mit dir gefahren" if not frei else "Rang %d, war noch nicht unten" % st.fort.rang(_wer) if hoch == 0 else "Rang %d, tiefste Sohle %d" % [st.fort.rang(_wer), hoch], 16, Color(Color("ffd98a") if frei else Stil.MATT, a), "fett", 0)
+	var hoch := st.fort.wert("sohle_%s_hoch" % _wer); Stil.zeile(ci, Vector2(m, r.end.y - 11), "Noch nicht mit dir gefahren" if not frei else Sprache.f("Rang %d, war noch nicht unten", st.fort.rang(_wer)) if hoch == 0 else Sprache.f("Rang %d, tiefste Sohle %d", [st.fort.rang(_wer), hoch]), 16, Color(Color("ffd98a") if frei else Stil.MATT, a), "fett", 0)
 
 # --- Vier kleine Vorfuehrungen: eine Runde dauert RUNDE Sekunden ---
 const RUNDE := 5.2
@@ -132,7 +132,7 @@ func _zeig_marthe(ci: CanvasItem, r: Rect2, a: float) -> void:
 	kopfbild(ci, "marthe", Rect2(r.position.x + 22 + stoss * 14, r.position.y + 20, 82, 82), Color(1, 1, 1, a)); _figurchen(ci, "igel", g + Vector2((stoss + bruch * sin(t * 70.0)) * 5.0, 0), 104, Color(1.0 + bruch, 1.0 + bruch * 0.4, 1.0, a))
 	for i in n: var w := i * 2.39996; var p := g + Vector2(cos(w) * (10 + i * 3.4), -52 + sin(w) * (8 + i * 3.2)); var q := p + Vector2.from_angle(w * 1.7) * (15.0 + bruch * 26.0); ci.draw_polyline(PackedVector2Array([p, p.lerp(q, 0.5) + Vector2(4, -3), q]), Color(Color("ff7a3c").lerp(Color("fff2c0"), bruch), a * (1.0 - _weich(t, 4.2, 0.4))), 2.6 + bruch * 2.0, true)
 	if bruch > 0.0: ci.draw_texture_rect(Effekt.weich(), Rect2(g + Vector2(-90, -142), Vector2(180, 180)), false, Color(1.0, 0.55, 0.2, 0.75 * bruch * a)); Stil.zeile(ci, g + Vector2(66, -60 - 16 * _weich(t, 3.3, 1.2)), "−27", 38, Color(Color("ffe08a"), a * bruch), "zahl", 0, 8)
-	Stil.zeile(ci, Vector2(r.position.x + 122, r.get_center().y + 7), "Bruch!" if t > 3.3 else "%d Risse" % n, 24, Color(Stil.ADER.risse, a), "titel", -1, 5)
+	Stil.zeile(ci, Vector2(r.position.x + 122, r.get_center().y + 7), "Bruch!" if t > 3.3 else Sprache.f("%d Risse", n), 24, Color(Stil.ADER.risse, a), "titel", -1, 5)
 ## Eine Karte liegt drei Zuege: kalt, glimmt, glueht, weissgluehend
 func _zeig_jost(ci: CanvasItem, r: Rect2, a: float) -> void:
 	var t := _t(); var s := mini(int(t / 1.05), 3); var f: Color = [Color("56636c"), Color("c85a24"), Color("ff9a2c"), Color("fff0c0")][s]; var puls := maxf(0.0, 1.0 - fmod(t, 1.05) * 3.0) if s > 0 and t < 4.2 else 0.0; var schlag := _weich(t, 4.2, 0.25); var p := Vector2(r.position.x + 252, r.get_center().y) + Vector2(96 * schlag, 0); var weg := a * (1.0 - _weich(t, 4.4, 0.3))

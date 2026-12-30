@@ -96,8 +96,8 @@ func _male_reiter(ci: CanvasItem) -> void:
 		var d: Dictionary = Schichtbuch.TEILE[t]; var r := _reiter(i); var hier: bool = _blaetter[_blatt].teil == t; var an := gewaehlt() == "t_" + t; i += 1; r.size.x += 16.0 if hier or an else 0.0
 		if an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(20, 26, 40, 26), false, Color(1.0, 0.65, 0.3, 0.55))
 		var ab := Tinte.reiter(ci, r, t, d.farbe if hier or an else d.farbe.darkened(0.28), i, _uhr(), 0.92 + 0.08 * _flamme()); Stil.symbol(ci, d.bild, r.position + Vector2(33, r.size.y * 0.5) + ab * 0.3, 34.0, Color.WHITE if hier or an else Color(0.8, 0.78, 0.74))
-		var h: Dictionary = {"schrift": "hand_eigen"}; var gr := 24 if _druck() else 29; while Buchsatz.schrift(h, _druck()).get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > 88.0: gr -= 1
-		ci.draw_string_outline(Buchsatz.schrift(h, _druck()), Vector2(r.position.x + 56, r.get_center().y + 9) + ab, d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 5, Color(0.08, 0.04, 0.02, 0.55)); ci.draw_string(Buchsatz.schrift(h, _druck()), Vector2(r.position.x + 56, r.get_center().y + 9) + ab, d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color("fff0d2") if hier or an else Color("e2cfa8"))
+		var dn := Sprache.t(d.name); var h: Dictionary = {"schrift": "hand_eigen"}; var gr := 24 if _druck() else 29; while Buchsatz.schrift(h, _druck()).get_string_size(dn, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > 88.0: gr -= 1
+		ci.draw_string_outline(Buchsatz.schrift(h, _druck()), Vector2(r.position.x + 56, r.get_center().y + 9) + ab, dn, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 5, Color(0.08, 0.04, 0.02, 0.55)); ci.draw_string(Buchsatz.schrift(h, _druck()), Vector2(r.position.x + 56, r.get_center().y + 9) + ab, dn, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color("fff0d2") if hier or an else Color("e2cfa8"))
 		var neue := st.fort.ungelesen.filter(func(q: String) -> bool: return Schichtbuch.teil_von(q) == t).size(); if neue > 0: ci.draw_circle(Vector2(r.end.x - 8, r.position.y + 2) + ab, 12, Color("a92a1c"), true, -1.0, true); ci.draw_arc(Vector2(r.end.x - 8, r.position.y + 2) + ab, 9.0, 0, TAU, 20, Color(1, 0.7, 0.55, 0.5), 1.2, true); Stil.zeile(ci, Vector2(r.end.x - 8, r.position.y + 8) + ab, str(neue), 16, Color.WHITE, "zahl", 0)      # Siegellack
 ## Der Tisch lebt mit: Lichthof der Lampe, Falter, Staub im Licht, Dampf ueber dem Kaffee
 func _tisch(ci: CanvasItem) -> void:
@@ -125,17 +125,17 @@ func _seite(ci: CanvasItem, b: Dictionary, links: bool) -> void:
 			var d: Dictionary = Schichtbuch.D[b.id]
 			if links:
 				var wahn: String = "" if _druck() else Schichtbuch.WAHN.get(b.id, ""); var z := Rect2(238, 122, 380, 500)
-				_rand(ci, b.id, d, wahn); _zeichnung(ci, b.id, Rect2(z.get_center() - Vector2(112, 112), Vector2(224, 224)) if wahn == "spirale" else z.grow(-34) if wahn != "" else z); Stil.zeile(ci, Vector2(272, 684), "Seite %d" % (Schichtbuch.D.keys().find(b.id) + 1), 18, Color(TINTE, 0.55), "kursiv"); return
+				_rand(ci, b.id, d, wahn); _zeichnung(ci, b.id, Rect2(z.get_center() - Vector2(112, 112), Vector2(224, 224)) if wahn == "spirale" else z.grow(-34) if wahn != "" else z); Stil.zeile(ci, Vector2(272, 684), Sprache.f("Seite %d", (Schichtbuch.D.keys().find(b.id) + 1)), 18, Color(TINTE, 0.55), "kursiv"); return
 			_text(ci, Buchsatz.RECHTS, d.titel, d.von, Schichtbuch.abschnitte(b.id), 29, Schichtbuch.MARKEN.get(b.id, []))
 		"wesen":
 			var k := Buchsatz.kapitel(b.id, st.fort); var w := Wesen.daten(b.id.substr(2)); var h: Dictionary = Schichtbuch.HAENDE.eigen
 			if links and b.n == 0: _zeichnung(ci, b.id, Rect2(238, 104, 380, 486)); _hand(ci, Vector2(Buchsatz.LINKS.get_center().x, 628), w.name, h, 38, h.farbe, true); _hand(ci, Vector2(Buchsatz.LINKS.get_center().x, 660), w.bei, h, 26, Color(h.farbe, 0.75), true); return
 			var i: int = b.n * 2 - (1 if links else 0)
 			if i < k.size(): _text(ci, Buchsatz.LINKS if links else Buchsatz.RECHTS, k[i][0], "", [[k[i][1], "eigen", _stimmung(b), false]])
-			elif w.rat is Array and k.size() >= Wesen.KAPITEL: _text(ci, Rect2(Buchsatz.RECHTS.position + Vector2(0, 170), Vector2(Buchsatz.RECHTS.size.x, 300)), "", "", [["„%s“" % w.rat[1], "eigen", [1.0, 1.6], false]], 34)
+			elif w.rat is Array and k.size() >= Wesen.KAPITEL: _text(ci, Rect2(Buchsatz.RECHTS.position + Vector2(0, 170), Vector2(Buchsatz.RECHTS.size.x, 300)), "", "", [[Sprache.zitat(w.rat[1]), "eigen", [1.0, 1.6], false]], 34)
 ## Ueberschrift, Verfasser und Text, ab = Abschnitte je Schreiber (Schichtbuch.abschnitte). Die Schrift wird nur so klein wie noetig und nie kleiner als KLEINSTE_HAND
 func _text(ci: CanvasItem, r: Rect2, titel: String, von: String, ab: Array, gross := 29, marken := []) -> void:
-	var y := r.position.y; var h: Dictionary = Schichtbuch.HAENDE[ab[0][1]]; var f := Buchsatz.schrift(h, _druck()); var saat := float(ab[0][0].length()); var seit := _seit - DAUER * 0.8 if _neu else 1000.0; var ruhig := [0.4, 0.9]
+	titel = Sprache.t(titel); von = Sprache.t(von); marken = marken.map(func(q: Array) -> Array: return [q[0], Sprache.t(q[1])]); var y := r.position.y; var h: Dictionary = Schichtbuch.HAENDE[ab[0][1]]; var f := Buchsatz.schrift(h, _druck()); var saat := float(ab[0][0].length()); var seit := _seit - DAUER * 0.8 if _neu else 1000.0; var ruhig := [0.4, 0.9]
 	if titel != "": var tg := Buchsatz.titelgroesse(titel, h, _druck(), r.size.x - 10); _zeile(ci, Vector2(r.position.x, y), titel, f, tg, h.farbe.darkened(0.15), [0.9, 1.4], saat, 1000.0); _strich(ci, Vector2(r.position.x, y + 42), minf(f.get_string_size(titel, HORIZONTAL_ALIGNMENT_LEFT, -1, tg).x + 12, r.size.x), Color(h.farbe, 0.6)); y += 50.0
 	if von != "": _zeile(ci, Vector2(r.position.x + 8, y - 2), von, f, Buchsatz.grad(h, _druck(), 21), Color(h.farbe, 0.72), ruhig, saat + 3.0, 1000.0); y += 34.0
 	var satz := Buchsatz.setze(ab, _druck(), Vector2(r.size.x, r.end.y - y), gross)
@@ -146,7 +146,7 @@ func _druck() -> bool: return not st.opt.hand
 func _zeile(ci: CanvasItem, p: Vector2, s: String, f: Font, gr: int, farbe: Color, m: Array, saat: float, seit: float) -> void:
 	if _druck(): ci.draw_string(f, p + Vector2(0, gr * 0.9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, farbe)
 	else: Tinte.satz(ci, _lage, p, [[s, 0, gr, float(gr)]], [[f, farbe, m]], [], saat, seit, 0.0)
-func _hand(ci: CanvasItem, p: Vector2, s: String, h: Dictionary, gr: int, f: Color, mittig := false) -> void: var t := Buchsatz.schrift(h, _druck()); ci.draw_string(t, p - Vector2(t.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x * 0.5 if mittig else 0.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
+func _hand(ci: CanvasItem, p: Vector2, s: String, h: Dictionary, gr: int, f: Color, mittig := false) -> void: s = Sprache.t(s); var t := Buchsatz.schrift(h, _druck()); ci.draw_string(t, p - Vector2(t.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x * 0.5 if mittig else 0.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 ## Von Hand gezogener Strich
 func _strich(ci: CanvasItem, p: Vector2, b: float, f: Color) -> void:
 	var l := PackedVector2Array(); for i in 13: l.append(p + Vector2(b * i / 12.0, sin(i * 1.7 + b) * 1.3 - i * 0.25))
@@ -160,13 +160,15 @@ func _kleckse(ci: CanvasItem, b: Dictionary, r: Rect2, links: bool, m: float, sa
 ## Immer dieselben Worte rund um die Zeichnung, jedes Mal schiefer
 func _rand(ci: CanvasItem, id: String, d: Dictionary, wahn: String) -> void:
 	if _druck() or not Schichtbuch.RAND.has(id): return
-	var h: Dictionary = Schichtbuch.HAENDE[Schichtbuch.RAND[id][2] if Schichtbuch.RAND[id].size() > 2 else d.hand]; var q: Array = Schichtbuch.RAND[id]; var f := Buchsatz.schrift(h, false); var n := int(q[1]); var auf := clampf((_seit - 1.2) * 0.22, 0.0, 1.0) if _neu else 1.0; var r := Buchsatz.LINKS
+	var h: Dictionary = Schichtbuch.HAENDE[Schichtbuch.RAND[id][2] if Schichtbuch.RAND[id].size() > 2 else d.hand]; var q: Array = Schichtbuch.RAND[id].duplicate(); q[0] = Sprache.t(q[0]); var f := Buchsatz.schrift(h, false); var n := int(q[1]); var auf := clampf((_seit - 1.2) * 0.22, 0.0, 1.0) if _neu else 1.0; var r := Buchsatz.LINKS
 	match wahn:
 		"spirale": Tinte.spirale(ci, _lage, r.get_center() - Vector2(0, 18), 172.0, 104.0, q[0], f, Color(h.farbe, 0.85), auf); return
 		"striche": Tinte.striche(ci, r, Color(h.farbe, 0.6), 7.0, auf); return
 		"dicht":
 			for i in int(30 * auf):
-				var gr := 24 + int(pow(Tinte.wuerfel(i, 41.0) + 0.5, 3.0) * 34.0); var b := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var steil := Tinte.wuerfel(i, 42.0) > 0.30; var w := (PI * 0.5 * (1.0 if i % 2 == 0 else -1.0) if steil else 0.0) + Tinte.wuerfel(i, 43.0) * 0.32; var halb := Vector2(absf(cos(w)) * b + absf(sin(w)) * gr, absf(sin(w)) * b + absf(cos(w)) * gr) * 0.5
+				var gr := 24 + int(pow(Tinte.wuerfel(i, 41.0) + 0.5, 3.0) * 34.0); var b := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var steil := Tinte.wuerfel(i, 42.0) > 0.30; var hoechstens := r.size.y * 0.86 if steil else r.size.x * 0.8
+				if Sprache.fremd() and b > hoechstens: gr = int(gr * hoechstens / b); b = f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x      # laengere Worte kleiner statt gar nicht
+				var w := (PI * 0.5 * (1.0 if i % 2 == 0 else -1.0) if steil else 0.0) + Tinte.wuerfel(i, 43.0) * 0.32; var halb := Vector2(absf(cos(w)) * b + absf(sin(w)) * gr, absf(sin(w)) * b + absf(cos(w)) * gr) * 0.5
 				if halb.x * 2.0 > r.size.x: continue
 				var c := r.get_center() + (r.size * 0.5 - halb).max(Vector2.ZERO) * Vector2(Tinte.wuerfel(i, 44.0), Tinte.wuerfel(i, 45.0)) * 2.0; ci.draw_set_transform_matrix(_lage * Transform2D(w, c)); ci.draw_string(f, Vector2(-b * 0.5, gr * 0.3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(h.farbe, 0.35 + 0.55 * i / 30.0))
 			ci.draw_set_transform_matrix(_lage); return
@@ -185,7 +187,7 @@ func _uebersicht(ci: CanvasItem, t: String, links: bool) -> void:
 	var hand: Dictionary = Schichtbuch.HAENDE.reuss
 	if links: _hand(ci, Vector2(Buchsatz.LINKS.position.x + 4, 142), d.name, hand, 42, ROT); _strich(ci, Vector2(Buchsatz.LINKS.position.x + 4, 152), Buchsatz.LINKS.size.x - 12, Color(ROT, 0.5))
 	else:
-		var hier := gewaehlt(); var s := "%d von %d Seiten" % [da, l.size()]
+		var hier := gewaehlt(); var s := Sprache.f("%d von %d Seiten", [da, l.size()])
 		if t == "gesinde": s = "" if da > 0 else "Hier steht noch niemand."
 		if hier in l: s = Wesen.daten(hier.substr(2)).name if t == "gesinde" else Schichtbuch.D[hier].titel
 		_hand(ci, Vector2(Buchsatz.RECHTS.get_center().x, 142), s, hand, 28, TINTE, true)

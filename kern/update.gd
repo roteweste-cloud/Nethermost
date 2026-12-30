@@ -45,12 +45,12 @@ func _scheitert(s: String) -> void: zustand = FEHLER; meldung = s; set_process(f
 func _gefunden(r: int, code: int, _k: PackedStringArray, inhalt: PackedByteArray) -> void:
 	_http_weg()
 	if r != HTTPRequest.RESULT_SUCCESS: _scheitert("Keine Verbindung zu GitHub. Das Spiel läuft auch ohne Internet."); return
-	if code != 200: _scheitert("GitHub antwortet gerade nicht wie erwartet (%d). Versuch es später noch einmal." % code); return
+	if code != 200: _scheitert(Sprache.f("GitHub antwortet gerade nicht wie erwartet (%d). Versuch es später noch einmal.", code)); return
 	var q: Variant = JSON.parse_string(inhalt.get_string_from_utf8())
 	if not q is Dictionary or teile(str(q.get("tag_name", ""))).is_empty(): _scheitert("Die Antwort von GitHub war nicht lesbar."); return
 	if not neuer(q.tag_name, version()): zustand = AKTUELL; return
 	neu = lies(q, paket())
-	if neu.is_empty(): _scheitert("Version %s ist da, aber das Paket für dieses Gerät fehlt oder ist unvollständig." % str(q.tag_name).trim_prefix("v")); return
+	if neu.is_empty(): _scheitert(Sprache.f("Version %s ist da, aber das Paket für dieses Gerät fehlt oder ist unvollständig.", str(q.tag_name).trim_prefix("v"))); return
 	zustand = NEUES
 ## "v1.10.2" -> [1, 10, 2], leer wenn es keine Version ist
 static func teile(s: String) -> Array:
@@ -72,10 +72,13 @@ static func lies(q: Dictionary, name_: String) -> Dictionary:
 		if not p is Dictionary or p.get("name") != name_: continue
 		var url := str(p.get("browser_download_url", "")); var summe := str(p.get("digest", "")); var gr := int(p.get("size", 0))
 		if not url.begins_with(PAKETE) or not summe.begins_with("sha256:") or summe.length() != 71 or gr <= 0: return {}
-		return {"version": str(q.tag_name).trim_prefix("v"), "notizen": notizen(str(q.get("body", ""))), "url": url, "groesse": gr, "summe": summe.trim_prefix("sha256:").to_lower()}
+		return {"version": str(q.tag_name).trim_prefix("v"), "notizen": notizen(str(q.get("body", ""))), "text": str(q.get("body", "")), "url": url, "groesse": gr, "summe": summe.trim_prefix("sha256:").to_lower()}
 	return {}
 ## Der Teil der Veroeffentlichung, der im Spiel steht: alles vor den Hinweisen zum Herunterladen
-static func notizen(s: String) -> String: return s.replace("\r", "").get_slice("\n## Herunterladen", 0).strip_edges()
+## Der deutsche Text steht oben, die anderen Sprachen unsichtbar darunter: <!-- notizen:en ... -->
+static func notizen(s: String) -> String:
+	var m := "<!-- notizen:" + Sprache.jetzt + "\n"; var i := s.replace("\r", "").find(m); if i >= 0: return s.replace("\r", "").substr(i + m.length()).get_slice("\n-->", 0).strip_edges()
+	return s.replace("\r", "").get_slice("\n## Herunterladen", 0).strip_edges()
 
 # --- Laden ---
 static func ordner() -> String: return OS.get_executable_path().get_base_dir()
@@ -108,7 +111,7 @@ static func _pruefe_und_entpacke(datei: String, summe: String, ziel: String, zip
 	if FileAccess.get_sha256(datei) != summe: return "Das Paket kam beschädigt an und wurde verworfen. Versuch es noch einmal."
 	DirAccess.make_dir_recursive_absolute(ziel)
 	if not (entpacke_zip(datei, ziel) if zip else entpacke_tar(datei, ziel)): return "Das Paket ließ sich nicht entpacken. Ist genug Speicherplatz frei?"
-	for n: String in [prog, "Nethermost.pck"]: if not FileAccess.file_exists(ziel.path_join(n)): return "Im Paket fehlt %s. Es wurde nichts verändert." % n
+	for n: String in [prog, "Nethermost.pck"]: if not FileAccess.file_exists(ziel.path_join(n)): return Sprache.f("Im Paket fehlt %s. Es wurde nichts verändert.", n)
 	return ""
 ## Im Paket liegen alle Dateien direkt im Ordner Nethermost. Alles andere wird abgelehnt. Leer = Ordner oder ungueltig.
 static func _dateiname(p: String) -> String:

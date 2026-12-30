@@ -86,7 +86,7 @@ func zeige(ev: Dictionary) -> bool:
 			if f:
 				a.figuren[ev.ziel] = null; var t := f.create_tween(); t.tween_property(f, "versatz", Vector2(0, -40), 0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 				t.tween_property(f, "position", _kaefig + Vector2(0, 40), 0.30).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.parallel().tween_property(f, "scale", Vector2(0.16, 0.16), 0.30); t.parallel().tween_property(f, "rotation", -1.2, 0.30); t.tween_callback(f.queue_free)
-			await a.warte(0.44); fx.ring(_kaefig, PURPUR, 170, 0.45, 18); fx.funken(_kaefig, 20, 420, Color("d79aff")); fx.zahl(_kaefig - Vector2(0, 80), "%d von %d" % [n, Schwarm.FANG_MAX], PURPUR, 32, "zeichen/kaefig"); a.wackle(9.0); a._wucht(2, _kaefig); a.sage(h, Sprueche.KAEFIG[mini(n, Sprueche.KAEFIG.size()) - 1], 0.2)
+			await a.warte(0.44); fx.ring(_kaefig, PURPUR, 170, 0.45, 18); fx.funken(_kaefig, 20, 420, Color("d79aff")); fx.zahl(_kaefig - Vector2(0, 80), Sprache.f("%d von %d", [n, Schwarm.FANG_MAX]), PURPUR, 32, "zeichen/kaefig"); a.wackle(9.0); a._wucht(2, _kaefig); a.sage(h, Sprueche.KAEFIG[mini(n, Sprueche.KAEFIG.size()) - 1], 0.2)
 			a._stelle_auf(); await a.warte(0.30)
 		"biss": _biss(ev.wer, a._fig(ev.ziel).mitte() if a._fig(ev.ziel) else Vector2(900, 400), false); await a.warte(0.17)
 		"freigelassen": _biss(ev.wer, Vector2(a.re + 120.0, 500.0), true); _auf = 1.0; fx.zahl(_kaefig - Vector2(0, 80), "Lauf", GOLD, 32); await a.warte(0.35)
@@ -187,7 +187,7 @@ func warum_nicht() -> String:
 	if gefangen().size() >= Schwarm.FANG_MAX: return "Der Käfig ist voll"
 	if a.k.h.zu_weg > 0: return "In diesem Kampf sitzt schon einer"
 	if a.k.kaefig_platz() <= 0: return "Kein Platz, da sitzen deine Vögel"
-	return "Noch zu munter. Unter %d %% Leben geht er hinein" % a.k.fanggrenze() if not a.lebend().all(func(i: int) -> bool: return Zonen.ist(a.b.gegner[i].id, "waechter")) else "Ein Wächter passt in keinen Käfig"
+	return Sprache.f("Noch zu munter. Unter %d %% Leben geht er hinein", a.k.fanggrenze()) if not a.lebend().all(func(i: int) -> bool: return Zonen.ist(a.b.gegner[i].id, "waechter")) else "Ein Wächter passt in keinen Käfig"
 func greife_kaefig() -> void:
 	if a.modus == Kampfbild.ARM: a._gurt_zu(); return
 	if a.modus == Kampfbild.FLUG: aus()
@@ -243,9 +243,9 @@ func male_knopf(ci: CanvasItem) -> void:
 func male_ansage(ci: CanvasItem) -> void:
 	if a.modus == Kampfbild.ARM:
 		var f := a._fig(a.ziel); if f == null: return
-		a._bogen_zum_ziel(ci, _kaefig, PURPUR); Stil.zeile(ci, Vector2(640, 76), "%s: schlägt jeden Zug für %d, frisst %d Leben je Kampf" % [Gegner.D[a.b.gegner[a.ziel].id].name, Schwarm.zahm(a.b.gegner[a.ziel].id), Schwarm.FUTTER], 27, Color("ffc0cc"), "titel", 0, 8); return
+		a._bogen_zum_ziel(ci, _kaefig, PURPUR); Stil.zeile(ci, Vector2(640, 76), Sprache.f("%s: schlägt jeden Zug für %d, frisst %d Leben je Kampf", [Gegner.D[a.b.gegner[a.ziel].id].name, Schwarm.zahm(a.b.gegner[a.ziel].id), Schwarm.FUTTER]), 27, Color("ffc0cc"), "titel", 0, 8); return
 	if vogel < 0 or vogel >= voegel().size(): return
-	var q: Dictionary = voegel()[vogel]; var name: String = Schwarm.NAMEN[int(q.wer)]; var s := name + (": nehmen?" if stufe == 0 else ": wohin?")
+	var q: Dictionary = voegel()[vogel]; var name: String = Schwarm.NAMEN[int(q.wer)]; var s := Sprache.t(name) + (Sprache.t(": nehmen?") if stufe == 0 else Sprache.t(": wohin?"))
 	if stufe == 1 and not platz.is_empty():
 		var alle: bool = q.ort == Schwarm.KAEFIG; var zu := _ziel_ort(); s = ("Tür auf, alle zusammen " if alle else name + " ") + satz(platz[0], q); if not Eingabe.maus: _bogen(ci, _v[vogel].p - Vector2(0, 20), zu)
 		if platz[0] >= 0: a._winkel(ci, a._fig(platz[0]).flaeche().grow(4.0 + 3.0 * sin(a._zeit * 6.0)), GOLD)
@@ -262,36 +262,36 @@ func _bogen(ci: CanvasItem, von: Vector2, zu: Vector2) -> void:
 	var h := Vector2(lerpf(von.x, zu.x, 0.4), minf(von.y, zu.y) - 80.0); for i in 16: var t := fposmod(i / 16.0 + a._zeit * 0.4, 1.0); ci.draw_circle(von.bezier_interpolate(von.lerp(h, 0.66), zu.lerp(h, 0.66), zu, t), 2.5 + 4.0 * t, Color(GOLD, 0.9 * smoothstep(0.0, 0.15, t)), true, -1.0, true)
 static func satz(ort: int, q: Dictionary) -> String:
 	match ort:
-		Schwarm.PIRMIN: return "zu Pirmin: %d Deckung je Zug" % q.kraft if q.ort != Schwarm.KAEFIG else "zu Pirmin: Deckung je Zug"
+		Schwarm.PIRMIN: return Sprache.f("zu Pirmin: %d Deckung je Zug", q.kraft) if q.ort != Schwarm.KAEFIG else "zu Pirmin: Deckung je Zug"
 		Schwarm.KAEFIG: return "in den Käfig: wächst jeden Zug"
-		Schwarm.KARTE: return "auf diese Karte: bleibt, +%d" % (int(q.kraft) * Schwarm.GESANG)
-	return "auf den Gegner: pickt für %d, Hiebe 1 schwächer" % q.kraft if q.ort != Schwarm.KAEFIG else "auf den Gegner"
+		Schwarm.KARTE: return Sprache.f("auf diese Karte: bleibt, +%d", (int(q.kraft) * Schwarm.GESANG))
+	return Sprache.f("auf den Gegner: pickt für %d, Hiebe 1 schwächer", q.kraft) if q.ort != Schwarm.KAEFIG else "auf den Gegner"
 
 # --- Erklaerungen ---
 func vogeltafel(v: int) -> Array:
 	if v >= voegel().size(): return ["", "", GOLD, ""]
 	var q: Dictionary = voegel()[v]; var m := marke(v); var wo := ""
 	match int(q.ort):
-		Schwarm.PIRMIN: wo = "Sitzt auf Pirmin und gibt am Zugende %d Deckung." % m[0]
+		Schwarm.PIRMIN: wo = Sprache.f("Sitzt auf Pirmin und gibt am Zugende %d Deckung.", m[0])
 		Schwarm.KAEFIG: wo = "Sitzt im Käfig und wird jeden Zug um 1 stärker. Holst du einen heraus, kommen alle mit."
-		Schwarm.KARTE: wo = "Sitzt auf einer Karte. Am Zugende bleibt sie auf der Hand und bekommt %d dazu." % m[0]
-		_: wo = "Sitzt auf dem Gegner, pickt am Zugende für %d und macht jeden seiner Hiebe um 1 schwächer." % m[0]
-	return [Schwarm.NAMEN[int(q.wer)] + ", Kraft %d" % q.kraft, wo + ((" Zieh ihn, wohin du willst." if Eingabe.maus else " Umsetzen: %s." % Eingabe.name_von("zieh")) if a.k.kann_fliegen() else ""), GOLD, "zeichen/schwarm"]
-func fluegtafel() -> Array: var n: int = a.b.h.fluege; return ["Kein Flug mehr" if n == 0 else "1 Flug" if n == 1 else "%d Flüge" % n, "Ein Flug setzt einen Vogel um: auf einen Gegner, auf Pirmin, auf eine Karte oder in den Käfig. Jeden Zug ist einer umsonst.", Color("7fe0d8"), "zeichen/lockruf"]
+		Schwarm.KARTE: wo = Sprache.f("Sitzt auf einer Karte. Am Zugende bleibt sie auf der Hand und bekommt %d dazu.", m[0])
+		_: wo = Sprache.f("Sitzt auf dem Gegner, pickt am Zugende für %d und macht jeden seiner Hiebe um 1 schwächer.", m[0])
+	return [Schwarm.NAMEN[int(q.wer)] + Sprache.f(", Kraft %d", q.kraft), wo + ((" Zieh ihn, wohin du willst." if Eingabe.maus else Sprache.f(" Umsetzen: %s.", Eingabe.name_von("zieh"))) if a.k.kann_fliegen() else ""), GOLD, "zeichen/schwarm"]
+func fluegtafel() -> Array: var n: int = a.b.h.fluege; return ["Kein Flug mehr" if n == 0 else "1 Flug" if n == 1 else Sprache.f("%d Flüge", n), "Ein Flug setzt einen Vogel um: auf einen Gegner, auf Pirmin, auf eine Karte oder in den Käfig. Jeden Zug ist einer umsonst.", Color("7fe0d8"), "zeichen/lockruf"]
 func knopftafel() -> Array:
-	var n := gefangen().size(); var wie := "Der Käfig ist voll." if n >= Schwarm.FANG_MAX else "In diesem Kampf sitzt schon einer." if a.b.h.zu_weg > 0 else "Einmal je Kampf fängst du einen Gegner, der höchstens %d %% Leben hat. Wächter passen nicht hinein." % a.k.fanggrenze()
-	return ["Käfig zu", wie + " Gefangene bleiben den ganzen Abstieg, schlagen am Ende jedes Zuges zu, nehmen Vögeln den Platz weg und fressen je Kampf %d Leben. Gefangen: %d von %d." % [Schwarm.FUTTER, n, Schwarm.FANG_MAX], PURPUR, "ding/fang"]
-func fangtafeln() -> Array: return gefangen().map(func(g: Dictionary) -> Array: return [Gegner.D[g.id].name, "Schlägt am Ende jedes Zuges für %d zu." % a.k.bisswert(g), PURPUR, "zeichen/kaefig"])
+	var n := gefangen().size(); var wie := "Der Käfig ist voll." if n >= Schwarm.FANG_MAX else "In diesem Kampf sitzt schon einer." if a.b.h.zu_weg > 0 else Sprache.f("Einmal je Kampf fängst du einen Gegner, der höchstens %d %% Leben hat. Wächter passen nicht hinein.", a.k.fanggrenze())
+	return ["Käfig zu", wie + Sprache.f(" Gefangene bleiben den ganzen Abstieg, schlagen am Ende jedes Zuges zu, nehmen Vögeln den Platz weg und fressen je Kampf %d Leben. Gefangen: %d von %d.", [Schwarm.FUTTER, n, Schwarm.FANG_MAX]), PURPUR, "ding/fang"]
+func fangtafeln() -> Array: return gefangen().map(func(g: Dictionary) -> Array: return [Gegner.D[g.id].name, Sprache.f("Schlägt am Ende jedes Zuges für %d zu.", a.k.bisswert(g)), PURPUR, "zeichen/kaefig"])
 func kaefigtafeln() -> Array:
-	var n := voegel().filter(func(q: Dictionary) -> bool: return q.ort == Schwarm.KAEFIG).size(); return [["Der Käfig", ("Leer. " if n == 0 else "Ein Vogel darin. " if n == 1 else "%d Vögel darin. " % n) + "Vögel im Käfig werden jeden Zug um 1 stärker, tun sonst aber nichts. Holst du einen heraus, kommen alle zusammen.", GOLD, "zeichen/kaefig"]] + fangtafeln()
+	var n := voegel().filter(func(q: Dictionary) -> bool: return q.ort == Schwarm.KAEFIG).size(); return [[Sprache.t("Der Käfig"), (Sprache.t("Leer. ") if n == 0 else Sprache.t("Ein Vogel darin. ") if n == 1 else Sprache.f("%d Vögel darin. ", n)) + Sprache.t("Vögel im Käfig werden jeden Zug um 1 stärker, tun sonst aber nichts. Holst du einen heraus, kommen alle zusammen."), GOLD, "zeichen/kaefig"]] + fangtafeln()
 func lehre() -> Array:
-	var b := a.b; var ziehen := "Zieh einen Vogel hin." if Eingabe.maus else "Vogel nehmen: %s." % Eingabe.name_von("zieh"); var l := a.lebend(); var f := a._fig(l[0]) if not l.is_empty() else null
+	var b := a.b; var ziehen := "Zieh einen Vogel hin." if Eingabe.maus else Sprache.f("Vogel nehmen: %s.", Eingabe.name_von("zieh")); var l := a.lebend(); var f := a._fig(l[0]) if not l.is_empty() else null
 	var leer := not a.hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar)
-	if b.zug <= 1 and b.h.umgesetzt == 0: return ["Deine Vögel", "Sie arbeiten für dich, je nachdem, wo sie sitzen. Auf einem Gegner picken sie am Zugende und machen seine Hiebe schwächer. " + ziehen, f.mitte() if f else a.held.mitte(), 120.0]
-	if leer and b.zug <= 2: return ["Mehr Licht ist nicht da", "Beende den Zug" + (" mit dem Knopf unten rechts." if Eingabe.maus else ": %s." % ("%s halten" % Eingabe.name_von("ende") if Eingabe.pad else Eingabe.name_von("ende"))) + " Dann tut jeder Vogel, was sein Platz hergibt.", a._knopffeld().get_center(), 104.0]
+	if b.zug <= 1 and b.h.umgesetzt == 0: return ["Deine Vögel", Sprache.f("Sie arbeiten für dich, je nachdem, wo sie sitzen. Auf einem Gegner picken sie am Zugende und machen seine Hiebe schwächer. %s", ziehen), f.mitte() if f else a.held.mitte(), 120.0]
+	if leer and b.zug <= 2: return [Sprache.t("Mehr Licht ist nicht da"), Sprache.t("Beende den Zug") + (Sprache.t(" mit dem Knopf unten rechts.") if Eingabe.maus else Sprache.f(": %s.", (Sprache.f("%s halten", Eingabe.name_von("ende")) if Eingabe.pad else Eingabe.name_von("ende")))) + Sprache.t(" Dann tut jeder Vogel, was sein Platz hergibt."), a._knopffeld().get_center(), 104.0]
 	if b.zug <= 1: return ["Wer bei dir bleibt", "Vögel auf Pirmin geben am Zugende Deckung. Umsetzen kannst du jeden Zug einen, mehr nur mit Karten.", a.held.mitte(), 150.0]
-	if b.zug == 2 and b.h.umgesetzt == 0: return ["Auf eine Karte", "Setz einen Vogel auf eine Handkarte. Sie bleibt liegen und wird stärker, solange er darauf sitzt. " + ziehen, Vector2(640, 716), 0.0]
-	if b.zug == 3 and b.h.umgesetzt == 0: return ["In den Käfig", "Hier wird ein Vogel jeden Zug stärker, hilft aber nicht. Holst du einen heraus, kommen alle auf einmal. " + ziehen, _kaefig, 66.0]
-	if not fangbar().is_empty(): return ["Käfig zu", "Wer kaum noch Leben hat, passt in den Käfig. Dort bleibt er den ganzen Abstieg und schlägt für dich zu. Er frisst aber auch. %s." % ("Klick auf den Käfig" if Eingabe.maus else "Fangen: " + Eingabe.name_von("arm")), a._armort(), 52.0]
-	if b.zug in [4, 5]: return ["Sieh dich um", ("Zeig auf Gegner, Vögel oder Pirmin" if Eingabe.maus else "Drück nach oben und wähle Gegner, Vögel oder Pirmin") + ". Alles hier erklärt sich selbst, wenn du es ansiehst.", a.held.mitte(), 0.0]
+	if b.zug == 2 and b.h.umgesetzt == 0: return ["Auf eine Karte", Sprache.f("Setz einen Vogel auf eine Handkarte. Sie bleibt liegen und wird stärker, solange er darauf sitzt. %s", ziehen), Vector2(640, 716), 0.0]
+	if b.zug == 3 and b.h.umgesetzt == 0: return ["In den Käfig", Sprache.f("Hier wird ein Vogel jeden Zug stärker, hilft aber nicht. Holst du einen heraus, kommen alle auf einmal. %s", ziehen), _kaefig, 66.0]
+	if not fangbar().is_empty(): return ["Käfig zu", Sprache.f("Wer kaum noch Leben hat, passt in den Käfig. Dort bleibt er den ganzen Abstieg und schlägt für dich zu. Er frisst aber auch. %s.", ("Klick auf den Käfig" if Eingabe.maus else Sprache.f("Fangen: %s", Eingabe.name_von("arm")))), a._armort(), 52.0]
+	if b.zug in [4, 5]: return [Sprache.t("Sieh dich um"), (Sprache.t("Zeig auf Gegner, Vögel oder Pirmin") if Eingabe.maus else Sprache.t("Drück nach oben und wähle Gegner, Vögel oder Pirmin")) + Sprache.t(". Alles hier erklärt sich selbst, wenn du es ansiehst."), a.held.mitte(), 0.0]
 	return []

@@ -25,7 +25,7 @@ func _ready() -> void:
 	st = Stand.lade(); if "--pruefe" in a: _pruefe(); return
 	var cl := CanvasLayer.new(); cl.layer = 50; _schleier.color = Color("05080c"); _schleier.set_anchors_preset(Control.PRESET_FULL_RECT); _schleier.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(_schleier); add_child(cl); add_child(meldungen)
 	st.menue.connect(oeffne_menue); Menuebild.wende_an(st); get_tree().auto_accept_quit = true
-	if "--aktualisiert" in a: _meldung = "Das Update ist fertig. Du spielst jetzt Version %s." % Update.version()
+	if "--aktualisiert" in a: _meldung = Sprache.f("Das Update ist fertig. Du spielst jetzt Version %s.", Update.version())
 	elif "--update-fehler" in a: _meldung = "Das Update hat nicht geklappt, die bisherige Version ist unverändert. Läuft Nethermost vielleicht noch ein zweites Mal?"
 	elif st.opt.suchen: Update.suche()
 	geh("titel" if _meldung == "" else "neuigkeiten")
@@ -42,6 +42,12 @@ func _pruefe() -> void:
 	for id: String in Traenke.D.keys() + ["leer", "trank", "scherben"]: if Stil.bild("trank/" + id) == null: fehlt.append("trank/" + id)
 	for id: String in Gegner.D: if not Figur.D.has(id): fehlt.append("Figur.D " + id)
 	for b: String in Deutung.VERWERFUNG.values() + Planbild.LEGENDE.map(Planbild._legendenbild) + ["zeichen/brennend", "zeichen/vorausschau", "zeichen/fluch", "ding/faust", "ding/kiste", "ding/kiste_auf", "ding/lore", "ding/siegel", "ort/titel", "ort/plan_lore", "ort/wahl", "ort/wahl_maske", "ort/wahl_schein"] + Deutung.TEIL.values().map(func(q: String) -> String: return "zeichen/" + q) + Deutung.HIEBSTUFEN.map(func(q: Array) -> String: return "zeichen/" + q[1]) + Segen.D.values().map(func(q: Dictionary) -> String: return q.bild) + Fortschritt.KAUE.values().map(func(q: Dictionary) -> String: return q.bild) + Deutung.ABSICHT.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.EIGEN.values().map(func(q: Array) -> String: return "zeichen/" + q[0]) + Deutung.ZUSTAND.keys().map(func(q: String) -> String: return Deutung.zeichen(q)): if Stil.bild(b) == null: fehlt.append(b)
+	var sprache := Sprache.jetzt
+	for q: String in Sprache.LISTE:
+		Sprache.stelle(q); if q != "de" and Sprache.jetzt == q and Sprache._suche("Neuigkeiten") == "": fehlt.append("sprachen/" + q)
+		if Neuigkeitenbild._datei("" if q == "de" else "." + q) == "": fehlt.append("CHANGELOG " + q)
+		for art: String in ["titel", "text", "fett"]: if not Stil.schrift(art).has_char(Sprache.LISTE[q].unicode_at(0)): fehlt.append("Schrift %s %s" % [q, art])
+	Sprache.stelle(sprache)
 	for v: String in Tiefe.VERWERFUNGEN.keys() + Tiefe.ENDLOS.keys(): if not Deutung.VERWERFUNG.has(v): fehlt.append("Verwerfung " + v)
 	for z: String in Zonen.LISTE: for g: Array in Zonen.gruppen(z, "waechter"): if not Deutung.WAECHTER.has(g[0]): fehlt.append("Hinweis " + g[0])
 	for id: String in Funde.D: if Stil.bild("fund/" + id) == null: fehlt.append("fund/" + id)
@@ -115,13 +121,13 @@ func _bau(w: String) -> Node2D:
 			return Wahlschirm.neu(st, {"titel": "Die Truhe", "unter": "Verschlossen war sie nicht. Nur gemieden.", "ort": "ort/rast", "dunkel": 0.5, "b": 360.0, "strahl": r != "", "laut": "truhe", "wahl": [{"id": "nimm", "titel": t[0], "text": t[1], "bild": "relikt/" + r if r != "" else "weg/truhe", "bildgroesse": 150.0, "schrift": 20, "fuss": "Mitnehmen" if r != "" else "Weiter"}]})
 		"rast":
 			var n := mini(l.rastheilung(), l.leben_max - l.leben); var sh := l.lauf_wert("schaerf_heil")
-			var darf := l.kann_rasten(); var o := {"titel": "Nachtlager", "unter": "Ein Strohsack, eine Decke und ein Feuer, das noch glimmt. Für ein paar Stunden ist der Berg still.", "ort": "ort/rast", "dunkel": 0.18, "h": 300.0, "wahl": [{"id": "raste", "titel": "Rasten", "an": darf, "text": "Du kommst nicht zur Ruhe. Etwas, das du trägst, lässt dich nicht." if not darf else "Du heilst %d Leben.\n%d von %d werden zu %d." % [n, l.leben, l.leben_max, l.leben + n] if n > 0 else "Du bist unverletzt. Es riecht trotzdem nach Suppe.", "farbe": Color("ff9a6a"), "bild": "weg/fuellort"}, {"id": "schaerfe", "titel": "Schärfen", "text": "Eine Karte deiner Wahl wird für diesen Abstieg besser." + ("\nDazu heilst du %d Leben." % sh if sh > 0 else ""), "farbe": Color("8fd0dc"), "bild": "relikt/schleifstein", "an": not l.waehlbar("schaerfen").is_empty()}]}
+			var darf := l.kann_rasten(); var o := {"titel": Sprache.t("Nachtlager"), "unter": Sprache.t("Ein Strohsack, eine Decke und ein Feuer, das noch glimmt. Für ein paar Stunden ist der Berg still."), "ort": "ort/rast", "dunkel": 0.18, "h": 300.0, "wahl": [{"id": "raste", "titel": Sprache.t("Rasten"), "an": darf, "text": Sprache.t("Du kommst nicht zur Ruhe. Etwas, das du trägst, lässt dich nicht.") if not darf else Sprache.f("Du heilst %d Leben.\n%d von %d werden zu %d.", [n, l.leben, l.leben_max, l.leben + n]) if n > 0 else Sprache.t("Du bist unverletzt. Es riecht trotzdem nach Suppe."), "farbe": Color("ff9a6a"), "bild": "weg/fuellort"}, {"id": "schaerfe", "titel": Sprache.t("Schärfen"), "text": Sprache.t("Eine Karte deiner Wahl wird für diesen Abstieg besser.") + (Sprache.f("\nDazu heilst du %d Leben.", sh) if sh > 0 else ""), "farbe": Color("8fd0dc"), "bild": "relikt/schleifstein", "an": not l.waehlbar("schaerfen").is_empty()}]}
 			if l.hat_kaue("fuellort_plus"):
-				o.wahl.append({"id": "saeubere", "titel": "Säubern", "text": "Entferne eine Karte aus dem Deck. Geht einmal je Sohle.", "farbe": Color("c9a8f0"), "bild": "relikt/besen", "an": l.kann_saeubern()}); o.wahl.append({"id": "staehle", "titel": "Stählen", "text": "Im nächsten Kampf beginnst du mit 2 Wucht. Dazu heilst du %d Leben." % mini(5, l.leben_max - l.leben), "farbe": Color("ffc860"), "bild": "zeichen/wucht"}); o["b"] = 272.0
-			if l.kann_abschlagen() and l.stein <= 0 and l.abweichung > 0: o.wahl.append({"id": "abschlagen", "titel": "Nachmessen", "text": "Eine Abweichung weniger, %d bleiben.\nDas Soll schwankt weniger, Punktlandungen treffen dafür schwächer." % (l.abweichung - 1), "farbe": Color("9fc4ff"), "bild": "ding/lot"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
-			elif l.kann_abschlagen() and not l.gefangen.is_empty(): var wer: Dictionary = l.gefangen[Schwarm.schwacher_fang(l.gefangen)]; o.wahl.append({"id": "abschlagen", "titel": "Freilassen", "text": "%s darf gehen, %d bleiben.\nJe Kampf %d Leben weniger Futter." % [Gegner.D[wer.id].name, l.gefangen.size() - 1, Schwarm.FUTTER], "farbe": Color("e88a9c"), "bild": "ding/kaefig_auf"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
-			elif l.kann_abschlagen() and l.stein <= 0: o.wahl.append({"id": "abschlagen", "titel": "Ausheilen", "text": "Ein Brandmal weniger, %d bleiben.\nHöchstes Leben +%d." % [l.brand - 1, Glut.BRAND_LEBEN], "farbe": Color("ffb48a"), "bild": "zeichen/brandmal"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
-			elif l.kann_abschlagen(): o.wahl.append({"id": "abschlagen", "titel": "Abschlagen", "text": "Ein Stein weniger im Arm, %d bleiben.\nAngriffe −1, Heilung +%d %%." % [l.stein - 1, Ader.STEIN_HEIL], "farbe": Color("8fd0dc"), "bild": "ding/faust"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+				o.wahl.append({"id": "saeubere", "titel": "Säubern", "text": "Entferne eine Karte aus dem Deck. Geht einmal je Sohle.", "farbe": Color("c9a8f0"), "bild": "relikt/besen", "an": l.kann_saeubern()}); o.wahl.append({"id": "staehle", "titel": "Stählen", "text": Sprache.f("Im nächsten Kampf beginnst du mit 2 Wucht. Dazu heilst du %d Leben.", mini(5, l.leben_max - l.leben)), "farbe": Color("ffc860"), "bild": "zeichen/wucht"}); o["b"] = 272.0
+			if l.kann_abschlagen() and l.stein <= 0 and l.abweichung > 0: o.wahl.append({"id": "abschlagen", "titel": "Nachmessen", "text": Sprache.f("Eine Abweichung weniger, %d bleiben.\nDas Soll schwankt weniger, Punktlandungen treffen dafür schwächer.", (l.abweichung - 1)), "farbe": Color("9fc4ff"), "bild": "ding/lot"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+			elif l.kann_abschlagen() and not l.gefangen.is_empty(): var wer: Dictionary = l.gefangen[Schwarm.schwacher_fang(l.gefangen)]; o.wahl.append({"id": "abschlagen", "titel": "Freilassen", "text": Sprache.f("%s darf gehen, %d bleiben.\nJe Kampf %d Leben weniger Futter.", [Gegner.D[wer.id].name, l.gefangen.size() - 1, Schwarm.FUTTER]), "farbe": Color("e88a9c"), "bild": "ding/kaefig_auf"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+			elif l.kann_abschlagen() and l.stein <= 0: o.wahl.append({"id": "abschlagen", "titel": "Ausheilen", "text": Sprache.f("Ein Brandmal weniger, %d bleiben.\nHöchstes Leben +%d.", [l.brand - 1, Glut.BRAND_LEBEN]), "farbe": Color("ffb48a"), "bild": "zeichen/brandmal"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
+			elif l.kann_abschlagen(): o.wahl.append({"id": "abschlagen", "titel": "Abschlagen", "text": Sprache.f("Ein Stein weniger im Arm, %d bleiben.\nAngriffe −1, Heilung +%d %%.", [l.stein - 1, Ader.STEIN_HEIL]), "farbe": Color("8fd0dc"), "bild": "ding/faust"}); o["b"] = 292.0 if o.wahl.size() < 4 else 272.0 if o.wahl.size() < 5 else 226.0
 			if not darf: o["knopf"] = "Weitergehen"
 			return Wahlschirm.neu(st, o)
 		"wende": return Begegnung.neu(st)
@@ -129,26 +135,25 @@ func _bau(w: String) -> Node2D:
 	push_error("Unbekannter Ort " + w); return Titelbild.neu(st)
 func _bau_segen() -> Node2D:
 	var l := st.lauf; var farben := {"sicher": Color("8fd0dc"), "deck": Stil.GOLD, "gier": Color("ff7a8a"), "warm": Color("ffb26a"), "herz": Color("ff9a6a")}; var fuss := {"sicher": "ohne Haken", "deck": "für dein Deck", "gier": "gegen einen Preis", "warm": "weil es zuletzt so kurz war", "herz": "statt des Schlusssteins"}; var n: int = l.angebot.wahl.size()
-	return Wahlschirm.neu(st, {"titel": "Odilies Segen", "unter": "„Nimm wenigstens etwas mit, Kind.“", "ort": "ort/kaue", "dunkel": 0.62, "b": 290.0 if n < 4 else 272.0, "wahl": range(n).map(func(i: int) -> Dictionary: var q: Dictionary = l.angebot.wahl[i]; return {"id": "s%d" % i, "titel": q.name, "text": q.text, "farbe": farben[q.art], "bild": q.bild, "fuss": fuss[q.art]})})
+	return Wahlschirm.neu(st, {"titel": "Odilies Segen", "unter": "„Nimm wenigstens etwas mit, Kind.“", "ort": "ort/kaue", "dunkel": 0.62, "b": 290.0 if n < 4 else 272.0, "wahl": range(n).map(func(i: int) -> Dictionary: var q: Dictionary = l.angebot.wahl[i]; return {"id": "s%d" % i, "titel": q.name, "text": q.text if q.art != "herz" else Sprache.t(Relikte.HERZ[q.tun[0][1]].text) + Sprache.t(" Dafür gibt es auf der ersten Sohle keinen Schlussstein."), "farbe": farben[q.art], "bild": q.bild, "fuss": fuss[q.art]})})
 func _bau_schrein() -> Node2D:
 	var l := st.lauf; var a := l.angebot; var opfer: String = a.opfer; var fluch: Dictionary = Blatt.daten(a.fluch); var karte := {"id": a.karte, "plus": true}
 	return Wahlschirm.neu(st, {"titel": "Schrein der Tiefe", "unter": "Jemand hat hier Kerzen hingestellt. Sie brennen nach unten.", "ort": "ort/wende", "dunkel": 0.5, "h": 370.0, "y": 200.0, "b": 310.0, "knopf": "Weitergehen", "wahl": [
 		{"id": "verdoppeln", "titel": "Verdoppeln", "text": "Nimm eine Karte aus deinem Deck ein zweites Mal mit.", "farbe": Stil.GOLD, "bild": "weg/schrein"},
-		{"id": "opfern", "titel": "Opfern", "text": "Gib „%s“ her und bekomme 2 andere Relikte." % Relikte.daten(opfer).name if opfer != "" else "Du hast kein Relikt, das er haben will.", "farbe": Color("8fd0dc"), "bild": "relikt/" + opfer if opfer != "" else "weg/truhe", "an": opfer != ""},
-		{"id": "fluch", "titel": "Auf dich nehmen", "text": "Du bekommst „%s“: %s
-Dafür kommt der Fluch „%s“ ins Deck: %s" % [Blatt.name(karte), Blatt.text(karte), fluch.name, Blatt.text({"id": a.fluch, "plus": false})], "schrift": 16, "farbe": Color("c98aff"), "bild": "zeichen/fluch"}]})
+		{"id": "opfern", "titel": "Opfern", "text": Sprache.f("Gib „%s“ her und bekomme 2 andere Relikte.", Relikte.daten(opfer).name) if opfer != "" else "Du hast kein Relikt, das er haben will.", "farbe": Color("8fd0dc"), "bild": "relikt/" + opfer if opfer != "" else "weg/truhe", "an": opfer != ""},
+		{"id": "fluch", "titel": "Auf dich nehmen", "text": Sprache.f("Du bekommst „%s“: %s\nDafür kommt der Fluch „%s“ ins Deck: %s", [Blatt.name(karte), Blatt.text(karte), fluch.name, Blatt.text({"id": a.fluch, "plus": false})]), "schrift": 16, "farbe": Color("c98aff"), "bild": "zeichen/fluch"}]})
 ## Was im laufenden Abstieg gerade gelungen ist, meldet sich oben rechts
 func _melde() -> void:
 	if st.lauf == null or st.lauf.phase == "ende": return
 	for q: Array in st.fort.pruefe_live(st.lauf, kampf if st.lauf.phase == "kampf" and not st.kampf.is_empty() else null):
 		match q[0]:
-			"faehrte": meldungen.zeige("weg/faehrten", "Fährte: " + Faehrten.D[q[1]].name, Brettbild.lohn(q[1]))
-			"patina": meldungen.zeige("relikt/" + q[1], Relikte.D[q[1]].name + " reift", "Eine neue Stufe Patina, ab dem nächsten Abstieg.", Color("ffbe7a"))
-			"praegung": meldungen.zeige("ding/kosten", "Prägung: " + Blatt.D[q[1]].name, "Ab dem nächsten Abstieg kannst du sie einsetzen.", Color("9fd6e0"))
+			"faehrte": meldungen.zeige("weg/faehrten", Sprache.f("Fährte: %s", Faehrten.D[q[1]].name), Fortschritt.lohn(q[1]))
+			"patina": meldungen.zeige("relikt/" + q[1], Sprache.f("%s reift", Relikte.D[q[1]].name), Sprache.t("Eine neue Stufe Patina, ab dem nächsten Abstieg."), Color("ffbe7a"))
+			"praegung": meldungen.zeige("ding/kosten", Sprache.f("Prägung: %s", Blatt.D[q[1]].name), "Ab dem nächsten Abstieg kannst du sie einsetzen.", Color("9fd6e0"))
 func _kampftempo() -> float: return tempo * [1.0, 1.8, 3.2][clampi(int(st.opt.schnell), 0, 2)]
 func _bau_kampf() -> Kampfbild:
 	var l := st.lauf; kampf = Kampf.laden(st.kampf) if not st.kampf.is_empty() else l.beginne_kampf(); if st.kampf.is_empty(): st.kampf = kampf.sichern(); st.sichere()
-	var b := Kampfbild.neu(kampf, {"sohle": l.sohle, "etage": l.etage + 1, "ort": "Wächter" if l.etage >= Weg.ETAGEN else "Etage %d" % (l.etage + 1), "lohn": l.lohn, "plaetze": l.guertel(), "relikte": l.relikte, "schluss": l.schluss, "steine": l.steine(), "verwerfungen": l.verwerfungen, "patina": l.ausbau.get("patina", {}), "bild": "ort/" + (_waechterort(l.zone) if l.etage >= Weg.ETAGEN else l.zone), "lehre": st.fort.wert("runs") == 0 and l.kaempfe == 0})
+	var b := Kampfbild.neu(kampf, {"sohle": l.sohle, "etage": l.etage + 1, "ort": "Wächter" if l.etage >= Weg.ETAGEN else Sprache.f("Etage %d", (l.etage + 1)), "lohn": l.lohn, "plaetze": l.guertel(), "relikte": l.relikte, "schluss": l.schluss, "steine": l.steine(), "verwerfungen": l.verwerfungen, "patina": l.ausbau.get("patina", {}), "bild": "ort/" + (_waechterort(l.zone) if l.etage >= Weg.ETAGEN else l.zone), "lehre": st.fort.wert("runs") == 0 and l.kaempfe == 0})
 	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.buehne = st.opt.buehne; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); _melde(); st.sichere()); return b
 
 # --- Was nach einem Bildschirm geschieht ---
@@ -208,7 +213,7 @@ func _fertig(was: Variant) -> void:
 			if was == "auf": Klang.spiele("korb_auf"); l.fahre_auf()
 			else:
 				Klang.spiele("korb_ab"); if was != "tiefer": Klang.spiele("herzschlag")
-				l.tiefer("" if was == "tiefer" else was); if l.sohle > st.fort.wert("sohle_hoch"): meldungen.zeige("weg/abstieg", "Neuer Rekord: Sohle %d" % l.sohle, "So tief warst du noch nie.", Color("ffd25a"), "sieg")
+				l.tiefer("" if was == "tiefer" else was); if l.sohle > st.fort.wert("sohle_hoch"): meldungen.zeige("weg/abstieg", Sprache.f("Neuer Rekord: Sohle %d", l.sohle), "So tief warst du noch nie.", Color("ffd25a"), "sieg")
 			weiter()
 		"herzstueck":
 			if was != "nein": Klang.spiele("herzschlag")

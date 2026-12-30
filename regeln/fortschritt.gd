@@ -125,7 +125,7 @@ func _ep_zeilen(l: Lauf) -> Array:
 	for q: Array in [["Kämpfe", "sieg_kampf", "kampf"], ["Brocken", "sieg_brocken", "brocken"], ["Wächter", "sieg_waechter", "waechter"], ["Ohne Kratzer", "unversehrt", "unversehrt"]]: var n: int = int(l.stat.get(q[1], 0)); neu.call(q[0], n, n * Raenge.EP[q[2]])
 	if l.ausgang == "aufgefahren": neu.call("Lebend aufgefahren", 1, Raenge.EP.aufgefahren)
 	if not l.probe(): var tiefer := l.sohle - maxi(wert("sohle_%s_hoch" % l.held()), 1); neu.call("Tiefer als je zuvor", tiefer, tiefer * Raenge.EP.sohle)
-	if wert("runs_" + l.held()) == 0: neu.call("Erste Schicht mit " + Helden.D[l.held()].name, 1, Raenge.EP.erste)
+	if wert("runs_" + l.held()) == 0: neu.call(Sprache.f("Erste Schicht mit %s", Helden.D[l.held()].name), 1, Raenge.EP.erste)
 	var summe := 0; for q: Array in o: summe += q[2]
 	if l.druck() > 0: neu.call("Tiefendruck", l.druck(), summe * l.druck() * Raenge.DRUCK_P / 100)
 	if l.probe(): for q: Array in o: q[2] = maxi(q[2] / 2, 1)
@@ -224,3 +224,12 @@ func _aus_alt() -> void:
 		if h == "marthe": n = n + 1 if "erste_fahrt" in faehrten else 0
 		elif not h in figuren(): n = 0
 		if n > 0: rang_je[h] = n
+## Was eine Faehrte oeffnet, in Worten
+static func lohn(f: String) -> String:
+	var g: Dictionary = Faehrten.D[f].gibt; var t := [Sprache.f("%d Erfahrung", Faehrten.D[f].ep)]
+	if g.has("funde"): t.append(Sprache.f("%d neue Funde", g.funde.size()) if g.funde.size() > 1 else Sprache.t("ein neuer Fund"))
+	if g.has("schluss"): t.append(Sprache.f("Schlusssteine %s" if g.schluss.size() > 1 else "Schlussstein %s", Sprache.reihe(g.schluss.map(func(k: String) -> String: return Relikte.SCHLUSSSTEINE[k].name), ", ")))
+	if g.has("aspekte"): t.append(Sprache.f("Aspekt %s", Sprache.reihe(g.aspekte.map(func(k: String) -> String: return Helden.ASPEKTE[k].name), ", ")))
+	if g.has("plaetze"): t.append(Sprache.t("ein Platz mehr für Prägungen"))
+	if g.has("erz"): t.append(Sprache.f("%d Erz", g.erz))
+	return Sprache.reihe(t, ", ")

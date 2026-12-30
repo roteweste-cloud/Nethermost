@@ -42,7 +42,7 @@ func _druecke(id: String) -> void:
 	if teil == "karten":
 		if not f.kennt_karte(id): return
 		if f.schalte(id): Klang.spiele("schaerfen" if id in f.aktiv else "tick"); var c := _karten[_ids.find(id)]; c.karte["praeg"] = f.praegstufe(id) if id in f.aktiv else 0; c.queue_redraw()
-		else: _ruettel = 1.0; Klang.spiele("nein"); _klage = "Legendäre Karten nehmen keine Prägung an." if Blatt.legendaer(id) else "Diese Karte ist noch blank. Spiele sie öfter." if f.praegstufe(id) == 0 else "Es wirken schon %d Prägungen. Nimm erst eine andere zurück." % f.plaetze(); _klage_zeit = 2.4
+		else: _ruettel = 1.0; Klang.spiele("nein"); _klage = "Legendäre Karten nehmen keine Prägung an." if Blatt.legendaer(id) else "Diese Karte ist noch blank. Spiele sie öfter." if f.praegstufe(id) == 0 else Sprache.f("Es wirken schon %d Prägungen. Nimm erst eine andere zurück.", f.plaetze()); _klage_zeit = 2.4
 	elif teil == "chronik": DisplayServer.clipboard_set(str(f.chronik[int(id.substr(1))].saat)); Klang.spiele("tick"); _klage = "Saat kopiert."; _klage_zeit = 2.0; return
 	elif teil == "relikte" and Patina.stufe(int(f.reife.get(id, 0))) >= 2: f.eigen[id] = 1 - int(f.eigen.get(id, 1)); Klang.spiele("ader")
 	st.sichere()
@@ -78,7 +78,7 @@ func _male(ci: CanvasItem) -> void:
 	kopfstreifen(ci, "ort/sammlung", ob + 120.0, Color(0.8, 0.8, 0.83), li, 904); Stil.zeile(ci, Vector2(li + 40, ob + 48), "Sammlung", 46, Stil.GOLD, "titel", -1, 6)
 	if _figur_da(): var h := felder[TEILE.size()]; Stil.tafel(ci, h.r, Stil.GOLD if ist(h) else Color(0.4, 0.42, 0.42, 0.6), Color(0.05, 0.08, 0.1), 7.0); kopfbild(ci, f.held, Rect2(h.r.position + Vector2(5, 4), Vector2(38, 38))); Stil.zeile(ci, h.r.position + Vector2(52, 31), Helden.D[f.held].name, 24, Color("ffe3ae"), "titel")
 	for i in TEILE.size(): var q := felder[i]; var hier: bool = q.id == "t_" + teil; Stil.tafel(ci, q.r, Stil.GOLD if hier or ist(q) else Color(0.4, 0.42, 0.42, 0.6), Color(0.14, 0.22, 0.25) if hier else Color(0.05, 0.08, 0.1), 7.0); Stil.zeile(ci, (q.r as Rect2).get_center() + Vector2(0, 8), ["Karten", "Relikte", "Tränke", "Chronik"][i], 24, Color("ffe3ae") if hier else Stil.MATT, "titel", 0)
-	var frei: Array = [] if teil == "chronik" else _ids.filter(f.kennt_karte) if teil == "karten" else f.frei(teil).filter(func(q: String) -> bool: return q in _ids); Stil.zeile(ci, Vector2(890, ob + 26), "Die letzten %d Abstiege" % _ids.size() if teil == "chronik" else "%d von %d entdeckt" % [frei.size(), _ids.size()], 20, Stil.BEIN, "text", 1); if teil == "karten": Stil.zeile(ci, Vector2(890, ob + 50), "Prägungen im Einsatz: %d von %d" % [f.aktiv.size(), f.plaetze()], 19, Color("ffd98a"), "fett", 1)
+	var frei: Array = [] if teil == "chronik" else _ids.filter(f.kennt_karte) if teil == "karten" else f.frei(teil).filter(func(q: String) -> bool: return q in _ids); Stil.zeile(ci, Vector2(890, ob + 26), Sprache.f("Die letzten %d Abstiege", _ids.size()) if teil == "chronik" else Sprache.f("%d von %d entdeckt", [frei.size(), _ids.size()]), 20, Stil.BEIN, "text", 1); if teil == "karten": Stil.zeile(ci, Vector2(890, ob + 50), Sprache.f("Prägungen im Einsatz: %d von %d", [f.aktiv.size(), f.plaetze()]), 19, Color("ffd98a"), "fett", 1)
 	var id := gewaehlt()
 	if id in _ids:
 		if teil == "karten": _karte_info(ci, id, id in frei)
@@ -88,33 +88,33 @@ func _male(ci: CanvasItem) -> void:
 	if teil == "karten" and id in _ids: var c := _karten[_ids.find(id)]; if not c.verdeckt: Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 902.0, 126.0)
 	verlauf(ci, Rect2(li, 735, 904 - li, 65), Color(0.03, 0.045, 0.06, 0), Color(0.03, 0.045, 0.06, 0.9)); if _klage_zeit > 0.0: Stil.zeile(ci, Vector2(460, 752), _klage, 21, Color(Stil.ROT, minf(_klage_zeit * 2.0, 1.0)), "fett", 0, 8)
 	if Eingabe.maus: Stil.zeile(ci, Vector2(li + 20, 788), "Rechtsklick: zurück", 16, Stil.MATT, "text", -1, 4)
-static func _datum(s: String) -> String: var t := s.split("-"); return "%d.%d.%s" % [int(t[2]), int(t[1]), t[0]] if t.size() == 3 else s
+static func _datum(s: String) -> String: var t := s.split("-"); return s if Sprache.jetzt in ["en", "zh"] else "%d.%d.%s" % [int(t[2]), int(t[1]), t[0]] if t.size() == 3 else s
 func _chronik(ci: CanvasItem) -> void:
 	if _ids.is_empty(): Stil.zeile(ci, Vector2(480, 330), "Noch kein Abstieg liegt hinter dir.", 24, Stil.MATT, "kursiv", 0); return
 	for i in _ids.size():
 		var c := _ort(i); if c.y < ob + 60 or c.y > 860: continue
 		var q: Dictionary = st.fort.chronik[i]; var r := Rect2(c - _gr() * 0.5, _gr()); var an := wahl == i + R; var auf: bool = q.ausgang == "aufgefahren"; Stil.tafel(ci, r, Stil.GOLD if an else Color(0.45, 0.42, 0.35, 0.5), Color(0.10, 0.16, 0.19) if an else Color(0.05, 0.08, 0.10)); Stil.symbol(ci, "weg/abstieg" if auf else "weg/waechter", r.position + Vector2(34, 31), 46)
-		Stil.zeile(ci, r.position + Vector2(68, 27), "Sohle %d%s" % [q.sohle, ", aufgefahren" if auf else ", Etage %d" % (int(q.etage) + 1)], 22, Stil.GOLD if auf else Stil.BEIN, "titel"); var a: Dictionary = Helden.ASPEKTE.get(q.aspekt, {}); Stil.zeile(ci, r.position + Vector2(68, 50), a.get("name", "") + (" · Tiefendruck %d" % q.druck if int(q.druck) > 0 else "") + (" · Tages-Abstieg" if int(q.tag) > 0 else ""), 16, Stil.MATT)
+		Stil.zeile(ci, r.position + Vector2(68, 27), Sprache.f("Sohle %d%s", [q.sohle, Sprache.t(", aufgefahren") if auf else Sprache.f(", Etage %d", (int(q.etage) + 1))]), 22, Stil.GOLD if auf else Stil.BEIN, "titel"); var a: Dictionary = Helden.ASPEKTE.get(q.aspekt, {}); Stil.zeile(ci, r.position + Vector2(68, 50), Sprache.t(a.get("name", "")) + (Sprache.f(" · Tiefendruck %d", q.druck) if int(q.druck) > 0 else "") + (Sprache.t(" · Tages-Abstieg") if int(q.tag) > 0 else ""), 16, Stil.MATT)
 		for n in mini(q.relikte.size(), 10): if Stil.gibt("relikt/" + q.relikte[n]): Stil.symbol(ci, "relikt/" + q.relikte[n], r.position + Vector2(376 + n * 32, 31), 30)
-		Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 27), _datum(q.datum), 17, Stil.BEIN, "text", 1); Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 50), "%d Erz" % q.erz, 17, Color("ffd98a"), "zahl", 1)
+		Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 27), _datum(q.datum), 17, Stil.BEIN, "text", 1); Stil.zeile(ci, Vector2(r.end.x - 16, r.position.y + 50), Sprache.f("%d Erz", q.erz), 17, Color("ffd98a"), "zahl", 1)
 func _chronik_info(ci: CanvasItem, q: Dictionary) -> void:
-	var x := _x(); var b := 294.0; Stil.zeile(ci, Vector2(x, 178), "Sohle %d" % q.sohle, 32, Stil.GOLD, "titel"); var g: String = q.gegner; var y := 190.0
-	y += Stil.satz(ci, Rect2(x, y, b, 0), "Mit allem Erz aufgefahren." if q.ausgang == "aufgefahren" else "Gefallen: " + Gegner.D[g].name if Gegner.D.has(g) else "Aufgegeben.", 18) + 4.0; y += Stil.satz(ci, Rect2(x, y, b, 0), "%d Kämpfe, Saat %d" % [q.kaempfe, q.saat], 17, Stil.MATT) + 10.0
+	var x := _x(); var b := 294.0; Stil.zeile(ci, Vector2(x, 178), Sprache.f("Sohle %d", q.sohle), 32, Stil.GOLD, "titel"); var g: String = q.gegner; var y := 190.0
+	y += Stil.satz(ci, Rect2(x, y, b, 0), "Mit allem Erz aufgefahren." if q.ausgang == "aufgefahren" else Sprache.f("Gefallen: %s", Gegner.D[g].name) if Gegner.D.has(g) else "Aufgegeben.", 18) + 4.0; y += Stil.satz(ci, Rect2(x, y, b, 0), Sprache.f("%d Kämpfe, Saat %d", [q.kaempfe, q.saat]), 17, Stil.MATT) + 10.0
 	var alle: Array = q.schluss.map(func(s: String) -> String: return "ss_" + s) + q.relikte; var m := clampf(b / maxf(ceilf(alle.size() / 3.0), 7.0), 18.0, 40.0); var je := maxi(int(b / m), 1); var n := 0
 	for r: String in alle: if Stil.gibt("relikt/" + r): Stil.symbol(ci, "relikt/" + r, Vector2(x + (n % je + 0.5) * m, y + (n / je + 0.5) * m), m * 0.94); n += 1
-	y += ceilf(n / float(je)) * m + 14.0; Stil.zeile(ci, Vector2(x, y + 14), "%d Karten" % q.deck.size(), 20, Stil.BEIN, "titel"); y += 24.0; var z := {}
-	for k: Array in q.deck: if Blatt.D.has(k[0]): var s: String = Blatt.D[k[0]].name + ("+" if k[1] else ""); z[s] = z.get(s, 0) + 1
+	y += ceilf(n / float(je)) * m + 14.0; Stil.zeile(ci, Vector2(x, y + 14), Sprache.f("%d Karten", q.deck.size()), 20, Stil.BEIN, "titel"); y += 24.0; var z := {}
+	for k: Array in q.deck: if Blatt.D.has(k[0]): var s: String = Sprache.t(Blatt.D[k[0]].name) + ("+" if k[1] else ""); z[s] = z.get(s, 0) + 1
 	var namen := z.keys(); namen.sort(); var gr := 16; while gr > 12 and Stil.satzhoehe(", ".join(namen.map(func(s: String) -> String: return ("%d× " % z[s] if z[s] > 1 else "") + s)), gr, b) > 770.0 - y: gr -= 1
 	Stil.satz(ci, Rect2(x, y, b, 0), ", ".join(namen.map(func(s: String) -> String: return ("%d× " % z[s] if z[s] > 1 else "") + s)), gr, Stil.BEIN)
 func _x() -> float: return 966.0
 func _karte_info(ci: CanvasItem, id: String, frei: bool) -> void:
 	var f := st.fort; var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("karten", id), 19, Stil.MATT); return
-	var n := int(f.gespielt.get(id, 0)); var s := f.praegstufe(id); Stil.zeile(ci, Vector2(x, 210), Blatt.D[id].name, 30, Stil.GOLD, "titel"); Stil.satz(ci, Rect2(x, 224, b, 0), "%d-mal gespielt" % n, 19)
+	var n := int(f.gespielt.get(id, 0)); var s := f.praegstufe(id); Stil.zeile(ci, Vector2(x, 210), Blatt.D[id].name, 30, Stil.GOLD, "titel"); Stil.satz(ci, Rect2(x, 224, b, 0), Sprache.f("%d-mal gespielt", n), 19)
 	_leiste(ci, Rect2(x, 260, b, 16), n, Fortschritt.PRAEG); var y := 300.0
 	var haupt := Blatt.haupt({"id": id}); var pz: Array = Blatt.PRAEG.map(func(q: float) -> int: return roundi(q * 100))
 	for i in [1, 2, 3]:
-		var hat: bool = s >= i; var t: String = ("Beim ersten Ausspielen im Kampf %d %% stärker." % pz[i] if haupt != "" else "Beim ersten Ausspielen im Kampf %d Deckung." % Blatt.PRAEG_DECKUNG[i]) if i < 3 else "Dazu einmal je Kampf: ziehe 1 Karte."
-		Stil.zeile(ci, Vector2(x, y + 18), "%s, ab %d" % [Fortschritt.PRAEGNAME[i], Fortschritt.PRAEG[i - 1]], 21, Color("ffd98a") if hat else Stil.MATT, "titel"); y += 26.0 + Stil.satz(ci, Rect2(x, y + 26, b, 0), t, 18, Stil.BEIN if hat else Color(Stil.MATT, 0.7)) + 12.0
+		var hat: bool = s >= i; var t: String = (Sprache.f("Beim ersten Ausspielen im Kampf %d %% stärker.", pz[i]) if haupt != "" else Sprache.f("Beim ersten Ausspielen im Kampf %d Deckung.", Blatt.PRAEG_DECKUNG[i])) if i < 3 else "Dazu einmal je Kampf: ziehe 1 Karte."
+		Stil.zeile(ci, Vector2(x, y + 18), Sprache.f("%s, ab %d", [Fortschritt.PRAEGNAME[i], Fortschritt.PRAEG[i - 1]]), 21, Color("ffd98a") if hat else Stil.MATT, "titel"); y += 26.0 + Stil.satz(ci, Rect2(x, y + 26, b, 0), t, 18, Stil.BEIN if hat else Color(Stil.MATT, 0.7)) + 12.0
 	if s > 0: Stil.zeile(ci, Vector2(x, y + 26), "Prägung im Einsatz" if id in f.aktiv else "Prägung ruht", 21, Stil.GRUEN if id in f.aktiv else Stil.MATT, "fett")
 func _leiste(ci: CanvasItem, r: Rect2, n: int, stufen: Array) -> void:
 	var s := 0; for g: int in stufen: if n >= g: s += 1
@@ -135,13 +135,13 @@ func _trank_info(ci: CanvasItem, id: String, frei: bool) -> void:
 	var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("traenke", id), 19, Stil.MATT); return
 	var d: Dictionary = Traenke.D[id]; var t := tranktext(id, null); Stil.symbol(ci, "trank/" + id, Vector2(x + b * 0.5, 230), 150); Stil.zeile(ci, Vector2(x, 342), t[0], 28 if Stil.breite(t[0], 28, "titel") < b else 23, Stil.GOLD, "titel"); var y := 356.0 + Stil.satz(ci, Rect2(x, 356, b, 0), t[1], 20) + 16.0
 	if not d.get("waechst", []).is_empty(): y += Stil.satz(ci, Rect2(x, y, b, 0), "Mit jeder Sohle wird er stärker.", 18, Color("ffd98a")) + 8.0
-	if d.has("ader"): Stil.satz(ci, Rect2(x, y, b, 0), "Findet sich nur, wenn dein Deck auf %s setzt." % Stil.ADERNAME[d.ader], 18, Stil.MATT)
+	if d.has("ader"): Stil.satz(ci, Rect2(x, y, b, 0), Sprache.f("Findet sich nur, wenn dein Deck auf %s setzt.", Stil.ADERNAME[d.ader]), 18, Stil.MATT)
 func _relikt_info(ci: CanvasItem, id: String, frei: bool) -> void:
 	var f := st.fort; var x := _x(); var b := 294.0; if not frei: Stil.zeile(ci, Vector2(x, 210), "Noch unentdeckt", 28, Stil.MATT, "titel"); Stil.satz(ci, Rect2(x, 226, b, 0), Raenge.woher("relikte", id), 19, Stil.MATT); return
 	var n := int(f.reife.get(id, 0)); var s := Patina.stufe(n); Stil.zeile(ci, Vector2(x, 176), Relikte.D[id].name, 28 if Stil.breite(Relikte.D[id].name, 28, "titel") < b else 23, Stil.GOLD, "titel"); Stil.zeile(ci, Vector2(x, 200), Patina.STUFENNAME[s], 19, Color("ffd98a"), "kursiv")
-	var y := 214.0; y += Stil.satz(ci, Rect2(x, y, b, 0), Patina.EINS[id].text if s > 0 else Relikte.D[id].text, 19) + 14.0; Stil.zeile(ci, Vector2(x, y + 14), "%d gewonnene Kämpfe zusammen" % n, 17, Stil.MATT); y += 22.0; _leiste(ci, Rect2(x, y, b, 16), n, Patina.SCHWELLE); y += 34.0
-	if s == 0: Stil.zeile(ci, Vector2(x, y + 14), "Ab %d Kämpfen:" % Patina.SCHWELLE[0], 18, Stil.MATT, "fett"); y += 20.0 + Stil.satz(ci, Rect2(x, y + 20, b, 0), Patina.EINS[id].text, 18, Color(Stil.MATT, 0.85)) + 14.0
-	Stil.zeile(ci, Vector2(x, y + 16), "Eigenheit" + (", wähle eine:" if s >= 2 else " ab %d Kämpfen:" % Patina.SCHWELLE[1]), 19, Stil.BEIN if s >= 2 else Stil.MATT, "fett"); y += 26.0
+	var y := 214.0; y += Stil.satz(ci, Rect2(x, y, b, 0), Patina.EINS[id].text if s > 0 else Relikte.D[id].text, 19) + 14.0; Stil.zeile(ci, Vector2(x, y + 14), Sprache.f("%d gewonnene Kämpfe zusammen", n), 17, Stil.MATT); y += 22.0; _leiste(ci, Rect2(x, y, b, 16), n, Patina.SCHWELLE); y += 34.0
+	if s == 0: Stil.zeile(ci, Vector2(x, y + 14), Sprache.f("Ab %d Kämpfen:", Patina.SCHWELLE[0]), 18, Stil.MATT, "fett"); y += 20.0 + Stil.satz(ci, Rect2(x, y + 20, b, 0), Patina.EINS[id].text, 18, Color(Stil.MATT, 0.85)) + 14.0
+	Stil.zeile(ci, Vector2(x, y + 16), Sprache.t("Eigenheit") + (Sprache.t(", wähle eine:") if s >= 2 else Sprache.f(" ab %d Kämpfen:", Patina.SCHWELLE[1])), 19, Stil.BEIN if s >= 2 else Stil.MATT, "fett"); y += 26.0
 	for i in 2:
 		var e: String = Patina.eigen_von(id, i, f.held); var an := s >= 2 and int(f.eigen.get(id, -1)) == i; var t := Patina.eigen_text(e, s); var h := Stil.satzhoehe(t, 17, b - 24) + 38.0; Stil.tafel(ci, Rect2(x, y, b, h), Stil.GOLD if an else Color(0.4, 0.42, 0.42, 0.5), Color(0.15, 0.2, 0.18) if an else Color(0.05, 0.08, 0.1)); Stil.zeile(ci, Vector2(x + 12, y + 24), Patina.EIGEN[e].name, 21, Color("ffe3ae") if an else Stil.MATT, "titel"); Stil.satz(ci, Rect2(x + 12, y + 30, b - 24, 0), t, 17, Stil.BEIN if s >= 2 else Stil.MATT); y += h + 8.0
-	Stil.satz(ci, Rect2(x, y + 4, b, 0), "Ab %d Kämpfen wirkt sie doppelt." % Patina.SCHWELLE[2], 17, Color("ffd98a") if s >= 3 else Stil.MATT)
+	Stil.satz(ci, Rect2(x, y + 4, b, 0), Sprache.f("Ab %d Kämpfen wirkt sie doppelt.", Patina.SCHWELLE[2]), 17, Color("ffd98a") if s >= 3 else Stil.MATT)

@@ -13,7 +13,7 @@ const WORTE := {
 	"verbrauche_hand": ["Verbrauchen", "Diese Karte ist danach für den Kampf weg.", "Verbrauchen"],
 	"kopiere_hand": ["Spiegeln", "Von dieser Karte bekommst du eine Kopie. Sie kostet nichts.", "Kopieren"],
 	"anfachen": ["Anfachen", "Diese Karte wird heißer.", "Anfachen"],
-	"zange": ["Zange", "Was du hier auswählst, wird am Zugende nicht heißer.", "Festhalten"],
+	"zange": ["Zange", "Was du hier auswählst, wird am Zugende nicht heißer.", "Festhalten‖Zange"],
 	"abschrecken": ["Abschrecken", "Diese Karte wird kalt. Je Stufe bekommst du Deckung.", "Abschrecken"],
 	"einlegen": ["In den Meiler", "Kommt nach zwei Zügen weißglühend und umsonst zurück.", "Einlegen"],
 	"langer_brand": ["Langer Brand", "Kommt erst nach drei Zügen zurück, wirkt dafür zweimal.", "Einlegen"],
@@ -97,7 +97,7 @@ func _male(ci: CanvasItem) -> void:
 	if wahl < _karten.size() and _zeit > 0.3: _erklaere(ci, _karten[wahl])
 	if einzeln(): return
 	var r := knopf(); var hier := wahl >= _karten.size(); if hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(_zeit * 4.0)))
-	Schirm.platte(ci, "ding/knopf_an" if bereit() else "ding/knopf_aus", r); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "So lassen" if q.was == "peilung" and an.is_empty() else "%s (%d)" % [w[2], an.size()], 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
+	Schirm.platte(ci, "ding/knopf_an" if bereit() else "ding/knopf_aus", r); Stil.zeile(ci, r.get_center() + Vector2(0, 8), "Alles behalten" if q.was == "vorausschau" and an.is_empty() else "So lassen" if q.was == "peilung" and an.is_empty() else Sprache.f("%s (%d)", [w[2], an.size()]), 24, Color("fff0dc") if bereit() else Stil.MATT, "titel", 0, 6); Schirm.taste(ci, Vector2(r.end.x - 4, r.position.y + 4), "behalten")
 ## Stichworte dort, wo sie keine andere Karte verdecken: rechts neben kurzen Reihen, unter langen. Bei mehreren Reihen neben der Karte
 func _erklaere(ci: CanvasItem, c: Kartenbild) -> void:
 	var l := Erklaerung.begriffe(c.karte)

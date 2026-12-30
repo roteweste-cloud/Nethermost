@@ -21,7 +21,7 @@ static func _neigung(n: int) -> float: return -PI * n / float(Mass.ABW_MAX)
 func zeige(ev: Dictionary) -> bool:
 	var fx := a._fx; var h := a.held; var n: int = ev.get("n", 0); var scheibe := mitte()
 	match ev.art:
-		"soll": _puls = 1.0; fx.zahl(scheibe - Vector2(-10, 74), "Soll %+d" % n, BLAU if n > 0 else Color("ffb48a"), 28); await a.warte(0.12)
+		"soll": _puls = 1.0; fx.zahl(scheibe - Vector2(-10, 74), Sprache.f("Soll %+d", n), BLAU if n > 0 else Color("ffb48a"), 28); await a.warte(0.12)
 		"sicher": _puls = 1.0; fx.ring(scheibe, BLAU, 110, 0.4, 10); fx.zahl(scheibe - Vector2(-10, 74), "Die nächste sitzt", BLAU, 24); await a.warte(0.12)
 		"landung":
 			_stimmt = 1.0; var viele: int = a.b.h.landungen; fx.ring(scheibe, Color("fff0b8"), 170, 0.45, 16); fx.funken(scheibe, 22, 420, Color("ffe08a")); fx.ring(h.mitte(), BLAU, 300, 0.5, 22); fx.glanz(h.mitte(), Color(0.45, 0.68, 1.0), 260, 0.45); a._blitz_rand(TINTE, 0.55)
@@ -65,9 +65,9 @@ func male_soll(ci: CanvasItem) -> void:
 		if kommt: f.a = 0.65 + 0.3 * sin(z * 7.0)
 		ci.draw_arc(p, r - 5.0, w + luecke, w + je - luecke, maxi(3, 48 / soll), f, 11.0, true)
 	var zahl: String = "✓" if voll else str(int(h.licht)); var gr := roundi(42.0 + 10.0 * _puls + 12.0 * _stimmt); Stil.zeile(ci, p + Vector2(0, 11), zahl, gr, Color("fff0b8") if voll else Color("e8f0ff"), "zahl", 0, 8)
-	Stil.zeile(ci, p + Vector2(0, 29), "aufgegangen" if voll and soll > 0 else "von %d" % soll, 13 if voll else 16, Color("ffe08a") if voll else Color("a9c2ec"), "fett", 0, 4)
+	Stil.zeile(ci, p + Vector2(0, 29), "aufgegangen" if voll and soll > 0 else Sprache.f("von %d", soll), 13 if voll else 16, Color("ffe08a") if voll else Color("a9c2ec"), "fett", 0, 4)
 	if h.sicher > 0: Stil.symbol(ci, "zeichen/mass", p + Vector2(46, -44), 30.0 + 2.0 * sin(z * 4.0)); if h.sicher > 1: Stil.zeile(ci, p + Vector2(58, -32), "×%d" % h.sicher, 16, Color.WHITE, "zahl", 0, 5)
-	if hell and a.k.ausgang == "": Stil.zeile(ci, p + Vector2(0, -70), "danach %d" % a.b.dann, 17, Color("a9c2ec"), "fett", 0, 5)
+	if hell and a.k.ausgang == "": Stil.zeile(ci, p + Vector2(0, -70), Sprache.f("danach %d", a.b.dann), 17, Color("a9c2ec"), "fett", 0, 5)
 
 # --- Offene Karten: Zettel an einer Leine ueber ihr, links haengt, was als Naechstes kommt ---
 func ort(i: int) -> Vector2: var n := maxi(a.b.get("obere", []).size(), 1); var je := minf(42.0, 330.0 / n); return Vector2(a.li + 100.0 + i * je, a.ob + 92.0 + 5.0 * sin(PI * (i + 0.5) / n))
@@ -115,8 +115,8 @@ func male_knopf(ci: CanvasItem) -> void:
 func male_ansage(ci: CanvasItem) -> void:
 	if a.armtat == "oben":
 		var c: Dictionary = a.k.zieh[-1]; if a._oben_einzeln(): a._bogen_zum_ziel(ci, ort(0) + Vector2(0, 26), Kartenbild.farbe(c))
-		Stil.zeile(ci, Vector2(640, 76), Blatt.name(c) + " vom Ziehstapel", 27, Color("ffe6a0"), "titel", 0, 8); return
-	Stil.zeile(ci, Vector2(640, 76), "Das Soll war eben immer schon %d. %s wirkt noch einmal." % [int(a.b.h.soll) - int(a.b.h.licht), Blatt.name(a.k.letzte)], 27, Color("cfe0ff"), "titel", 0, 8)
+		Stil.zeile(ci, Vector2(640, 76), Sprache.f("%s vom Ziehstapel", Blatt.name(c)), 27, Color("ffe6a0"), "titel", 0, 8); return
+	Stil.zeile(ci, Vector2(640, 76), Sprache.f("Das Soll war eben immer schon %d. %s wirkt noch einmal.", [int(a.b.h.soll) - int(a.b.h.licht), Blatt.name(a.k.letzte)]), 27, Color("cfe0ff"), "titel", 0, 8)
 
 # --- Auf der Karte: ihre Zahl statt der Lampen. Gold, wenn sie genau aufgeht ---
 static func eigen(k: Dictionary) -> bool: return Stil.wer == "hedwig" or Hedwig.KARTEN.has(k.id)
@@ -131,17 +131,17 @@ static func male_zahl(c: Kartenbild, n: int) -> void:
 # --- Erklaerungen ---
 func knopftafel() -> Array:
 	var n: int = a.b.h.abweichung; var wie := "Fünf Abweichungen. Mehr Irrtum verträgt der Berg nicht." if n >= Mass.ABW_MAX else "In diesem Kampf hat er sich schon geirrt." if a.b.h.irrt_weg > 0 else "Einmal je Kampf ist das Soll genau das, was schon daliegt. Die letzte Karte wirkt noch einmal, als wäre sie aufgegangen."
-	return ["Der Berg irrt sich", wie + " Abweichung: %d von %d." % [n, Mass.ABW_MAX] + (" Das Soll schwankt um %d mehr, dafür macht jede Punktlandung %d Schaden an alle." % [n, n * Mass.ABW_SCHADEN] if n > 0 else " Je Abweichung schwankt das Soll um 1 mehr, dafür macht jede Punktlandung %d Schaden an alle." % Mass.ABW_SCHADEN), BLAU, "ding/lot"]
-func solltafel() -> Array: return ["Soll %d" % a.b.h.soll, "Es fehlen %d. Geht die Summe genau auf, wirkt die letzte Karte zweimal. Das nächste Soll ist %d." % [a.b.h.licht, a.b.dann] if a.b.h.licht > 0 else "Genau aufgegangen. Das nächste Soll ist %d." % a.b.dann, BLAU, "zeichen/mass"]
+	return ["Der Berg irrt sich", wie + Sprache.f(" Abweichung: %d von %d.", [n, Mass.ABW_MAX]) + (Sprache.f(" Das Soll schwankt um %d mehr, dafür macht jede Punktlandung %d Schaden an alle.", [n, n * Mass.ABW_SCHADEN]) if n > 0 else Sprache.f(" Je Abweichung schwankt das Soll um 1 mehr, dafür macht jede Punktlandung %d Schaden an alle.", Mass.ABW_SCHADEN)), BLAU, "ding/lot"]
+func solltafel() -> Array: return [Sprache.f("Soll %d", a.b.h.soll), Sprache.f("Es fehlen %d. Geht die Summe genau auf, wirkt die letzte Karte zweimal. Das nächste Soll ist %d.", [a.b.h.licht, a.b.dann]) if a.b.h.licht > 0 else Sprache.f("Genau aufgegangen. Das nächste Soll ist %d.", a.b.dann), BLAU, "zeichen/mass"]
 func offentafel(i: int) -> Array:
 	var l: Array = a.b.get("obere", []); if i >= l.size(): return ["", "", BLAU, ""]
-	return [Blatt.name(l[i]) + (" (%d)" % maxi(Blatt.kosten(l[i], "hedwig"), 0) if not Blatt.hindernis(l[i].id) else ""), Blatt.text(l[i]) + (" Ziehst du als Nächstes." if i == 0 else " Kommt als %d. Karte." % (i + 1)) + (" Klick, und du spielst sie von hier." if i == 0 and Eingabe.maus and a.k.kann_oben() else ""), Kartenbild.farbe(l[i]), "zeichen/peilung"]
+	return [Blatt.name(l[i]) + (" (%d)" % maxi(Blatt.kosten(l[i], "hedwig"), 0) if not Blatt.hindernis(l[i].id) else ""), Blatt.text(l[i]) + (Sprache.t(" Ziehst du als Nächstes.") if i == 0 else Sprache.f(" Kommt als %d. Karte.", (i + 1))) + (Sprache.t(" Klick, und du spielst sie von hier.") if i == 0 and Eingabe.maus and a.k.kann_oben() else ""), Kartenbild.farbe(l[i]), "zeichen/peilung"]
 func lehre() -> Array:
 	var ja := "Klick" if Eingabe.maus else Eingabe.name_von("ja"); var leer := not a.hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar); var b := a.b
-	if leer and b.zug <= 2: return ["Mehr passt nicht hinein" if b.h.licht > 0 else "Genau aufgegangen", "Beende den Zug" + (" mit dem Knopf unten rechts." if Eingabe.maus else ": %s." % ("%s halten" % Eingabe.name_von("ende") if Eingabe.pad else Eingabe.name_von("ende"))) + " Dann kommt ein neues Soll. Welches, steht jetzt schon über der Scheibe.", a._knopffeld().get_center(), 104.0]
-	if b.zug <= 1 and a._gelernt == 0: return ["Dein Soll", "Jede Karte trägt eine Zahl. Du kannst spielen, bis dein Soll voll ist. Die Scheibe zeigt, was noch hineinpasst. Nimm eine Karte auf: %s." % ja, mitte(), 74.0]
+	if leer and b.zug <= 2: return [Sprache.t("Mehr passt nicht hinein") if b.h.licht > 0 else Sprache.t("Genau aufgegangen"), Sprache.t("Beende den Zug") + (Sprache.t(" mit dem Knopf unten rechts.") if Eingabe.maus else Sprache.f(": %s.", (Sprache.f("%s halten", Eingabe.name_von("ende")) if Eingabe.pad else Eingabe.name_von("ende")))) + Sprache.t(" Dann kommt ein neues Soll. Welches, steht jetzt schon über der Scheibe."), a._knopffeld().get_center(), 104.0]
+	if b.zug <= 1 and a._gelernt == 0: return ["Dein Soll", Sprache.f("Jede Karte trägt eine Zahl. Du kannst spielen, bis dein Soll voll ist. Die Scheibe zeigt, was noch hineinpasst. Nimm eine Karte auf: %s.", ja), mitte(), 74.0]
 	if b.zug <= 1: return ["Punktlandung", "Geht die Summe genau auf, wirkt die letzte Karte zweimal. Trägt eine Karte ihre Zahl in Gold, ginge es mit ihr jetzt auf.", mitte(), 74.0]
-	if b.zug == 2: return ["Die letzte zählt", "Rechne von hinten: Heb dir für den Schluss auf, was zweimal wirken soll. Und eine Karte darfst du am Zugende behalten: %s." % ("Rechtsklick" if Eingabe.maus else Eingabe.name_von("behalten")), Vector2(640, 716), 0.0]
-	if b.zug == 3 and b.h.irrt_weg == 0: return ["Der Berg irrt sich", "Geht es nicht auf? Einmal je Kampf erklärst du einfach das zum Soll, was schon daliegt. Danach schwankt es für den ganzen Abstieg ein wenig stärker. %s." % ("Klick auf das Lot" if Eingabe.maus else "Lot nehmen: " + Eingabe.name_von("arm")), a._armort(), 52.0]
-	if b.zug in [3, 4]: return ["Sieh dich um", ("Zeig auf Gegner, Relikte oder Hedwig" if Eingabe.maus else "Drück nach oben und wähle Gegner, Relikte oder Hedwig") + ". Alles hier erklärt sich selbst, wenn du es ansiehst.", a.held.mitte(), 0.0]
+	if b.zug == 2: return ["Die letzte zählt", Sprache.f("Rechne von hinten: Heb dir für den Schluss auf, was zweimal wirken soll. Und eine Karte darfst du am Zugende behalten: %s.", ("Rechtsklick" if Eingabe.maus else Eingabe.name_von("behalten"))), Vector2(640, 716), 0.0]
+	if b.zug == 3 and b.h.irrt_weg == 0: return ["Der Berg irrt sich", Sprache.f("Geht es nicht auf? Einmal je Kampf erklärst du einfach das zum Soll, was schon daliegt. Danach schwankt es für den ganzen Abstieg ein wenig stärker. %s.", ("Klick auf das Lot" if Eingabe.maus else Sprache.f("Lot nehmen: %s", Eingabe.name_von("arm")))), a._armort(), 52.0]
+	if b.zug in [3, 4]: return [Sprache.t("Sieh dich um"), (Sprache.t("Zeig auf Gegner, Relikte oder Hedwig") if Eingabe.maus else Sprache.t("Drück nach oben und wähle Gegner, Relikte oder Hedwig")) + Sprache.t(". Alles hier erklärt sich selbst, wenn du es ansiehst."), a.held.mitte(), 0.0]
 	return []

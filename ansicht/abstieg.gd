@@ -47,7 +47,7 @@ func _male_hinten(ci: CanvasItem) -> void:
 	verlauf(ci, Rect2(li, ob, re - li, 120), Color(0.02, 0.03, 0.06, 0.8), Color(0.02, 0.03, 0.06, 0)); verlauf(ci, Rect2(li, 470, re - li, 330), Color(0.02, 0.03, 0.06, 0), Color(0.02, 0.03, 0.06, 0.88))
 	staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800))
 func _male(ci: CanvasItem) -> void:
-	var held := Helden.von(_hier()); Stil.zeile(ci, Vector2(640, 62), "Heute fährt %s hinab" % Helden.ASPEKTE[_hier()].name if tages else "Wie fährt %s hinab?" % Helden.D[held].name, 46, Stil.GOLD, "titel", 0, 12); figurenschild(ci, felder[0], true); var oben := {}
+	var held := Helden.von(_hier()); Stil.zeile(ci, Vector2(640, 62), Sprache.f("Heute fährt %s hinab", Helden.ASPEKTE[_hier()].name) if tages else Sprache.f("Wie fährt %s hinab?", Helden.D[held].name), 46, Stil.GOLD, "titel", 0, 12); figurenschild(ci, felder[0], true); var oben := {}
 	for q in felder:
 		if not q.id.begins_with("a_"): continue
 		if q.id.substr(2) == _hier(): oben = q
@@ -63,7 +63,7 @@ func _gemaelde(ci: CanvasItem, q: Dictionary) -> void:
 	ci.draw_texture_rect_region(t, in_, Rect2(x, (tg.y - h) * 0.3, b, h), Color.WHITE.darkened(0.3 * (1.0 - g)) if frei else Color(0.30, 0.34, 0.50))
 	verlauf(ci, Rect2(in_.position.x, in_.end.y - 112, in_.size.x, 112), Color(0.02, 0.03, 0.05, 0), Color(0.02, 0.03, 0.05, 0.97)); var m := r.get_center().x; var ng := 26; while ng > 18 and Stil.breite(d.name, ng, "titel") > r.size.x - 16: ng -= 1
 	Stil.zeile(ci, Vector2(m, r.end.y - 36), d.name, ng, fa.lerp(Color.WHITE, 0.4) if frei else Stil.MATT, "titel", 0, 6); Stil.zeile(ci, Vector2(m, r.end.y - 14), "Von allem etwas" if d.ader == "" else Stil.ADERNAME[d.ader], 17, Stil.BEIN if frei else Stil.MATT, "kursiv", 0, 4)
-	if not frei: Stil.symbol(ci, "weg/dunkel", Vector2(m, r.position.y + 164), 54, Color(1, 1, 1, 0.8)); var weg := _weg(id); var w: Dictionary = Faehrten.D[weg]; var n := mini(st.fort.wert(w.was), w.n); Stil.zeile(ci, Vector2(m, r.position.y + 210), "Noch nicht frei", 18, Stil.BEIN, "titel", 0, 5); Stil.zeile(ci, Vector2(m, r.position.y + 233), "%d von %d" % [n, w.n], 16, Color("ffd98a"), "zahl", 0, 4); ci.draw_rect(Rect2(m - 60, r.position.y + 242, 120, 6), Color(0, 0, 0, 0.6)); ci.draw_rect(Rect2(m - 60, r.position.y + 242, 120.0 * n / w.n, 6), fa)
+	if not frei: Stil.symbol(ci, "weg/dunkel", Vector2(m, r.position.y + 164), 54, Color(1, 1, 1, 0.8)); var weg := _weg(id); var w: Dictionary = Faehrten.D[weg]; var n := mini(st.fort.wert(w.was), w.n); Stil.zeile(ci, Vector2(m, r.position.y + 210), "Noch nicht frei", 18, Stil.BEIN, "titel", 0, 5); Stil.zeile(ci, Vector2(m, r.position.y + 233), Sprache.f("%d von %d", [n, w.n]), 16, Color("ffd98a"), "zahl", 0, 4); ci.draw_rect(Rect2(m - 60, r.position.y + 242, 120, 6), Color(0, 0, 0, 0.6)); ci.draw_rect(Rect2(m - 60, r.position.y + 242, 120.0 * n / w.n, 6), fa)
 	elif hier: Stil.symbol(ci, "ding/siegel", r.position + Vector2(r.size.x - 20, 22), 46.0 * g)
 static func _weg(a: String) -> String: return Faehrten.D.keys().filter(func(g: String) -> bool: return a in Faehrten.D[g].gibt.get("aspekte", []))[0]
 ## Die Tafel in der Mitte erklaert, was gerade angewaehlt ist, sonst den gewaehlten Aspekt
@@ -75,18 +75,18 @@ func _tafel(ci: CanvasItem) -> void:
 			if tages: Stil.satz(ci, Rect2(o.x + 26, o.y + 50, 870, 0), "Beim Tages-Abstieg gilt für alle dasselbe.", 19, Stil.BEIN)
 			elif f.druck_max() == 0: Stil.satz(ci, Rect2(o.x + 26, o.y + 50, 870, 0), "Bezwinge den Wächter von Sohle 3, dann kannst du es dir hier schwerer machen. Je Stufe gibt es 5 % mehr Erz.", 19, Stil.BEIN)
 			else:
-				Stil.zeile(ci, Vector2(r.end.x - 26, o.y + 34), "bis Stufe %d frei, +%d %% Erz" % [f.druck_max(), druck * 5], 18, Color("ffd98a"), "text", 1); if druck == 0: Stil.satz(ci, Rect2(o.x + 26, o.y + 50, 870, 0), "Jede Stufe macht den Berg härter und bringt 5 % mehr Erz. Die Stufen zählen zusammen.", 19, Stil.BEIN)
-				for i in mini(druck, 6): Stil.satz(ci, Rect2(o.x + 26 + (i / 3) * 442, o.y + 50 + (i % 3) * 37, 424, 0), "%d: %s" % [druck - i, Tiefe.DRUCK[druck - 1 - i].text], 15, Stil.BEIN if i == 0 else Stil.MATT)
+				Stil.zeile(ci, Vector2(r.end.x - 26, o.y + 34), Sprache.f("bis Stufe %d frei, +%d %% Erz", [f.druck_max(), druck * 5]), 18, Color("ffd98a"), "text", 1); if druck == 0: Stil.satz(ci, Rect2(o.x + 26, o.y + 50, 870, 0), "Jede Stufe macht den Berg härter und bringt 5 % mehr Erz. Die Stufen zählen zusammen.", 19, Stil.BEIN)
+				for i in mini(druck, 6): Stil.satz(ci, Rect2(o.x + 26 + (i / 3) * 442, o.y + 50 + (i % 3) * 37, 424, 0), Sprache.f("%d: %s", [druck - i, Tiefe.DRUCK[druck - 1 - i].text]), 15, Stil.BEIN if i == 0 else Stil.MATT)
 		"saat": Stil.zeile(ci, o + Vector2(26, 36), "Saat", 26, Stil.GOLD, "titel"); Stil.satz(ci, Rect2(o.x + 26, o.y + 50, 870, 0), "Gleiche Saat, gleicher Berg. Zum Teilen oder Noch-einmal-Versuchen. Ohne Zahl ist jeder Abstieg neu.", 19, Stil.BEIN)
 		"probe": Stil.zeile(ci, o + Vector2(26, 36), "Probeschicht", 26, Stil.GOLD, "titel"); Stil.satz(ci, Rect2(o.x + 26, o.y + 50, 870, 0), "Zwei kurze Sohlen, auf denen sechs alte Bekannte warten. Gut, um eine Figur kennenzulernen.", 19, Stil.BEIN)
 		"tag":
-			var best: Array = f.tage.get(_datum, []); Stil.zeile(ci, o + Vector2(26, 36), "Tages-Abstieg: %s" % Helden.ASPEKTE[tagesaspekt(_datum)].name, 26, Color("9fd6e0"), "titel"); Stil.zeile(ci, Vector2(r.end.x - 26, o.y + 34), "Heute noch nicht gewagt" if best.is_empty() else "Dein Bestes heute: Sohle %d, Etage %d" % [best[0], int(best[1]) + 1], 17, Color("ffd98a"), "text", 1); var y := o.y + 50.0
+			var best: Array = f.tage.get(_datum, []); Stil.zeile(ci, o + Vector2(26, 36), Sprache.f("Tages-Abstieg: %s", Helden.ASPEKTE[tagesaspekt(_datum)].name), 26, Color("9fd6e0"), "titel"); Stil.zeile(ci, Vector2(r.end.x - 26, o.y + 34), "Heute noch nicht gewagt" if best.is_empty() else Sprache.f("Dein Bestes heute: Sohle %d, Etage %d", [best[0], int(best[1]) + 1]), 17, Color("ffd98a"), "text", 1); var y := o.y + 50.0
 			for m: String in _heute: y += Stil.satz(ci, Rect2(o.x + 26, y, 870, 0), Segen.TAG[m].name + ": " + Segen.TAG[m].text, 17, Stil.BEIN) + 5.0
 		_: _zeig_aspekt(ci, a, fa)
 func _zeig_aspekt(ci: CanvasItem, id: String, fa: Color) -> void:
 	var d: Dictionary = Helden.ASPEKTE[id]; var o := TAFEL.position; Stil.satz(ci, Rect2(o.x + 24, o.y + 12, 400, 0), d.text, 19, Color("ffe3ae"))
-	if not id in st.fort.frei("aspekte") and not tages: var w: Dictionary = Faehrten.D[_weg(id)]; Stil.zeile(ci, o + Vector2(24, 118), "So wird es frei", 22, fa, "titel"); Stil.satz(ci, Rect2(o.x + 24, o.y + 126, 400, 0), "Fährte „%s“: %s" % [w.name, w.text], 16, Stil.BEIN)
-	else: Stil.symbol(ci, "zeichen/heilen", o + Vector2(36, 141), 25); Stil.zeile(ci, o + Vector2(54, 148), "%d Leben" % d.leben, 20, Color("ff9a86"), "fett")
+	if not id in st.fort.frei("aspekte") and not tages: var w: Dictionary = Faehrten.D[_weg(id)]; Stil.zeile(ci, o + Vector2(24, 118), "So wird es frei", 22, fa, "titel"); Stil.satz(ci, Rect2(o.x + 24, o.y + 126, 400, 0), Sprache.f("Fährte „%s“: %s", [w.name, w.text]), 16, Stil.BEIN)
+	else: Stil.symbol(ci, "zeichen/heilen", o + Vector2(36, 141), 25); Stil.zeile(ci, o + Vector2(54, 148), Sprache.f("%d Leben", d.leben), 20, Color("ff9a86"), "fett")
 	if d.ader != "": Stil.satz(ci, Rect2(o.x + 24, o.y + 40, 400, 0), Helden.ADERSATZ[d.ader], 16, Stil.BEIN)
 	else: Stil.satz(ci, Rect2(o.x + 24, o.y + 60, 400, 0), "Kann alle drei Fähigkeiten ein wenig. Gut für den Anfang.", 16, Stil.BEIN)
 	# Startdeck als kleine Karten, Relikt darunter

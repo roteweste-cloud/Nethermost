@@ -44,8 +44,8 @@ func _marke(o: String) -> int:
 func _male_hinten(ci: CanvasItem) -> void:
 	verlauf(ci, Rect2(li, ob, re - li, 130), Color(0.02, 0.03, 0.06, 0.8), Color(0.02, 0.03, 0.06, 0)); verlauf(ci, Rect2(li, 660, re - li, 140), Color(0.02, 0.03, 0.06, 0), Color(0.02, 0.03, 0.06, 0.75))
 func _male(ci: CanvasItem) -> void:
-	var f := st.fort; Stil.zeile(ci, Vector2(li + 22, ob + 46), "Die Kaue", 44, Stil.GOLD, "titel", -1, 9); Stil.symbol(ci, "weg/erz", Vector2(re - 190, ob + 32), 44); Stil.zeile(ci, Vector2(re - 162, ob + 43), "%d Erz" % f.erz, 30, Color("ffd98a"), "zahl", -1, 7)
-	if f.wert("runs") > 0: Stil.zeile(ci, Vector2(li + 190, ob + 44), "%d Abstiege, tiefste Sohle %d" % [f.wert("runs"), f.wert("sohle_hoch")], 19, Stil.BEIN, "kursiv", -1, 6)
+	var f := st.fort; Stil.zeile(ci, Vector2(li + 22, ob + 46), "Die Kaue", 44, Stil.GOLD, "titel", -1, 9); Stil.symbol(ci, "weg/erz", Vector2(re - 190, ob + 32), 44); Stil.zeile(ci, Vector2(re - 162, ob + 43), Sprache.f("%d Erz", f.erz), Stil.passend(Sprache.f("%d Erz", f.erz), 30, 150.0, "zahl"), Color("ffd98a"), "zahl", -1, 7)
+	if f.wert("runs") > 0: Stil.zeile(ci, Vector2(li + 40 + Stil.breite("Die Kaue", 44, "titel"), ob + 44), Sprache.f("%d Abstiege, tiefste Sohle %d", [f.wert("runs"), f.wert("sohle_hoch")]), 19, Stil.BEIN, "kursiv", -1, 6)
 	if not _rede.is_empty(): _sprich(ci); return
 	for q in felder: _schild(ci, q)
 	_erzaehle(ci)

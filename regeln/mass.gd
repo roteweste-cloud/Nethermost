@@ -90,12 +90,16 @@ func _peile(q: Dictionary, karten: Array, platz: Array) -> void:
 func kann_irren() -> bool: return misst() and ausgang == "" and wahl.is_empty() and h.irrt_weg == 0 and h.abweichung < ABW_MAX and h.wieder > -2 and h.licht > 0 and not letzte.is_empty()
 
 ## Karten und Relikte fuer alle Figuren sprechen von Licht. Bei Hedwig steht dort das Soll
-static var _licht := RegEx.create_from_string("(im nächsten Zug hast du |hast du )?(im nächsten Zug )?(\\d+|\\[[+-]\\d+\\]) Licht( mehr| weniger)?")
-static func sprich(s: String, wer: String) -> String:
-	if wer != "hedwig" or not "Licht" in s: return s
+static var _licht := RegEx.create_from_string("(im nächsten Zug hast du |hast du )?(im nächsten Zug )?(\\d+|\\[[+-]\\d+\\]|\\{\\w+\\}) Licht( mehr| weniger)?")
+## 2 wird 8, [+2] wird [+8]
+static func mal_licht(z: String) -> String: var n := int(z.trim_prefix("[+").trim_prefix("[-").trim_suffix("]")) * LICHT; return "[%s%d]" % [z[1], n] if z.begins_with("[") else str(n)
+static func sprich(s: String, wer: String) -> String: return s if wer != "hedwig" else sprich_vorlage(s)
+## Dasselbe, auch fuer Vorlagen: {n} Licht wird Soll +{4n}, das Vierfache setzt Sprache.fuelle ein
+static func sprich_vorlage(s: String) -> String:
+	if not "Licht" in s: return s
 	s = s.replace("Verbraucht alles Licht: je Licht", "Füllt das Soll auf: je %d Maß" % LICHT).replace("Licht übrig", "Maß übrig").replace("lassen sich für 1 Licht spielen", "lassen sich mit der Zahl %d spielen" % LICHT)
 	var o := ""; var ab := 0
 	for t: RegExMatch in _licht.search_all(s):
-		var zahl_ := t.get_string(3); var n := int(zahl_.trim_prefix("[+").trim_prefix("[-").trim_suffix("]")) * LICHT; var z_ := "[%s%d]" % [zahl_[1], n] if zahl_.begins_with("[") else str(n)
+		var zahl_ := t.get_string(3); var z_ := "{4" + zahl_.substr(1) if zahl_.begins_with("{") else mal_licht(zahl_)
 		o += s.substr(ab, t.get_start() - ab) + ("im nächsten Zug " if t.get_string(1) != "" or t.get_string(2) != "" else "") + ("Soll −" if t.get_string(4) == " weniger" else "Soll +") + z_; ab = t.get_end()
 	return o + s.substr(ab)

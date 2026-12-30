@@ -83,4 +83,4 @@ static func werte(id: String, sohle := 1, mehr := 0) -> Dictionary:
 		for n: String in w: w[n] = roundi(w[n] * (1.0 + (JE_SOHLE * (sohle - 1) if n in D[id].get("waechst", []) else 0.0)) * (1.0 + mehr / 100.0))
 		_w[kn] = w
 	return _w[kn]
-static func text(id: String, sohle := 1, mehr := 0) -> String: return D[id].text.format(werte(id, sohle, mehr))
+static func text(id: String, sohle := 1, mehr := 0) -> String: return Sprache.fuelle(D[id].text, werte(id, sohle, mehr))

@@ -1,0 +1,129 @@
+dreh%d
+II
+III
+IV
+VI
+LX-
+LX+
+LY-
+LY+
+RT
+LT
+Esc
+LX
+LY
+figur/%s_%d
+sohle_%s_hoch
+karte/rahmen_%s_x
+ding/stuetze_%d
+karte/rahmen_%s_%s
+ader_%s_%s
+karte/%s_ort
+karte/%s_frei
+vogel/%d_%s
+[lb]
+[font_size=19][bgcolor=#%s][color=#0d161d][b]  %s  [/b][/color][/bgcolor][/font_size]
+[b][color=#ffd98a]$1[/color][/b]
+[i][font_size=34][color=#f2b84b]%s[/color][/font_size][/i]
+[color=#%s]%d %s[/color]
+[font_size=18]%s[/font_size]
+[indent][color=#%s]•[/color] %s[/indent]
+--installiere
+--pruefe
+--aktualisiert
+--update-fehler
+, [Blatt.name(karte), Blatt.text(karte), fluch.name, Blatt.text({
+: a.fluch, 
+: false})]), 
+: Color(
+Alegreya
+Alegreya-Kursiv
+GrenzeGotisch
+LaBelleAurore
+CedarvilleCursive
+NothingYouCouldDo
+OvertheRainbow
+Zeyada
+CoveredByYourGrace
+GochiHand
+JustMeAgainDownHere
+ReenieBeanie
+Caveat
+BethEllen
+SquarePeg
+Riss
+Bruchs
+Splittern
+Verpufft
+glüh
+weißglüh
+Weißglüh
+heiß
+Asche
+Verbrenn
+Peil
+Markiert
+Vogel
+Pick
+mürbe
+Stein
+erbrauche 
+eißglüh
+Stufe
+vogel_%d
+Laute
+Master
+Deutsch
+English
+Español
+Português (Brasil)
+sprache=
+https://api.github.com/repos/roteweste-cloud/Nethermost/releases/latest
+https://github.com/roteweste-cloud/Nethermost/releases/download/
+https://github.com/roteweste-cloud/Nethermost/releases/latest
+.nethermost-alt
+.nethermost-neu
+Nethermost-Windows-ARM64.zip
+Nethermost-Windows-x64.zip
+Nethermost-SteamDeck.tar.gz
+Nethermost.exe
+Nethermost.x86_64
+User-Agent: Nethermost
+Accept: application/vnd.github+json
+\n## Herunterladen
+Nethermost.pck
+Nethermost/
+--headless
+legende%d
+welche%d_%d
+halb%d_%d
+Verbraucht alles Licht: je Licht
+Füllt das Soll auf: je %d Maß
+Licht übrig
+Maß übrig
+lassen sich für 1 Licht spielen
+lassen sich mit der Zahl %d spielen
+im nächsten Zug 
+Soll −
+ weniger
+Soll +
+MarckScript
+BadScript
+Neucha
+ShantellSans
+Pangolin
+AmaticSC
+ZhiMangXing
+LongCang
+MaShanZheng
+LiuJianMaoCao
+NotoSerifSC
+INFM
+BNCE
+wght
+New
+Improved
+Changed
+Fixed
+[color=#%s]%s[/color]
+<!-- notizen:

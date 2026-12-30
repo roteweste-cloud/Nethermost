@@ -2,8 +2,9 @@ extends SceneTree
 ## Stellt Kampflagen her und fotografiert sie: tools/foto.sh <Zielordner> <Breite>x<Hoehe> gegner=a,b hand=x,y+ [stuetzen=7,9] [risse=5,0] [relikte=..] [staub=2] [leben=40] [sohle=1] [traenke=..] [held=jost meiler=holzstoss:1,kienholz:2 rauch=5 brand=2, Hitze einer Handkarte als stochern*3] [held=hedwig soll=12 licht=7 offen=3 abweichung=2 fest=1,3] schritte=foto:a;wahl:2;ja;warte:0.2;foto:b
 var _q := {}
 func _initialize() -> void: _los.call_deferred()
+func _ohne() -> void: for t: String in Sprache.fehlt: print("WARN ohne Uebersetzung: ", t.replace("\n", " / "))
 func _los() -> void:
-	var a := OS.get_cmdline_user_args(); var ordner := a[0]
+	var a := OS.get_cmdline_user_args(); var ordner := a[0]; Sprache.stelle("de"); Sprache.pruefe = Sprache.fremd()
 	for s in a.slice(1): var i := s.find("="); _q[s.left(i)] = s.substr(i + 1)
 	var deck := []; var l: Array = _q.hand.split(",") if _q.has("hand") else []; var nr := 0; var held: String = _q.get("held", "marthe"); var heiss := l.map(func(s: String) -> int: return int(s.get_slice("*", 1)) if "*" in s else 0); l = l.map(func(s: String) -> String: return s.get_slice("*", 0))
 	for id: String in Jost.START + ["husten", "verheizen"] if held == "jost" else Hedwig.START + ["feldstecher", "pflock", "augenmass", "schnurschlag"] if held == "hedwig" else Pirmin.START + ["neuzugang", "abflug", "napf_fuellen", "tuer_auf"] if held == "pirmin" else Marthe.START + ["schlagwetter", "rauben", "keil", "gewoelbe"]: deck.append(Blatt.neu(id, nr)); nr += 1
@@ -55,4 +56,4 @@ func _los() -> void:
 			"ziel": s.ziel = int(w[1]); s._rechne_vor()
 			"fps": var n := Engine.get_frames_drawn(); var z := Time.get_ticks_usec(); await create_timer(2.0).timeout; print("FPS %.0f, Skript %.2f ms, Teilchen %d" % [(Engine.get_frames_drawn() - n) * 1e6 / (Time.get_ticks_usec() - z), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, s._fx.anzahl()])
 			_: s.tue(w[0])
-	quit()
+	_ohne(); quit()

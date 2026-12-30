@@ -156,10 +156,10 @@ func nimm_segen(i: int) -> String:
 	return s
 func _bekommen() -> String:
 	var s := ""
-	for q: String in angebot.get("fund_relikte", []): s += "\n" + ("Du findest: %s." % Relikte.daten(q).name if q != "" else "Aber die Kiste ist leer. 40 Lohn.")
-	for t: String in angebot.get("fund_traenke", []): s += "\nAn deinem Gürtel hängt jetzt: %s." % Traenke.D[t].name
-	if angebot.has("fund_karte"): s += "\nDu nimmst mit: %s." % Blatt.daten(angebot.fund_karte).name
-	if angebot.has("fund_fluch"): s += "\nEin Fluch heftet sich an dich: %s." % Blatt.daten(angebot.fund_fluch).name if angebot.fund_fluch != "" else "\nDein Talisman wehrt den Fluch ab."
+	for q: String in angebot.get("fund_relikte", []): s += "\n" + (Sprache.f("Du findest: %s.", Relikte.daten(q).name) if q != "" else Sprache.t("Aber die Kiste ist leer. 40 Lohn."))
+	for t: String in angebot.get("fund_traenke", []): s += "\n" + Sprache.f("An deinem Gürtel hängt jetzt: %s.", Traenke.D[t].name)
+	if angebot.has("fund_karte"): s += "\n" + Sprache.f("Du nimmst mit: %s.", Blatt.daten(angebot.fund_karte).name)
+	if angebot.has("fund_fluch"): s += "\n" + (Sprache.f("Ein Fluch heftet sich an dich: %s.", Blatt.daten(angebot.fund_fluch).name) if angebot.fund_fluch != "" else Sprache.t("Dein Talisman wehrt den Fluch ab."))
 	return s
 ## Der Schrein der Tiefe: verdoppeln, opfern oder fluch. "" = weitergehen. Was er nimmt und gibt, steht vorher da.
 func _lade_schrein() -> void:
@@ -408,7 +408,7 @@ func fund_geht(i: int) -> bool:
 func waehle_fund(i: int) -> String:
 	assert(phase == "fund" and fund_geht(i)); var w: Dictionary = fund().wahl[i]; phase = "weg"; angebot = {"glueck": true, "aus_fund": true}
 	for t: Array in w.tun: _f(t)
-	var s: String = w.dann if angebot.get("glueck", true) else w.get("sonst", w.dann)
+	var s: String = Funde.folge(w.dann if angebot.get("glueck", true) else w.get("sonst", w.dann), held()); s = Sprache.t(s)
 	s += _bekommen()
 	if phase == "weg": angebot = {}
 	return s

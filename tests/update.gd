@@ -11,6 +11,13 @@ func _los() -> void:
 	ok((nb.chronik() as String).get_slice("\n## ", 1).begins_with(u.version() + " "), "CHANGELOG.md beginnt mit der aktuellen Version")
 	for t: String in (nb.chronik() as String).split("\n## ").slice(1): var g: Dictionary = nb.zaehle(t); ok(not g.is_empty() and not g.has(""), "Punkt ohne Gruppe in Version " + t.get_slice(" ", 0))
 	var bild: String = nb.gestalte("## 9.0.0\nText\n\n**Neu**\n- **A:** b [c]\n- d\n\n**Behoben**\n- e"); ok("2 neu" in bild and "1 behoben" in bild and not "angepasst" in bild and not "**" in bild and "[lb]c]" in bild, "Gruppen gezeigt: " + bild); ok(nb.zaehle("## 1\n- x").has(""), "Punkt ohne Gruppe erkannt")
+	# Notizen und Neuigkeiten in jeder Sprache, auch mit Windows-Zeilenenden
+	var vorher: String = Sprache.jetzt; var koerper := "## 2.0.0\r\nDeutsch\r\n\r\n## Herunterladen\r\n| x |\r\n\r\n<!-- notizen:en\r\n## 2.0.0\r\n**New**\r\n- English\r\n-->\r\n"
+	for s: String in Sprache.LISTE:
+		Sprache.stelle(s); var c: String = nb.chronik(); ok(c.get_slice("\n## ", 1).begins_with(u.version() + " "), "Neuigkeiten %s beginnen mit der aktuellen Version" % s); ok(c.split("\n## ").size() == FileAccess.get_file_as_string("res://CHANGELOG.md").split("\n## ").size(), "Neuigkeiten %s: alle Versionen da" % s)
+		for t: String in c.split("\n## ").slice(1): var g: Dictionary = nb.zaehle(t); ok(not g.is_empty() and not g.has(""), "%s: Punkt ohne Gruppe in Version %s" % [s, t.get_slice(" ", 0)])
+		ok(u.notizen(koerper) == ("## 2.0.0\n**New**\n- English" if s == "en" else "## 2.0.0\nDeutsch"), "Notizen in " + s)
+	Sprache.stelle(vorher)
 	var o := "user://test_%x_update" % ProjectSettings.globalize_path("res://").hash(); u.leere(o); DirAccess.make_dir_recursive_absolute(o + "/ziel"); DirAccess.make_dir_recursive_absolute(o + "/boese")
 	for boese: bool in [false, true]:
 		var z := ZIPPacker.new(); z.open(o + "/p.zip")

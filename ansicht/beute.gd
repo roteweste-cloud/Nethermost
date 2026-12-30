@@ -59,7 +59,7 @@ func _takt(_d: float) -> void:
 		c.visible = not _tauscht
 		var an := gewaehlt() == "k%d" % i; c.ziel_ort = Vector2(_kx(i), _ky()); c.ziel_mass = _mass()[2] if an else _mass()[1]; c.schein = 1.0 if an else 0.0; c.z_index = 10 if an else 0
 func _male_tausch(ci: CanvasItem) -> void:
-	var l := st.lauf; ueberschrift(ci, "Der Gürtel ist voll", "Welchen Trank gießt du weg?", 122.0); var t := tranktext(_trank, l); var satz: String = t[0] + ": " + t[1]; var br := minf(Stil.breite(satz, 19) + 90.0, 900.0); var r := Rect2(640 - br * 0.5, 186, br, 60)
+	var l := st.lauf; ueberschrift(ci, Sprache.t("Der Gürtel ist voll"), Sprache.t("Welchen Trank gießt du weg?"), 122.0); var t := tranktext(_trank, l); var satz: String = t[0] + ": " + t[1]; var br := minf(Stil.breite(satz, 19) + 90.0, 900.0); var r := Rect2(640 - br * 0.5, 186, br, 60)
 	Stil.tafel(ci, r, Stil.GOLD); Stil.symbol(ci, "trank/" + _trank, Vector2(r.position.x + 34, 216), 56); Stil.satz(ci, Rect2(r.position.x + 68, 186, br - 82, 60), satz, 19, Stil.BEIN, false, true)
 	for i in l.traenke.size():
 		var f := felder[i]; var q: Rect2 = f.r; var an := ist(f); if an: ci.draw_texture_rect(Effekt.weich(), q.grow(50), false, Color(1.0, 0.45, 0.25, 0.45))
@@ -74,16 +74,16 @@ func _male_moment(ci: CanvasItem) -> void:
 		for i in 14: var w := zeit * 0.16 + TAU * i / 14.0; var v := Vector2.from_angle(w); var q := v.orthogonal() * 30.0; var l := (300.0 + 46.0 * sin(zeit * 1.7 + i * 2.1)) * t; ci.draw_polygon(PackedVector2Array([MITTE, MITTE + v * l + q, MITTE + v * l - q]), PackedColorArray([Color(GLUT, 0.42), Color(GLUT, 0.0), Color(GLUT, 0.0)]))
 		var h := 250.0 * t; ci.draw_texture_rect(Effekt.weich(), Rect2(MITTE - Vector2(h, h), Vector2(h, h) * 2.0), false, Color(1.0, 0.62, 0.25, 0.5 + 0.06 * sin(zeit * 2.6)))
 		Stil.symbol(ci, "relikt/" + _relikt if _relikt != "" else "weg/erz", MITTE + Vector2(0, -8.0 + 7.0 * sin(zeit * 1.8)), 236.0 * federt)
-	var satz: Array = relikttext(_relikt, st.lauf) if _relikt != "" else ["Alles schon in der Tasche", "Hier gibt es kein Relikt mehr, das du nicht schon trägst. Dafür doppeltes Erz: %d." % int(a.erz) + ("" if a.ersatz == "" else "\nUnd geschärft wird: %s." % Blatt.daten(a.ersatz).name)]
+	var satz: Array = relikttext(_relikt, st.lauf) if _relikt != "" else ["Alles schon in der Tasche", Sprache.f("Hier gibt es kein Relikt mehr, das du nicht schon trägst. Dafür doppeltes Erz: %d.", int(a.erz)) + ("" if a.ersatz == "" else Sprache.f("\nUnd geschärft wird: %s.", Blatt.daten(a.ersatz).name))]
 	Stil.zeile(ci, Vector2(640, 546), satz[0], 46, Color(Color("ffe3ae"), da), "titel", 0, 10 if da >= 1.0 else 0); Stil.satz(ci, Rect2(330, 562, 620, 80), satz[1], 24, Color(Stil.BEIN, da), true, true)
 	knopf(ci, felder[0], "Mitnehmen" if _relikt != "" else "Weiter", 27)
 func _male(ci: CanvasItem) -> void:
 	if _moment: _male_moment(ci); return
 	if _tauscht: _male_tausch(ci); return
 	var a := st.lauf.angebot; var y := 112.0; Stil.zeile(ci, Vector2(640, y), "Nimm eine Karte mit" if a.lohn > 0 else "Eine davon kennst du schon", 50, Stil.GOLD, "titel", 0, 11)
-	var teile := []; if a.lohn > 0: teile.append("+%d Lohn" % a.lohn)
-	if a.get("erz", 0) > 0: teile.append("+%d Erz" % a.erz)
-	if a.has("geschaerft"): teile.append("Geschärft: " + Blatt.daten(a.geschaerft).name)
+	var teile := []; if a.lohn > 0: teile.append(Sprache.f("+%d Lohn", a.lohn))
+	if a.get("erz", 0) > 0: teile.append(Sprache.f("+%d Erz", a.erz))
+	if a.has("geschaerft"): teile.append(Sprache.f("Geschärft: %s", Blatt.daten(a.geschaerft).name))
 	var s := "     ".join(teile); Stil.zeile(ci, Vector2(640, y + 34), s, 23, Color("ffd98a"), "zahl", 0, 6)
 	if _trank != "":
 		var t := tranktext(_trank, st.lauf); var r := _plakette(); var an := gewaehlt() == "trank"; if an: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(60, 34, 60, 34), false, Color(1.0, 0.6, 0.25, 0.4))

@@ -46,13 +46,17 @@ static func kosten(k: Dictionary, wer := "") -> int:
 	return maxi(c - ab, 0)
 static func einmalig(k: Dictionary) -> bool:
 	var d: Dictionary = D[k.id]; return d.plus.get("einmalig", d.get("einmalig", false)) if k.plus else d.get("einmalig", false)
-static func name(k: Dictionary) -> String: return D[k.id].name + ("+" if k.plus else "")
+## Name ohne Uebersetzung, damit Regeln in jeder Sprache gleich ordnen
+static func urname(k: Dictionary) -> String: return D[k.id].name + ("+" if k.plus else "")
+static func name(k: Dictionary) -> String: return Sprache.t(D[k.id].name) + ("+" if k.plus else "")
 ## live = Werte, wie sie gerade wirken (aus Kampf.live). Sie stehen als [+7] oder [-7] im Text, stil.gd malt sie gruen oder rot
 static func text(k: Dictionary, live := {}) -> String:
 	var w := werte(k); if not live.is_empty(): w = w.duplicate(); for n: String in live: w[n] = "[%s%d]" % ["+" if live[n] > int(w[n]) else "-", live[n]]
 	return _text(k, w)
+## Deutscher Text, an dem Stil die Stichworte erkennt
+static func urtext(k: Dictionary) -> String: return (D[k.id].text as String) + (" Einmalig." if einmalig(k) else "")
 static func _text(k: Dictionary, w: Dictionary) -> String:
-	var s: String = D[k.id].text.format(w).replace(" +0,", ","); return s + (" Bleibt auf der Hand." if D[k.id].get("bleibt", false) else "") + (" Einmalig." if einmalig(k) else "")
+	var s := Sprache.fuelle(D[k.id].text, w).replace(" +0,", ",").replace(" +0 ×", " ×").replace("+0，", "，"); return s + (Sprache.t(" Bleibt auf der Hand.") if D[k.id].get("bleibt", false) else "") + (Sprache.t(" Einmalig.") if einmalig(k) else "")
 ## Text der geschaerften Karte, was sich dadurch aendert ist wie ein verstaerkter Wert markiert
 static func text_neu(k: Dictionary) -> String:
 	var alt := werte(k.merged({"plus": false}, true)); var w := werte(k).duplicate(); for n: String in w: if alt.get(n, w[n]) != w[n]: w[n] = "[+%s]" % w[n]

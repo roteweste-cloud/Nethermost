@@ -11,10 +11,10 @@ func _baue() -> void:
 	var n: int = _d.wahl.size(); for i in n: feld("f%d" % i, Rect2(640, 716 - (n - i) * 92.0, 600, 80), _waehle.bind(i), st.lauf.fund_geht(i))
 func _waehle(i: int) -> void:
 	var vor := [st.lauf.leben, st.lauf.lohn, st.lauf.erz, st.lauf.leben_max]; _dann = st.lauf.waehle_fund(i); var l := st.lauf; var t := []
-	if l.leben_max != vor[3]: t.append("%+d höchstes Leben" % (l.leben_max - vor[3]))
-	if l.leben != vor[0]: t.append("%+d Leben" % (l.leben - vor[0]))
-	if l.lohn != vor[1]: t.append("%+d Lohn" % (l.lohn - vor[1]))
-	if l.erz != vor[2]: t.append("%+d Erz" % (l.erz - vor[2]))
+	if l.leben_max != vor[3]: t.append(Sprache.f("%+d höchstes Leben", (l.leben_max - vor[3])))
+	if l.leben != vor[0]: t.append(Sprache.f("%+d Leben", (l.leben - vor[0])))
+	if l.lohn != vor[1]: t.append(Sprache.f("%+d Lohn", (l.lohn - vor[1])))
+	if l.erz != vor[2]: t.append(Sprache.f("%+d Erz", (l.erz - vor[2])))
 	_folge = "     ".join(t).replace("-", "−"); Klang.spiele("treffer" if l.leben < vor[0] else "fund"); wahl = 0; zeit = 0.0; baue(); st.sichere()
 var _folge := ""
 func _male_hinten(ci: CanvasItem) -> void: staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800))

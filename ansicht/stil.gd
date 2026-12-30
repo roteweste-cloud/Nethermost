@@ -25,25 +25,57 @@ static func bild(n: String) -> Texture2D:
 		_bilder[n] = t
 	return _bilder[n]
 static func gibt(n: String) -> bool: return ResourceLoader.exists("res://kunst/" + n + ".png") or ResourceLoader.exists("res://kunst/" + n + ".jpg")
+## Kyrillisch und Chinesisch brauchen eigene Schriften, auch im Schichtbuch: jede Hand bleibt eine andere. [Datei, Strichstaerke, Neigung, Groesse gegenueber der deutschen Hand, weitere Achsen]
+const FREMDSCHRIFT := {
+	"ru": {"titel": ["Alegreya", 820], "hand_reuss": ["MarckScript", 400], "hand_amt": ["BadScript", 400, 0.0, 0.92], "hand_lot": ["Neucha", 400, 0.10, 1.06], "hand_hedwig": ["Caveat", 460, -0.06, 1.08], "hand_voss": ["BadScript", 400, 0.22, 0.78], "hand_hauer": ["ShantellSans", 640, 0.0, 0.84, {"BNCE": 18, "INFM": 60}],
+		"hand_kind": ["Pangolin", 400, -0.05, 1.0], "hand_kratzer": ["AmaticSC", 700, 0.06, 1.08], "hand_fluechtig": ["MarckScript", 400, 0.24, 0.74], "hand_eigen": ["Caveat", 620], "hand_wahn": ["ShantellSans", 420, -0.10, 0.98, {"BNCE": 60, "INFM": 100}], "hand_arzt": ["Caveat", 400, 0.30, 0.86]},
+	"zh": {"titel": ["NotoSerifSC", 900], "hand_reuss": ["ZhiMangXing", 400], "hand_amt": ["LongCang", 400, 0.0, 0.98], "hand_lot": ["LongCang", 400, 0.16, 1.02], "hand_hedwig": ["MaShanZheng", 400, 0.10, 0.90], "hand_voss": ["LiuJianMaoCao", 400, -0.06, 0.82], "hand_hauer": ["MaShanZheng", 400, -0.05, 0.92],
+		"hand_kind": ["LongCang", 400, -0.12, 1.12], "hand_kratzer": ["ZhiMangXing", 400, -0.14, 0.86], "hand_fluechtig": ["LiuJianMaoCao", 400, 0.18, 0.76], "hand_eigen": ["ZhiMangXing", 400, 0.10, 0.98], "hand_wahn": ["LiuJianMaoCao", 400, -0.20, 1.16], "hand_arzt": ["ZhiMangXing", 400, 0.26, 0.78]}}
+## Wie gross eine Hand in dieser Sprache geschrieben wird
+static func handmass(art: String) -> float: var q: Array = FREMDSCHRIFT.get(Sprache.jetzt, {}).get(art, []); return q[3] if q.size() > 3 else 1.0
+static func _schnitt(q: Array) -> FontVariation:
+	var v := FontVariation.new(); var ts := TextServerManager.get_primary_interface(); var achsen := {ts.name_to_tag("wght"): q[1]}; if q.size() > 4: for a: String in q[4]: achsen[ts.name_to_tag(a)] = q[4][a]
+	v.base_font = load("res://kunst/schrift/%s.ttf" % q[0]); v.variation_opentype = achsen; v.opentype_features = {ts.name_to_tag("lnum"): 1}; if q.size() > 2 and q[2] != 0.0: v.variation_transform = Transform2D(Vector2(1, q[2]), Vector2(0, 1), Vector2.ZERO)
+	return v
 ## art: text, fett, kursiv, zahl (sehr fett) oder titel
 static func schrift(art := "text") -> Font:
 	if not _schriften.has(art):
-		var v := FontVariation.new(); var q: Array = {"text": ["Alegreya", 540], "fett": ["Alegreya", 760], "zahl": ["Alegreya", 900], "kursiv": ["Alegreya-Kursiv", 520], "titel": ["GrenzeGotisch", 560],
+		var q: Array = {"text": ["Alegreya", 540], "fett": ["Alegreya", 760], "zahl": ["Alegreya", 900], "kursiv": ["Alegreya-Kursiv", 520], "titel": ["GrenzeGotisch", 560],
 			"hand_reuss": ["LaBelleAurore", 400], "hand_amt": ["CedarvilleCursive", 400], "hand_lot": ["NothingYouCouldDo", 400], "hand_hedwig": ["OvertheRainbow", 400], "hand_voss": ["Zeyada", 400], "hand_hauer": ["CoveredByYourGrace", 400],
-			"hand_kind": ["GochiHand", 400], "hand_kratzer": ["JustMeAgainDownHere", 400], "hand_fluechtig": ["ReenieBeanie", 400], "hand_eigen": ["Caveat", 620], "hand_wahn": ["BethEllen", 400], "hand_arzt": ["SquarePeg", 400]}[art]; var ts := TextServerManager.get_primary_interface()
-		v.base_font = load("res://kunst/schrift/%s.ttf" % q[0]); v.variation_opentype = {ts.name_to_tag("wght"): q[1]}; v.opentype_features = {ts.name_to_tag("lnum"): 1}; v.fallbacks = [load("res://kunst/schrift/Alegreya.ttf")]; _schriften[art] = v
+			"hand_kind": ["GochiHand", 400], "hand_kratzer": ["JustMeAgainDownHere", 400], "hand_fluechtig": ["ReenieBeanie", 400], "hand_eigen": ["Caveat", 620], "hand_wahn": ["BethEllen", 400], "hand_arzt": ["SquarePeg", 400]}[art]
+		var v := _schnitt(FREMDSCHRIFT.get(Sprache.jetzt, {}).get(art, q)); v.fallbacks = [_schnitt(["Alegreya", {"fett": 760, "zahl": 900}.get(art, 540)]), _schnitt(["NotoSerifSC", {"fett": 800, "zahl": 900}.get(art, 480), 0.14 if art == "kursiv" else 0.0])]; if art == "titel" and Sprache.jetzt == "zh": v.baseline_offset = 0.06      # chinesische Zeichen stehen hoeher ueber der Grundlinie
+		_schriften[art] = v
 	return _schriften[art]
-static func breite(s: String, gr: int, art := "text") -> float: return schrift(art).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x
+static func breite(s: String, gr: int, art := "text") -> float: return _breit(Sprache.t(s), gr, art)
+static func _breit(s: String, gr: int, art := "text") -> float: return schrift(art).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x
+
+## Die groesste Schrift bis gr, mit der es noch in die Breite passt
+static func passend(s: String, gr: int, b: float, art := "text") -> int:
+	while gr > 10 and breite(s, gr, art) > b: gr -= 1
+	return gr
+## Nach einem Sprachwechsel neu setzen
+static func vergiss() -> void: _schriften.clear(); _satz.clear(); Tinte.vergiss()
 
 ## Eine Zeile. p ist die Grundlinie, aus = -1 linksbuendig, 0 mittig, 1 rechtsbuendig. rand = dunkle Kante
 static func zeile(ci: CanvasItem, p: Vector2, s: String, gr: int, f := BEIN, art := "text", aus := -1, rand := 0) -> void:
-	var t := schrift(art); if aus >= 0: p.x -= breite(s, gr, art) * (0.5 if aus == 0 else 1.0)
+	s = Sprache.t(s); var t := schrift(art); if aus >= 0: p.x -= _breit(s, gr, art) * (0.5 if aus == 0 else 1.0)
 	if rand > 0: ci.draw_string_outline(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, rand, Color(NACHT, 0.92 * f.a))
 	ci.draw_string(t, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 
 # --- Textsatz mit farbigen Stichworten ---
 const WORTFARBE := [["Riss", "risse"], ["Bruch", "risse"], ["Bruchs", "risse"], ["Stütze", "stuetzen"], ["splittern", "stuetzen"], ["Splittern", "stuetzen"], ["Staub", "staub"], ["verpufft", "staub"], ["Verpufft", "staub"], ["glüh", "glut"], ["weißglüh", "glut"], ["Weißglüh", "glut"], ["heiß", "glut"], ["Meiler", "meiler"], ["Rauch", "rauch"], ["Asche", "rauch"], ["erbrenn", "rauch"], ["verbrenn", "rauch"], ["Verbrenn", "rauch"], ["verbrannt", "rauch"], ["Soll", "mass"], ["Maß", "mass"], ["Punktlandung", "mass"], ["Zahl", "mass"], ["peil", "peilung"], ["Peil", "peilung"], ["offen", "peilung"], ["Festpunkt", "festpunkt"], ["markiert", "festpunkt"], ["Markiert", "festpunkt"], ["Vogel", "schwarm"], ["Vögel", "schwarm"], ["pickt", "schwarm"], ["Pick", "schwarm"], ["Lockruf", "lockruf"], ["Umsetzen", "lockruf"], ["Käfig", "kaefig"], ["Gefangene", "kaefig"]]
+## Dieselben Stichworte in den anderen Sprachen, wieder nach Wortanfang. Deckung und Licht haben eigene Farben
+const WORTFARBEN := {
+	"en": [["Crack", "risse"], ["Shatter", "risse"], ["Prop", "stuetzen"], ["splinter", "stuetzen"], ["Splinter", "stuetzen"], ["Dust", "staub"], ["ignite", "staub"], ["Ignite", "staub"], ["glow", "glut"], ["smolder", "glut"], ["white-hot", "glut"], ["White-hot", "glut"], ["hot", "glut"], ["heat", "glut"], ["Heat", "glut"], ["Kiln", "meiler"], ["Smoke", "rauch"], ["ash", "rauch"], ["burn", "rauch"], ["Burn", "rauch"], ["Quota", "mass"], ["Spot\u00a0On", "mass"], ["point", "mass"], ["Sight", "peilung"], ["reveal", "peilung"], ["Marker", "festpunkt"], ["marked", "festpunkt"], ["Birdcall", "lockruf"], ["bird", "schwarm"], ["Bird", "schwarm"], ["peck", "schwarm"], ["Peck", "schwarm"], ["move", "lockruf"], ["cage", "kaefig"], ["Captive", "kaefig"], ["Block", "deckung"], ["Light", "licht"]],
+	"zh": [["裂痕", "risse"], ["崩裂", "risse"], ["支柱", "stuetzen"], ["剥落", "stuetzen"], ["粉尘", "staub"], ["引燃", "staub"], ["白热", "glut"], ["烧红", "glut"], ["微燃", "glut"], ["更烫", "glut"], ["变烫", "glut"], ["火候", "glut"], ["炭窑", "meiler"], ["烟", "rauch"], ["灰烬", "rauch"], ["烧掉", "rauch"], ["烧毁", "rauch"], ["定额", "mass"], ["度量", "mass"], ["分毫不差", "mass"], ["数字", "mass"], ["观测", "peilung"], ["明牌", "peilung"], ["标桩", "festpunkt"], ["标记", "festpunkt"], ["鸟哨", "lockruf"], ["移动", "lockruf"], ["鸟笼", "kaefig"], ["俘虏", "kaefig"], ["鸟群", "schwarm"], ["鸟", "schwarm"], ["啄", "schwarm"], ["格挡", "deckung"], ["灯火", "licht"], ["升温", "glut"], ["热", "glut"], ["窑", "meiler"], ["笼中", "kaefig"]],
+	"ru": [["Трещин", "risse"], ["Разлом", "risse"], ["Подпор", "stuetzen"], ["расщепл", "stuetzen"], ["Расщепл", "stuetzen"], ["Пыл", "staub"], ["вспых", "staub"], ["Вспых", "staub"], ["подож", "staub"], ["Подож", "staub"], ["поджиг", "staub"], ["Поджиг", "staub"], ["раскал", "glut"], ["Раскал", "glut"], ["добела", "glut"], ["тлеет", "glut"], ["горяч", "glut"], ["нагре", "glut"], ["Печ", "meiler"], ["Дым", "rauch"], ["пеп", "rauch"], ["сгор", "rauch"], ["Сгор", "rauch"], ["сжига", "rauch"], ["сожг", "rauch"], ["Сожг", "rauch"], ["сожж", "rauch"], ["Норм", "mass"], ["Мер", "mass"], ["Точь", "mass"], ["числ", "mass"], ["Замер", "peilung"], ["открыт", "peilung"], ["Открыт", "peilung"], ["Вех", "festpunkt"], ["помечен", "festpunkt"], ["Манок", "lockruf"], ["Манк", "lockruf"], ["перел", "lockruf"], ["пересад", "lockruf"], ["Пересад", "lockruf"], ["Стая", "schwarm"], ["Стаи", "schwarm"], ["Стаю", "schwarm"], ["птиц", "schwarm"], ["Птиц", "schwarm"], ["клю", "schwarm"], ["Клю", "schwarm"], ["клетк", "kaefig"], ["Клетк", "kaefig"], ["Пленник", "kaefig"], ["Блок", "deckung"], ["Свет", "licht"], ["Добела", "glut"], ["жар", "glut"], ["Жар", "glut"], ["Нагре", "glut"], ["единиц", "mass"], ["клев", "schwarm"]],
+	"es": [["Grieta", "risse"], ["Fractura", "risse"], ["Puntal", "stuetzen"], ["astill", "stuetzen"], ["Astill", "stuetzen"], ["Polvo", "staub"], ["inflam", "staub"], ["Inflam", "staub"], ["rojo", "glut"], ["incandescente", "glut"], ["tibia", "glut"], ["calient", "glut"], ["Calient", "glut"], ["arde", "glut"], ["Carbonera", "meiler"], ["Humo", "rauch"], ["ceniza", "rauch"], ["quem", "rauch"], ["Quem", "rauch"], ["Cuota", "mass"], ["Medida", "mass"], ["En\u00a0el", "mass"], ["número", "mass"], ["puntos", "mass"], ["Otea", "peilung"], ["descubiert", "peilung"], ["Descubiert", "peilung"], ["Hito", "festpunkt"], ["marcad", "festpunkt"], ["Marcad", "festpunkt"], ["Reclamo", "lockruf"], ["mueve", "lockruf"], ["Mueve", "lockruf"], ["mover", "lockruf"], ["pájaro", "schwarm"], ["Pájaro", "schwarm"], ["picote", "schwarm"], ["Picote", "schwarm"], ["Bandada", "schwarm"], ["jaula", "kaefig"], ["Jaula", "kaefig"], ["Cautiv", "kaefig"], ["Bloqueo", "deckung"], ["Luz", "licht"], ["Incandescente", "glut"], ["grado", "glut"], ["calor", "glut"], ["picotazo", "schwarm"], ["punto", "mass"], ["mov", "lockruf"], ["muev", "lockruf"]],
+	"pt": [["Rachadura", "risse"], ["Ruptura", "risse"], ["Escora", "stuetzen"], ["lasc", "stuetzen"], ["Lasc", "stuetzen"], ["Pó", "staub"], ["inflam", "staub"], ["Inflam", "staub"], ["brasa", "glut"], ["incandescente", "glut"], ["morna", "glut"], ["quente", "glut"], ["Quente", "glut"], ["esquent", "glut"], ["Esquent", "glut"], ["Forno", "meiler"], ["Fumaça", "rauch"], ["cinzas", "rauch"], ["queim", "rauch"], ["Queim", "rauch"], ["Cota", "mass"], ["Medida", "mass"], ["Na\u00a0mosca", "mass"], ["número", "mass"], ["ponto", "mass"], ["Mirar", "peilung"], ["Mire", "peilung"], ["mirar", "peilung"], ["revelad", "peilung"], ["Marco", "festpunkt"], ["marcad", "festpunkt"], ["Marcad", "festpunkt"], ["Chamado", "lockruf"], ["mova", "lockruf"], ["Mova", "lockruf"], ["mover", "lockruf"], ["pássaro", "schwarm"], ["Pássaro", "schwarm"], ["bica", "schwarm"], ["Bica", "schwarm"], ["bique", "schwarm"], ["Bando", "schwarm"], ["gaiola", "kaefig"], ["Gaiola", "kaefig"], ["Cativ", "kaefig"], ["Bloqueio", "deckung"], ["Luz", "licht"], ["Incandescente", "glut"], ["grau", "glut"], ["calor", "glut"], ["mov", "lockruf"]],
+}
 static func wortfarbe(w: String, sonst: Color) -> Color:
+	if Sprache.fremd():
+		for q: Array in WORTFARBEN[Sprache.jetzt]: if w.begins_with(q[0]): return BLAU if q[1] == "deckung" else GOLD if q[1] == "licht" else ADER[q[1]]
+		return sonst
 	for q: Array in WORTFARBE: if w.begins_with(q[0]): return ADER[q[1]]
 	if w.begins_with("Deckung"): return BLAU
 	if w.begins_with("Licht"): return GOLD
@@ -52,14 +84,14 @@ static func _betont(w: String, sonst: Color) -> bool: return (w.length() > 0 and
 static var _satz := {}
 ## Bricht den Text um. Gibt [[Breite, [[x, Wort, fett, live], ...]], ...] zurueck. live: 1 = [+7] im Text, -1 = [-7], sonst 0
 static func setze(s: String, gr: int, b: float) -> Array:
-	s = Mass.sprich(s, wer); var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
-	var o := []; var z := []; var x := 0.0; var leer := breite(" ", gr)
+	s = Sprache.t(s) if Sprache.fremd() else Mass.sprich(s, wer); var k := "%s|%d|%d" % [s, gr, roundi(b)]; if _satz.has(k): return _satz[k]
+	var o := []; var z := []; var x := 0.0; var leer := _breit(" ", gr); var ganz: Array = WORTFARBEN.zh.map(func(q: Array) -> String: return q[0]) if Sprache.jetzt == "zh" else []
 	for absatz: String in s.replace(" %", "\u00a0%").split("\n"):
-		for w: String in absatz.split(" ", false):
-			var live := 0; var kl := w.find("["); if kl >= 0 and w.substr(kl + 1, 1) in ["+", "-"]: live = 1 if w[kl + 1] == "+" else -1; w = w.left(kl) + w.substr(kl + 2).replace("]", "")
-			var fett := live != 0 or _betont(w, BEIN); var wb := breite(w, gr, "fett" if fett else "text")
-			if not z.is_empty() and x + leer + wb > b: o.append([x, z]); z = []; x = 0.0
-			if not z.is_empty(): x += leer
+		for st: Array in Sprache.stuecke(absatz, ganz):
+			var w: String = st[0]; var luecke: float = leer if st[1] else 0.0; var live := 0; var kl := w.find("["); if kl >= 0 and w.substr(kl + 1, 1) in ["+", "-"]: live = 1 if w[kl + 1] == "+" else -1; w = w.left(kl) + w.substr(kl + 2).replace("]", "")
+			var fett := live != 0 or _betont(w, BEIN); var wb := _breit(w, gr, "fett" if fett else "text")
+			if not z.is_empty() and x + luecke + wb > b: o.append([x, z]); z = []; x = 0.0
+			if not z.is_empty(): x += luecke
 			z.append([x, w, fett, live]); x += wb
 		o.append([x, z]); z = []; x = 0.0
 	if _satz.size() > 900: _satz.clear()
@@ -71,12 +103,12 @@ static func satz(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN, mittig
 	for z: Array in l:
 		var x: float = r.position.x + ((r.size.x - z[0]) * 0.5 if mittig else 0.0)
 		for w: Array in z[1]:
-			var wort: String = w[1]; var kern := wort.rstrip(".,:;"); var t := schrift("fett" if w[2] else "text"); ci.draw_string(t, Vector2(x + w[0], y), kern, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(BESSER if w[3] > 0 else SCHLECHTER if w[3] < 0 else wortfarbe(wort, f), f.a))
-			if kern != wort: ci.draw_string(t, Vector2(x + w[0] + breite(kern, gr, "fett" if w[2] else "text"), y), wort.substr(kern.length()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
+			var wort: String = w[1]; var kern := wort.rstrip(".,:;，。：；、"); var t := schrift("fett" if w[2] else "text"); ci.draw_string(t, Vector2(x + w[0], y), kern, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(BESSER if w[3] > 0 else SCHLECHTER if w[3] < 0 else wortfarbe(wort, f), f.a))
+			if kern != wort: ci.draw_string(t, Vector2(x + w[0] + _breit(kern, gr, "fett" if w[2] else "text"), y), wort.substr(kern.length()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, f)
 		y += zh
 	return l.size() * zh
 ## Erzaehlter Text: ohne hervorgehobene Stichworte
-static func prosa(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN) -> float: var t := schrift("text"); ci.draw_multiline_string(t, Vector2(r.position.x, r.position.y + gr * 0.86), s, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, gr, -1, f); return t.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, gr).y
+static func prosa(ci: CanvasItem, r: Rect2, s: String, gr: int, f := BEIN) -> float: s = Sprache.umbruch(Sprache.t(s)); var t := schrift("text"); ci.draw_multiline_string(t, Vector2(r.position.x, r.position.y + gr * 0.86), s, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, gr, -1, f); return t.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, gr).y
 
 # --- Flaechen ---
 ## Tafel mit abgeschnittenen Ecken: dunkle Flaeche, duenne Messingkante, eine Farbfacette
@@ -139,7 +171,7 @@ const STICHWORT := {
 	"voegel": ["Vögel", "Auf einem Gegner pickt jeder am Zugende mit seiner Kraft. Auf Pirmin gibt er Deckung, auf einer Karte hält er sie fest und macht sie stärker, im Käfig wächst er."],
 	"picken": ["Picken", "Schaden in Höhe seiner Kraft. Außerdem trifft jeder Hieb des Gegners je Vogel auf ihm um 1 schwächer."],
 	"lockruf": ["Lockruf", "So viele Flüge bekommst du in diesem Zug dazu. Ein Flug setzt einen Vogel um."],
-	"umsetzen": ["Umsetzen", "Ein Vogel wechselt den Platz, durch einen Flug oder durch eine Karte."],
+	"umsetzen": ["Umsetzen‖Vogel", "Ein Vogel wechselt den Platz, durch einen Flug oder durch eine Karte."],
 	"kaefig": ["Käfig", "Vögel darin tun nichts, werden aber jeden Zug um 1 stärker. Holst du einen heraus, kommen alle mit."],
 	"gefangene": ["Gefangene", "Wer kaum noch Leben hat, passt in den Käfig. Er bleibt den ganzen Abstieg, schlägt am Ende jedes Zuges zu und frisst je Kampf %d Leben." % Schwarm.FUTTER],
 }
@@ -152,7 +184,7 @@ const STICHWORT_MASS := {
 }
 static func wort(n: String) -> Array: return STICHWORT_MASS[n] if wer == "hedwig" and STICHWORT_MASS.has(n) else STICHWORT[n]
 static func stichworte(k: Dictionary) -> Array:
-	var d := Blatt.daten(k.id); var t := Blatt.text(k); var o := []
+	var d := Blatt.daten(k.id); var t := Blatt.urtext(k); var o := []
 	if d.art == "schicht": o.append("schicht")
 	if d.art == "fluch": o.append("fluch")
 	if k.has("eis"): o.append("eis")

@@ -213,11 +213,11 @@ static func stufe(n: int) -> int:
 	var s := 0
 	for g: int in SCHWELLE: if n >= g: s += 1
 	return s
-static func eigen_text(id: String, st: int) -> String: var q: Dictionary = EIGEN[id]; return q.text.format({"n": q.n * (2 if st >= 3 else 1)})
+static func eigen_text(id: String, st: int) -> String: var q: Dictionary = EIGEN[id]; return Sprache.fuelle(q.text, {"n": q.n * (2 if st >= 3 else 1)})
 static func reif(id: String, st: int, wahl: int, held := "marthe") -> Dictionary:
 	var d: Dictionary = Relikte.D[id].merged(EINS[id], true).duplicate(true)
 	if st < 2 or wahl < 0: return d
-	var welche := eigen_von(id, wahl, held); var q: Dictionary = EIGEN[welche]; var n: int = q.n * (2 if st >= 3 else 1); d.text += "\n%s: %s" % [q.name, eigen_text(welche, st)]
+	var welche := eigen_von(id, wahl, held); var q: Dictionary = EIGEN[welche]; var n: int = q.n * (2 if st >= 3 else 1); d.text = Sprache.t(d.text) + "\n" + Sprache.f("%s: %s", [q.name, eigen_text(welche, st)])
 	if q.has("haken"):
 		var l: Array = d.get("haken", [])
 		for h: Array in q.haken: l.append([h[0], h[1].map(func(t: Array) -> Array: return t.map(func(x: Variant) -> Variant: return n if x is String and x == "N" else x))])

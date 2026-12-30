@@ -46,7 +46,7 @@ func _takt(d: float) -> void:
 func _male_hinten(ci: CanvasItem) -> void: laterne(ci, zeit, Rect2(-190, -170, 620, 620), 0.26); umrande(ci); ci.draw_rect(Rect2(880, ob, re - 880, 800 - ob), Color(0.03, 0.05, 0.075, 0.66)); ci.draw_line(Vector2(880, ob), Vector2(880, 800), Color(0.7, 0.55, 0.3, 0.6), 2.0); staub(ci, zeit if st.opt.ruettel else 0.0, Rect2(li, 0, re - li, 800), 16)
 func _male(ci: CanvasItem) -> void:
 	kopfstreifen(ci, "ort/tisch", 132, Color(0.30, 0.31, 0.36), li, 880); Stil.zeile(ci, Vector2(460, 114), TITEL[tun][0], 44, Stil.GOLD, "titel", 0, 8)
-	if Eingabe.maus: Stil.zeile(ci, Vector2(1050, 772), "Anklicken: " + TITEL[tun][1], 18, Stil.MATT, "text", 0, 4); if zurueck: Stil.zeile(ci, Vector2(li + 20, 786), "Rechtsklick: zurück", 17, Stil.MATT, "text", -1, 4)
+	if Eingabe.maus: Stil.zeile(ci, Vector2(1050, 772), Sprache.f("Anklicken: %s", TITEL[tun][1]), 18, Stil.MATT, "text", 0, 4); if zurueck: Stil.zeile(ci, Vector2(li + 20, 786), "Rechtsklick: zurück", 17, Stil.MATT, "text", -1, 4)
 	var c := _karten[wahl]; Erklaerung.neben(ci, c.karte, c.ziel_ort, c.ziel_mass, 874.0, 140.0)
 	if tun == "tauschen": Stil.zeile(ci, Vector2(1050, 622), "gegen eine zufällige seltene Karte", 19, Stil.BEIN, "kursiv", 0, 5)
 	elif tun == "entfernen": Stil.zeile(ci, Vector2(1050, 622), "verschwindet für immer aus dem Deck", 19, Stil.BEIN, "kursiv", 0, 5)

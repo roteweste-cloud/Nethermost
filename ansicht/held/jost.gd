@@ -33,7 +33,7 @@ func zeige(ev: Dictionary) -> bool:
 		"verbrannt":
 			for c in hand.karten:
 				if c.karte.nr == ev.karte.nr: fx.funken(c.position - Vector2(0, 60), 18, 420); fx.wolke(c.position - Vector2(0, 80), 7, Color("5a5468"), 40, 70, 70); break
-			fx.glanz(Vector2(640, 660), Color(1.0, 0.5, 0.15), 260, 0.35); hand.gleiche_ab(a.b.hand, hand.stapel, "staub"); fx.zahl(Vector2(640, 566), Blatt.name(ev.karte) + " verbrennt", Color("ffb48a"), 25, "zeichen/glut"); await a.warte(0.16)
+			fx.glanz(Vector2(640, 660), Color(1.0, 0.5, 0.15), 260, 0.35); hand.gleiche_ab(a.b.hand, hand.stapel, "staub"); fx.zahl(Vector2(640, 566), Sprache.f("%s verbrennt", Blatt.name(ev.karte)), Color("ffb48a"), 25, "zeichen/glut"); await a.warte(0.16)
 		"rauch":
 			fx.wolke(h.mitte() + Vector2(60, 60), 5 + mini(n, 8), QUALM, 120, 80, 40); fx.zahl(h.kopf() + Vector2(40, 60), "+%d" % n, QUALM, 32, "zeichen/rauch"); if a.k.blind(): a.sage(h, Sprueche.QUALM[0], 0.2, "qualm")
 			await a.warte(0.10)
@@ -48,12 +48,12 @@ func zeige(ev: Dictionary) -> bool:
 			for i in platzzahl(): fx.splitter(ort(i) - Vector2(0, 30), Color("4e5a2c"), 6, 300, 24); fx.funken(ort(i) - Vector2(0, 40), 6, 380)
 			a.wackle(5.0); await a.warte(0.12)
 		"geopfert":
-			a._blitz_rand(Color("ff7a1c"), 0.9); fx.ring(Vector2(640, 215), Color("ffb03c"), 360, 0.5, 30); fx.funken(Vector2(640, 215), 46, 820); fx.wolke(Vector2(640, 215), 12, Color("4a4458"), 80, 100, 80); fx.zahl(Vector2(640, 150), Blatt.name(ev.karte) + " ist für immer weg", Color("ffd9a0"), 28, "ding/schuerhaken"); a.wackle(9.0); a._wucht(2, Vector2(640, 215)); a.sage(h, (Sprueche.FEUER_VOLL if a.b.h.brand >= Glut.BRAND_MAX else Sprueche.FEUER).pick_random(), 0.5); await a.warte(0.4 + a._halt)
+			a._blitz_rand(Color("ff7a1c"), 0.9); fx.ring(Vector2(640, 215), Color("ffb03c"), 360, 0.5, 30); fx.funken(Vector2(640, 215), 46, 820); fx.wolke(Vector2(640, 215), 12, Color("4a4458"), 80, 100, 80); fx.zahl(Vector2(640, 150), Sprache.f("%s ist für immer weg", Blatt.name(ev.karte)), Color("ffd9a0"), 28, "ding/schuerhaken"); a.wackle(9.0); a._wucht(2, Vector2(640, 215)); a.sage(h, (Sprueche.FEUER_VOLL if a.b.h.brand >= Glut.BRAND_MAX else Sprueche.FEUER).pick_random(), 0.5); await a.warte(0.4 + a._halt)
 		"brandmal": h.leuchte(Color("ff8a3c"), 0.7); fx.zahl(h.kopf() + Vector2(-40, 40), "%+d" % n, Color("ffb48a"), 34, "zeichen/brandmal"); await a.warte(0.14)
 		"zu_asche":
 			var f := a._fig(ev.get("ziel", -1)); if f: fx.wolke(f.mitte(), 14, Color("8a8298"), 90, 110, 60)
 			await a.warte(0.14)
-		"asche_zurueck": fx.wolke(hand.stapel, 7, Color("a8a0b4"), 30, 50, 30); fx.zahl(hand.stapel + Vector2(30, -60), "+%d aus der Asche" % n, Color("d8d0e0"), 24); await a.warte(0.18)
+		"asche_zurueck": fx.wolke(hand.stapel, 7, Color("a8a0b4"), 30, 50, 30); fx.zahl(hand.stapel + Vector2(30, -60), Sprache.f("+%d aus der Asche", n), Color("d8d0e0"), 24); await a.warte(0.18)
 		_: return false
 	return true
 
@@ -109,8 +109,8 @@ static func brennt_gleich(k: Dictionary) -> bool: return Glut.stufe(k) + int(k.g
 # --- Erklaerungen ---
 func knopftafel() -> Array:
 	var n: int = a.b.h.brand; var wie := "Fünf Brandmale. Mehr Feuer hält er nicht aus." if n >= Glut.BRAND_MAX else "In diesem Kampf hat er schon eine Karte verheizt." if a.b.h.feuer_weg > 0 else "Einmal je Kampf wirft er eine Handkarte ins Feuer: Sie kostet nichts, ist weißglühend und wirkt zweimal. Danach ist sie für den ganzen Abstieg weg."
-	return ["Ins Feuer", wie + " Brandmale: %d von %d." % [n, Glut.BRAND_MAX] + (" So viele Karten deiner ersten Hand glühen schon, dafür fehlen dir %d Leben." % (n * Glut.BRAND_LEBEN) if n > 0 else " Jedes kostet %d höchstes Leben, dafür glüht eine Karte deiner ersten Hand schon." % Glut.BRAND_LEBEN), Color("ffb46a"), "ding/schuerhaken"]
+	return ["Ins Feuer", wie + Sprache.f(" Brandmale: %d von %d.", [n, Glut.BRAND_MAX]) + (Sprache.f(" So viele Karten deiner ersten Hand glühen schon, dafür fehlen dir %d Leben.", (n * Glut.BRAND_LEBEN)) if n > 0 else Sprache.f(" Jedes kostet %d höchstes Leben, dafür glüht eine Karte deiner ersten Hand schon.", Glut.BRAND_LEBEN)), Color("ffb46a"), "ding/schuerhaken"]
 func meilertafel(i: int) -> Array:
-	var l: Array = a.b.meiler; if i >= l.size(): return ["Freier Platz", "Hier kann eine Karte im Meiler liegen. Nach %d Zügen kommt sie weißglühend und umsonst zurück." % maxi(Glut.MEILER_ZUEGE - int(a.k.m("meiler_schnell")), 1), MOOS, "zeichen/meiler"]
-	var n := int(l[i].zuege); return [Blatt.name(l[i].karte), ("Kommt zu Beginn deines nächsten Zuges" if n <= 1 else "Kommt in %d Zügen" % n) + " weißglühend und umsonst auf deine Hand" + (" und wirkt zweimal" if l[i].karte.has("doppelt") else "") + ". Danach verbrennt sie.", MOOS, "zeichen/meiler"]
-func rauchtafel() -> Array: return ["%d Rauch" % a.b.h.rauch, "Nimmt jedem Hieb so viel Schaden. Nach dem Zug der Gegner zieht die Hälfte ab." + (" So dicht, dass du nicht siehst, was sie vorhaben." if a.k.blind() else " Ab %d siehst du nicht mehr, was die Gegner vorhaben." % Glut.DICHT), QUALM, "zeichen/rauch"]
+	var l: Array = a.b.meiler; if i >= l.size(): return ["Freier Platz", Sprache.f("Hier kann eine Karte im Meiler liegen. Nach %d Zügen kommt sie weißglühend und umsonst zurück.", maxi(Glut.MEILER_ZUEGE - int(a.k.m("meiler_schnell")), 1)), MOOS, "zeichen/meiler"]
+	var n := int(l[i].zuege); return [Blatt.name(l[i].karte), (Sprache.t("Kommt zu Beginn deines nächsten Zuges") if n <= 1 else Sprache.f("Kommt in %d Zügen", n)) + Sprache.t(" weißglühend und umsonst auf deine Hand") + (Sprache.t(" und wirkt zweimal") if l[i].karte.has("doppelt") else "") + Sprache.t(". Danach verbrennt sie."), MOOS, "zeichen/meiler"]
+func rauchtafel() -> Array: return [Sprache.f("%d Rauch", a.b.h.rauch), Sprache.t("Nimmt jedem Hieb so viel Schaden. Nach dem Zug der Gegner zieht die Hälfte ab.") + (Sprache.t(" So dicht, dass du nicht siehst, was sie vorhaben.") if a.k.blind() else Sprache.f(" Ab %d siehst du nicht mehr, was die Gegner vorhaben.", Glut.DICHT)), QUALM, "zeichen/rauch"]

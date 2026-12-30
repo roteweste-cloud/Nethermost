@@ -4,26 +4,28 @@ class_name Tinte
 const TEMPO := 26.0                   # Woerter je Sekunde, wenn eine neue Seite sich selbst schreibt
 static func wuerfel(i: float, k: float) -> float: return fposmod(sin(i * 12.9898 + k * 78.233) * 43758.5453, 1.0) - 0.5
 static var _worte := {}
+static func vergiss() -> void: _worte.clear()
 ## [[Wort, x, Breite, x jedes Buchstabens], ...]
 static func worte(z: String, f: Font, gr: int) -> Array:
 	var k := [z, f.get_instance_id(), gr].hash(); if _worte.has(k): return _worte[k]
 	var o := []; var bis := ""
-	for w: String in z.split(" "):
+	for q: Array in Sprache.stuecke(z):
+		var w: String = q[0]; if q[1] and bis != "": bis += " "
 		var x := f.get_string_size(bis, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var b := PackedFloat32Array(); for i in w.length(): b.append(f.get_string_size(w.left(i), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x)
-		o.append([w, x, f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x, b]); bis += w + " "
+		o.append([w, x, f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x, b]); bis += w
 	if _worte.size() > 600: _worte.clear()
 	_worte[k] = o; return o
-static func nackt(w: String) -> String: return w.lstrip("„(").rstrip(".,:;!?“)")
+static func nackt(w: String) -> String: return w.lstrip("„(“‘«\"¿¡《「—").rstrip(".,:;!?“)”’»\"…，。：；！？》」、—")
 ## Stellen, an denen die Wortfolge s in l steht: [erstes Wort, Anzahl], leer = kommt nicht vor
 static func finde(l: Array, s: String) -> Array:
-	var q := Array(s.split(" ")).map(nackt)
+	var q := Sprache.stuecke(s).map(func(w: Array) -> String: return nackt(w[0]))
 	for i in l.size() - q.size() + 1:
 		var da := true; for j in q.size(): if nackt(l[i + j]) != q[j]: da = false; break
 		if da: return [i, q.size()]
 	return []
 ## Schreibt gesetzte Zeilen (Buchsatz.setze). wer = [[Schrift, Farbe, Stimmung], ...] je Abschnitt. geschrieben = Sekunden seit dem Aufschlagen (gross = steht schon da), marken = [[streich|unter|kreis, Wortfolge], ...]
 static func satz(ci: CanvasItem, lage: Transform2D, p: Vector2, zeilen: Array, wer: Array, marken: Array, saat: float, geschrieben: float, breite := 330.0) -> void:
-	var flach := []; var je := []; je.resize(wer.size()); je.fill(0); for z: Array in zeilen: if z[0] != "": var q: PackedStringArray = z[0].split(" "); flach.append_array(q); je[z[1]] += q.size()
+	var flach := []; var je := []; je.resize(wer.size()); je.fill(0); for z: Array in zeilen: if z[0] != "": var q := PackedStringArray(Sprache.stuecke(z[0]).map(func(w: Array) -> String: return w[0])); flach.append_array(q); je[z[1]] += q.size()
 	var n := 0; var zn := 0; var y := p.y; var kaesten := []; var ab := 0; var dran := 0
 	for z: Array in zeilen:
 		if z[1] != dran: dran = z[1]; ab = n

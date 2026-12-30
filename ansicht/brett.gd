@@ -38,7 +38,7 @@ func _hole(l: Array) -> void:
 		else: _fx.funken(r.get_center(), 12, 300, Color("ffd98a"))
 		n += 1
 	if n == 0: return
-	st.sichere(); Klang.spiele("stempel"); Klang.spiele("lohn"); if not neu_.is_empty(): _meldung = ["Neu in der Kaue: " + ", ".join(neu_.map(func(a: String) -> String: return Andenken.D[a].name)), Andenken.D[neu_[-1]].text, 0.0]; Klang.spiele("sieg", 1.0, -6.0)
+	st.sichere(); Klang.spiele("stempel"); Klang.spiele("lohn"); if not neu_.is_empty(): _meldung = [Sprache.f("Neu in der Kaue: %s", Sprache.reihe(neu_.map(func(a: String) -> String: return Andenken.D[a].name), ", ")), Andenken.D[neu_[-1]].text, 0.0]; Klang.spiele("sieg", 1.0, -6.0)
 	for a: String in neu_: var c := _fach(Andenken.D[a].gruppe).get_center(); _fx.ring(c, FARBE[Andenken.D[a].gruppe], 150, 0.7); _fx.strahl(c + Vector2(0, 60), FARBE[Andenken.D[a].gruppe], 1.1)
 	var wo := gewaehlt(); if st.fort.zu_holen().size() < 2 and wo == "alle": wo = _ids[0]
 	baue(); waehle(wo)
@@ -59,16 +59,7 @@ func _takt(d: float) -> void:
 	var v := int(Eingabe.gedrueckt("ablage")) - int(Eingabe.gedrueckt("zieh")); if v != 0: var k := Andenken.GRUPPEN.keys(); _oeffne(k[posmod(k.find(gruppe) + v, k.size())]); if not Eingabe.maus: waehle(_ids[0])
 func _ziel(f: String) -> Vector2: return _fach(Andenken.gruppe_von(f)).position + Vector2(66, 120)
 func _male_hinten(ci: CanvasItem) -> void: umrande(ci, Color("0b1218"))
-## Was eine Faehrte oeffnet, in Worten
-static func lohn(f: String) -> String:
-	var g: Dictionary = Faehrten.D[f].gibt; var t := ["%d Erfahrung" % Faehrten.D[f].ep]
-	if g.has("funde"): t.append("%d neue Funde" % g.funde.size() if g.funde.size() > 1 else "ein neuer Fund")
-	if g.has("schluss"): t.append(("Schlusssteine " if g.schluss.size() > 1 else "Schlussstein ") + ", ".join(g.schluss.map(func(k: String) -> String: return Relikte.SCHLUSSSTEINE[k].name)))
-	if g.has("aspekte"): t.append("Aspekt " + ", ".join(g.aspekte.map(func(k: String) -> String: return Helden.ASPEKTE[k].name)))
-	if g.has("plaetze"): t.append("ein Platz mehr für Prägungen")
-	if g.has("erz"): t.append("%d Erz" % g.erz)
-	return ", ".join(t)
-## Das Bild dazu. Wo es nur Erfahrung gibt, wartet am Ende des Balkens die Kiste
+## Das Bild zum Lohn. Wo es nur Erfahrung gibt, wartet am Ende des Balkens die Kiste
 static func lohnbild(f: String) -> String:
 	var g: Dictionary = Faehrten.D[f].gibt; if g.has("aspekte"): return "aspekt/" + g.aspekte[0]
 	if g.has("schluss"): return "relikt/ss_" + g.schluss[0]
@@ -83,7 +74,7 @@ func _male(ci: CanvasItem) -> void:
 	umrande(ci, Color("0b1218")); if _roll < _bis() - 4.0: verlauf(ci, Rect2(FELD.position.x, 680, FELD.size.x, 22), Color(0.05, 0.12, 0.15, 0), Color(0.05, 0.12, 0.15, 0.9))
 	for g: String in Andenken.GRUPPEN: _male_fach(ci, g)
 	Stil.zeile(ci, Vector2(640, 82), "Fährten", 44, Stil.GOLD, "titel", 0, 10); var ueber := gewaehlt().substr(2) if gewaehlt().begins_with("g_") else gruppe; var a := Andenken.naechstes(ueber, st.fort.abgeholt)
-	var satz := "Alle Andenken aus diesem Fach stehen in der Kaue." if a == "" else "Noch %d, dann kommt es in die Kaue: %s" % [Andenken.ziel(a) - Andenken.geholt(ueber, st.fort.abgeholt), Andenken.D[a].name]; Stil.zeile(ci, Vector2(130, 730), satz, 21, FARBE[ueber].lerp(Color.WHITE, 0.35), "titel", -1, 6); Stil.zeile(ci, Vector2(130, 753), "%d von %d Fährten geschafft" % [st.fort.faehrten.size(), Faehrten.D.size()], 16, Stil.BEIN, "kursiv", -1, 5)
+	var satz := "Alle Andenken aus diesem Fach stehen in der Kaue." if a == "" else Sprache.f("Noch %d, dann kommt es in die Kaue: %s", [Andenken.ziel(a) - Andenken.geholt(ueber, st.fort.abgeholt), Andenken.D[a].name]); Stil.zeile(ci, Vector2(130, 730), satz, 21, FARBE[ueber].lerp(Color.WHITE, 0.35), "titel", -1, 6); Stil.zeile(ci, Vector2(130, 753), Sprache.f("%d von %d Fährten geschafft", [st.fort.faehrten.size(), Faehrten.D.size()]), 16, Stil.BEIN, "kursiv", -1, 5)
 	if felder[-1].id == "alle": knopf(ci, felder[-1], "Alle abholen", 24)
 	for q in _flug:
 		if q.t < 0.0: continue
@@ -96,7 +87,7 @@ func _male_fach(ci: CanvasItem, g: String) -> void:
 	if auf or an: ci.draw_texture_rect(Effekt.weich(), Rect2(c - 120, 90, 240, 260), false, Color(1, 0.88, 0.55, (0.42 if auf else 0.25) + 0.04 * sin(zeit * 2.6)))
 	else: ci.draw_texture_rect(Effekt.weich(), Rect2(c - 95, 90, 190, 230), false, Color(0.05, 0.03, 0.08, 0.42))
 	var l := Andenken.D.keys().filter(func(a: String) -> bool: return Andenken.D[a].gruppe == g); for i in l.size(): var gr: float = [56.0, 74.0][i]; var hat: bool = l[i] in da; Stil.symbol(ci, "andenken/" + l[i], Vector2(c + [-34.0, 27.0][i], 284.0 - gr * 0.5 - (3.0 * absf(sin(zeit * 2.2)) if hat and auf else 0.0)), gr, Color.WHITE if hat else Color(0.06, 0.04, 0.10, 0.80))
-	var s := "%s  %d/%d" % [Andenken.GRUPPEN[g].name, Andenken.geholt(g, st.fort.abgeholt), Andenken.GRUPPEN[g].faehrten.size()]; Stil.zeile(ci, Vector2(c, 317), s, 18, Color.WHITE if an else fa.lerp(Color.WHITE, 0.45) if auf else Stil.BEIN, "titel", 0, 7); if auf: ci.draw_line(Vector2(c - 52, 325), Vector2(c + 52, 325), fa, 3.0, true)
+	var s := "%s  %d/%d" % [Sprache.t(Andenken.GRUPPEN[g].name), Andenken.geholt(g, st.fort.abgeholt), Andenken.GRUPPEN[g].faehrten.size()]; Stil.zeile(ci, Vector2(c, 317), s, 18, Color.WHITE if an else fa.lerp(Color.WHITE, 0.45) if auf else Stil.BEIN, "titel", 0, 7); if auf: ci.draw_line(Vector2(c - 52, 325), Vector2(c + 52, 325), fa, 3.0, true)
 	if an: ci.draw_polyline(_zu(Stil.achteck(r.grow(1), 12)), Color.WHITE, 2.5, true)
 	var n := _offene(g); if n > 0: var e := Vector2(c + 50, 128); ci.draw_circle(e, 14.0 + sin(zeit * 5.0), Color("d8432f"), true, -1.0, true); Stil.zeile(ci, e + Vector2(0, 7), str(n), 19, Color.WHITE, "zahl", 0)
 func _zettel(ci: CanvasItem, i: int) -> void:
@@ -107,13 +98,13 @@ func _zettel(ci: CanvasItem, i: int) -> void:
 	ci.draw_rect(Rect2(q.position + Vector2(4, 6), q.size), Color(0, 0, 0, 0.4 * kam)); var papier := Color("ffe9a8").lerp(Color("fff6d8"), 0.5 + 0.5 * sin(zeit * 3.0)) if offen else Color("b8ab88") if fertig_ else Color("e9dbb6"); ci.draw_rect(q, Color(papier, kam)); ci.draw_circle(Vector2(0, q.position.y + 7), 6, Color("b8432f"), true, -1.0, true); if an: ci.draw_rect(q, Color("fffdf0"), false, 2.0)
 	var bx := Rect2(q.position + Vector2(10, 16), Vector2(78, 88)); ci.draw_colored_polygon(Stil.achteck(bx, 8), Color("22343c") if not fertig_ or offen else Color("4a5252")); _lohn(ci, id, bx.grow(-4), Color.WHITE if not fertig_ or offen else Color(0.62, 0.62, 0.62))
 	var tinte := Color("33241a") if not fertig_ or offen else Color("5a4c38"); var x := q.position.x + 100.0; var ng := 23; while ng > 16 and Stil.breite(d.name, ng, "titel") > 234: ng -= 1
-	Stil.zeile(ci, Vector2(x, q.position.y + 32), d.name, ng, tinte, "titel"); Stil.prosa(ci, Rect2(x, q.position.y + 38, 238, 0), d.text, 15, tinte); _bringt(ci, Vector2(x, q.position.y + 88), lohn(id), 236.0 if not fertig_ or offen else 184.0, Color("8a3a18") if not fertig_ or offen else Color("66583f"))
+	Stil.zeile(ci, Vector2(x, q.position.y + 32), d.name, ng, tinte, "titel"); Stil.prosa(ci, Rect2(x, q.position.y + 38, 238, 0), d.text, 15, tinte); _bringt(ci, Vector2(x, q.position.y + 88), Fortschritt.lohn(id), 236.0 if not fertig_ or offen else 184.0, Color("8a3a18") if not fertig_ or offen else Color("66583f"))
 	if fertig_:
 		Stil.zeile(ci, Vector2(x, q.end.y - 8), "Abholen!" if offen else "abgeholt", 17, Color("b0411f") if offen else Color("4d6a35"), "titel"); var s: float = 1.0 + 1.6 * maxf(0.0, 1.0 - (zeit - _siegel.get(id, -9.0)) * 6.0); if not offen: Stil.symbol(ci, "ding/siegel", q.end - Vector2(30, 28), 50.0 * s, Color(1, 1, 1, 1.0 / s))
 	else: var n := mini(st.fort.wert(d.was), d.n); ci.draw_rect(Rect2(x, q.end.y - 16, 170, 7), Color("b9a878")); ci.draw_rect(Rect2(x, q.end.y - 16, 170.0 * _teil(id), 7), Color("d0662c")); Stil.zeile(ci, Vector2(q.end.x - 10, q.end.y - 8), "%d/%d" % [n, d.n], 15, tinte, "zahl", 1)
 	ci.draw_set_transform(Vector2.ZERO)
 ## Was es bringt: eine Zeile, wenn es passt, sonst zwei kleinere
 func _bringt(ci: CanvasItem, p: Vector2, s: String, b: float, f: Color) -> void:
-	if Stil.breite(s, 16, "fett") <= b: Stil.zeile(ci, p, s, 16, f, "fett"); return
-	var gr := 14; var t := Stil.schrift("fett"); while gr > 10 and t.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, b, gr).y > gr * 2.9: gr -= 1
+	s = Sprache.t(s); if Stil.breite(s, 16, "fett") <= b: Stil.zeile(ci, p, s, 16, f, "fett"); return
+	s = Sprache.umbruch(s); var gr := 14; var t := Stil.schrift("fett"); while gr > 10 and t.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, b, gr).y > t.get_height(gr) * 2.5: gr -= 1
 	ci.draw_multiline_string(t, p + Vector2(0, -gr - 6), s, HORIZONTAL_ALIGNMENT_LEFT, b, gr, 2, f)

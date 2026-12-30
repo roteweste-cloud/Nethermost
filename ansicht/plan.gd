@@ -54,7 +54,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if _ueber == null and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: _frei = 3.0; _ziel = clampf(_ziel + (110.0 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -110.0), 0.0, _hoehe - 800.0 + ob); return
 	if _ueber == null and e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT: _frei = 3.0; _ziel = clampf(_ziel - e.relative.y, 0.0, _hoehe - 800.0 + ob); _roll = _ziel; return
 	super(e)
-func _hinweise() -> Array: return [["behalten", "Suchen" if _filter == "" else "Suche: " + _legendenname(_filter)], ["ja", "Hingehen"]]
+func _hinweise() -> Array: return [["behalten", "Suchen" if _filter == "" else Sprache.f("Suche: %s", _legendenname(_filter))], ["ja", "Hingehen"]]
 static func _legendenname(a: String) -> String: return {"brennend": "Brennend", "troedler": "Trödler", "dunkel": "Ohne Licht", "schrein": "Schrein"}.get(a, ART[a][0])
 static func _legendenbild(a: String) -> String: return "zeichen/brennend" if a == "brennend" else "weg/" + a
 ## Alle Knoten, die von (e, s) aus noch kommen koennen, und alle, ueber die man von hier aus dorthin kommt
@@ -127,7 +127,7 @@ func _male(ci: CanvasItem) -> void:
 		var an := l.etage == Weg.ETAGEN - 1; ci.draw_texture_rect(Effekt.weich(), Rect2(w - Vector2(130, 130), Vector2(260, 260)), false, Color(1.0, 0.25, 0.12, 0.45 + 0.15 * sin(zeit * 2.2))); Stil.symbol(ci, "weg/waechter", w, 128.0 if an else 116.0); if (an and not maus_da) or _zeigt == [Weg.ETAGEN, 0]: an_p = w; an_k = {"art": "waechter", "dunkel": false}
 	var hier := _ort(l.etage, l.spalte); if _geht >= 0: hier = hier.lerp(_ort(l.etage + 1, _geht), _weg)
 	var h := _b(hier); var t := Stil.bild("figur/" + l.held()); var g := t.get_size() * 74.0 / t.get_height(); ci.draw_texture_rect(Effekt.weich(), Rect2(h.x - 50, h.y - 70, 100, 100), false, Color(1.0, 0.7, 0.3, 0.5)); ci.draw_texture_rect(t, Rect2(h.x - g.x * 0.47, h.y - g.y + 10.0 - absf(sin(_weg * PI * 4.0)) * 5.0, g.x, g.y), false)
-	if l.etage < 0 and _geht < 0: Stil.zeile(ci, _b(Vector2(640, OBEN - 180)), Zonen.D[l.zone].name, 52, Stil.GOLD, "titel", 0, 12); Stil.zeile(ci, _b(Vector2(640, OBEN - 152)), "Sohle %d. %s" % [l.sohle, Zonen.D[l.zone].satz], 21, Stil.BEIN, "kursiv", 0, 7); if l.sohle > maxi(st.fort.wert("sohle_hoch"), 1): Stil.zeile(ci, _b(Vector2(640, OBEN - 124)), "So tief warst du noch nie.", 23, Color(1.0, 0.85, 0.45, 0.8 + 0.2 * sin(zeit * 3.0)), "titel", 0, 7)
+	if l.etage < 0 and _geht < 0: Stil.zeile(ci, _b(Vector2(640, OBEN - 180)), Zonen.D[l.zone].name, 52, Stil.GOLD, "titel", 0, 12); Stil.zeile(ci, _b(Vector2(640, OBEN - 152)), Sprache.f("Sohle %d. %s", [l.sohle, Zonen.D[l.zone].satz]), 21, Stil.BEIN, "kursiv", 0, 7); if l.sohle > maxi(st.fort.wert("sohle_hoch"), 1): Stil.zeile(ci, _b(Vector2(640, OBEN - 124)), "So tief warst du noch nie.", 23, Color(1.0, 0.85, 0.45, 0.8 + 0.2 * sin(zeit * 3.0)), "titel", 0, 7)
 	if not an_k.is_empty() and _geht < 0: _tafel(ci, an_p, an_k)
 	_legende(ci); _waechter(ci)
 func _knoten(ci: CanvasItem, p: Vector2, art: String, offen: bool, an: bool, war: bool, vorbei: bool, licht_aus: bool) -> void:

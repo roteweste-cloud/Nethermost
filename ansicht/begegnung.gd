@@ -65,21 +65,21 @@ func _male(ci: CanvasItem) -> void:
 	var n: int = _wort.zeilen.size(); for i in n: ci.draw_circle(Vector2(640 + (i - (n - 1) * 0.5) * 18.0, 776), 4.0 if i == _satz else 2.6, Color(f, 1.0 if i <= _satz else 0.35), true, -1.0, true)
 ## Gesprochenes, mittig, hoechstens 900 breit
 func _sage(ci: CanvasItem, s: String, y: float, f: Color, art: String) -> void:
-	var sch := Stil.schrift(art); var gr := 29; while gr > 22 and sch.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 920, gr).y > 108.0: gr -= 1
+	s = Sprache.umbruch(Sprache.t(s)); var sch := Stil.schrift(art); var gr := 29; while gr > 22 and sch.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 920, gr).y > 108.0: gr -= 1
 	ci.draw_multiline_string_outline(sch, Vector2(180, y + gr), s, HORIZONTAL_ALIGNMENT_CENTER, 920, gr, -1, 7, Color(0.02, 0.02, 0.05, f.a * 0.8)); ci.draw_multiline_string(sch, Vector2(180, y + gr), s, HORIZONTAL_ALIGNMENT_CENTER, 920, gr, -1, f)
 func _male_wahl(ci: CanvasItem, f: Color) -> void:
-	var l := st.lauf; var da := clampf(_an / 0.5, 0.0, 1.0); Stil.zeile(ci, Vector2(640, 128), _d.name, 50, f.lerp(Color.WHITE, 0.25), "titel", 0, 11); Stil.zeile(ci, Vector2(640, 162), "„%s“" % _wort.rat if _wort.wer != "fuenfte" else _wort.rat, 25, Color(Stil.BEIN, da), "kursiv", 0, 6 if da >= 1.0 else 0)
+	var l := st.lauf; var da := clampf(_an / 0.5, 0.0, 1.0); Stil.zeile(ci, Vector2(640, 128), _d.name, 50, f.lerp(Color.WHITE, 0.25), "titel", 0, 11); Stil.zeile(ci, Vector2(640, 162), Sprache.zitat(_wort.rat) if _wort.wer != "fuenfte" else _wort.rat, 25, Color(Stil.BEIN, da), "kursiv", 0, 6 if da >= 1.0 else 0)
 	var h: Array = l.angebot.wahl; var s := l.sohle
 	for i in h.size():
 		var r := reihe(h.size(), i, 330.0, 262.0, 402.0 + 40.0 * pow(1.0 - da, 2.0), 24.0); var q := {"id": h[i], "r": r, "an": true}; _herz(ci, q, i, da)
 	if felder.is_empty(): return
-	if h.is_empty(): Stil.zeile(ci, Vector2(640, 640), "Die Probeschicht endet hier.", 30, Stil.BEIN, "titel", 0, 8); Stil.zeile(ci, Vector2(640, 670), "Du nimmst alle %d Erz mit nach oben." % l.erz, 21, Stil.BEIN, "kursiv", 0, 6); knopf(ci, felder[0], "Auffahren", 26); return
+	if h.is_empty(): Stil.zeile(ci, Vector2(640, 640), "Die Probeschicht endet hier.", 30, Stil.BEIN, "titel", 0, 8); Stil.zeile(ci, Vector2(640, 670), Sprache.f("Du nimmst alle %d Erz mit nach oben.", l.erz), 21, Stil.BEIN, "kursiv", 0, 6); knopf(ci, felder[0], "Auffahren", 26); return
 	var rekord := st.fort.wert("sohle_hoch"); var aus := l.ausblick(); var wohin := "Wohin der Berg dich führt, weiß niemand."
-	if not aus.is_empty(): wohin = "Dort: %s, %s." % [Zonen.D[aus[0]].name, " und ".join(aus[1].map(func(g: Array) -> String: return Gegner.D[g[0]].name))] if st.fort.wert("ort_" + aus[0]) > 0 else "Was dort liegt, steht auf keinem Plan."
+	if not aus.is_empty(): wohin = Sprache.f("Dort: %s, %s.", [Zonen.D[aus[0]].name, Sprache.reihe(aus[1].map(func(g: Array) -> String: return Gegner.D[g[0]].name))]) if st.fort.wert("ort_" + aus[0]) > 0 else "Was dort liegt, steht auf keinem Plan."
 	match gewaehlt():
 		"auf": Stil.satz(ci, Rect2(190, 672, 900, 34), "Der Abstieg endet hier, bei Tageslicht. Alles Erz ist sicher, die Herzstücke bleiben liegen.", 18, Stil.BEIN, true, true)
-		_: Stil.satz(ci, Rect2(130, 670, 1020, 38), "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Du heilst die Hälfte deiner Wunden. Fällst du, bleiben dir 60 %% vom Erz. %s" % ["" if gewaehlt() == "tiefer" else "Mit dem Herz geht es tiefer. ", s + 1, ", so tief wie noch nie" if s >= rekord else "", roundi((Tiefe.leben(s + 1) / Tiefe.leben(s) - 1.0) * 100), roundi((Tiefe.schaden(s + 1) / Tiefe.schaden(s) - 1.0) * 100), wohin], 16, Stil.BEIN, true, true)
-	knopf(ci, felder[-2], "Auffahren mit %d Erz" % l.erz, 24); knopf(ci, felder[-1], "Ohne Herz tiefer", 24)
+		_: Stil.satz(ci, Rect2(130, 670, 1020, 38), Sprache.f("%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Du heilst die Hälfte deiner Wunden. Fällst du, bleiben dir 60 %% vom Erz. %s", ["" if gewaehlt() == "tiefer" else "Mit dem Herz geht es tiefer. ", s + 1, ", so tief wie noch nie" if s >= rekord else "", roundi((Tiefe.leben(s + 1) / Tiefe.leben(s) - 1.0) * 100), roundi((Tiefe.schaden(s + 1) / Tiefe.schaden(s) - 1.0) * 100), wohin]), 16, Stil.BEIN, true, true)
+	knopf(ci, felder[-2], Sprache.f("Auffahren mit %d Erz", l.erz), 24); knopf(ci, felder[-1], "Ohne Herz tiefer", 24)
 ## Eine Tafel, aus deren Oberkante das Herz ragt. Es schlaegt, und das gewaehlte schlaegt schneller
 func _herz(ci: CanvasItem, q: Dictionary, i: int, da: float) -> void:
 	var r: Rect2 = q.r; var an := ist(q); var d := Relikte.daten(q.id); if an: r.position.y -= 8.0
@@ -89,4 +89,4 @@ func _herz(ci: CanvasItem, q: Dictionary, i: int, da: float) -> void:
 	var gl := 104.0 + 34.0 * schlag; ci.draw_texture_rect(Effekt.weich(), Rect2(c - Vector2(gl, gl), Vector2(gl, gl) * 2.0), false, Color(1.0, 0.42, 0.22, (0.55 + 0.3 * schlag) * da)); Stil.symbol(ci, "relikt/" + q.id, c, (132.0 if an else 120.0) * (1.0 + 0.07 * schlag), Color(1, 1, 1, da))
 	Stil.zeile(ci, Vector2(c.x, r.position.y + 106), d.name, 30, Color(HERZROT.lerp(Color.WHITE, 0.45), da), "titel", 0, 4 if da >= 1.0 else 0); var gr := 19; while gr > 16 and Stil.satzhoehe(d.text, gr, r.size.x - 36) > 74.0: gr -= 1
 	Stil.satz(ci, Rect2(r.position.x + 18, r.position.y + 118, r.size.x - 36, 74), d.text, gr, Color(Stil.BEIN, da), true, true)
-	ci.draw_line(Vector2(c.x - 60, r.position.y + 201), Vector2(c.x + 60, r.position.y + 201), Color(HERZROT, 0.4 * da), 1.5, true); ci.draw_multiline_string(Stil.schrift("kursiv"), Vector2(r.position.x + 22, r.position.y + 223), d.sage, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 44, 18, 2, Color(0.85, 0.74, 0.68, da))
+	ci.draw_line(Vector2(c.x - 60, r.position.y + 201), Vector2(c.x + 60, r.position.y + 201), Color(HERZROT, 0.4 * da), 1.5, true); ci.draw_multiline_string(Stil.schrift("kursiv"), Vector2(r.position.x + 22, r.position.y + 223), Sprache.umbruch(Sprache.t(d.sage)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 44, 18, 2, Color(0.85, 0.74, 0.68, da))

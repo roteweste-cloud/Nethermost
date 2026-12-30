@@ -369,7 +369,7 @@ func _pruefe_wut() -> void:
 func _zaehle_combo() -> void:
 	var s: int = b.zug_schaden; var n: int = b.gespielt; var an := (s >= 20 or n >= 4) and _weg.is_empty() and _hell > 0.0
 	if not an: return
-	var t := " · ".join((["%d Schaden" % s] if s > 0 else []) + (["%d Karten" % n] if n > 1 else [])); if t == _combo_text: return
+	var t := " · ".join(([Sprache.f("%d Schaden", s)] if s > 0 else []) + ([Sprache.f("%d Karten", n)] if n > 1 else [])); if t == _combo_text: return
 	_combo_text = t; _combo = 1.6; _combo_puls = 1.0; if not _combo_klang and (n >= 5 or s >= 40): _combo_klang = true; Klang.spiele("combo")
 # --- Auswahl mitten im Kampf ---
 func _oeffne_auswahl() -> void:
@@ -507,8 +507,8 @@ func _einzeln() -> bool: return hand.auf != null and Blatt.daten(hand.auf.karte.
 func nimm(i: int) -> bool:
 	if beschaeftigt or i < 0 or i >= hand.karten.size(): return false
 	var c := hand.karten[i]
-	if feuer and not k.kann_feuer(i): _klage_an(Blatt.name(c.karte) + " brennt nicht" if not Blatt.hindernis(c.karte.id) else "Das hier wird man so nicht los"); return false
-	if not feuer and not k.kann(i): _klage_an(("Zu wenig Licht" if hedwig == null else "Passt nicht mehr ins Soll" if b.h.licht > 0 else "Das Soll ist voll") if k.kosten(c.karte) >= 0 else "Eingefroren, bis dein Zug endet" if c.karte.has("eis") else Blatt.name(c.karte) + " lässt sich nicht spielen"); c.position.x += 14; return false
+	if feuer and not k.kann_feuer(i): _klage_an(Blatt.name(c.karte) + Sprache.t(" brennt nicht") if not Blatt.hindernis(c.karte.id) else Sprache.t("Das hier wird man so nicht los")); return false
+	if not feuer and not k.kann(i): _klage_an(("Zu wenig Licht" if hedwig == null else "Passt nicht mehr ins Soll" if b.h.licht > 0 else "Das Soll ist voll") if k.kosten(c.karte) >= 0 else "Eingefroren, bis dein Zug endet" if c.karte.has("eis") else Sprache.f("%s lässt sich nicht spielen", Blatt.name(c.karte))); c.position.x += 14; return false
 	Klang.spiele("karte", 1.15); hand.wahl = i; hand.auf = c; modus = ZIEL; hand.auf_ort = Vector2(640, 634); ziel = ziel if ziel in lebend() else lebend()[0]; _rechne_vor(); return true
 func lege_zurueck() -> void: Klang.spiele("karte", 0.85); hand.auf = null; modus = WAHL; _vor = {}; _zieht = false; _faerbe_hand()
 func spiele() -> void:
@@ -586,7 +586,7 @@ func trinke() -> void:
 	if k.trinke(gurt, z): gurt = 0; _spiele_ab()
 func merke(i: int) -> void:
 	if i < 0 or i >= hand.karten.size(): return
-	var c := hand.karten[i].karte; if Blatt.hindernis(c.id): _klage_an(Blatt.name(c) + (" passt nicht in die Brusttasche" if jost == null else " lässt sich nicht aus dem Feuer nehmen")); return
+	var c := hand.karten[i].karte; if Blatt.hindernis(c.id): _klage_an(Blatt.name(c) + (Sprache.t(" passt nicht in die Brusttasche") if jost == null else Sprache.t(" lässt sich nicht aus dem Feuer nehmen"))); return
 	if c.nr in tasche: tasche.erase(c.nr)
 	else:
 		tasche.append(c.nr); Klang.spiele("karte", 0.7); if tasche.size() > k.taschen(): tasche.pop_front()
@@ -637,7 +637,7 @@ func _berg_feld(i: int) -> Rect2: return Rect2(re - 38, ob + 84 + i * 32, 30, 30
 func zeige_stapel(a: String) -> void:
 	if a == "ablage" and k.ablage.is_empty() and not k.raus.is_empty(): a = "raus"
 	var l: Array = (k.zieh if a == "zieh" else k.raus if a == "raus" else k.ablage).duplicate(); if l.is_empty(): _klage_an("Dieser Stapel ist leer"); return
-	_schau_aus(); modus = STAPEL; _stapelbild = Stapelbild.neu({"zieh": "Ziehstapel", "ablage": "Ablage", "raus": "Verbraucht"}[a], "Die Reihenfolge bleibt verborgen." if a == "zieh" else "Kommt erst nach dem Kampf wieder." if a == "raus" else "" if k.raus.is_empty() or Eingabe.maus else "Noch einmal %s: verbrauchte Karten." % Eingabe.name_von("ablage"), l, a != "zieh"); _stapelbild.z_index = 100; add_child(_stapelbild)
+	_schau_aus(); modus = STAPEL; _stapelbild = Stapelbild.neu({"zieh": "Ziehstapel", "ablage": "Ablage", "raus": "Verbraucht"}[a], "Die Reihenfolge bleibt verborgen." if a == "zieh" else "Kommt erst nach dem Kampf wieder." if a == "raus" else "" if k.raus.is_empty() or Eingabe.maus else Sprache.f("Noch einmal %s: verbrauchte Karten.", Eingabe.name_von("ablage")), l, a != "zieh"); _stapelbild.z_index = 100; add_child(_stapelbild)
 	_stapelbild.zu.connect(func() -> void:
 		modus = WAHL; _stapelbild.queue_free(); if a == "ablage" and Eingabe.gedrueckt("ablage") and not k.raus.is_empty(): zeige_stapel("raus"))
 
@@ -889,10 +889,10 @@ func _male_armknopf(ci: CanvasItem) -> void:
 	elif bereit: _zeichen(ci, p + Vector2(42, -34), "arm")
 func _male_pult(ci: CanvasItem) -> void:
 	# Kopfleiste
-	var y := ob + 32.0; Stil.zeile(ci, Vector2(li + 18, y + 1), Helden.D[k.held].name, 28, Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [b.h.leben, b.h.max], 21, Color("ff9a86"), "zahl", -1, 5)
+	var y := ob + 32.0; Stil.zeile(ci, Vector2(li + 18, y + 1), Helden.D[k.held].name, Stil.passend(Helden.D[k.held].name, 28, 90.0, "titel"), Stil.BEIN, "titel", -1, 5); Stil.symbol(ci, "zeichen/heilen", Vector2(li + 122, y - 8), 25); Stil.zeile(ci, Vector2(li + 138, y), "%d/%d" % [b.h.leben, b.h.max], 21, Color("ff9a86"), "zahl", -1, 5)
 	var weg: int = _vor.get("droht", droht)   # auch hier, weil eine grosse Karte den Balken am Boden verdecken kann
-	if weg > 0 and not beschaeftigt and _hell > 0.0: Stil.zeile(ci, Vector2(li + 138, y + 24), "tödlich!" if weg >= b.h.leben else "%d droht" % -weg, 17, Color("ff7a5c"), "fett", -1, 5)
-	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(maxi(info.lohn + int(b.h.beute) - _gestohlen(), 0)), 21, Color("ffd98a"), "zahl", -1, 5); Stil.zeile(ci, Vector2(li + 296, y), "Sohle %d · %s" % [info.sohle, info.ort if info.has("ort") else "Etage %d" % info.etage], 18, Stil.MATT, "fett", -1, 4)
+	if weg > 0 and not beschaeftigt and _hell > 0.0: Stil.zeile(ci, Vector2(li + 138, y + 24), "tödlich!" if weg >= b.h.leben else Sprache.f("%d droht", -weg), 17, Color("ff7a5c"), "fett", -1, 5)
+	Stil.symbol(ci, "ding/lohn", Vector2(li + 226, y - 8), 28); Stil.zeile(ci, Vector2(li + 243, y), str(maxi(info.lohn + int(b.h.beute) - _gestohlen(), 0)), 21, Color("ffd98a"), "zahl", -1, 5); Stil.zeile(ci, Vector2(li + 296, y), Sprache.f("Sohle %d · %s", [info.sohle, info.ort if info.has("ort") else Sprache.f("Etage %d", info.etage)]), 18, Stil.MATT, "fett", -1, 4)
 	for i in _plaetze():
 		var f := _gurt_feld(i); var c := f.get_center(); var an: bool = (modus in [GURT, WURF] and gurt == i) or (schau.size() > 1 and schau[0] == "trank" and schau[1] == i)
 		if i >= b.traenke.size(): Stil.symbol(ci, "trank/leer", c, 26, Color(0.8, 0.8, 0.85, 0.4)); continue
@@ -912,7 +912,7 @@ func _male_pult(ci: CanvasItem) -> void:
 	for i in bg.size():
 		var f := _berg_feld(i); var an: bool = schau.size() > 1 and schau[0] == "verwerfung" and schau[1] == i; ci.draw_circle(f.get_center(), 16.0, Color(0.10, 0.03, 0.04, 0.8), true, -1.0, true); ci.draw_arc(f.get_center(), 16.0, 0, TAU, 24, Color("ff8a6a") if an else Color(0.6, 0.3, 0.25, 0.7), 1.5, true); Stil.symbol(ci, Deutung.VERWERFUNG[bg[i][0]], f.get_center(), 28.0 if an else 23.0); if bg[i][1] > 1: Stil.zeile(ci, f.get_center() + Vector2(-13, 13), "×%d" % bg[i][1], 14, Color.WHITE, "zahl", 0, 4)
 	if Eingabe.maus: var f := _menuefeld(); ci.draw_colored_polygon(Stil.achteck(f, 6), Color(0.2, 0.33, 0.38, 0.98) if f.has_point(Eingabe.maus_in(self)) else Color(0.10, 0.17, 0.21, 0.95)); for i in 3: ci.draw_rect(Rect2(f.get_center().x - 10, f.get_center().y - 8 + i * 6.5, 20, 3), Stil.BEIN)
-	Stil.zeile(ci, Vector2(re - (70 if Eingabe.maus else 16), y), "Zug %d" % maxi(b.zug, 1), 18, Stil.MATT, "fett", 1, 4)
+	Stil.zeile(ci, Vector2(re - (70 if Eingabe.maus else 16), y), Sprache.f("Zug %d", maxi(b.zug, 1)), 18, Stil.MATT, "fett", 1, 4)
 	# Schichten links
 	var n := 0
 	for id: String in b.schichten:
@@ -956,13 +956,13 @@ func _zeichen(ci: CanvasItem, c: Vector2, a: String) -> float:
 	Stil.zeile(ci, c + Vector2(0, 5), s, 15, Color.WHITE, "fett", 0); return w
 func _hinweise(ci: CanvasItem) -> void:
 	if beschaeftigt or modus in [AUS, AUSWAHL] or Eingabe.maus: return
-	var l: Array = [["ja", "Diese"], ["nein", "Doch nicht"]] if modus == WAHL and feuer else [["ja", "Verheizen"], ["nein", "Zurück"]] if modus == ZIEL and feuer else [["ja", "Aufnehmen"], ["behalten", "Behalten" if jost == null else "Schonen"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["ja", "Trinken" if gurt < b.traenke.size() and Traenke.D[b.traenke[gurt]].ziel != "einer" else "Zielen"], ["nein", "Zurück"]] if modus == GURT else [["ja", "Werfen"], ["nein", "Zurück"]] if modus == WURF else [["ja", "Fangen" if hedwig == null else "Er irrt sich" if armtat == "irrt" else "Spielen"], ["nein", "Zurück"]] if modus == ARM else [["ja", "Nehmen" if pirmin.stufe == 0 else "Fliegen"], ["nein", "Zurück"]] if modus == FLUG else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
+	var l: Array = [["ja", "Diese"], ["nein", "Doch nicht"]] if modus == WAHL and feuer else [["ja", "Verheizen‖Knopf"], ["nein", "Zurück"]] if modus == ZIEL and feuer else [["ja", "Aufnehmen"], ["behalten", "Behalten" if jost == null else "Schonen"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["ja", "Trinken" if gurt < b.traenke.size() and Traenke.D[b.traenke[gurt]].ziel != "einer" else "Zielen"], ["nein", "Zurück"]] if modus == GURT else [["ja", "Werfen"], ["nein", "Zurück"]] if modus == WURF else [["ja", "Fangen" if hedwig == null else "Er irrt sich" if armtat == "irrt" else "Spielen"], ["nein", "Zurück"]] if modus == ARM else [["ja", "Nehmen" if pirmin.stufe == 0 else "Fliegen"], ["nein", "Zurück"]] if modus == FLUG else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
 	for q: Array in l: x -= Stil.breite(q[1], 16) ; Stil.zeile(ci, Vector2(x, ob + 62), q[1], 16, Stil.MATT, "text", -1, 4); var w := Schirm.tastenbreite(q[0]); x -= 7.0 + w * 0.5; _zeichen(ci, Vector2(x, ob + 57), q[0]); x -= w * 0.5 + 14.0
 
 # =============================== Ganz oben: Zielbogen, Erklaerungen, Ansagen ===============================
 func _male_oben(ci: CanvasItem) -> void:
 	if info.lehre and not beschaeftigt and modus in [WAHL, ZIEL] and k.ausgang == "": _male_lehre(ci)
-	if feuer and not beschaeftigt and modus in [WAHL, ZIEL] and _klage_zeit <= 0.0: Stil.zeile(ci, Vector2(640, 440), "Welche Karte geht ins Feuer?" if modus == WAHL else Blatt.name(hand.auf.karte) + " wirkt zweimal und ist danach für immer weg", 27, Color("ffb46a"), "titel", 0, 8)
+	if feuer and not beschaeftigt and modus in [WAHL, ZIEL] and _klage_zeit <= 0.0: Stil.zeile(ci, Vector2(640, 440), "Welche Karte geht ins Feuer?" if modus == WAHL else Sprache.f("%s wirkt zweimal und ist danach für immer weg", Blatt.name(hand.auf.karte)), 27, Color("ffb46a"), "titel", 0, 8)
 	if modus == ZIEL and hand.auf != null and _einzeln(): _bogen_zum_ziel(ci, hand.auf.position - Vector2(0, Kartenbild.G.y * 0.5 * hand.auf_mass - 6), Kartenbild.farbe(hand.auf.karte))
 	elif modus == WURF and gurt < b.traenke.size(): _bogen_zum_ziel(ci, _gurt_feld(gurt).get_center() + Vector2(0, 26), Stil.ADER[Traenke.D[b.traenke[gurt]].get("ader", "")])
 	elif modus == ARM and hedwig != null: hedwig.male_ansage(ci)
@@ -993,21 +993,21 @@ func _lehre() -> Array:
 	if hedwig != null: return hedwig.lehre()
 	if pirmin != null: return pirmin.lehre()
 	var ja := "Klick" if Eingabe.maus else Eingabe.name_von("ja"); var leer := not hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar); var lampe := Vector2(li + LAMPE.x, LAMPE.y); var knopf := _knopffeld().get_center(); var l := lebend(); var f := _fig(l[0]) if not l.is_empty() else null
-	if leer: return ["Dein Licht ist verbraucht", "Beende den Zug" + (" mit dem Knopf unten rechts." if Eingabe.maus else ": %s." % ("%s halten" % Eingabe.name_von("ende") if Eingabe.pad else Eingabe.name_von("ende"))) + " Danach ist der Gegner dran, und deine Lampe füllt sich wieder.", knopf, 104.0]
+	if leer: return [Sprache.t("Dein Licht ist verbraucht"), Sprache.t("Beende den Zug") + (Sprache.t(" mit dem Knopf unten rechts.") if Eingabe.maus else Sprache.f(": %s.", (Sprache.f("%s halten", Eingabe.name_von("ende")) if Eingabe.pad else Eingabe.name_von("ende")))) + Sprache.t(" Danach ist der Gegner dran, und deine Lampe füllt sich wieder."), knopf, 104.0]
 	if b.zug <= 1 and _gelernt == 0:
-		if modus == WAHL: return ["Deine Lampe", "Jede Karte kostet so viel Licht, wie kleine Lampen auf ihr brennen. Nimm eine Karte auf: %s." % ja, lampe, 84.0]
-		return ["Karte spielen", "Der Pfeil zeigt das Ziel, und über dem Ziel steht schon, was die Karte anrichtet. Ausspielen: %s." % ja, f.mitte() if f and _einzeln() else held.mitte(), 130.0]
+		if modus == WAHL: return ["Deine Lampe", Sprache.f("Jede Karte kostet so viel Licht, wie kleine Lampen auf ihr brennen. Nimm eine Karte auf: %s.", ja), lampe, 84.0]
+		return ["Karte spielen", Sprache.f("Der Pfeil zeigt das Ziel, und über dem Ziel steht schon, was die Karte anrichtet. Ausspielen: %s.", ja), f.mitte() if f and _einzeln() else held.mitte(), 130.0]
 	if b.zug <= 1: return ["Was der Gegner vorhat", "Über jedem Gegner steht sein nächster Zug. Deckung fängt den Schaden ab, hält aber nur bis zu deinem nächsten Zug.", f.kopf() - Vector2(0, 22) if f else held.mitte(), 62.0]
 	if jost != null: return _lehre_jost()
-	if b.zug == 2: return ["Die Brusttasche", "Eine Karte darfst du am Zugende behalten, der Rest wandert in die Ablage. Auswählen: %s." % ("Rechtsklick" if Eingabe.maus else Eingabe.name_von("behalten")), Vector2(640, 716), 0.0]
-	if b.zug == 3 and b.h.arm_weg == 0 and b.h.arm < 0: return ["Der Felsarm", "Einmal je Kampf fängt er einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr darin, für den ganzen Abstieg: Deine Angriffe werden härter, Heilung wirkt schwächer. %s." % ("Klick auf die Faust" if Eingabe.maus else "Heben: " + Eingabe.name_von("arm")), _armort(), 52.0]
-	if b.zug in [3, 4]: return ["Sieh dich um", ("Zeig auf Gegner, Relikte oder Marthe" if Eingabe.maus else "Drück nach oben und wähle Gegner, Relikte oder Marthe") + ". Alles hier erklärt sich selbst, wenn du es ansiehst.", held.mitte(), 0.0]
+	if b.zug == 2: return ["Die Brusttasche", Sprache.f("Eine Karte darfst du am Zugende behalten, der Rest wandert in die Ablage. Auswählen: %s.", ("Rechtsklick" if Eingabe.maus else Eingabe.name_von("behalten"))), Vector2(640, 716), 0.0]
+	if b.zug == 3 and b.h.arm_weg == 0 and b.h.arm < 0: return ["Der Felsarm", Sprache.f("Einmal je Kampf fängt er einen Hieb ab, egal wie schwer. Danach sitzt ein Stein mehr darin, für den ganzen Abstieg: Deine Angriffe werden härter, Heilung wirkt schwächer. %s.", ("Klick auf die Faust" if Eingabe.maus else Sprache.f("Heben: %s", Eingabe.name_von("arm")))), _armort(), 52.0]
+	if b.zug in [3, 4]: return [Sprache.t("Sieh dich um"), (Sprache.t("Zeig auf Gegner, Relikte oder Marthe") if Eingabe.maus else Sprache.t("Drück nach oben und wähle Gegner, Relikte oder Marthe")) + Sprache.t(". Alles hier erklärt sich selbst, wenn du es ansiehst."), held.mitte(), 0.0]
 	return []
 func _lehre_jost() -> Array:
 	if b.zug == 2: return ["Deine Hand bleibt liegen", "Was du nicht spielst, wird jeden Zug heißer und stärker. Drei Flammen sind weißglühend. Lässt du sie dann noch einmal liegen, verbrennt sie.", Vector2(640, 716), 0.0]
 	if b.zug == 3: return ["Der Meiler", "Karten, die du einlegst, kommen nach zwei Zügen weißglühend und umsonst zurück. Dafür brauchst du Karten wie Einschichten.", jost.ort(1) - Vector2(0, 30), 74.0]
-	if b.zug == 4 and b.h.feuer_weg == 0: return ["Ins Feuer", "Einmal je Kampf verheizt er eine Karte: Sie wirkt sofort zweimal und ist danach für den ganzen Abstieg weg. Gut gegen Karten, die du nicht mehr brauchst. %s." % ("Klick auf den Haken" if Eingabe.maus else "Haken nehmen: " + Eingabe.name_von("arm")), _armort(), 52.0]
-	if b.zug in [4, 5]: return ["Sieh dich um", ("Zeig auf Gegner, Relikte oder Jost" if Eingabe.maus else "Drück nach oben und wähle Gegner, Relikte oder Jost") + ". Alles hier erklärt sich selbst, wenn du es ansiehst.", held.mitte(), 0.0]
+	if b.zug == 4 and b.h.feuer_weg == 0: return ["Ins Feuer", Sprache.f("Einmal je Kampf verheizt er eine Karte: Sie wirkt sofort zweimal und ist danach für den ganzen Abstieg weg. Gut gegen Karten, die du nicht mehr brauchst. %s.", ("Klick auf den Haken" if Eingabe.maus else Sprache.f("Haken nehmen: %s", Eingabe.name_von("arm")))), _armort(), 52.0]
+	if b.zug in [4, 5]: return [Sprache.t("Sieh dich um"), (Sprache.t("Zeig auf Gegner, Relikte oder Jost") if Eingabe.maus else Sprache.t("Drück nach oben und wähle Gegner, Relikte oder Jost")) + Sprache.t(". Alles hier erklärt sich selbst, wenn du es ansiehst."), held.mitte(), 0.0]
 	return []
 func _male_lehre(ci: CanvasItem) -> void:
 	var q := _lehre(); if q.is_empty(): return
@@ -1030,10 +1030,10 @@ func _winkel(ci: CanvasItem, r: Rect2, f: Color) -> void:
 const ARTNAME := {"angriff": "Angriff", "handgriff": "Handgriff", "schicht": "Schicht", "staub": "Hindernis", "fluch": "Fluch"}
 const RANGNAME := {"g": "Grundkarte", "h": "häufig", "s": "selten", "k": "kostbar", "l": "legendär", "-": "", "f": ""}
 func _erklaere_karte(ci: CanvasItem, c: Kartenbild) -> void:
-	var d := Blatt.daten(c.karte.id); var l := []; var ad := " und ".join((d.ader as Array).map(func(x: String) -> String: return Stil.ADERNAME[x])); var kopf: Array = [ARTNAME[d.art]] + ([ad] if ad != "" else []) + ([RANGNAME[d.rang]] if RANGNAME[d.rang] != "" else []); if Erklaerung.an: l.append(["", " · ".join(kopf), Stil.MATT, Kartenbild.ART[d.art][0] if Kartenbild.ART.has(d.art) else ""]); l.append_array(Erklaerung.begriffe(c.karte))
+	var d := Blatt.daten(c.karte.id); var l := []; var ad := Sprache.reihe((d.ader as Array).map(func(x: String) -> String: return Stil.ADERNAME[x])); var kopf: Array = [ARTNAME[d.art]] + ([ad] if ad != "" else []) + ([RANGNAME[d.rang]] if RANGNAME[d.rang] != "" else []); if Erklaerung.an: l.append(["", Sprache.reihe(kopf, " · "), Stil.MATT, Kartenbild.ART[d.art][0] if Kartenbild.ART.has(d.art) else ""]); l.append_array(Erklaerung.begriffe(c.karte))
 	if c.karte.has("befehl"): var i := int(c.karte.befehl) - 1; if i < b.gegner.size() and b.gegner[i].leben > 0: l.append(["Die da", "Der Steiger meint diese Karte. Spielst du sie, schlägt er einmal zu. Spielst du sie nicht, dreimal.", Color("ffd25a"), "zeichen/stock"])
-	if c.karte.has("stempel"): var i := int(c.karte.stempel) - 1; if i < b.gegner.size() and b.gegner[i].leben > 0: l.append(["Ungültig", "Spielst du sie trotzdem, verlierst du %d Leben. Im nächsten Zug ist sie wieder gültig." % k.stempelwert(i), Color("ff8a78"), "zeichen/stempelt"])
-	if jost != null and Glut.stufe(c.karte) > 0 and (Erklaerung.an or Jostbild.brennt_gleich(c.karte)): var s := Glut.stufe(c.karte); l.push_front([(Glut.STUFENNAME[s] as String).capitalize(), "+%d %% auf den Hauptwert." % roundi(Blatt.GLUT_JE * s * 100.0) + (" Verbrennt am Zugende, wenn du sie liegen lässt." if Jostbild.brennt_gleich(c.karte) else " Liegt sie weiter, wird sie heißer." if s < Glut.WEISS else ""), Jostbild.GLUTFARBE[s], "zeichen/glut"])
+	if c.karte.has("stempel"): var i := int(c.karte.stempel) - 1; if i < b.gegner.size() and b.gegner[i].leben > 0: l.append(["Ungültig", Sprache.f("Spielst du sie trotzdem, verlierst du %d Leben. Im nächsten Zug ist sie wieder gültig.", k.stempelwert(i)), Color("ff8a78"), "zeichen/stempelt"])
+	if jost != null and Glut.stufe(c.karte) > 0 and (Erklaerung.an or Jostbild.brennt_gleich(c.karte)): var s := Glut.stufe(c.karte); l.push_front([Sprache.gross(Sprache.t(Glut.STUFENNAME[s])), Sprache.f("+%d %% auf den Hauptwert.", roundi(Blatt.GLUT_JE * s * 100.0)) + (Sprache.t(" Verbrennt am Zugende, wenn du sie liegen lässt.") if Jostbild.brennt_gleich(c.karte) else Sprache.t(" Liegt sie weiter, wird sie heißer.") if s < Glut.WEISS else ""), Jostbild.GLUTFARBE[s], "zeichen/glut"])
 	if c.landet: l.push_front(["Geht genau auf", "Mit dieser Karte wäre das Soll voll. Sie wirkt zweimal.", Color("ffe08a"), "zeichen/mass"])
 	if c.behalten and Erklaerung.an: l.append([Stil.STICHWORT.behalten[0], Stil.wort("behalten")[1] if jost == null else "Diese Karte wird am Zugende nicht heißer.", Color("e0a878"), "ding/tasche"])
 	var hb := Kartenbild.G.x * 0.5 * c.ziel_mass + 14.0; var x := c.ziel_ort.x + hb if c.ziel_ort.x < 660.0 else c.ziel_ort.x - hb - 236.0; tafeln(ci, Vector2(x, 0), 236.0, l, 792.0)
@@ -1042,16 +1042,16 @@ func _erklaere_schau(ci: CanvasItem) -> void:
 	match schau[0]:
 		"gegner":
 			var i: int = schau[1]; var f := _fig(i); if f == null or not i in lebend(): return
-			var g: Dictionary = b.gegner[i]; l.append([Gegner.D[g.id].name, "%d von %d Leben" % [g.leben, g.max], Stil.GOLD, ""])
+			var g: Dictionary = b.gegner[i]; l.append([Gegner.D[g.id].name, Sprache.f("%d von %d Leben", [g.leben, g.max]), Stil.GOLD, ""])
 			if i < b.absichten.size():
 				if blind(): l.append(["Hat etwas vor", "Dein Blindes Herz lässt dich nicht sehen, was.", Color("b9a0d8"), "relikt/herz_blind"] if k.m("blind", false) else ["Hat etwas vor", "Aber bei dem Rauch sieht man nichts.", Jostbild.QUALM, "zeichen/rauch"])
 				else:
-					for q: Array in b.absichten[i].hiebe: l.append(["%d Schaden" % q[0] if q[1] == 1 else "%d-mal %d Schaden" % [q[1], q[0]], Deutung.ABSICHT[q[2]][1] + ".", Color("ff9a86"), Deutung.hiebbild(g.id, q[2], q[0])])
+					for q: Array in b.absichten[i].hiebe: l.append([Sprache.f("%d Schaden", q[0]) if q[1] == 1 else Sprache.f("%d-mal %d Schaden", [q[1], q[0]]), Deutung.ABSICHT[q[2]][1] + ".", Color("ff9a86"), Deutung.hiebbild(g.id, q[2], q[0])])
 					if b.absichten[i].has("dann") and b.absichten[i].hiebe.is_empty() and b.absichten[i].sonst.is_empty(): l.append(["Leer", "Auf diesem Platz sitzt niemand. Es tut nichts.", Stil.BEIN, "zeichen/pferd"])
-					for q: Array in Gegner.zug(g).tun if g.absicht != "" and g.starr == 0 else []: if Deutung.ROH.has(q[0]): var ro: Array = Deutung.ROH[q[0]]; l.append([ro[1], ro[2].format({"h": k.hieb(g, q[2]) if q[0] == "anprobe" else 0}), Color("9fd4e6"), "zeichen/" + ro[0]])
+					for q: Array in Gegner.zug(g).tun if g.absicht != "" and g.starr == 0 else []: if Deutung.ROH.has(q[0]): var ro: Array = Deutung.ROH[q[0]]; l.append([ro[1], Sprache.fuelle(ro[2], {"h": k.hieb(g, q[2]) if q[0] == "anprobe" else 0}), Color("9fd4e6"), "zeichen/" + ro[0]])
 					for q: String in b.absichten[i].sonst: l.append(["", Deutung.ABSICHT[q][1] + ".", Stil.BEIN, "zeichen/" + Deutung.ABSICHT[q][0]])
-			if g.risse > 0: l.append(["%d Risse" % g.risse, "+%d Schaden für jeden deiner Treffer." % (g.risse / int(k.m("risse_je", Ader.RISSE_JE))), Stil.ADER.risse, "zeichen/risse"])
-			if _brennt != "": l.append(["Brennt", Kampf.BRENNT[_brennt] + ". Dafür gibt es mehr Beute.", Color("d79aff"), "zeichen/brennend"])
+			if g.risse > 0: l.append([Sprache.f("%d Risse", g.risse), Sprache.f("+%d Schaden für jeden deiner Treffer.", (g.risse / int(k.m("risse_je", Ader.RISSE_JE)))), Stil.ADER.risse, "zeichen/risse"])
+			if _brennt != "": l.append([Sprache.t("Brennt"), Sprache.t(Kampf.BRENNT[_brennt]) + Sprache.t(". Dafür gibt es mehr Beute."), Color("d79aff"), "zeichen/brennend"])
 			if g.wut: l.append(["Wut", "Unter der Hälfte des Lebens schlägt er anders zu.", Color("ff7a5c"), "zeichen/wucht"])
 			_zustand_tafeln(l, g); var tod := Deutung.tod(g, k); if not tod.is_empty(): l.append(tod)
 			p = Vector2(f.boden().x - f.breit * 0.5 - 250.0, 0)
@@ -1061,18 +1061,18 @@ func _erklaere_schau(ci: CanvasItem) -> void:
 		"vogel": var o := pirmin.vogelort(schau[1]); tafeln(ci, Vector2(clampf(o.x + 44.0, li + 8, re - 258), clampf(o.y - 60.0, ob + 60, 560)), 250.0, [pirmin.vogeltafel(schau[1])]); return
 		"fluege": tafeln(ci, Vector2(li + 290, 0), 250.0, [pirmin.fluegtafel()], 700.0); return
 		"kaefig": tafeln(ci, Vector2(pirmin.kaefig().x + 74.0, 0), 250.0, pirmin.kaefigtafeln(), 640.0); return
-		"held": l.append([Helden.D[k.held].voll, "%d von %d Leben" % [b.h.leben, b.h.max], Stil.GOLD, ""]); _held_tafeln(l); p = Vector2(HELD.x + 170, 0)
+		"held": l.append([Helden.D[k.held].voll, Sprache.f("%d von %d Leben", [b.h.leben, b.h.max]), Stil.GOLD, ""]); _held_tafeln(l); p = Vector2(HELD.x + 170, 0)
 		"arm": tafeln(ci, Vector2(li + 240, 0), 262.0, [_armtafel()], 700.0); return
-		"schicht": var id: String = b.schichten.keys()[schau[1]]; l.append([Blatt.daten(id).name, Blatt.D[id].text.format({"n": b.schichten[id]}), Kartenbild.farbe({"id": id}), ""]); tafeln(ci, Vector2(li + 66, _schicht_feld(schau[1]).position.y), 250, l); return
+		"schicht": var id: String = b.schichten.keys()[schau[1]]; l.append([Blatt.daten(id).name, Sprache.fuelle(Blatt.D[id].text, {"n": b.schichten[id]}), Kartenbild.farbe({"id": id}), ""]); tafeln(ci, Vector2(li + 66, _schicht_feld(schau[1]).position.y), 250, l); return
 		"trank":
 			if schau[1] < b.traenke.size(): _tranktafel(ci, schau[1])
 			return
 		"verwerfung":
-			if schau[1] < _berg().size(): var v: Array = _berg()[schau[1]]; var d := Tiefe.verwerfung(v[0]); tafeln(ci, Vector2(re - 306, _berg_feld(schau[1]).position.y), 250, [[d.name + (" ×%d" % v[1] if v[1] > 1 else ""), d.text, Color("ff9a86"), ""]])
+			if schau[1] < _berg().size(): var v: Array = _berg()[schau[1]]; var d := Tiefe.verwerfung(v[0]); tafeln(ci, Vector2(re - 306, _berg_feld(schau[1]).position.y), 250, [[Sprache.t(d.name) + (" ×%d" % v[1] if v[1] > 1 else ""), d.text, Color("ff9a86"), ""]])
 			return
 		"relikt":
 			if schau[1] >= _relikte().size(): return
-			var id: String = _relikte()[schau[1]]; var d: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")] if id.begins_with("ss_") else Relikte.mit(id, info.patina.get(id, [0, -1]), k.held); l.append([d.name, d.text, Stil.GOLD, ""]); if b.zaehler.has(id): l.append(["", "Steht bei %d von %d." % b.zaehler[id], Stil.MATT, ""])
+			var id: String = _relikte()[schau[1]]; var d: Dictionary = Relikte.SCHLUSSSTEINE[id.trim_prefix("ss_")] if id.begins_with("ss_") else Relikte.mit(id, info.patina.get(id, [0, -1]), k.held); l.append([d.name, d.text, Stil.GOLD, ""]); if b.zaehler.has(id): l.append(["", Sprache.f("Steht bei %d von %d.", b.zaehler[id]), Stil.MATT, ""])
 			tafeln(ci, Vector2(clampf(_relikt_feld(schau[1]).position.x, li + 8, re - 270), ob + 52), 260, l); return
 	tafeln(ci, Vector2(clampf(p.x, li + 8, re - 250), ob + 96), 242.0, l)
 func _armtafel() -> Array:
@@ -1080,14 +1080,14 @@ func _armtafel() -> Array:
 	if hedwig != null: return hedwig.knopftafel()
 	if pirmin != null: return pirmin.knopftafel()
 	var s: int = b.h.stein; var wie := "Voll. Er fängt nichts mehr." if s >= Ader.STEIN_MAX else "Er hat in diesem Kampf schon etwas gefangen." if b.h.arm_weg > 0 else "Er ist oben und fängt den nächsten Hieb. Noch einmal, und er geht wieder herunter." if b.h.arm >= 0 else "Einmal je Kampf fängt er den nächsten Hieb eines Gegners ab, egal wie schwer. Schlägt der mehrmals zu, nur den ersten. Danach sitzt ein Stein mehr darin."
-	return ["Der Felsarm", wie + " Stein: %d von %d." % [s, Ader.STEIN_MAX] + (" Angriffe +%d Schaden, Heilung −%d %%." % [s, s * Ader.STEIN_HEIL] if s > 0 else ""), Color("ffb46a"), "ding/faust"]
+	return ["Der Felsarm", wie + Sprache.f(" Stein: %d von %d.", [s, Ader.STEIN_MAX]) + (Sprache.f(" Angriffe +%d Schaden, Heilung −%d %%.", [s, s * Ader.STEIN_HEIL]) if s > 0 else ""), Color("ffb46a"), "ding/faust"]
 func _held_tafeln(l: Array) -> void:
 	l.append(_armtafel())
-	if droht > 0: l.append(["Es drohen %d" % droht, "So viel Leben kostet dich der nächste Gegnerzug, wenn du jetzt aufhörst.", Color("ff9a86"), "zeichen/hieb"])
+	if droht > 0: l.append([Sprache.f("Es drohen %d", droht), "So viel Leben kostet dich der nächste Gegnerzug, wenn du jetzt aufhörst.", Color("ff9a86"), "zeichen/hieb"])
 	if b.h.rauch > 0: l.append(jost.rauchtafel())
 	if hedwig != null: l.append(hedwig.solltafel())
-	if b.h.deckung > 0: l.append(["%d Deckung" % b.h.deckung, Stil.STICHWORT.deckung[1], Stil.BLAU, "zeichen/panzer"])
-	if not b.stuetzen.is_empty(): l.append(["%d Stützen" % b.stuetzen.size(), Stil.STICHWORT.stuetze[1], Stil.ADER.stuetzen, "ding/stuetze_1"])
+	if b.h.deckung > 0: l.append([Sprache.f("%d Deckung", b.h.deckung), Stil.STICHWORT.deckung[1], Stil.BLAU, "zeichen/panzer"])
+	if not b.stuetzen.is_empty(): l.append([Sprache.f("%d Stützen", b.stuetzen.size()), Stil.STICHWORT.stuetze[1], Stil.ADER.stuetzen, "ding/stuetze_1"])
 	_zustand_tafeln(l, b.h)
 func _zustand_tafeln(l: Array, w: Dictionary) -> void:
 	for q: Array in Deutung.zustaende(w): if not q[0] in ["stein", "rauch", "abweichung"]: l.append(Deutung.tafel(q, w, k))

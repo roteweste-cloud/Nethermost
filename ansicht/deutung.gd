@@ -67,17 +67,17 @@ static func zustaende(w: Dictionary) -> Array:
 ## Tafel [Titel, Text, Farbe, Bild] zu einem Eintrag aus zustaende()
 static func tafel(q: Array, w: Dictionary, k: Kampf) -> Array:
 	var f := Color("e6d9a8"); var n: String = q[0]
-	if n == "dieb": return ["Diebesgut", "Trägt %s von deinem Lohn. Besiege ihn, bevor er flieht." % q[1], Stil.GOLD, q[2]]
-	if n == "karten": return ["Hat %s von dir" % ("eine Karte" if q[1] == "1" else q[1] + " Karten"), "Du bekommst sie zurück, wenn er fällt.", Stil.GOLD, q[2]]
-	if n == "takt": var t: Array = Gegner.D[w.id].takt; return ["Zählt mit", "Nach jeder %d. Karte, die du spielst, handelt er: %s. Noch %s." % [t[0], taten(t[1], w, k), q[1]], Color("ff9a86"), q[2]]
+	if n == "dieb": return ["Diebesgut", Sprache.f("Trägt %s von deinem Lohn. Besiege ihn, bevor er flieht.", q[1]), Stil.GOLD, q[2]]
+	if n == "karten": return ["Hat eine Karte von dir" if q[1] == "1" else Sprache.f("Hat %s Karten von dir", q[1]), Sprache.t("Du bekommst sie zurück, wenn er fällt."), Stil.GOLD, q[2]]
+	if n == "takt": var t: Array = Gegner.D[w.id].takt; return ["Zählt mit", Sprache.f("Nach jeder %d. Karte, die du spielst, handelt er: %s. Noch %s.", [t[0], taten(t[1], w, k), q[1]]), Color("ff9a86"), q[2]]
 	if n.begins_with("eigen_"):
 		var e := n.trim_prefix("eigen_"); var z: int = Gegner.D[w.id].eigen[e]; var g := z
 		if e in ["dornen", "schuppen", "gehoer", "stempelt"]: g = roundi(z * k.f_schaden)
 		elif e in ["kruste", "hoechstens", "klopfen"]: g = roundi(z * k.f_leben)
-		return [EIGEN[e][1], EIGEN[e][2].format({"n": g, "r": maxi(g - int(w.get("heute", 0)), 0)}), Color("9fd4e6"), q[2]]
-	if n == "stein": return ["%s Stein im Arm" % q[1], Stil.STICHWORT.stein[1], f, q[2]]
-	if n == "nein": return [Stil.STICHWORT.nein[0], "Der nächste Hieb trifft den, der ihn führt." if q[1] == "1" else "Die nächsten %s Hiebe treffen den, der sie führt." % q[1], f, q[2]]
-	return ["%s %s" % [Stil.wort(n)[0], q[1]], Stil.wort(n)[1], f, q[2]]
+		return [EIGEN[e][1], Sprache.fuelle(EIGEN[e][2], {"n": g, "r": maxi(g - int(w.get("heute", 0)), 0)}), Color("9fd4e6"), q[2]]
+	if n == "stein": return [Sprache.f("%s Stein im Arm", q[1]), Stil.STICHWORT.stein[1], f, q[2]]
+	if n == "nein": return [Stil.STICHWORT.nein[0], "Der nächste Hieb trifft den, der ihn führt." if q[1] == "1" else Sprache.f("Die nächsten %s Hiebe treffen den, der sie führt.", q[1]), f, q[2]]
+	return [Sprache.f("%s %s", [Stil.wort(n)[0], q[1]]), Stil.wort(n)[1], f, q[2]]
 ## Was beim Fallen geschieht, sonst eine leere Liste
 static func tod(w: Dictionary, k: Kampf) -> Array:
 	var t: Array = Gegner.D[w.id].get("tod", []); return [] if t.is_empty() else ["Wenn er fällt", taten(t, w, k) + ".", Color("ff9a86"), "zeichen/platzt"]
@@ -85,9 +85,9 @@ static func taten(l: Array, w: Dictionary, k: Kampf) -> String:
 	var o := PackedStringArray()
 	for t: Array in l:
 		match t[0]:
-			"hieb", "saugt", "platzt": var s := k.hieb(w, t[1]); o.append("%d Schaden" % s if t.size() < 3 else "%d-mal %d Schaden" % [t[2], s])
-			"zehrung": o.append("%d Zehrung" % roundi(t[1] * k.f_schaden))
-			"schutt": o.append("%d Schutt in die Ablage" % t[1])
-			"ruf": o.append("ruft " + Gegner.D[t[1]].name)
-			_: o.append(ABSICHT[t[0]][1])
-	return " und ".join(o)
+			"hieb", "saugt", "platzt": var s := k.hieb(w, t[1]); o.append(Sprache.f("%d Schaden", s) if t.size() < 3 else Sprache.f("%d-mal %d Schaden", [t[2], s]))
+			"zehrung": o.append(Sprache.f("%d Zehrung", roundi(t[1] * k.f_schaden)))
+			"schutt": o.append(Sprache.f("%d Schutt in die Ablage", t[1]))
+			"ruf": o.append(Sprache.f("ruft %s", Gegner.D[t[1]].name))
+			_: o.append(Sprache.t(ABSICHT[t[0]][1]))
+	return Sprache.reihe(o)
