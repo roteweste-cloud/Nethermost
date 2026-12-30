@@ -612,8 +612,8 @@ msgid "Der Abstieg endet hier, bei Tageslicht. Alles Erz ist sicher, die Herzst�
 msgstr "El descenso termina aquí, a la luz del día. Todo el mineral está a salvo; los corazones se quedan."
 
 #. ansicht_begegnung 10
-msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Du heilst die Hälfte deiner Wunden. Fällst du, bleiben dir 60 %% vom Erz. %s"
-msgstr "%sNivel %d%s: los enemigos tienen un %d %% más de vida y hacen un %d %% más de daño, y además hay una falla. Curas la mitad de tus heridas. Si caes, conservas el 60 %% del mineral. %s"
+msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Fällst du, bleiben dir 60 %% vom Erz. %s"
+msgstr "%sNivel %d%s: los enemigos tienen un %d %% más de vida y hacen un %d %% más de daño, y además hay una falla. Si caes, conservas el 60 %% del mineral. %s"
 
 #. ansicht_begegnung 11
 msgid "Mit dem Herz geht es tiefer. "

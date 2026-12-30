@@ -612,8 +612,8 @@ msgid "Der Abstieg endet hier, bei Tageslicht. Alles Erz ist sicher, die Herzst�
 msgstr "下井到此结束，重见天日。全部矿石都安全了，心核留在下面。"
 
 #. ansicht_begegnung 10
-msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Du heilst die Hälfte deiner Wunden. Fällst du, bleiben dir 60 %% vom Erz. %s"
-msgstr "%s第%d层%s：敌人生命多%d%%，伤害多%d%%，另外还有一处断层。你的伤会好一半。如果倒下，可以保住60%%的矿石。%s"
+msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Fällst du, bleiben dir 60 %% vom Erz. %s"
+msgstr "%s第%d层%s：敌人生命多%d%%，伤害多%d%%，另外还有一处断层。如果倒下，可以保住60%%的矿石。%s"
 
 #. ansicht_begegnung 11
 msgid "Mit dem Herz geht es tiefer. "

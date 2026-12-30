@@ -1,5 +1,11 @@
 # Novidades
 
+## 1.5.1 – 30/12/2026
+Mais fôlego para o caminho até o fundo. Seu progresso continua salvo, inclusive uma descida pela metade.
+
+**Changed**
+- **Depois de cada guardião,** sua vida volta a ficar cheia.
+
 ## 1.5.0 – 30/12/2026
 Cada nível mais fundo agora tem sua própria imagem, seu personagem não fica mais parado no combate e dá para ver qualquer carta de perto. Seu progresso continua salvo, inclusive uma descida pela metade.
 

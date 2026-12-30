@@ -1,5 +1,11 @@
 # What's New
 
+## 1.5.1 – December 30, 2026
+More breath for the way down. Your save is kept, even a descent in progress.
+
+**Changed**
+- **After every guardian,** your health is completely restored.
+
 ## 1.5.0 – December 30, 2026
 Every deeper level now has a picture of its own, your character no longer stands still in a fight, and you can take a close look at any card. Your save is kept, even a descent in progress.
 

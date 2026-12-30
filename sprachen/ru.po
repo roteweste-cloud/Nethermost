@@ -612,8 +612,8 @@ msgid "Der Abstieg endet hier, bei Tageslicht. Alles Erz ist sicher, die Herzst�
 msgstr "Спуск заканчивается здесь, при дневном свете. Вся руда в сохранности, сердца остаются внизу."
 
 #. ansicht_begegnung 10
-msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Du heilst die Hälfte deiner Wunden. Fällst du, bleiben dir 60 %% vom Erz. %s"
-msgstr "%sГоризонт %d%s: у врагов на %d %% больше здоровья и на %d %% больше урона, и добавится сдвиг. Половина твоих ран заживёт. Если упадёшь, останется 60 %% руды. %s"
+msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Fällst du, bleiben dir 60 %% vom Erz. %s"
+msgstr "%sГоризонт %d%s: у врагов на %d %% больше здоровья и на %d %% больше урона, и добавится сдвиг. Если упадёшь, останется 60 %% руды. %s"
 
 #. ansicht_begegnung 11
 msgid "Mit dem Herz geht es tiefer. "

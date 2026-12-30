@@ -1,5 +1,11 @@
 # Novedades
 
+## 1.5.1 – 30/12/2026
+Más aliento para el camino hacia abajo. Tu partida se conserva, también un descenso a medias.
+
+**Changed**
+- **Después de cada guardián** recuperas toda la vida.
+
 ## 1.5.0 – 30/12/2026
 Cada nivel más profundo tiene ahora su propia imagen, tu personaje ya no se queda quieto en combate y puedes ver de cerca cualquier carta. Tu partida se conserva, también un descenso a medias.
 

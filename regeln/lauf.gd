@@ -262,6 +262,7 @@ func beende_kampf(k: Kampf) -> void:
 	if deck.any(func(c: Dictionary) -> bool: return Blatt.fluch(c.id)): zaehle("sieg_fluch")
 	if not geschenkt: for r in relikte: reife[r] = int(reife.get(r, 0)) + 1
 	heile(lauf_wert("heil_nach_kampf"))
+	if art == "waechter": leben = leben_max      # nach jedem Waechter ganz geheilt, auch mit Stein im Arm
 	if art == "waechter" and not angebot.get("zweiter", false) and waechter().size() > 1: angebot = {"gegner": waechter()[1], "zweiter": true}; return      # gleich weiter zum zweiten
 	if art == "waechter" and sohle == 3: zaehle("druck_frei_hoch", mini(druck() + 1, Tiefe.DRUCK.size())); if druck() > 0: zaehle("tiefendruck_hoch", druck())
 	var fund_erz := roundi((roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) * (2 if feuer else 1) + (lauf_wert("erz_brocken") if art != "kampf" else 0)) * (1.0 + 0.05 * druck()) * (1.0 + lauf_wert("erz_p") / 100.0)); erz += fund_erz

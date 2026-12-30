@@ -612,8 +612,8 @@ msgid "Der Abstieg endet hier, bei Tageslicht. Alles Erz ist sicher, die Herzst�
 msgstr "The descent ends here, in daylight. All your ore is safe. The heartpieces stay behind."
 
 #. ansicht_begegnung 10
-msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Du heilst die Hälfte deiner Wunden. Fällst du, bleiben dir 60 %% vom Erz. %s"
-msgstr "%sLevel %d%s: enemies have %d%% more health and deal %d%% more damage, and there's a fault. You heal half your wounds. If you fall, you keep 60%% of your ore. %s"
+msgid "%sSohle %d%s: Gegner haben %d %% mehr Leben und machen %d %% mehr Schaden, dazu kommt eine Verwerfung. Fällst du, bleiben dir 60 %% vom Erz. %s"
+msgstr "%sLevel %d%s: enemies have %d%% more health and deal %d%% more damage, and there's a fault. If you fall, you keep 60%% of your ore. %s"
 
 #. ansicht_begegnung 11
 msgid "Mit dem Herz geht es tiefer. "

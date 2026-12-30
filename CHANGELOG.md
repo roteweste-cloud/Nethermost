@@ -1,5 +1,11 @@
 # Neuigkeiten
 
+## 1.5.1 – 30.12.2026
+Mehr Atem auf dem Weg nach unten. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+
+**Angepasst**
+- **Nach jedem Wächter** ist dein Leben wieder ganz voll.
+
 ## 1.5.0 – 30.12.2026
 Jede tiefere Sohle hat jetzt ihr eigenes Bild, deine Figur steht im Kampf nicht mehr still, und jede Karte lässt sich groß ansehen. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 
