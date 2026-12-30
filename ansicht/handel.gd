@@ -34,6 +34,9 @@ func _kaufe(q: int) -> void:
 		if l[i].platz != q: continue
 		if st.lauf.kaufe(i): Klang.spiele("lohn"); baue(); st.sichere()
 		return
+func _ansehen() -> Dictionary:
+	if not _karten.has(gewaehlt()): return {}
+	var da := felder.filter(func(f: Dictionary) -> bool: return _karten.has(f.id)).map(func(f: Dictionary) -> Kartenbild: return _karten[f.id]); var c: Kartenbild = _karten[gewaehlt()]; return {"karten": da.map(func(q: Kartenbild) -> Dictionary: return q.karte), "i": da.find(c), "ort": c.ziel_ort, "mass": 1.09}
 func _zurueck() -> void: waehle("weiter")
 func _takt(_d: float) -> void:
 	for f in felder: if _karten.has(f.id): var c: Kartenbild = _karten[f.id]; var an := ist(f); c.ziel_ort = _ort(f.ware) + _versatz(f) - Vector2(0, 8 if an else 0); c.ziel_mass = 1.09 if an else 0.98; c.z_index = 10 if an else 0; c.schein = 1.0 if an else 0.0; c.spielbar = f.an

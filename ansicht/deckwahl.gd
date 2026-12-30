@@ -28,6 +28,7 @@ func _nimm(i: int) -> void:
 	gesperrt = true; Klang.spiele("amboss"); var p := Vector2(1050, 562); _fx.funken(p, 46, 760, Color("ffc860")); _fx.ring(p, Color("ffd98a"), 280, 0.4); _fx.glanz(p, Color("ffd98a"), 380, 0.45); _fx.strahl(p, Color("ffc860"), 0.6); _neu.blitze(); await warte(0.5); fertig.emit(_platz[i])
 var _fx := Effekt.neu()
 func _zurueck() -> void: if zurueck: ende(-1)
+func _ansehen() -> Dictionary: return {} if wahl >= _karten.size() else {"karten": _karten.map(func(c: Kartenbild) -> Dictionary: return c.karte), "i": wahl, "ort": _karten[wahl].ziel_ort, "mass": 1.04}
 func _hinweise() -> Array: return ([["nein", "Zurück"]] if zurueck else []) + [["ja", TITEL[tun][1]]]
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: _roll = clampf(_roll + (90.0 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -90.0), 0.0, _bis()); return

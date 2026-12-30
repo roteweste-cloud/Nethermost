@@ -18842,3 +18842,19 @@ msgstr "The Lower Sky"
 #. zonen 8
 msgid "Tiefer geht es nicht. Es geht trotzdem tiefer."
 msgstr "It doesn't go any deeper. It goes deeper anyway."
+
+#. grosskarte 1
+msgid "Groß ansehen"
+msgstr "Enlarge"
+
+#. grosskarte 2
+msgid "Geschärft ansehen"
+msgstr "View sharpened"
+
+#. grosskarte 3
+msgid "Wieder ungeschärft"
+msgstr "Back to unsharpened"
+
+#. grosskarte 4
+msgid "Daneben klicken: zurück"
+msgstr "Click outside: back"

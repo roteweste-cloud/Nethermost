@@ -48,11 +48,16 @@ func feld(i: int) -> Rect2: return knopf() if i >= _karten.size() else Rect2(_or
 func knopf() -> Rect2: return Rect2(530, 676, 220, 62)
 func blick() -> Rect2: return Rect2(1040, 118, 190, 40)
 func bereit() -> bool: return an.size() >= q.min
+var gross: Grosskarte                 # die angewaehlte Karte, gross angesehen
+func sieh_an() -> void:
+	if wahl >= _karten.size(): return
+	gross = Grosskarte.neu(_karten.map(func(c: Kartenbild) -> Dictionary: return c.karte), wahl); gross.z_index = 100; add_child(gross); gross.zu.connect(func() -> void: gross.queue_free(); gross = null, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 func _process(d: float) -> void:
 	_zeit += d; queue_redraw(); if not Eingabe.maus and wahl < _karten.size(): _roll = lerpf(_roll, clampf((wahl / JE - 1) * SCHRITT.y, 0.0, _bis()), 1.0 - exp(-12.0 * d))
 	for i in _karten.size():
 		var c := _karten[i]; var hier := i == wahl; c.visible = not versteckt; c.ziel_ort = _ort(i) - Vector2(0, 14 if i in an else 0); c.ziel_mass = 1.16 if hier else 1.0; c.z_index = 20 if hier else 0; c.schein = 1.0 if hier or i in an else 0.0; c.scheinfarbe = Color("ff8a6a") if i in an else Stil.GOLD
 func tue(a: String) -> void:
+	if gross != null: return
 	var n := _karten.size()
 	if versteckt: versteckt = false; return
 	match a:
@@ -63,6 +68,7 @@ func tue(a: String) -> void:
 		"ja": druecke(wahl)
 		"ende", "behalten": druecke(n)
 		"zieh": versteckt = true
+		"arm": sieh_an()
 func druecke(i: int) -> void:
 	if i >= _karten.size():
 		if not einzeln() and bereit(): gewaehlt.emit(an.duplicate())
@@ -77,10 +83,12 @@ func unter(p: Vector2) -> int:
 	if p.y > 662.0 or p.y < 166.0: return -1
 	for i in _karten.size(): if feld(i).has_point(p): return i
 	return -1
-func zeige_auf(p: Vector2) -> void: var i := unter(p); if i >= 0 and i != wahl and not versteckt: wahl = i; Klang.spiele("tick")
+func zeige_auf(p: Vector2) -> void: var i := unter(p) if gross == null else -1; if i >= 0 and i != wahl and not versteckt: wahl = i; Klang.spiele("tick")
 func klick(p: Vector2) -> void:
+	if gross != null: return
 	if versteckt: versteckt = false; return
 	if blick().has_point(p): versteckt = true; return
+	if wahl < _karten.size() and unter(p) == wahl and Grosskarte.lupe(_karten[wahl].ziel_ort, 1.16).has_point(p): sieh_an(); return
 	var i := unter(p); if i >= 0: wahl = i; druecke(i)
 func rolle(v: float) -> void: _roll = clampf(_roll + v, 0.0, _bis())
 func _draw() -> void: if not versteckt: Schirm.male_schleier(self, minf(_zeit * 6.0, 1.0))
@@ -93,7 +101,9 @@ func _male(ci: CanvasItem) -> void:
 		for n in an.size(): var p: Vector2 = _karten[an[n]].position + Vector2(56, -92); ci.draw_circle(p, 21, Color("0b1218"), true, -1.0, true); ci.draw_circle(p, 18, Stil.ADER.peilung, true, -1.0, true); Stil.zeile(ci, p + Vector2(0, 10), str(n + 1), 28, Color("1a1410"), "zahl", 0)
 	else: for i in an: Stil.symbol(ci, "ding/ablage" if q.was == "vorausschau" else "ding/kosten", _karten[i].position + Vector2(62, -96), 46)
 	if Eingabe.maus: var b := blick(); Stil.tafel(ci, b, Stil.GOLD if b.has_point(Eingabe.maus_in(self)) else Color(0.5, 0.45, 0.35, 0.6)); Stil.zeile(ci, b.get_center() + Vector2(0, 6), "Bühne ansehen", 18, Stil.BEIN, "text", 0)
-	else: Schirm.taste(ci, Vector2(1070, 138), "zieh"); Stil.zeile(ci, Vector2(1092, 144), "Bühne ansehen", 18, Stil.BEIN, "text", -1, 4)
+	else: Schirm.taste(ci, Vector2(1070, 138), "zieh"); Stil.zeile(ci, Vector2(1092, 144), "Bühne ansehen", 18, Stil.BEIN, "text", -1, 4); Schirm.taste(ci, Vector2(70, 138), "arm"); Stil.zeile(ci, Vector2(92, 144), "Groß ansehen", 18, Stil.BEIN, "text", -1, 4)
+	if gross != null: return
+	if Eingabe.maus and wahl < _karten.size() and unter(Eingabe.maus_in(self)) == wahl: Grosskarte.male_lupe(ci, Grosskarte.lupe(_karten[wahl].ziel_ort, 1.16))
 	if wahl < _karten.size() and _zeit > 0.3: _erklaere(ci, _karten[wahl])
 	if einzeln(): return
 	var r := knopf(); var hier := wahl >= _karten.size(); if hier: ci.draw_texture_rect(Effekt.weich(), r.grow_individual(46, 34, 46, 34), false, Color(1.0, 0.5, 0.22, 0.42 + 0.16 * sin(_zeit * 4.0)))

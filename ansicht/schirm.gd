@@ -51,14 +51,17 @@ func _male_hinten(_ci: CanvasItem) -> void: pass
 func _zurueck() -> void: pass
 func _hinweise() -> Array: return [["ja", "Wählen"]]
 func _takt(_d: float) -> void: pass
+## Welche Karte sich gerade gross ansehen laesst: {karten = alle zum Blaettern, i = diese, ort und mass = wo sie liegt}, leer = keine
+func _ansehen() -> Dictionary: return {}
 
 # --- Bedienung ---
 func _process(d: float) -> void:
 	zeit += d; _ruettel = maxf(_ruettel - d * 4.0, 0.0); _takt(d); if gesperrt or _ueber != null or zeit < 0.12: return
 	for q: Array in [["links", Vector2.LEFT], ["rechts", Vector2.RIGHT], ["hoch", Vector2.UP], ["runter", Vector2.DOWN]]: if Eingabe.schritt(q[0]): _richtung(q[1])
-	if Eingabe.maus: var i := unter(Eingabe.maus_in(self)); if i >= 0: _setze_wahl(i)
+	if Eingabe.maus: var p := Eingabe.maus_in(self); var i := unter(p); var q := _ansehen() if i >= 0 and i != wahl else {}; if i >= 0 and (q.is_empty() or not Grosskarte.lupe(q.ort, q.mass).has_point(p)): _setze_wahl(i)      # auf der Lupe bleibt ihre Karte angewaehlt
 	if Eingabe.gedrueckt("ja"): druecke()
 	elif Eingabe.gedrueckt("nein"): _zurueck()
+	elif Eingabe.gedrueckt("arm"): sieh_an()
 	elif kopf and Eingabe.gedrueckt("zieh"): zeige_deck()
 	elif kopf and Eingabe.gedrueckt("ablage"): zeige_gepaeck()
 func _richtung(v: Vector2) -> void: if not felder.is_empty(): _setze_wahl(nachbar(wahl, v))
@@ -85,6 +88,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.button_index == MOUSE_BUTTON_LEFT:
 		var p := Eingabe.maus_in(self)
 		if kopf: for q: Array in _kopfknoepfe(): if q[0].has_point(p): get_viewport().set_input_as_handled(); q[2].call(); return
+		var q := _ansehen(); if not q.is_empty() and Grosskarte.lupe(q.ort, q.mass).has_point(p): get_viewport().set_input_as_handled(); sieh_an(); return
 		var i := unter(p); if i >= 0: get_viewport().set_input_as_handled(); wahl = i; druecke()
 	elif e.button_index == MOUSE_BUTTON_RIGHT: _zurueck()
 func ende(was: Variant = null) -> void: if not gesperrt: gesperrt = true; fertig.emit(was)
@@ -109,13 +113,16 @@ static func male_schleier(ci: CanvasItem, a := 1.0) -> void: ci.draw_rect(Rect2(
 # --- Ueberlagerungen ---
 func lege_auf(n: Node2D, sig: Signal) -> void: _ueber = n; n.z_index = 200; add_child(n); sig.connect(func(_x: Variant = null) -> void: schliesse(), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 func schliesse() -> void: if _ueber != null: _ueber.queue_free(); _ueber = null; zeit = 0.0; baue()
+func sieh_an() -> void: var q := _ansehen(); if not q.is_empty(): var g := Grosskarte.neu(q.karten, q.i); lege_auf(g, g.zu)
 func zeige_deck() -> void: var s := Stapelbild.neu("Dein Deck", "", st.lauf.deck); lege_auf(s, s.zu); Klang.spiele("karte")
 func zeige_gepaeck() -> void: var g := Gepaeck.new(); g.st = st; lege_auf(g, g.fertig); Klang.spiele("karte")
 
 # --- Malen ---
 func _male_alles(ci: CanvasItem) -> void:
 	_male(ci); if kopf: _male_kopf(ci)
-	if not Eingabe.maus and _ueber == null and not gesperrt: hinweise(ci, _hinweise())
+	if _ueber != null or gesperrt: return
+	var q := _ansehen(); if Eingabe.maus and not q.is_empty(): Grosskarte.male_lupe(ci, Grosskarte.lupe(q.ort, q.mass))
+	if not Eingabe.maus: hinweise(ci, ([] if q.is_empty() else [["arm", "Groß ansehen"]]) + _hinweise())
 func _kopfknoepfe() -> Array: return [[Rect2(re - 60, ob + 6, 52, 40), "menue", func() -> void: st.menue.emit()], [Rect2(re - 168, ob + 6, 102, 40), "Gepäck", zeige_gepaeck], [Rect2(re - 270, ob + 6, 96, 40), Sprache.f("Deck %d", st.lauf.deck.size()), zeige_deck]]
 func _male_kopf(ci: CanvasItem) -> void:
 	var l := st.lauf; var y := ob + 32.0; var x := li + 18.0; verlauf(ci, Rect2(li, ob - 2, re - li, 78), Color(0.015, 0.03, 0.05, 0.94), Color(0.02, 0.04, 0.06, 0))

@@ -49,6 +49,9 @@ func _druecke(id: String) -> void:
 var _klage := ""
 var _klage_zeit := 0.0
 func _zurueck() -> void: st.sichere(); ende()
+func _ansehen() -> Dictionary:
+	if teil != "karten" or not gewaehlt() in _ids or _karten[_ids.find(gewaehlt())].verdeckt: return {}
+	var da := _karten.filter(func(c: Kartenbild) -> bool: return not c.verdeckt); var c := _karten[_ids.find(gewaehlt())]; return {"karten": da.map(func(q: Kartenbild) -> Dictionary: return q.karte), "i": da.find(c), "ort": c.ziel_ort, "mass": 1.0}
 func _hinweise() -> Array:
 	var id := gewaehlt(); var l := [["nein", "Kaue"], ["zieh", ""], ["ablage", "Blättern"]]; var f := st.fort
 	if teil == "karten" and id in _ids and f.praegstufe(id) > 0: l.append(["ja", "Prägung abnehmen" if id in f.aktiv else "Prägung einsetzen"])
@@ -60,7 +63,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	super(e)
 func _bis() -> float: return maxf(_ids.size() * 68.0 - 560.0, 0.0) if teil == "chronik" else maxf((_ids.size() - 1) / JE_K * 208.0 - 380.0, 0.0) if teil == "karten" else maxf((_ids.size() - 1) / JE_R * 142.0 - 460.0, 0.0)
 func _takt(d: float) -> void:
-	_klage_zeit = maxf(_klage_zeit - d, 0.0); if Eingabe.gedrueckt("zieh"): _blaettere(-1)
+	_klage_zeit = maxf(_klage_zeit - d, 0.0); if _ueber != null: pass
+	elif Eingabe.gedrueckt("zieh"): _blaettere(-1)
 	elif Eingabe.gedrueckt("ablage"): _blaettere(1)
 	if not Eingabe.maus and wahl >= R: _roll = lerpf(_roll, clampf((wahl - R) / _je() * _hoch() - 200.0, 0.0, _bis()), 1.0 - exp(-12.0 * d))
 	for i in _ids.size():

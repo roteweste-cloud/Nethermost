@@ -47,6 +47,28 @@ func _druecke(id: String, b: Node = null) -> void:
 		for q: Array in [[Vector2.LEFT, JOY_BUTTON_DPAD_LEFT], [Vector2.RIGHT, JOY_BUTTON_DPAD_RIGHT], [Vector2.UP, JOY_BUTTON_DPAD_UP], [Vector2.DOWN, JOY_BUTTON_DPAD_DOWN]]: var j: int = b.nachbar(i, q[0]); if not weg.has(j): weg[j] = weg[i] + [q[1]]; offen.append(j)
 	for t: int in weg.get(ziel, []): await _knopf(t)
 	ok(b.wahl == ziel, "%s: Steuerkreuz landet auf %s statt %s" % [s.wo, b.gewaehlt(), id]); await _knopf(JOY_BUTTON_A)
+## Die angewaehlte Karte gross ansehen, blaettern, schaerfen und wieder zu. Danach muss alles sein wie vorher
+func _gross(b: Node) -> void:
+	for i in b.felder.size():
+		if not _pad: b.wahl = i
+		elif i > 0 and b._ansehen().is_empty(): b.wahl = i
+		if not b._ansehen().is_empty(): break
+	var q: Dictionary = b._ansehen(); ok(not q.is_empty(), "%s: keine Karte zum Ansehen" % s.wo); if q.is_empty(): return
+	var vor := str(s.st.lauf.sichern()) if s.st.lauf != null else str(s.st.fort.sichern()); var id: String = b.gewaehlt()
+	if _pad: await _knopf(JOY_BUTTON_Y)
+	else: await _klick(b, load("res://ansicht/grosskarte.gd").lupe(q.ort, q.mass).get_center())
+	await create_timer(0.16).timeout; var g: Node = b._ueber; ok(g != null and "scharf" in g, "%s: Karte geht nicht gross auf" % s.wo); if g == null or not "scharf" in g: return
+	if g.karten.size() > 1: var war: int = g.i; await _weiter(g); ok(g.i == (war + 1) % g.karten.size(), "Grosse Karte blaettert nicht")
+	if g.kann_scharf():
+		if _pad: await _knopf(JOY_BUTTON_A)
+		else: await _klick(g, g.knopf().get_center())
+		ok(g.scharf, "Grosse Karte zeigt nicht geschaerft")
+	if _pad: await _knopf(JOY_BUTTON_B)
+	else: await _klick(g, Vector2(200, 700))
+	await create_timer(0.2).timeout; ok(b._ueber == null, "%s: Grosse Karte geht nicht zu" % s.wo); ok(s.schirm == b and (not _pad or b.gewaehlt() == id) and vor == (str(s.st.lauf.sichern()) if s.st.lauf != null else str(s.st.fort.sichern())), "%s: Ansehen hat etwas veraendert" % s.wo); _gesehen["gross_" + s.wo] = true
+func _weiter(g: Node) -> void:
+	if _pad: await _knopf(JOY_BUTTON_DPAD_RIGHT)
+	else: await _klick(g, g._pfeil(1).get_center())
 func _gespeichert() -> void:
 	var g: Object = s.st.lade(); ok(g.lauf != null and s.st.lauf != null and str(g.lauf.sichern()) == str(s.st.lauf.sichern()) and str(g.fort.sichern()) == str(s.st.fort.sichern()), "%s: Spielstand weicht ab" % s.wo)
 func _neustart() -> void:
@@ -57,7 +79,7 @@ func _kampf() -> void:
 	while is_instance_valid(bild) and k.ausgang == "" and schutz < 500:
 		schutz += 1; while is_instance_valid(bild) and bild.beschaeftigt and k.ausgang == "": await process_frame
 		if k.ausgang != "": break
-		if not k.wahl.is_empty(): ok(bild.modus == bild.AUSWAHL, "Auswahl nicht offen"); _gesehen["auswahl_" + k.wahl[0].was] = true; bild.beantworte(_bot.antwort(k.wahl[0])); await process_frame; continue
+		if not k.wahl.is_empty(): ok(bild.modus == bild.AUSWAHL, "Auswahl nicht offen"); _gesehen["auswahl_" + k.wahl[0].was] = true; await _gross_im_kampf(bild); bild.beantworte(_bot.antwort(k.wahl[0])); await process_frame; continue
 		if k.zug > 40: _gesehen["patt"] = true; k.verliere(9999); bild._spiele_ab(); await process_frame; continue      # zwei, die sich nur noch heilen
 		if schutz == mitte: ok(str(s.st.lade().kampf) == str(k.sichern()), "Kampf nicht gespeichert"); await _neustart(); bild = s.schirm; k = bild.k; continue
 		var weg: Array = _bot._suche(k); var i := -1
@@ -90,6 +112,10 @@ func _kampf() -> void:
 			bild.spiele()
 		await process_frame
 	ok(k.ausgang != "", "Kampf ohne Ende")
+func _gross_im_kampf(bild: Node) -> void:
+	if not _pad or _gesehen.has("gross_auswahl"): return
+	var a: Node = bild._auswahl; await create_timer(0.1).timeout; await _knopf(JOY_BUTTON_Y); await create_timer(0.16).timeout; ok(a.gross != null, "Auswahl im Kampf: Karte geht nicht gross auf"); if a.gross == null: return
+	await _knopf(JOY_BUTTON_A); ok(is_instance_valid(a) and a.an.is_empty() and bild.modus == bild.AUSWAHL, "Ansehen im Kampf waehlt aus"); await _knopf(JOY_BUTTON_B); await create_timer(0.1).timeout; ok(a.gross == null, "Auswahl im Kampf: Karte geht nicht zu"); _gesehen["gross_auswahl"] = true
 func _los() -> void:
 	root.size = Vector2i(1280, 800); var a := OS.get_cmdline_user_args(); for q in a: if q.begins_with("held="): _figur = q.substr(5)
 	_pad = a[0] == "pad"; seed(int(a[1])); _bot = Bot.new(); _bot.art = "gierig"; Stand.ordner = "user://test_%x_%s_%s/" % [ProjectSettings.globalize_path("res://").hash(), a[0], a[1]]; DirAccess.make_dir_recursive_absolute(Stand.ordner)
@@ -187,6 +213,7 @@ func _schritt(l: Lauf) -> void:
 		"kampf": await _kampf(); await _bis(func() -> bool: return s.st.lauf == null or s.st.lauf.phase != "kampf"); return
 		"weg": await _druecke("k%d" % l.moeglich()[randi() % l.moeglich().size()])
 		"handel":
+			if not _gesehen.has("gross_handel"): await _gross(b)
 			for f: Dictionary in b.felder.duplicate(): if f.id != "weiter" and f.id != "entfernen" and f.an and randi() % 2 == 0: var g := l.lohn; await _druecke(f.id); ok(l.lohn < g, "Kauf ohne Bezahlung"); break
 			if l.angebot.entfernen <= l.lohn: var d := l.deck.size(); await _druecke("entfernen"); if await _steht("entfernen"): await _druecke(s.schirm.felder[0].id); await _steht("handel"); ok(l.deck.size() == d - 1, "Karte nicht entfernt")
 			await _druecke("weiter")
@@ -204,6 +231,7 @@ func _schritt(l: Lauf) -> void:
 			if b._voll and randi() % 2 == 0:
 				var neu: String = l.angebot.trank; await _druecke("trank"); _erreichbar(b); await _druecke("g%d" % (randi() % l.traenke.size())); ok(neu in l.traenke and l.angebot.trank == "", "Tausch am Guertel"); _gesehen["tausch"] = true; vor = str(l.sichern())
 			else: ok(b._voll or l.angebot.get("trank", "") == "", "Trank nicht eingesteckt")
+			if not _gesehen.has("gross_beute"): await _gross(b)
 			var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.id != "trank"); await _druecke(felder[randi() % felder.size()].id)
 		_: var felder: Array = b.felder.filter(func(f: Dictionary) -> bool: return f.an); await _druecke(felder[randi() % felder.size()].id)
 	await _bis(func() -> bool: return s.st.lauf != l or str(l.sichern()) != vor); ok(s.st.lauf == null or l.phase == "beute" or str(l.sichern()) != vor, "Schritt ohne Wirkung in " + s.wo)
@@ -226,6 +254,7 @@ func _ort(o: String) -> void:
 	elif o == "sammlung":
 		if b._figur_da(): var h: String = s.st.fort.held; await _druecke("figur"); ok(s.st.fort.held != h, "Figur wechselt nicht"); await _druecke("figur")
 		for t: String in ["relikte", "traenke", "chronik", "karten"]: await _druecke("t_" + t); ok(b.teil == t, "Reiter wechselt nicht"); if t != "karten": _erreichbar(b)
+		if not _gesehen.has("gross_sammlung"): await _gross(b)
 	elif o == "buch":
 		if b._blaetter[b._blatt].art != "teil": var i: int = b._blatt; if _pad: await _knopf(JOY_BUTTON_RIGHT_SHOULDER); ok(b._blatt == mini(i + 1, b._blaetter.size() - 1), "Blaettern geht nicht"); await _druecke_zurueck(b); ok(b._blaetter[b._blatt].art == "teil", "Keine Uebersicht")
 		for t: String in ["meer", "gesinde", "zeche"]: await _druecke("t_" + t); ok(b._blaetter[b._blatt].teil == t and b._blaetter[b._blatt].art == "teil", "Register wechselt nicht"); _erreichbar(b)

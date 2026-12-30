@@ -18842,3 +18842,19 @@ msgstr "Нижнее небо"
 #. zonen 8
 msgid "Tiefer geht es nicht. Es geht trotzdem tiefer."
 msgstr "Глубже некуда. И всё-таки можно глубже."
+
+#. grosskarte 1
+msgid "Groß ansehen"
+msgstr "Рассмотреть"
+
+#. grosskarte 2
+msgid "Geschärft ansehen"
+msgstr "Показать заточенной"
+
+#. grosskarte 3
+msgid "Wieder ungeschärft"
+msgstr "Показать обычной"
+
+#. grosskarte 4
+msgid "Daneben klicken: zurück"
+msgstr "Клик мимо карты: назад"

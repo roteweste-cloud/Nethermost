@@ -33,6 +33,7 @@ Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abs
 | | 1 bis 0 | | Die erste bis zehnte Karte aufnehmen |
 | R2 halten | E | Knopf „Zug beenden“ | Zug beenden |
 | Y | F | Zeichen neben der Lampe | Die eigene Kraft: Marthes Felsarm heben oder senken, Josts Schürhaken nehmen oder weglegen, mit Hedwigs Lot den Berg irren lassen, mit Pirmins Käfig jemanden einfangen |
+| Y | F | Lupe an der Karte | Außerhalb des Kampfs und überall, wo du Karten auswählst: die Karte groß ansehen |
 | L2 | T | Trank anklicken | Im Kampf einen Trank trinken oder werfen |
 | Hoch | Hoch | zeigen | Im Kampf umsehen: Gegner, Relikte, deine Figur |
 | L1 / R1 | Q / R | Stapel anklicken | Ziehstapel und Ablage, unterwegs Deck und Gepäck. Bei Pirmin nimmt L1 zuerst einen Vogel, noch einmal L1 zeigt den Stapel |

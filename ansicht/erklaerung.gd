@@ -6,8 +6,8 @@ static var an := true
 static var _wer := ""
 static var _ab := 0
 ## Tafeln fuer Kampfbild.tafeln, leer = nichts zu erklaeren oder abgeschaltet
-static func begriffe(k: Dictionary) -> Array:
-	if not an: return []
+static func begriffe(k: Dictionary, immer := false) -> Array:
+	if not an and not immer: return []
 	return Stil.stichworte(k).map(func(s: String) -> Array: return [Stil.wort(s)[0], Stil.wort(s)[1], Stil.wortfarbe(Stil.wort(s)[0], Stil.BEIN), ""])
 static func hoehe(l: Array, w: float) -> float:
 	var h := 0.0; for q: Array in l: h += 19.0 + (21.0 if q[0] != "" else 0.0) + Stil.satzhoehe(q[1], 16, w - 22.0)

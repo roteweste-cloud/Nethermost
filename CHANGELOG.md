@@ -1,5 +1,17 @@
 # Neuigkeiten
 
+## 1.5.0 – 30.12.2026
+Jede tiefere Sohle hat jetzt ihr eigenes Bild, deine Figur steht im Kampf nicht mehr still, und jede Karte lässt sich groß ansehen. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+
+**Neu**
+- **Vier neue Grubenpläne:** Ab der zweiten Sohle siehst du kein Tageslicht mehr. Unterhollern liegt als Stadt im Gestein, im Meer schläft ein Wal, im unteren Himmel hängen die Häuser kopfüber, und ganz unten wartet jemand. Schau ruhig etwas länger hin.
+- **Je tiefer, desto seltsamer:** Der Berg verzieht sich, Fenster gehen aus, und auch in den Kämpfen wird es dunkler. Wer es ruhig mag, schaltet in den Einstellungen das Bildwackeln aus.
+- **Karten groß ansehen:** Drück F, am Controller Y, oder klick auf die Lupe. Das geht bei der Beute, beim Trödler, beim Schärfen, in der Sammlung und überall sonst, wo du Karten auswählst. Mit links und rechts blätterst du weiter, und mit einem Druck siehst du die geschärfte Fassung.
+
+**Verbessert**
+- **Alle vier Figuren leben im Kampf:** Marthe holt mit dem Felsarm aus, Jost lässt die brennende Axt niedersausen und stemmt sich hinter seine Ofentür, Hedwig schwingt auf ihrem Lot, und Pirmin schlägt mit den Flügeln.
+- **Schläge sitzen:** Der Schaden kommt genau dann, wenn der Hieb trifft. Bei mehreren Hieben hintereinander holt deine Figur kürzer aus.
+
 ## 1.4.0 – 30.12.2026
 Nethermost spricht jetzt sechs Sprachen. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 

@@ -37,7 +37,7 @@ func stein() -> int: return [0, 2, 2, 5][mini(gefangen().size(), 3)]
 # --- Wo etwas ist ---
 func _haltung() -> String: var n: String = a.held._bild.texture.resource_path; return "_schlag" if "_schlag" in n else "_abwehr" if "_abwehr" in n else ""
 func _im_bild(u: float, v: float, fuss: float) -> Vector2:
-	var h := a.held; var t := h._bild.texture; var br := h.hoch * t.get_width() / t.get_height(); return h.position + Vector2((u - fuss) * br, h._bild.position.y + (v - 0.985) * h.hoch)
+	var h := a.held; var t := h._bild.texture; var br := h.hoch * t.get_width() / t.get_height(); return h.position + Vector2((u - fuss) * br, h._bild.position.y + (v - 0.985) * h.hoch) + h.regung_an(u, v)
 func kaefig() -> Vector2: return _kaefig
 func _kaefig_soll() -> Vector2: var q: Array = KAEFIG_IM[_haltung()]; return _im_bild(q[0], q[1], q[2])
 func _reihe(v: int) -> int:      # der wievielte ist er auf seinem Platz

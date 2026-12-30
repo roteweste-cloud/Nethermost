@@ -1,6 +1,6 @@
 extends SceneTree
 ## Fotografiert Bildschirme ausserhalb des Kampfs: tools/schau.sh <Zielordner> <Breite>x<Hoehe> geraet=pad|maus|taste saat=5 runs=6 bilder=titel;kaue;weg:4;fund:vogel;...
-## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b), z. B. kaue:a
+## Hinter dem Doppelpunkt: bei weg die Etage, bei fund der Name, sonst Tastendruecke (l r h u a b, y = gross ansehen), z. B. kaue:a
 ## wahl:hedwig,2.5 waehlt eine Figur an und wartet so lange, ein drittes Feld "fest" nimmt sie. frei=dritte_sohle,vierte_sohle erledigt Faehrten vorab
 ## waechterbeute = Beute mit einer legendaeren Karte, legenden=3 kennt je Figur schon drei
 ## Mit @gebiet geht es dorthin, z. B. weg:4@meer. beute:v = voller Guertel
@@ -11,7 +11,7 @@ func _initialize() -> void: _los.call_deferred()
 ## In einer Fremdsprache: was gemalt wurde und keine Uebersetzung hat
 func _ohne() -> void: for t: String in Sprache.fehlt: print("WARN ohne Uebersetzung: ", t.replace("\n", " / "))
 func _taste(c: String) -> void:
-	var b: int = {"l": JOY_BUTTON_DPAD_LEFT, "r": JOY_BUTTON_DPAD_RIGHT, "h": JOY_BUTTON_DPAD_UP, "u": JOY_BUTTON_DPAD_DOWN, "x": JOY_BUTTON_X, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "s": JOY_BUTTON_START, "z": JOY_BUTTON_LEFT_SHOULDER, "g": JOY_BUTTON_RIGHT_SHOULDER}[c]
+	var b: int = {"l": JOY_BUTTON_DPAD_LEFT, "r": JOY_BUTTON_DPAD_RIGHT, "h": JOY_BUTTON_DPAD_UP, "u": JOY_BUTTON_DPAD_DOWN, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "s": JOY_BUTTON_START, "z": JOY_BUTTON_LEFT_SHOULDER, "g": JOY_BUTTON_RIGHT_SHOULDER}[c]
 	for an in [true, false]: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = an; Input.parse_input_event(e); await process_frame; await process_frame
 	await create_timer(0.25).timeout
 func _foto(n: String) -> void: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_z, n], 0.9)
@@ -103,7 +103,7 @@ func _los() -> void:
 				await create_timer(0.4).timeout
 			tasten = ""; await create_timer(0.8).timeout
 		else: await create_timer(1.5).timeout
-		for c in tasten: if c in "lrhuabszgx": await _taste(c)
+		for c in tasten: if c in "lrhuabszgxy": await _taste(c)
 		await create_timer(0.5).timeout; await _foto("%02d_%s" % [nr, was])
 		if _q.has("bps"): Engine.max_fps = 0; await create_timer(0.3).timeout; var n := Engine.get_frames_drawn(); var z := Time.get_ticks_usec(); await create_timer(3.0).timeout; print("WARN %s: %.0f Bilder je Sekunde ungebremst, Skript %.2f ms" % [was, (Engine.get_frames_drawn() - n) * 1e6 / (Time.get_ticks_usec() - z), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0]); Engine.max_fps = 60
 		if s.menue: s.menue._zurueck(); await process_frame; await process_frame

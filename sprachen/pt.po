@@ -18842,3 +18842,19 @@ msgstr "O céu de baixo"
 #. zonen 8
 msgid "Tiefer geht es nicht. Es geht trotzdem tiefer."
 msgstr "Mais fundo não dá. Mesmo assim, continua descendo."
+
+#. grosskarte 1
+msgid "Groß ansehen"
+msgstr "Ver ampliada"
+
+#. grosskarte 2
+msgid "Geschärft ansehen"
+msgstr "Ver afiada"
+
+#. grosskarte 3
+msgid "Wieder ungeschärft"
+msgstr "Voltar à versão normal"
+
+#. grosskarte 4
+msgid "Daneben klicken: zurück"
+msgstr "Clique fora: voltar"

@@ -33,6 +33,7 @@ You can turn off the check under **What's New → Check at startup**. Only the r
 | | 1 to 0 | | Pick up the first to tenth card |
 | Hold R2 | E | “End Turn” button | End your turn |
 | Y | F | sign next to the lamp | Your character's own power: raise or lower Marthe's Stone Arm, take or put down Jost's poker, prove the mountain wrong with Hedwig's plumb bob, catch someone in Pirmin's cage |
+| Y | F | magnifying glass on the card | Outside of fights and wherever you pick cards: see the card up close |
 | L2 | T | click the potion | Drink or throw a potion in combat |
 | Up | Up | point | Look around in combat: enemies, relics, your character |
 | L1 / R1 | Q / R | click the pile | Draw pile and discard pile, on the way your deck and pack. With Pirmin, L1 picks up a bird first, L1 again shows the pile |

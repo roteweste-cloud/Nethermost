@@ -93,6 +93,7 @@ func _male(ci: CanvasItem) -> void:
 		if f.id == "nein": knopf(ci, f, "Keine davon")
 		elif f.id == "wuehlen": knopf(ci, f, "Neue Karten")
 	var i := wahl; if i < _karten.size() and zeit > 0.5: _erklaere(ci, _karten[i])
+func _ansehen() -> Dictionary: return {} if _moment or _tauscht or wahl >= _karten.size() else {"karten": _karten.map(func(c: Kartenbild) -> Dictionary: return c.karte), "i": wahl, "ort": Vector2(_kx(wahl), _ky()), "mass": _mass()[2]}
 func _erklaere(ci: CanvasItem, c: Kartenbild) -> void:
 	var l := Erklaerung.begriffe(c.karte)
 	if l.is_empty(): return

@@ -72,6 +72,7 @@ func _blaettere(v: int) -> void:
 	var l: Array = ([] if _fest else [""]) + Helden.D.keys(); _zeige(l[posmod(l.find(_wer) + v, l.size())]); baue(); waehle("los" if _fest else "h_" + _wer)
 func _takt(d: float) -> void:
 	_seit += d; _da = minf(_da + d * 4.5, 1.0); _blitz = maxf(_blitz - d * 1.6, 0.0)
+	if _ueber != null: return
 	if Eingabe.gedrueckt("zieh"): _blaettere(-1)
 	elif Eingabe.gedrueckt("ablage"): _blaettere(1)
 	_bitte = maxf(_bitte - d * 1.4, 0.0); _leer = _leer + d if Eingabe.maus and not _fest and unter(Eingabe.maus_in(self)) < 0 else 0.0; if _leer > 0.25: waehle("h_")
@@ -80,6 +81,7 @@ func _takt(d: float) -> void:
 	_zeige_karte(int(gewaehlt().substr(1)) if _fest and not _geht and gewaehlt() in ["a0", "a1", "a2"] else -1); if _karte: _karte.modulate.a = minf(_karte.modulate.a + d * 7.0, 1.0)
 	var w := 1.0 - exp(-5.0 * d); _nah = lerpf(_nah, (1.13 if _geht else 1.08) if _fest else 1.03 if _wer != "" else 1.0, w); _mitte = _mitte.lerp((ORT[_wer] as Rect2).get_center() if _wer != "" else Vector2(640, 440), w)
 	_bild.scale = Vector2(1280, 800) / _bild.texture.get_size() * _nah; _bild.position = _mitte * (1.0 - _nah); _lichte("an", Vector4(_an[0], _an[1], _an[2], _an[3])); _lichte("ruhe", maxf(maxf(_an[0], _an[1]), maxf(_an[2], _an[3]))); _lichte("blitz", _blitz * _blitz); _stoff.set_shader_parameter("zeit", _leben._t); var sch := _leben.schub; _stoff.set_shader_parameter("schub", Vector4(sch[0], sch[1], sch[2], sch[3]))
+func _ansehen() -> Dictionary: return {} if _karte == null or _geht else {"karten": Helden.VORSTELLUNG[_wer].zeig.map(func(id: String) -> Dictionary: return {"id": id, "plus": false}), "i": _zeile, "ort": _kartenort(), "mass": 1.12}
 func _hinweise() -> Array: return [["nein", "Übersicht"], ["zieh", ""], ["ablage", "Blättern"]] if _zeile >= 0 else [["nein", "Zurück"], ["zieh", ""], ["ablage", "Blättern"]] if _wer == "" else [["nein", "Übersicht"], ["zieh", ""], ["ablage", "Blättern"], ["ja", "Wählen" if not _fest else "Hinab" if _frei(_wer) else "Ausprobieren"]]
 ## Welche Faehrte eine Figur bringt: [Text, Stand, Ziel, Beschriftung]
 func _fehlt(h: String) -> Array:

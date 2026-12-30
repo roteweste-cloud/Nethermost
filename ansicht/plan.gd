@@ -22,10 +22,10 @@ var _hoehe := 1707.0
 var _geht := -1                      # Spalte, zu der die Figur gerade unterwegs ist
 var _weg := 0.0
 var _plan: Array[Dictionary]
-var _ton := Color(0.70, 0.72, 0.78)      # Farbe des Gebiets
+var _ton := Color(0.70, 0.72, 0.78)      # die erste Sohle etwas gedaempft
 static func neu(st_: Stand) -> Planbild: var p := Planbild.new(); p.st = st_; p.kopf = true; return p
 func _ready() -> void:
-	_plan = st.lauf.plan; if st.lauf.zone != Zonen.LISTE[0]: var q := Color(Zonen.D[st.lauf.zone].ton as String); _ton = Color.from_hsv(q.h, q.s * 0.62, 0.92)
+	_plan = st.lauf.plan
 	super(); var l := st.lauf; _ziel = _rollziel(); _roll = _ziel
 	if l.etage < 0: Klang.spiele("sohle", maxf(1.06 - 0.03 * l.sohle, 0.8)); _roll = _hoehe - 800.0; zeit = -0.9 if tempo < 30.0 else 0.0      # neue Sohle: erst einmal ganz hinuntersehen
 func _richte_ein() -> void:
@@ -93,9 +93,9 @@ func _takt(d: float) -> void:
 	_roll = lerpf(_roll, _ziel, 1.0 - exp(-7.0 * d)) if tempo < 30.0 else _ziel; for i in felder.size(): var p := _b(_ort(st.lauf.etage + 1, st.lauf.moeglich()[i])); felder[i].r.position = p - felder[i].r.size * 0.5
 func _sieht(e: int, s: int) -> bool: return not _plan[e][s].dunkel or e <= st.lauf.etage or (e == st.lauf.etage + 1 and s in st.lauf.moeglich())
 func _male_hinten(ci: CanvasItem) -> void:
-	var t := Stil.bild("ort/plan"); ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color("1a0f26")); ci.draw_texture_rect(t, Rect2(li, ob - _roll, re - li, _hoehe), false, _ton); PlanLeben.male(ci, Vector2(li, ob - _roll), (re - li) / 1500.0, Vector2(ob, 800), _ton, st.lauf.zone, zeit + 1.0 if st.opt.ruettel else 0.0)
-	# Weiter unten wird es dunkler
-	if st.lauf.sohle > 1: ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color(0.02, 0.03, 0.07, minf(0.05 * st.lauf.sohle, 0.3)))
+	var uhr := zeit + 1.0 if st.opt.ruettel else 0.0; var o := Vector2(li, ob - _roll); var mass := (re - li) / 1500.0; ci.draw_rect(Rect2(li, ob, re - li, 800 - ob), Color("1a0f26"))
+	if PlanTiefe.bild(st.lauf.zone, st.lauf.sohle) != "": PlanTiefe.male(ci, o, mass, Vector2(ob, 800), st.lauf.zone, st.lauf.sohle, uhr)
+	else: ci.draw_texture_rect(Stil.bild("ort/plan"), Rect2(o, Vector2(re - li, _hoehe)), false, _ton); PlanLeben.male(ci, o, mass, Vector2(ob, 800), _ton, st.lauf.zone, uhr)
 	var l := st.lauf; var m := l.moeglich()
 	for e in range(-1, Weg.ETAGEN):
 		var von: Array = [0] if e < 0 else _plan[e].keys()

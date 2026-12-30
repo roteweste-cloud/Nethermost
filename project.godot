@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Nethermost"
-config/version="1.4.0"
+config/version="1.5.0"
 run/main_scene="res://ansicht/spiel.tscn"
 config/icon="res://kunst/app.png"
 config/windows_native_icon="res://kunst/app.ico"

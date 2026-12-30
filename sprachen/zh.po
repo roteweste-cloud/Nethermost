@@ -18842,3 +18842,19 @@ msgstr "下方的天空"
 #. zonen 8
 msgid "Tiefer geht es nicht. Es geht trotzdem tiefer."
 msgstr "再深就没有了。可它还是在往深处去。"
+
+#. grosskarte 1
+msgid "Groß ansehen"
+msgstr "放大查看"
+
+#. grosskarte 2
+msgid "Geschärft ansehen"
+msgstr "查看打磨后"
+
+#. grosskarte 3
+msgid "Wieder ungeschärft"
+msgstr "恢复未打磨"
+
+#. grosskarte 4
+msgid "Daneben klicken: zurück"
+msgstr "点击空白处：返回"

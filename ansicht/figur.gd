@@ -96,13 +96,13 @@ var ort := Vector2.ZERO:              # Platz auf der Buehne, Bewegungen kommen 
 var versatz := Vector2.ZERO:
 	set(v): versatz = v; _setze()
 var lehnen := 0.0:
-	set(v): lehnen = v; _mat.set_shader_parameter("lehnen", v)
+	set(v): lehnen = v; _wert("lehnen", v)
 var stauchen := 0.0:
-	set(v): stauchen = v; _mat.set_shader_parameter("stauchen", v)
+	set(v): stauchen = v; _wert("stauchen", v)
 var blitz := 0.0:
-	set(v): blitz = v; _mat.set_shader_parameter("blitz", v)
+	set(v): blitz = v; _wert("blitz", v)
 var gluehen := 1.0:
-	set(v): gluehen = v; _mat.set_shader_parameter("gluehen", v)
+	set(v): gluehen = v; _wert("gluehen", v)
 var risse := 0.0                      # Ziele, denen der Shader weich nachlaeuft: 0 bis 1
 var wut := 0.0
 var brennend := 0.0
@@ -117,6 +117,14 @@ var _bild := MeshInstance2D.new()
 var _schatten := Sprite2D.new()
 var _tw: Tween
 var _zeit := 0.0
+var _regung: Regung                   # nur Helden: Leerlauf, Schlag und Abwehr mit eigenen Gliedern (regung.gd)
+var _was := ""                        # ihre laufende Bewegung und seit wann
+var _seit := 0.0
+var tempo := 1.0                       # so schnell laeuft der Kampf (Einstellung)
+var _hieb := false                    # Abwehr: Trifft sie wirklich etwas?
+func _wert(n: String, w: Variant) -> void:
+	if _regung != null: _regung.alle(n, w)
+	else: _mat.set_shader_parameter(n, w)
 
 static func neu(id_: String, mass_ := 1.0) -> Figur:
 	var f := Figur.new(); var d: Dictionary = D[id_]; f.id = id_; f.held = Helden.D.has(id_); f.mass = mass_; f.hoch = d.hoch * mass_; f.schwebt = d.get("schwebt", 0) * mass_; f.farbe = Color(d.farbe); f._zeit = randf() * 9.0; f._baue(); return f
@@ -127,18 +135,41 @@ static func schattenbild() -> Texture2D:
 		var g := Gradient.new(); g.set_color(0, Color(0.01, 0.02, 0.04, 0.72)); g.set_color(1, Color(0.01, 0.02, 0.04, 0)); var t := GradientTexture2D.new(); t.gradient = g; t.width = 256; t.height = 64; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5); _gitter["schatten"] = t
 	return _gitter["schatten"]
 func _baue() -> void:
-	var d: Dictionary = D[id]; _mat.shader = load("res://ansicht/figur.gdshader"); _mat.set_shader_parameter("ab", _zeit); _mat.set_shader_parameter("hoch", hoch); _mat.set_shader_parameter("bunt", 1.0 if d.has("bunt") else 0.0); _mat.set_shader_parameter("lampe", 1.0 if held and not d.has("bunt") else 0.0)
-	for w: String in ["weh1", "weh2"]: if d.has(w): _mat.set_shader_parameter(w, Vector4(d[w][0], d[w][1], d[w][2], d[w][3]))
-	if d.has("kraft"): _mat.set_shader_parameter("wehkraft", Vector2(d.kraft[0], d.kraft[1]) * mass)
-	_bild.material = _mat; _bild.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _schatten.texture = schattenbild(); add_child(_schatten); add_child(_bild); zeige(id, d.fuss)
+	var d: Dictionary = D[id]
+	if held: _regung = Regung.neu(id, _mat); add_child(_regung); _regung.masstab = hoch / 1000.0; _regung.visible = id == "jost"; _bild.visible = id != "jost"
+	else: _mat.shader = load("res://ansicht/figur.gdshader")
+	_wert("ab", _zeit); _wert("hoch", hoch); _wert("bunt", 1.0 if d.has("bunt") else 0.0); _wert("lampe", 1.0 if held and not d.has("bunt") else 0.0)
+	for w: String in ["weh1", "weh2"]: if d.has(w): _wert(w, Vector4(d[w][0], d[w][1], d[w][2], d[w][3]))
+	if d.has("kraft"): _wert("wehkraft", Vector2(d.kraft[0], d.kraft[1]) * mass)
+	_bild.material = _mat; _bild.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _schatten.texture = schattenbild(); add_child(_schatten); move_child(_schatten, 0); add_child(_bild); zeige(id, d.fuss)
 	_schatten.scale = Vector2(breit * 0.95 / 256.0, breit * 0.95 / 256.0 * 0.8); _schatten.modulate.a = 1.0 if schwebt == 0.0 else 0.55
+## Helden: jedes Bild neu aus der Zeit
+func _rege_held(d: float) -> void:
+	if _was != "":
+		_seit += d * tempo; var bis := Regung.HIEB if id != "jost" else Jostregung.HIEB_TRIFFT; if _was == "abwehr" and not _hieb and _seit > bis - 0.02 and _seit < bis + 0.4: _seit = bis + 0.42; _regung.beginne()      # ohne Hieb faellt der Rueckstoss weg
+		if _seit >= _regung.dauer(_was): _was = ""; _regung.beginne()
+	_regung._haltung = "abwehr" if _haltung[0] != "" else ""; _regung.stell(_zeit, _was, _seit, d)
+	if id != "jost":
+		var q := [id, D[id].fuss]; if _regung.soll == "schlag": q = D[id].schlag
+		elif _regung.soll == "abwehr": q = D[id].abwehr
+		if _zeigt != q[0]: zeige(q[0], q[1])
+	_setze()
+var _zeigt := ""
+func tue(was: String, ab := 0.0) -> void: _was = was; _seit = ab; _regung.beginne()
+## So weit bewegt sich ein Punkt des Bilds (Anteile) gerade mit seinem Glied
+func regung_an(u: float, v: float) -> Vector2: return _regung.an(u, v) if _regung != null else Vector2.ZERO
 ## Wechselt das Bild, zum Beispiel in die Schlaghaltung
 func zeige(n: String, fuss: float) -> void:
+	_zeigt = n; var grund := n
 	if held and stufe > 1 and Stil.gibt("figur/%s_%d" % [n, stufe]): n += "_%d" % stufe
 	if not Stil.gibt("figur/" + n): n = id; fuss = D[id].fuss
-	var t := Stil.bild("figur/" + n); var b := hoch * t.get_width() / t.get_height(); if n == id: breit = b; _mat.set_shader_parameter("masse", Vector2(b, hoch))
+	var t := Stil.bild("figur/" + n); var b := hoch * t.get_width() / t.get_height(); if n == id: breit = b; _wert("masse", Vector2(b, hoch))
+	if held:
+		var g := t.get_size(); if id != "jost" or _bild.texture == null or _bild.texture != t: _regung.bild(grund, stufe if n != id else 1) if id == "jost" else _regung.bild(grund, stufe, fuss, g)
+		var m := hoch / g.y; _bild.scale = Vector2(m, m); _regung.scale = Vector2(m, m); _regung.masstab = m; var kh := "h|" + n; if not _gitter.has(kh): _gitter[kh] = Regung.netz(Rect2(Vector2.ZERO, g), Vector2(fuss * g.x, 0.985 * g.y), 60, 60)
+		_bild.mesh = _gitter[kh]; _bild.texture = t; _mat.set_shader_parameter("glut", Stil.bild("figur/" + n + "_glut")); return
 	var k := "%s|%d" % [n, roundi(hoch)]; if not _gitter.has(k): _gitter[k] = _netz(b, fuss)
-	_bild.mesh = _gitter[k]; _bild.texture = t; _mat.set_shader_parameter("glut", Stil.bild("figur/" + n + "_glut"))
+	_bild.mesh = _gitter[k]; _bild.texture = t; _wert("glut", Stil.bild("figur/" + n + "_glut"))
 ## Bild, in dem sie stehen bleibt, zum Beispiel mit erhobenem Arm oder mit offener Tuer. Ohne Angabe das eigene
 func halte(n := "", fuss := 0.0) -> void:
 	if _haltung[0] == n: return
@@ -151,10 +182,10 @@ func setze_stein(n: int) -> void: var s := steinstufe(n); if s != stufe: stufe =
 func rege(n: String, mal := 1, dauer := 0.30) -> bool:
 	if not D[id].get("teile", {}).has(n): return false
 	var q: Array = D[id].teile[n]; if _tt and _tt.is_valid(): _tt.kill()
-	_mat.set_shader_parameter("teil", Vector4(q[0], q[1], q[2], q[3])); _mat.set_shader_parameter("teil_fein", float(q[6])); _tt = create_tween(); var weg := Vector2(q[4], q[5]) * mass
+	_wert("teil", Vector4(q[0], q[1], q[2], q[3])); _wert("teil_fein", float(q[6])); _tt = create_tween(); var weg := Vector2(q[4], q[5]) * mass
 	for i in mal: _tt.tween_method(_teil.bind(weg), 0.0, 1.0, dauer * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); _tt.tween_method(_teil.bind(weg), 1.0, 0.0, dauer * 0.65).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
 	return true
-func _teil(a: float, weg: Vector2) -> void: _mat.set_shader_parameter("teil_an", clampf(a, 0.0, 1.0)); _mat.set_shader_parameter("teil_weg", weg * a)
+func _teil(a: float, weg: Vector2) -> void: _wert("teil_an", clampf(a, 0.0, 1.0)); _wert("teil_weg", weg * a)
 ## Punkt des Bilds (Anteile von links und oben) auf der Buehne
 func punkt(u: float, v: float) -> Vector2: return position + Vector2((u - D[id].fuss) * breit, versatz.y - schwebt + (v - 0.985) * hoch)
 func _netz(b: float, fuss: float) -> ArrayMesh:
@@ -166,10 +197,12 @@ func _netz(b: float, fuss: float) -> ArrayMesh:
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = p; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_INDEX] = ix
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 func _process(d: float) -> void:
-	_zeit += d; if schwebt > 0.0: _setze()
-	for n: String in _zustand: var soll: float = get(n); if _zustand[n] != soll: _zustand[n] = move_toward(_zustand[n], soll, d * 2.2); _mat.set_shader_parameter(n, _zustand[n])
+	_zeit += d; if _regung != null: _rege_held(d)
+	elif schwebt > 0.0: _setze()
+	for n: String in _zustand: var soll: float = get(n); if _zustand[n] != soll: _zustand[n] = move_toward(_zustand[n], soll, d * 2.2); _wert(n, _zustand[n])
 func _setze() -> void:
-	var s := schwebt + (sin(_zeit * 1.7) * 9.0 * mass if schwebt > 0.0 else 0.0); position = ort + Vector2(versatz.x, 0); _bild.position = Vector2(0, versatz.y - s); _schatten.scale.y = _schatten.scale.x * 0.8
+	var s := schwebt + (sin(_zeit * 1.7) * 9.0 * mass if schwebt > 0.0 else 0.0); var v := versatz + (_regung.versatz if _regung != null else Vector2.ZERO); position = ort + Vector2(v.x, 0); _bild.position = Vector2(0, v.y - s); if _regung != null: _bild.rotation = _regung.rotation_soll; _regung.position = _bild.position
+	_schatten.scale.y = _schatten.scale.x * 0.8
 func mitte() -> Vector2: return position + Vector2(0, versatz.y - schwebt - hoch * (0.985 - D[id].scheitel[1] if D[id].has("scheitel") else 1.0) * 0.5)
 func kopf() -> Vector2:
 	if D[id].has("scheitel"): var s: Array = D[id].scheitel; return ort + Vector2((s[0] - D[id].fuss) * breit, (s[1] - 0.985) * hoch - schwebt)
@@ -181,11 +214,14 @@ func flaeche() -> Rect2: return Rect2(ort + Vector2(-D[id].fuss * breit, -schweb
 func trifft(p: Vector2) -> bool: return flaeche().grow(16).has_point(p) or flaeche().grow(16).has_point(p - versatz)
 
 # --- Bewegungen. Jede gibt die Zeit bis zum Aufprall zurueck ---
+## Helden: Was vom letzten Treffer uebrig ist, gleitet zurueck, die neue Bewegung laeuft schon
+func _heim() -> void: var t := _neu().set_parallel(); t.tween_property(self, "versatz", Vector2.ZERO, 0.1); t.tween_property(self, "lehnen", 0.0, 0.1); t.tween_property(self, "stauchen", 0.0, 0.1); t.tween_property(self, "blitz", 0.0, 0.1)
 func _neu() -> Tween:
 	if _tw and _tw.is_valid(): _tw.kill()
-	if D[id].has("schlag"): _stelle()
+	if D[id].has("schlag") and not held: _stelle()
 	_tw = create_tween(); return _tw
 func schlage(weit := 95.0) -> float:
+	if _regung != null: _heim(); _regung.weit = weit; var ab := 0.14 if _was == "schlag" and _seit >= _regung.trifft("schlag") else 0.0; tue("schlag", ab); return _regung.trifft("schlag") - ab      # der naechste Hieb einer Folge holt kuerzer aus
 	var r := 1.0 if held else -1.0; var t := _neu(); var d: Dictionary = D[id]
 	t.tween_property(self, "versatz", Vector2(-26 * r, 0), 0.10).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); t.parallel().tween_property(self, "lehnen", -0.10 * r, 0.10); t.parallel().tween_property(self, "stauchen", 0.05, 0.10)
 	if d.has("schlag"): t.tween_callback(zeige.bind(d.schlag[0], d.schlag[1]))
@@ -195,6 +231,11 @@ func schlage(weit := 95.0) -> float:
 	t.tween_property(self, "versatz", Vector2.ZERO, 0.22).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC); t.parallel().tween_property(self, "lehnen", 0.0, 0.22); t.parallel().tween_property(self, "stauchen", 0.0, 0.22); return 0.18
 ## Deckung nehmen oder einen Hieb abwettern: kurz in die Abwehrhaltung. Nur fuer Figuren, deren Abwehrbild nicht schon der Eigenkraft gehoert
 func wehre(stoss := 0.0) -> void:
+	if _regung != null:
+		_heim(); _hieb = stoss > 0.0; if not D[id].get("wehrt", false): if _haltung[0] == "": tue("ducken")
+		elif _hieb: tue("abwehr", (Jostregung.HIEB_TRIFFT if id == "jost" else Regung.HIEB) - 0.03)
+		elif _was != "abwehr": tue("abwehr")
+		return
 	if not D[id].get("wehrt", false): return
 	var t := _neu(); zeige(D[id].abwehr[0], D[id].abwehr[1])
 	t.tween_property(self, "versatz", Vector2(-10 - stoss, 0), 0.06); t.parallel().tween_property(self, "stauchen", 0.04, 0.06)
@@ -202,19 +243,21 @@ func wehre(stoss := 0.0) -> void:
 	t.tween_interval(0.28); t.tween_callback(_stelle); t.tween_property(self, "versatz", Vector2.ZERO, 0.16); t.parallel().tween_property(self, "lehnen", 0.0, 0.16)
 ## Der Fang: Arm hoch, der Hieb zerschellt daran. Danach senkt sie ihn wieder
 func fange() -> void:
+	if _regung != null: _heim(); _haltung = ["", 0.0]; _hieb = true; tue("abwehr", Regung.HIEB - 0.03); gluehen = 4.0; create_tween().tween_property(self, "gluehen", 1.0, 0.8); return
 	var t := _neu(); zeige(D[id].abwehr[0], D[id].abwehr[1]); _haltung = ["", 0.0]; gluehen = 4.0
 	t.tween_property(self, "versatz", Vector2(-22, 0), 0.05); t.parallel().tween_property(self, "lehnen", -0.05, 0.05); t.parallel().tween_property(self, "stauchen", 0.05, 0.05)
 	t.tween_property(self, "versatz", Vector2(12, 0), 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); t.parallel().tween_property(self, "lehnen", 0.03, 0.2); t.parallel().tween_property(self, "stauchen", 0.0, 0.2); t.parallel().tween_property(self, "gluehen", 1.0, 0.8)
 	t.tween_interval(0.25); t.tween_callback(_stelle); t.tween_property(self, "versatz", Vector2.ZERO, 0.2); t.parallel().tween_property(self, "lehnen", 0.0, 0.2)
 ## Kraft sammeln statt schlagen
 func wirke() -> float:
+	if _regung != null and id != "jost": tue("wirke")
 	var t := _neu(); t.tween_property(self, "stauchen", 0.06, 0.09); t.tween_property(self, "stauchen", -0.045, 0.10).set_ease(Tween.EASE_OUT); t.parallel().tween_property(self, "versatz", Vector2(0, -9), 0.10); t.parallel().tween_property(self, "gluehen", 3.2, 0.10)
 	t.tween_property(self, "stauchen", 0.0, 0.18); t.parallel().tween_property(self, "versatz", Vector2.ZERO, 0.16); t.parallel().tween_property(self, "gluehen", 1.0, 0.45); return 0.14
 func wanke(kraft := 1.0, f := Color.WHITE) -> void:
-	var r := -1.0 if held else 1.0; var t := _neu(); _mat.set_shader_parameter("blitzfarbe", f); blitz = 0.85
+	var r := -1.0 if held else 1.0; var t := _neu(); _wert("blitzfarbe", f); blitz = 0.85
 	t.tween_property(self, "versatz", Vector2(20 * r * kraft, 0), 0.05); t.parallel().tween_property(self, "lehnen", 0.09 * r * kraft, 0.05); t.parallel().tween_property(self, "blitz", 0.0, 0.16)
 	t.tween_property(self, "versatz", Vector2.ZERO, 0.26).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); t.parallel().tween_property(self, "lehnen", 0.0, 0.26); t.parallel().tween_property(self, "stauchen", 0.0, 0.1)
-func leuchte(f: Color, stark := 0.55) -> void: _mat.set_shader_parameter("blitzfarbe", f); blitz = stark; create_tween().tween_property(self, "blitz", 0.0, 0.35)
+func leuchte(f: Color, stark := 0.55) -> void: _wert("blitzfarbe", f); blitz = stark; create_tween().tween_property(self, "blitz", 0.0, 0.35)
 func ruhe() -> void:
 	if _tw and _tw.is_valid(): _tw.kill()
-	versatz = Vector2.ZERO; lehnen = 0.0; stauchen = 0.0; blitz = 0.0; _stelle()
+	_was = ""; versatz = Vector2.ZERO; lehnen = 0.0; stauchen = 0.0; blitz = 0.0; _stelle()

@@ -61,14 +61,14 @@ func _exit_tree() -> void: Stil.wer = ""
 
 # --- Takt ---
 func _takt(d: float) -> void:
-	if _akt != "uebersicht" and (Eingabe.haelt("ja") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and not gesperrt: _halte += d; if _halte > HALTEN: _alles = true; _sprung = true
+	if _akt != "uebersicht" and (Eingabe.haelt("ja") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and not gesperrt and _ueber == null: _halte += d; if _halte > HALTEN: _alles = true; _sprung = true
 	else: _halte = 0.0
 	var e := d * _eile; _seit += e; _kante = maxf(_kante - d * 3.0, 0.0); _blitz = maxf(_blitz - d * 2.4, 0.0); _puls = maxf(_puls - d * 1.6, 0.0); _gross[1] += e; for q in _zeilen: if q.k >= 0.0: q["t"] = q.get("t", 0.0) + e
 	for q in _stempel: if q.t >= 0.0: q.t += e
 	for q in _funde: for n: String in ["t", "auf"]: if q[n] >= 0.0: q[n] += e
 	_topf = move_toward(_topf, _topf_soll, e * maxf(absf(_topf_soll - _topf) * 5.0, 40.0)); for q in _flug: q.t += e; if q.t >= 1.0 and not q.da: q.da = true; _puls = maxf(_puls, 0.3); _laut("funke", 0.8 + 0.7 * q.wo, -4.0)
 	_flug = _flug.filter(func(q: Dictionary) -> bool: return q.t < 1.0)
-	position.y = get_viewport_rect().size.y - 800 + sin(zeit * 61.0) * 5.0 * _kante; for i in _karten.size(): _karten[i].dran = _akt == "kiste" and gewaehlt() == "k%d" % i
+	position.y = get_viewport_rect().size.y - 800 + sin(zeit * 61.0) * 5.0 * _kante; for i in _karten.size(): _karten[i].dran = _akt in ["kiste", "uebersicht"] and gewaehlt() == "k%d" % i
 	_bild.emit(e)
 func _warte(s: float) -> void: var t := 0.0; while t < s and not _sprung and tempo < 30.0: t += await _bild
 ## Ruft c mit 0 bis 1, am Ende immer mit 1
@@ -92,7 +92,7 @@ func _baue() -> void:
 	match _akt:
 		"kiste":
 			if _kiste_da < 1.0: feld("weiter", Rect2(li, ob, re - li, 800 - ob), _druecke); return
-			for i in _karten.size(): var g := Fundkarte.G * _karten[i].mass; feld("k%d" % i, Rect2(_karten[i].ort - g * 0.5, g), _will.append.bind("k%d" % i))
+			for i in _karten.size(): var g := Fundkarte.G * _karten[i].mass; feld("k%d" % i, Rect2(_karten[i].ort - g * 0.5, g), sieh_an)
 			feld("weiter", Rect2(515, 712, 250, 62), _will.append.bind("weiter"))
 		"eigen":
 			for i in 2: feld("e%d" % i, Rect2(500 + i * 340.0, 236, 320, 260), _will.append.bind("e%d" % i))
@@ -100,8 +100,13 @@ func _baue() -> void:
 		"figur":
 			if _licht < 1.0: feld("weiter", Rect2(li, ob, re - li, 800 - ob), _druecke); return
 			feld("spielen", Rect2(700, 700, 270, 62), _will.append.bind("spielen")); feld("weiter", Rect2(996, 700, 200, 62), _will.append.bind("weiter"))
-		"uebersicht": feld("saat", Rect2(246, 712, 240, 62), func() -> void: DisplayServer.clipboard_set(str(_l.saat)); _kopiert = true); feld("weiter", Rect2(510, 712, 220, 62), ende.bind("kaue")); feld("noch", Rect2(754, 712, 280, 62), ende.bind("wahl"))
+		"uebersicht": feld("saat", Rect2(246, 712, 240, 62), func() -> void: DisplayServer.clipboard_set(str(_l.saat)); _kopiert = true); feld("weiter", Rect2(510, 712, 220, 62), ende.bind("kaue")); feld("noch", Rect2(754, 712, 280, 62), ende.bind("wahl")); _kartenfelder()
 		_: feld("weiter", Rect2(li, ob, re - li, 800 - ob), _druecke)
+func _kartenfelder() -> void: for i in _karten.size(): if _karten[i].was == "karten": var g := Fundkarte.G * _karten[i].mass; feld("k%d" % i, Rect2(_karten[i].ort - g * 0.5, g), sieh_an)
+func _ansehen() -> Dictionary:
+	if not gewaehlt().begins_with("k") or not (_akt == "uebersicht" or _akt == "kiste" and _kiste_da >= 1.0): return {}
+	var c := _karten[int(gewaehlt().substr(1))]; if c.was != "karten": return {}
+	var da := _karten.filter(func(q: Fundkarte) -> bool: return q.was == "karten"); return {"karten": da.map(func(q: Fundkarte) -> Dictionary: return {"id": q.id, "plus": false}), "i": da.find(c), "ort": c.ort, "mass": c.mass * 1.07}
 func _hinweise() -> Array:
 	if _akt in ["uebersicht", "eigen"] or (_akt == "figur" and _licht >= 1.0): return [["ja", "Wählen"]]
 	if _akt == "kiste" and _kiste_da >= 1.0: return [["ja", "Weiter"]]
@@ -230,7 +235,7 @@ func _uebersicht() -> void:
 	_rang = st.fort.rang(_l.held()); _ep = st.fort.ep(_l.held()); _topf = 0.0; _topf_soll = 0.0; _druck_voll = 0.0; _erz = _neu.erz; _gross[0] = ""; _flug.clear(); _wer.visible = true; _geh_akt("uebersicht"); waehle("noch")
 	var n := _bekommen.size(); var je := maxi(mini(n, 8), 1) if n <= 8 else ceili(n / 2.0); var m := 0.92 if n <= 5 else 0.74 if n <= 8 else 0.6 if n <= 16 else 0.5
 	for i in n: var k := Fundkarte.neu(_bekommen[i][0], _bekommen[i][1], m); k.offen = true; k.z_index = 20; k.ort = Vector2(815 + ((i % je) - (minf(je, n - (i / je) * je) - 1) * 0.5) * minf(Fundkarte.G.x * m + 12.0, 800.0 / je), (270.0 if n <= je else 236.0) + (i / je) * (Fundkarte.G.y * m + 12.0)); k.position = k.ort + Vector2(0, 40 + i * 12); add_child(k); _karten.append(k)
-	_laut("sieg", 1.0, -4.0)
+	baue(); waehle("noch"); _laut("sieg", 1.0, -4.0)
 
 # --- Malen ---
 func _male_hinten(ci: CanvasItem) -> void:

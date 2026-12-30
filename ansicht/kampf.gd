@@ -109,7 +109,7 @@ func _ready() -> void:
 	held = Figur.neu(k.held); held.ort = HELD; _figuren.add_child(held); var li_: Array = Figur.D[k.held].get("licht", [-86, -246]); _armlicht.position = HELD + Vector2(li_[0], li_[1]); _schein = Figur.D[k.held].get("schein", 1.0); Jostbild.laenger = -1; Stil.wer = k.held; if k.held == "hedwig": hedwig = Hedwigbild.new(self)
 	if k.held == "jost": jost = Jostbild.new(self); Jostbild.laenger = int(k.m("glut_laenger"))
 	if k.held == "pirmin": pirmin = Pirminbild.new(self); pirmin.leinwand = Leinwand.neu(pirmin.male_voegel); pirmin.leinwand.z_index = 60; add_child(pirmin.leinwand)
-	get_viewport().size_changed.connect(_richte_ein); _richte_ein(); hand.tempo = tempo
+	get_viewport().size_changed.connect(_richte_ein); _richte_ein(); hand.tempo = tempo; held.tempo = minf(tempo, 4.0)
 	b = k.ereignisse[0].bild if not k.ereignisse.is_empty() else k.schnappschuss(); _anz["held"] = {"leben": float(b.h.leben), "geist": float(b.h.leben)}; _setze_stufe(); _setze_fort(); for i in b.gegner.size(): if b.gegner[i].wut: _wuetend[i] = true
 	_spiele_ab()
 func _exit_tree() -> void: Klang.setze_spannung(false, false)
@@ -423,7 +423,7 @@ func _process(d: float) -> void:
 	_druck = clampf(_druck + (d / 0.34 if Eingabe.pad and Eingabe.haelt("ende") and frei and modus in [WAHL, GURT, FLUG] else -d * 5.0), 0.0, 1.0)
 	if modus == AUSWAHL and frei:
 		for a: String in ["links", "rechts", "hoch", "runter"]: if Eingabe.schritt(a): _auswahl.tue(a)
-		for a: String in ["ja", "ende", "behalten", "zieh"]: if modus == AUSWAHL and Eingabe.gedrueckt(a): tue(a)
+		for a: String in ["ja", "ende", "behalten", "zieh", "arm"]: if modus == AUSWAHL and Eingabe.gedrueckt(a): tue(a)
 	elif modus != AUS:
 		for i in 10: if Eingabe.gedrueckt("k%d" % ((i + 1) % 10)):
 			if frei: ziffer(i)
@@ -751,7 +751,7 @@ func _bewege(d: float) -> void:
 	var an := clampf(float(b.h.licht) / maxf(b.h.lichtmax if hedwig == null else b.h.soll, 1.0), 0.0, 1.0); var fl := 0.5 + 0.5 * sin(_zeit * 7.3) * sin(_zeit * 3.1 + 1.0) + 0.25 * sin(_zeit * 17.0); var nacht := pow(1.0 - an, 0.95) * 0.88 if buehne else 0.0
 	if _hell <= 0.0: nacht = 1.0; an = 0.0
 	_dunkel = lerpf(_dunkel, nacht, 1.0 - exp(-(9.0 if nacht < _dunkel else 2.6) * d)); held.feuer = an; held.dunkel = _dunkel * 0.7; for f in figuren: if f != null: f.dunkel = _dunkel
-	_grund.modulate = Color.WHITE.lerp(Color(0.13, 0.17, 0.27), _dunkel) * Color(0.98 + 0.015 * fl, 1.0, 1.0); var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, (0.20 + 0.05 * fl) * (1.0 - 0.75 * _dunkel))
+	_grund.modulate = Color.WHITE.lerp(Color(0.13, 0.17, 0.27), _dunkel) * Color(0.98 + 0.015 * fl, 1.0, 1.0) * Color.WHITE.lerp(Color(0.80, 0.74, 0.96), PlanTiefe.tief(info.sohle)); var s := (5.6 + 0.25 * fl) * (1.0 if _hell > 0.0 else 0.0); _schimmer.scale = _schimmer.scale.lerp(Vector2(s, s), 1.0 - exp(-8.0 * d)); _schimmer.modulate = Color(1.0, 0.58, 0.2, (0.20 + 0.05 * fl) * (1.0 - 0.75 * _dunkel))
 	var al := lerpf(_armlicht.modulate.a / _schein, an * (0.40 + 0.07 * fl) + _lampe * 0.35, 1.0 - exp(-7.0 * d)) if _hell > 0.0 else 0.0; _armlicht.modulate.a = al * _schein; _armlicht.scale = Vector2.ONE * (3.2 + 2.0 * an + 0.12 * fl)
 	for q in _reden: q.ab -= d; if q.ab <= 0.0: q.zeit -= d
 	_reden = _reden.filter(func(q: Dictionary) -> bool: return q.zeit > 0.0)
@@ -778,6 +778,7 @@ func _male_rand(ci: CanvasItem) -> void:
 	for q: Array in [[li, li + t * 1.3], [re, re - t * 1.3]]: ci.draw_polygon(PackedVector2Array([Vector2(q[0], ob), Vector2(q[1], ob), Vector2(q[1], 800), Vector2(q[0], 800)]), PackedColorArray([v, n, n, v]))
 func _laufe(w: Variant, soll: int, d: float) -> void: var a: Dictionary = _anz[w]; a.leben = move_toward(lerpf(a.leben, soll, 1.0 - exp(-22.0 * d)), soll, d * 4.0); a.geist = maxf(move_toward(lerpf(a.geist, soll, 1.0 - exp(-2.6 * d)), soll, d * 3.0), a.leben)
 func _male_luft(ci: CanvasItem) -> void:
+	PlanTiefe.kampf(ci, info.sohle, _zeit if ruettel else 0.0)
 	for i in 5: var p := Vector2(560 + i * 90 + sin(_zeit * 0.23 + i * 2.1) * 60, 470 + cos(_zeit * 0.31 + i) * 22); var g := 150.0 + 30.0 * sin(_zeit * 0.4 + i * 1.7); ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(g, g * 0.55), Vector2(g * 2, g * 1.1)), false, Color(0.62, 0.32, 0.78, 0.13))
 	for q in _motten: ci.draw_circle(q.p, q.g, Color(q.f, 0.25 + 0.3 * sin(_zeit * 1.3 + q.z)))
 
