@@ -16,7 +16,9 @@ var _schleier := ColorRect.new()
 var _woher := "titel"          # von wo es zur Figurenwahl ging, dorthin fuehrt auch ihr Zurueck
 var _ergebnis := []            # [Titel, Text]: was Segen oder Schrein gebracht haben
 var meldungen := Meldungen.new()
-const MUSIK := {"titel": "kaue", "wahl": "kaue", "neuigkeiten": "kaue", "kaue": "kaue", "geaeder": "kaue", "sammlung": "kaue", "faehrten": "kaue", "abstieg": "kaue", "buch": "kaue", "abschluss": "kaue"}
+const DAHEIM := ["titel", "wahl", "neuigkeiten", "kaue", "geaeder", "sammlung", "faehrten", "abstieg", "buch", "abschluss"]      # hier spielt immer das Lied der Kaue
+## Was man hoert, wenn man an einem Ort ankommt
+const ORTSLAUT := {"handel": "laden", "rast": "lager"}
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if "--installiere" in a: return       # dieser Prozess tauscht nur die Dateien aus (kern/update.gd)
@@ -55,14 +57,15 @@ func _notification(w: int) -> void: if w == NOTIFICATION_WM_CLOSE_REQUEST and st
 func geh(w: String) -> void:
 	if wechselt: return
 	wechselt = true; if schirm: schirm.process_mode = PROCESS_MODE_DISABLED; await _blende(1.0, 0.16); schirm.queue_free(); schirm = null
-	wo = w; Stil.wer = st.lauf.held() if st.lauf != null and not MUSIK.has(w) else ""; schirm = _bau(w); if not schirm is Kampfbild: schirm.tempo = tempo
-	add_child(schirm); schirm.fertig.connect(_fertig, CONNECT_DEFERRED); Klang.musik(_stueck(w))
+	wo = w; Stil.wer = st.lauf.held() if st.lauf != null and not w in DAHEIM else ""; schirm = _bau(w); if not schirm is Kampfbild: schirm.tempo = tempo
+	add_child(schirm); schirm.fertig.connect(_fertig, CONNECT_DEFERRED); Klang.musik.callv(_stueck(w))
 	await get_tree().process_frame; wechselt = false; _blende(0.0, 0.24)
-## Jedes Gebiet hat eine Musik fuer unterwegs und eine fuer Kaempfe, Brocken und Waechter teilen sich eine
-func _stueck(w: String) -> String:
-	if MUSIK.has(w) or st.lauf == null: return MUSIK.get(w, "kaue")
-	var z := st.lauf.zone; if w == "kampf": return "waechter" if st.lauf.kampfart() != "kampf" else "kampf" if z == Zonen.LISTE[0] else "kampf_" + z
-	return "abstieg" if z == Zonen.LISTE[0] else z
+## [Stueck, Sohle, gegen einen Brocken]. Jedes Gebiet hat eine Musik fuer unterwegs und eine fuer Kaempfe, jeder Waechter seine eigene
+func _stueck(w: String) -> Array:
+	if w in DAHEIM or st.lauf == null: return ["kaue"]
+	var l := st.lauf; var heim: bool = l.zone == Zonen.LISTE[0]; if w != "kampf": return ["abstieg" if heim else l.zone, l.sohle]
+	if l.kampfart() == "waechter": return ["waechter_" + l.angebot.gegner[0], l.sohle]
+	return ["kampf" if heim else "kampf_" + l.zone, l.sohle, l.kampfart() == "brocken"]
 static func _waechterort(zone: String) -> String: return "waechter" if zone == Zonen.LISTE[0] else zone + "_waechter"
 func _blende(a: float, t: float) -> void:
 	if tempo >= 30.0: _schleier.color.a = a; return
@@ -173,14 +176,17 @@ func _fertig(was: Variant) -> void:
 		"segen": _zeige_ergebnis("Odilies Segen", l.nimm_segen(int(was.substr(1))), "zeichen/fluch" if l.deck.any(func(k: Dictionary) -> bool: return Blatt.fluch(k.id)) else "weg/truhe")
 		"schrein": Klang.spiele("fluch" if was == "fluch" else "ja"); _zeige_ergebnis("Der Schrein", l.nimm_schrein("" if was == "nein" else was), "weg/schrein")
 		"geaeder", "sammlung", "faehrten", "buch": geh("kaue")
-		"weg": l.gehe(was); weiter()
+		"weg":
+				l.gehe(was); if l.knoten().dunkel: Klang.spiele("licht_aus")
+				if ORTSLAUT.has(l.phase): Klang.spiele(ORTSLAUT[l.phase])
+				weiter()
 		"kampf": l.beende_kampf(was); st.kampf = {}; weiter()
 		"beute": l.nimm_beute(was); weiter()
-		"schlussstein": l.nimm_schlussstein(was); weiter()
+		"schlussstein": Klang.spiele("schlussstein"); l.nimm_schlussstein(was); weiter()
 		"truhe": l.nimm_truhe(); weiter()
 		"rast":
 			if was == "raste": Klang.spiele("heilen"); l.raste(); weiter()
-			elif was == "saeubere": l.saeubere(); weiter()
+			elif was == "saeubere": Klang.spiele("besen"); l.saeubere(); weiter()
 			elif was == "staehle": Klang.spiele("amboss"); l.staehle(); weiter()
 			elif was == "abschlagen": Klang.spiele("fang" if l.gefangen.is_empty() else "gitter"); l.schlage_ab(); weiter()
 			elif was == "nein": l.geh_weiter(); weiter()
@@ -192,22 +198,25 @@ func _fertig(was: Variant) -> void:
 			if was == "entfernen": geh("entfernen")
 			else: l.verlasse(); weiter()
 		"entfernen":
-			if was >= 0: l.entferne(was)
+			if was >= 0: Klang.spiele("besen"); l.entferne(was)
 			weiter()
 		"fund": weiter()
 		"auswahl": l.waehle_karte(was); weiter()
 		"wende":
-			if was == "auf": l.fahre_auf()
+			if was == "auf": Klang.spiele("korb_auf"); l.fahre_auf()
 			else:
+				Klang.spiele("korb_ab"); if was != "tiefer": Klang.spiele("herzschlag")
 				l.tiefer("" if was == "tiefer" else was); if l.sohle > st.fort.wert("sohle_hoch"): meldungen.zeige("weg/abstieg", "Neuer Rekord: Sohle %d" % l.sohle, "So tief warst du noch nie.", Color("ffd25a"), "sieg")
 			weiter()
-		"herzstueck": l.nimm_herzstueck("" if was == "nein" else was); weiter()
-		"verwerfung": l.nimm_verwerfung(was); weiter()
+		"herzstueck":
+			if was != "nein": Klang.spiele("herzschlag")
+			l.nimm_herzstueck("" if was == "nein" else was); weiter()
+		"verwerfung": Klang.spiele("verwerfung"); l.nimm_verwerfung(was); weiter()
 ## w = was am Schacht gewaehlt wurde: {aspekt, tiefendruck, saat, tag, mods, probe}. Der Tages-Abstieg beginnt ohne eigenen Ausbau, damit fuer alle dasselbe gilt.
 func beginne(w := {}) -> void:
 	if st.lauf == null:
 		var le := st.fort.letzter; var tag := int(w.get("tag", 0)); var start := {"aspekt": w.get("aspekt", "hauerin"), "tiefendruck": int(w.get("tiefendruck", 0)), "tag": tag, "mods": w.get("mods", []), "probe": w.get("probe", false), "segen": true, "warm": tag == 0 and le.get("ausgang", "") == "gefallen" and le.get("gegner", "") != "" and int(le.sohle) == 1 and int(le.etage) < 6}
-		var sa := int(w.get("saat", 0)); st.lauf = Lauf.neu(sa if sa > 0 else saat if saat else randi(), {} if tag > 0 else _ausbau(Helden.von(start.aspekt), start.probe), start); st.kampf = {}; Klang.spiele("klopfzeichen", 0.92, -4.0)
+		var sa := int(w.get("saat", 0)); st.lauf = Lauf.neu(sa if sa > 0 else saat if saat else randi(), {} if tag > 0 else _ausbau(Helden.von(start.aspekt), start.probe), start); st.kampf = {}; Klang.spiele("korb_ab", 1.0, -6.0); Klang.spiele("klopfzeichen", 0.92, -4.0)
 	weiter()
 ## Geaeder und Praegungen gelten je Figur. Wer in der Probeschicht jemanden ausprobiert, der noch nicht frei ist, bleibt sonst bei der alten Figur
 func _ausbau(h: String, probe: bool) -> Dictionary:

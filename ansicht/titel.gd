@@ -18,12 +18,11 @@ func _richte_ein() -> void: super(); _gross = _grund.scale; _fuss = _grund.posit
 func _logo_mass() -> float: return LOGO / Stil.bild("ding/logo").get_width()
 func _logo_ort() -> Vector2: return Vector2(re - 210.0 - RING.x * _logo_mass(), 20.0)
 func _bei(p: Vector2) -> Vector2: return _grund.position + p * _grund.texture.get_size() * _grund.scale
-## Das Zeichen von unten: dreimal kurz, einmal lang. Das Auge antwortet. Nur beim ersten Mal nach dem Start
+## Das Zeichen von unten: dreimal kurz, einmal lang. Beim ersten Mal nach dem Start zuckt das Auge danach, hoeren laesst es sich hier nicht: ueber der leise einsetzenden Musik klang das wie Gepolter
 static var _geklopft := false
 func _klopfe() -> void:
 	if _geklopft: return
 	_geklopft = true; await get_tree().create_timer(0.7).timeout; if not is_inside_tree(): return
-	Klang.spiele("klopfzeichen")
 	for o: float in [0.0, 0.26, 0.26, 0.46]:
 		if o > 0.0: await get_tree().create_timer(o).timeout
 		if not is_inside_tree(): return

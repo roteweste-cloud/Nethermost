@@ -27,7 +27,7 @@ static func neu(st_: Stand) -> Planbild: var p := Planbild.new(); p.st = st_; p.
 func _ready() -> void:
 	_plan = st.lauf.plan; if st.lauf.zone != Zonen.LISTE[0]: var q := Color(Zonen.D[st.lauf.zone].ton as String); _ton = Color.from_hsv(q.h, q.s * 0.62, 0.92)
 	super(); var l := st.lauf; _ziel = _rollziel(); _roll = _ziel
-	if l.etage < 0: _roll = _hoehe - 800.0; zeit = -0.9 if tempo < 30.0 else 0.0      # neue Sohle: erst einmal ganz hinuntersehen
+	if l.etage < 0: Klang.spiele("sohle", maxf(1.06 - 0.03 * l.sohle, 0.8)); _roll = _hoehe - 800.0; zeit = -0.9 if tempo < 30.0 else 0.0      # neue Sohle: erst einmal ganz hinuntersehen
 func _richte_ein() -> void:
 	super(); _hoehe = (re - li) / 1500.0 * 2000.0
 func _rollziel() -> float: return clampf(_ort(mini(st.lauf.etage + 1, Weg.ETAGEN), 0).y - 330.0, 0.0, _hoehe - 800.0 + ob)

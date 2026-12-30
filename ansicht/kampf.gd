@@ -179,7 +179,8 @@ func _zeige(ev: Dictionary) -> void:
 	match ev.art:
 		"gegner":
 			_neuer(ev.ziel); _auftritt(ev.ziel); if _brennt != "" and ev.ziel == 0: _titel = "Brennender Brocken"; _titel_zeit = 1.6; Klang.spiele("brennend"); _blitz_rand(Color("9a4ae0"), 0.7)
-			if ev.ziel == 0 and info.get("ort", "") == "Wächter": Klang.spiele("klopfzeichen", 0.8)
+			if ev.ziel == 0 and _waechter(): Klang.spiele("klopfzeichen", 0.8) if b.gegner[0].id == "klopferin" else Klang.spiele("auftritt_" + b.gegner[0].id)
+			elif ev.ziel == 0 and k.m("gross", false): Klang.spiele("brocken")
 			await warte(0.10)
 		"ausgeloest": await _ausgeloest(ev); return
 		"wahl": return
@@ -347,9 +348,10 @@ func _stelle_auf(sofort := false) -> void:
 		var f := _fig(l[j]); var w := f.breit * 0.86 * m; var o := Vector2(x + w * 0.5 + (Figur.D[f.id].fuss - 0.5) * f.breit, 549.0 + (0.0 if l.size() < 3 else (9.0 if j % 2 else -9.0))); x += w
 		if sofort: f.ort = o
 		else: f.create_tween().tween_property(f, "ort", o, 0.35).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+func _waechter() -> bool: return info.get("ort", "") == "Wächter"
 func _stirb(i: int) -> void:
 	var f := _fig(i); if f == null: return
-	figuren[i] = null; var r := f.flaeche(); r.size.y = f.hoch; r.position += Vector2(f.versatz.x, 0); _fx.scherben(Stil.bild("figur/" + f.id), r); _fx.wolke(f.boden() - Vector2(0, 20), 9, Color("5b6f7c"), f.breit * 0.35, 70); _fx.glanz(f.mitte(), Color(1, 0.8, 0.5), f.hoch * 0.7, 0.25); wackle(8); _wucht(1, f.mitte()); if k.m("gross", false) and lebend().is_empty(): _blitz_rand(Color("ffc040"), 1.0); _wucht(3, f.mitte())
+	figuren[i] = null; var r := f.flaeche(); r.size.y = f.hoch; r.position += Vector2(f.versatz.x, 0); _fx.scherben(Stil.bild("figur/" + f.id), r); _fx.wolke(f.boden() - Vector2(0, 20), 9, Color("5b6f7c"), f.breit * 0.35, 70); _fx.glanz(f.mitte(), Color(1, 0.8, 0.5), f.hoch * 0.7, 0.25); wackle(8); _wucht(1, f.mitte()); if k.m("gross", false) and lebend().is_empty(): _blitz_rand(Color("ffc040"), 1.0); _wucht(3, f.mitte()); if _waechter(): Klang.spiele("waechterfall")
 	f.queue_free(); _stelle_auf()
 	if ziel == i: ziel = -1
 

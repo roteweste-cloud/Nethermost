@@ -26,6 +26,7 @@ Entpacken und starten. Danach aktualisiert sich das Spiel auf Knopfdruck selbst.
 - Dauerhafter, sanfter Fortschritt: Geäder, Prägung, Patina und Fährten
 - Eine Kaue, die lebt und mit dir wächst: 14 Andenken und die Spuren deiner Figuren
 - Ein eigenes Gemälde für jeden der 16 Aspekte
+- Eigene Musik für jeden der zwölf Wächter, und je tiefer die Sohle, desto verstimmter klingt der Berg
 - Karten, die ihre Begriffe selbst erklären, auf Wunsch abschaltbar
 - Das Gesinde des Berges: vier gemalte Wesen, die dir nach jedem Wächter ein Stück ihrer Geschichte erzählen
 - Ein gekritzeltes Schichtbuch zum Blättern, mit 60 Zeichnungen und vielen Handschriften

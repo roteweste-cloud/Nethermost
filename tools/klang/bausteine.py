@@ -14,12 +14,13 @@ class Spur:
     def rein(s, x, takt, schlag, laut, links=0.0, hall=0.4):
         i = (int((takt * s.takt + schlag) * s.beat * SR) + np.arange(len(x))) % s.n; p = (links + 1) * np.pi / 4
         for c, g in ((0, np.cos(p)), (1, np.sin(p))): np.add.at(s.t[c], i, x * laut * g); np.add.at(s.h[c], i, x * laut * g * hall)
-    def fertig(s, name, ziel_db, hall_s=3.0, dunkel=3000):
+    def fertig(s, name, ziel_db, hall_s=3.0, dunkel=3000, mono=False):
         N = s.n; L = min(int(SR * hall_s * 1.6), N); t = np.arange(L) / SR; f = np.fft.rfftfreq(N, 1 / SR); out = np.zeros_like(s.t)
         for c in range(2):
             ir = np.zeros(N); ir[:L] = s.r.standard_normal(L) * np.exp(-6.9 * t / hall_s) * np.minimum(t / .02, 1); H = np.fft.rfft(ir) / (1 + (f / dunkel) ** 2); H /= np.sqrt(np.mean(np.abs(H) ** 2)) * 2.2
             out[c] = np.fft.irfft(np.fft.rfft(s.t[c]) + np.fft.rfft(s.h[c]) * H * (f > 90), N)
         F = np.fft.rfft(out); F *= (f / 42) ** 2 / (1 + (f / 42) ** 2) * (1 + 1.0 * f ** 2 / (f ** 2 + 1400 ** 2) + 1.2 * f ** 2 / (f ** 2 + 4000 ** 2)); out = np.fft.irfft(F, N); out *= 10 ** (ziel_db / 20) / np.sqrt(np.mean(out ** 2)); out = np.tanh(out * 1.05) / 1.05
+        if mono: out = out.mean(0, keepdims=True); out *= 10 ** (ziel_db / 20) / np.sqrt(np.mean(out ** 2)); out = np.tanh(out)      # Schichten, die ueber einem Stueck liegen
         schreibe(AUS / "musik" / f"{name}.wav", out); k = N // 8; print(f"{name:9s} {N/SR:.0f} s  Spitze {np.abs(out).max():.2f}  RMS {20*np.log10(np.sqrt(np.mean(out**2))):.1f} dB  Naht {np.abs(out[:, 0]-out[:, -1]).max():.3f}  Verlauf", " ".join(f"{20*np.log10(np.sqrt(np.mean(out[:, j*k:(j+1)*k]**2))+1e-9):.0f}" for j in range(8)))
 def huelle(n, an, ab):
     e = np.ones(n); a, b = min(int(an * SR), n // 2), min(int(ab * SR), n // 2)
@@ -63,3 +64,13 @@ def rahmen(r, hoch=1500, ab=26, dauer=.35): n = int(dauer * SR); t = np.arange(n
 def wind(s, laut, mitte=400):
     N = s.n; f = np.fft.rfftfreq(N, 1 / SR); t = np.arange(N) / N
     for c in range(2): x = np.fft.irfft(np.fft.rfft(s.r.standard_normal(N)) * np.exp(-((np.log2(np.maximum(f, 1) / mitte)) / .7) ** 2), N); s.t[c] += x / x.std() * laut * (.6 + .4 * np.sin(2 * np.pi * (3 * t + c * .2)))
+def gleit(s, weg, dauer, teile, an=.4, ab=.6, stimmen=3, breite=.004):
+    """Ton, der durch [(Anteil 0 bis 1, Hz), ...] gleitet"""
+    n = int(dauer * SR); u = np.arange(n) / n; f = np.exp(np.interp(u, [q[0] for q in weg], np.log([q[1] for q in weg]))); k_ = int(.12 * SR); f = np.convolve(np.pad(f, k_, "edge"), np.ones(k_) / k_, "same")[k_:-k_]; x = np.zeros(n); m = f.mean()
+    for _ in range(stimmen):
+        w = 2 * np.pi * np.cumsum(f * (1 + s.r.uniform(-breite, breite))) / SR + .12 * np.sin(2 * np.pi * s.r.uniform(4, 5.4) * u * dauer)
+        for k in range(1, 16):
+            if m * k > 7000: break
+            a = teile(m * k, k)
+            if a > .002: x += a * np.sin(k * w + s.r.uniform(0, 6.28))
+    return x * huelle(n, an, ab) / stimmen

@@ -6,6 +6,11 @@ for q in re.findall(r'(?:file|product)_version="(.+?)"', open("export_presets.cf
     if q != version + ".0": sys.exit("export_presets.cfg nennt Version " + q)
 neu = open("CHANGELOG.md", encoding="utf-8").read().split("\n## ")[1].strip()
 if not neu.startswith(version + " "): sys.exit("CHANGELOG.md beginnt nicht mit Version " + version)
+for t in open("CHANGELOG.md", encoding="utf-8").read().split("\n## ")[1:]:
+    g = None
+    for l in t.split("\n"):
+        if re.fullmatch(r"\*\*(Neu|Verbessert|Angepasst|Behoben)\*\*", l): g = l
+        elif l.startswith("- ") and g is None: sys.exit("CHANGELOG.md, " + t.split("\n")[0] + ": Punkt ohne Gruppe: " + l[:60])
 print("## " + neu + """
 
 ## Herunterladen

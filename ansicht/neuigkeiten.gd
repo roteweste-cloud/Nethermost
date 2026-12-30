@@ -9,14 +9,30 @@ var _lage := -1                       # zuletzt gezeigter Zustand des Updates
 static func neu(st_: Stand, hinweis := "") -> Neuigkeitenbild: var n := Neuigkeitenbild.new(); n.st = st_; n._hinweis = hinweis; return n
 static func aufschrift() -> String: return "Update auf %s" % Update.neu.version if Update.zustand == Update.NEUES else "Neuigkeiten"
 static func chronik() -> String: return FileAccess.get_file_as_string("res://CHANGELOG.md")
-## Aus der Textdatei wird Schrift: Ueberschriften in Frakturgold, Hervorhebungen fett
+## Jede Version teilt sich in diese Gruppen. In CHANGELOG.md steht der Name allein und fett in einer Zeile, so sieht es auch auf GitHub und in aelteren Fassungen des Spiels ordentlich aus
+const GRUPPEN := {"Neu": "f2b84b", "Verbessert": "9ed16a", "Angepasst": "6fc3d8", "Behoben": "ff8a6a"}
+static func gruppe(l: String) -> String: var s := l.strip_edges(); return s.substr(2, s.length() - 4) if s.begins_with("**") and s.ends_with("**") and GRUPPEN.has(s.substr(2, s.length() - 4)) else ""
+## Gruppe -> Zahl der Punkte in einem Abschnitt, "" = ohne Gruppe
+static func zaehle(abschnitt: String) -> Dictionary:
+	var o := {}; var g := ""
+	for l: String in abschnitt.split("\n"):
+		if gruppe(l) != "": g = gruppe(l)
+		elif l.begins_with("- "): o[g] = int(o.get(g, 0)) + 1
+	return o
+## Aus der Textdatei wird Schrift: Ueberschriften in Frakturgold mit einer Zeile, was drinsteckt, Gruppen als farbige Schilder, Hervorhebungen fett
 static func gestalte(s: String) -> String:
-	var z := PackedStringArray(); var fett := RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
-	for l: String in s.replace("\r", "").replace("[", "[lb]").split("\n"):
+	var z := PackedStringArray(); var fett := RegEx.create_from_string("\\*\\*(.+?)\\*\\*"); var farbe := "f3e9d2"; var teile := s.replace("\r", "").replace("[", "[lb]").split("\n"); var i := -1
+	for l: String in teile:
+		i += 1; var g := gruppe(l)
+		if g != "": farbe = GRUPPEN[g]; z.append("[font_size=19][bgcolor=#%s][color=#0d161d][b]  %s  [/b][/color][/bgcolor][/font_size]" % [farbe, g]); continue
 		l = fett.sub(l, "[b][color=#ffd98a]$1[/color][/b]", true)
 		if l.begins_with("# "): continue
-		if l.begins_with("## "): z.append("[i][font_size=34][color=#f2b84b]%s[/color][/font_size][/i]" % l.substr(3))
-		elif l.begins_with("- "): z.append("[indent]• %s[/indent]" % l.substr(2))
+		if l.begins_with("## "):
+			farbe = "f3e9d2"; z.append("[i][font_size=34][color=#f2b84b]%s[/color][/font_size][/i]" % l.substr(3)); var bis := i + 1
+			while bis < teile.size() and not teile[bis].begins_with("## "): bis += 1
+			var n := zaehle("\n".join(teile.slice(i, bis))); var kurz := GRUPPEN.keys().filter(func(q: String) -> bool: return n.has(q)).map(func(q: String) -> String: return "[color=#%s]%d %s[/color]" % [GRUPPEN[q], n[q], q.to_lower()])
+			if not kurz.is_empty(): z.append("[font_size=18]%s[/font_size]" % "  ·  ".join(kurz))
+		elif l.begins_with("- "): z.append("[indent][color=#%s]•[/color] %s[/indent]" % [farbe, l.substr(2)])
 		else: z.append(l)
 	return "\n".join(z).strip_edges()
 func _ready() -> void:

@@ -56,6 +56,7 @@ def kampf():
     l = ["E4 - G4 F#4 - D4 E4 -", "- - . . B3 - D4 -", "F4 - A4 G4 - E4 F4 -", "E4 - - - . . . ."]; m = ["C5 - B4 G4 - E4 G4 -", "E4 - G4 C5 - B4 A4 -", "B4 - D5 B4 - G4 D4 -", "F#4 - A4 F#4 - D4 E4 F#4", "A4 - C5 A4 - E4 G4 -", "G4 - B4 E5 - D5 B4 -", "D#5 - B4 F#4 - D#4 F#4 -", "B4 - - - - - . ."]
     lied(s, l, lambda h, d: ton(s, h, d + .15, blech, .03, .14, .004, 3), .24, 4, .1, .4, .5); lied(s, l, lambda h, d: ton(s, h, d + .15, blech, .03, .14, .004, 3), .24, 12, .1, .4, .5); lied(s, m, lambda h, d: ton(s, h, d + .2, streicher(2000), .04, .18, .006, 4), .26, 16, -.1, .45, .5); s.fertig("kampf", -20.5, 1.5, 3000)
 def waechter():
+    """Das Stueck des Alten Mannes, bis 1.1.0 galt es fuer alle Waechter. waechter.py ruft es auf"""
     s = Spur(14, 104, 4, 24); f = "Em F Em F Em F C B Em F Em F Am F#o F B C D Em Em C Am F B".split(); _trommeln(s, ((0, 1.1), (1.5, .8), (3, .9)), .10, 50); _lauf(s, f, .34, [1, 0, 0, 1, 0, 0, 1.5, 1]); flaeche(s, f, chor("a"), .16, .25, .6, 0, 1, 4); flaeche(s, f, blech, .10, .08, .4, .5, .5)
     for b in range(24):
         if b % 2 == 0: s.rein(glocke(s, hz("E2") if b % 4 == 0 else hz("F2"), 6), b, 0, .32, 0, .8)
@@ -63,7 +64,7 @@ def waechter():
         if b % 8 == 7:
             for i in range(8): s.rein(pauke(s.r, 66 + 6 * i, .5, 1.5), b, 2 + i * .25, .22 + .05 * i, .2)
     l = ["E4 - - G4 - - F#4 D4", "F4 - - - - - . .", "E4 - - B4 - - A4 G4", "F4 - - A4 - - G4 F4", "E4 - - G4 - - B4 E5", "F5 - - E5 - - C5 A4", "G4 - - E4 - - C4 E4", "D#4 - - - F#4 - - -"]; m = ["E5 - - D5 - - C5 B4", "D5 - - A4 - - F#4 A4", "B4 - - G4 - - E4 G4", "B4 - - - E5 - - -", "E5 - - C5 - - G4 C5", "C5 - - A4 - - E4 A4", "C5 - - A4 - - F4 A4", "B4 - - - D#5 - - -"]
-    lied(s, l, lambda h, d: ton(s, h, d + .2, blech, .04, .2, .004, 4), .26, 8, .1, .45, .5); lied(s, m, lambda h, d: ton(s, h, d + .3, chor("a"), .08, .25, .006, 4), .34, 16, 0, .6, .5); lied(s, m, lambda h, d: ton(s, h * .5, d + .2, blech, .04, .2, .004, 3), .18, 16, .2, .4, .5); s.fertig("waechter", -20, 2.4, 2800)
+    lied(s, l, lambda h, d: ton(s, h, d + .2, blech, .04, .2, .004, 4), .26, 8, .1, .45, .5); lied(s, m, lambda h, d: ton(s, h, d + .3, chor("a"), .08, .25, .006, 4), .34, 16, 0, .6, .5); lied(s, m, lambda h, d: ton(s, h * .5, d + .2, blech, .04, .2, .004, 3), .18, 16, .2, .4, .5); s.fertig("waechter_alter_mann", -20, 2.4, 2800)
 def _becken(s, b, i, laut, links=.4): s.rein(filt(s.r.standard_normal(2400), 5200, 10500) * np.exp(-np.arange(2400) / 420), b, i, laut, links, .15)
 def unterhollern():
     """Schiefer Walzer auf einer Spieluhr, darunter tickt es"""
@@ -139,6 +140,38 @@ def kampf_himmel():
     l = ["E5 - - G5 - - F#5 D5", "E5 - - - B4 - - -", "G5 - - E5 - - B4 C5", "E5 - - - - - . .", "E5 - - G5 - - B5 A5", "G5 - - F#5 - - E5 -", "D5 - - F#5 - - B4 D5", "F#5 - - A5 - - - -"]
     m = ["B5 - - G5 - - D5 G5", "B5 - - A5 - - G5 -", "A5 - - F#5 - - D5 F#5", "A5 - - - - - . .", "C6 - - A5 - - E5 A5", "C6 - - B5 - - A5 -", "G5 - - E5 - - B4 E5", "F#5 - - D5 - - F#5 -", "E5 - - G5 - - B5 -", "C6 - - B5 - - G5 E5", "A5 - - E5 - - B4 E5", "D#5 - - F#5 - - B5 -"]
     lied(s, l, lambda h, d: ton(s, h, d + .2, streicher(2300), .03, .16, .006, 4), .24, 4, .1, .5, .5); lied(s, l[:4], lambda h, d: ton(s, h * .5, d + .2, blech, .03, .14, .003, 3), .24, 12, -.1, .4, .5); lied(s, m, lambda h, d: ton(s, h * .5, d + .2, blech, .03, .14, .004, 3), .24, 16, .1, .4, .5); lied(s, m, lambda h, d: ton(s, h, d + .25, chor("a"), .05, .2, .006, 4), .22, 16, -.2, .6, .5); s.fertig("kampf_himmel", -20.5, 2.2, 3200)
-STUECKE = "kaue abstieg kampf waechter unterhollern kampf_unterhollern meer kampf_meer himmel kampf_himmel".split()
+# --- Schichten: gleich lang und im selben Takt wie ihr Stueck, kern/klang.gd blendet sie dazu ---
+def schatten(name, saat, bpm, takt, takte, folge, noten, schritt, start, hall_s=5.0):
+    """Je tiefer die Sohle, desto lauter: das Lied kommt verstimmt und zu spaet zurueck, darunter reibt ein Halbton, weit weg singt jemand abwaerts"""
+    s = Spur(saat, bpm, takt, takte); f = folge.split(); T = takt * s.beat
+    for b, a in enumerate(f):
+        g = hz(AK[a][0]); g *= 2 if g < 45 else 1; an = b % 4 in (1, 2)
+        s.rein(ton(s, g * (1.0595 if an else 1.0), T * 1.5, streicher(420), T * .5, T * .6, .004, 3, .009), b, 0, .30 if an else .20, -.2, .8)
+        if b % 2: h = hz(AK[a][1].split()[b % 3]); s.rein(gleit(s, [(0, h * 1.03), (.5, h * 1.01), (1, h * .917)], T * 1.7, chor("u"), T * .5, T * .8), b, takt * .25, .34, .7 if b % 4 == 1 else -.7, 1.3)
+        if b % 4 == 3: x = glocke(s, hz(AK[a][1].split()[0]) * 1.03, 3.0, .5)[::-1] * np.linspace(0, 1, int(3.0 * SR)) ** 2; s.rein(x, b, 0, .16, .5, .9)
+    lied(s, noten, lambda h, d: glocke(s, h * 1.024, 2.4, .35) + .35 * np.roll(glocke(s, h * .985, 2.4, .2), int(.11 * SR)), .20, start, -.55, 1.2, schritt)
+    s.t = np.roll(s.t, int(1.5 * s.beat * SR), 1); s.h = np.roll(s.h, int(1.5 * s.beat * SR), 1); s.fertig(name + "_schatten", -25, hall_s, 2200, True)
+def abstieg_schatten(): schatten("abstieg", 112, 76, 4, 16, "Em Em F Em C C Am B Em Em F F Am F#o B Em", ["E4 - G4 -", "E4 - - -", ". . . .", "B3 - - -", "G4 - E4 -", "E4 - - -", ". . C4 -", "D#4 - - -"], 1.0, 4)
+def unterhollern_schatten(): schatten("unterhollern", 121, 104, 3, 32, "Am E Am Dm Am F B E Am E Am Dm F Dm E Am C G C F Dm Am B E Am Dm Am Bb F Dm E Am", ["E4 - C4", "B3 - D4", "C4 - A3", "A3 - -", ". . .", ". . .", "D#4 - F#4", "G#3 - -", "E4 - C4", "B3 - D4", "C4 - A3", "F4 - -"], 1.0, 4)
+def meer_schatten(): schatten("meer", 123, 132, 6, 20, "Dm Dm C Dm F C Dm Am Bb F C Dm Gm Dm Am Dm F C Bb Am", ["D4 - F4 A4 - G4", "F4 - D4 - - .", ". . . . . .", "A3 - - - - .", "C5 - A4 F4 - A4", "G4 - - . . .", "F4 - E4 D4 - F4", "E4 - - - - ."], 1.0, 4, 5.5)
+def himmel_schatten(): schatten("himmel", 125, 66, 4, 16, "Cj Cj D D Em Em Bm Bm Cj Cj Fl Fl Am Bm Cj D", ["E4 - G4 -", "E4 - - -", ". . . .", "D4 - - -", "E4 - B3 -", "E4 - - -", ". . D4 -", "B3 - - -"], 1.0, 4, 6.0)
+def brocken(name, saat, bpm, takt, takte, folge, schlaege, schwer=.75):
+    """Liegt ueber dem Kampfstueck des Gebiets: tiefere Trommeln, ein Halbton, der sich nicht aufloest, dunkle Stimmen"""
+    s = Spur(saat, bpm, takt, takte); f = folge.split(); T = takt * s.beat; zwei = takt * s.beat < 1.5      # kurze Takte: nur jeder zweite traegt
+    for b, a in enumerate(f):
+        g = hz(AK[a][0]); g *= 2 if g < 50 else 1
+        for i, l in schlaege: s.rein(pauke(s.r, 39, 1.3, 1.1), b, i, schwer * l, 0, .35)
+        if not (zwei and b % 2):
+            d = T * (2 if zwei else 1); s.rein(ton(s, g * 2, d + .5, chor("o"), .2, .5, .006, 4), b, 0, .42, -.3, .7); s.rein(ton(s, g * 2 * 1.0595, d + .3, chor("u"), .35, .5, .008, 4), b, 0, .30 if b % 4 > 1 else .16, .3, .7)
+        if b % 4 == 3: s.rein(ton(s, g, T * .98, blech, T * .8, .08, .003, 4) * np.linspace(.15, 1, int(T * .98 * SR)) ** 1.6, b, 0, .55, .1, .4)
+        if b % 4 == 0: s.rein(glocke(s, hz("E2") * (1.0595 if b % 8 else 1), 5, .7), b, 0, .36, -.5, .8)
+        je = 4 if s.beat > .4 else 2; n = takt * je
+        for i in range(n): s.rein(ton(s, g * 4 * (1.0595 if b % 4 > 1 else 1), s.beat / je * .9, streicher(1500), .008, .03, 0, 1), b, i / je, .055 + .05 * (i / n), .5, .3)
+    s.fertig(name + "_brocken", -25, 2.0, 2400, True)
+def kampf_brocken(): brocken("kampf", 113, 124, 4, 24, "Em Em F Em Em Em C B Em Em F Em Am C F#o B C C G D Am Em B B", ((0, 1.1), (1.5, .6), (3, .85), (3.5, .6)))
+def kampf_unterhollern_brocken(): brocken("kampf_unterhollern", 122, 186, 3, 48, "Am Am E E Am Am Dm E F F Dm Dm B B E E Am Am E E Am Am Dm E C C G G F Dm E Am F F C C Dm Dm Am Am Bb Bb F F B B E E", ((0, 1.1), (2, .6)))
+def kampf_meer_brocken(): brocken("kampf_meer", 124, 264, 6, 32, "Dm Dm Dm C Dm Dm Bb C F F C C Bb Gm Am Am Dm Dm C C Bb Bb F C Gm Gm Dm Dm Bb C Am Am", ((0, 1.1), (3, .7), (4, .5)))
+def kampf_himmel_brocken(): brocken("kampf_himmel", 126, 138, 4, 28, "Em Em Cj Cj Em Em Bm D Em Em Cj Cj Am Bm Cj D G G D D Am Am Em Bm Cj Cj Fl B", ((0, 1.1), (1.5, .8), (3, .9)))
+STUECKE = "kaue abstieg kampf unterhollern kampf_unterhollern meer kampf_meer himmel kampf_himmel abstieg_schatten unterhollern_schatten meer_schatten himmel_schatten kampf_brocken kampf_unterhollern_brocken kampf_meer_brocken kampf_himmel_brocken".split()
 if __name__ == "__main__":
     for n in sys.argv[1:] or STUECKE: globals()[n]()

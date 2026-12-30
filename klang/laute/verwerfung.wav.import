@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://jeo85mi6that"
-path="res://.godot/imported/waechter.wav-6064736938f72dfe7f3705bc641d4ab5.sample"
+uid="uid://bt4c67nn7r65f"
+path="res://.godot/imported/verwerfung.wav-076e292864fa3829c41a9e9218c5374c.sample"
 
 [deps]
 
-source_file="res://klang/musik/waechter.wav"
-dest_files=["res://.godot/imported/waechter.wav-6064736938f72dfe7f3705bc641d4ab5.sample"]
+source_file="res://klang/laute/verwerfung.wav"
+dest_files=["res://.godot/imported/verwerfung.wav-076e292864fa3829c41a9e9218c5374c.sample"]
 
 [params]
 
