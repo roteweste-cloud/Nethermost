@@ -85,6 +85,7 @@ func _kampf() -> void:
 		if k.zug > 40: _gesehen["patt"] = true; k.verliere(9999); bild._spiele_ab(); await process_frame; continue      # zwei, die sich nur noch heilen
 		if schutz == mitte: ok(str(s.st.lade().kampf) == str(k.sichern()), "Kampf nicht gespeichert"); await _neustart(); bild = s.schirm; k = bild.k; continue
 		var weg: Array = _bot._suche(k); var i := -1
+		if bild.modus == bild.FLUG and (weg.is_empty() or weg[0][0] != "flug"): bild.tue("nein")
 		for j in k.hand.size(): if not weg.is_empty() and _bot._kenn(k.hand[j]) == str(weg[0][1]) and k.kann(j): i = j
 		if not weg.is_empty() and weg[0][0].begins_with("!"):
 			var vor := k.traenke.size(); bild.greife(k.traenke.find(weg[0][0].substr(1))); if bild.modus == bild.WURF: bild.ziel = weg[0][2]; bild.trinke()
@@ -100,9 +101,13 @@ func _kampf() -> void:
 		elif not weg.is_empty() and weg[0][0] == "irre":
 			bild.tue("arm"); ok(bild.modus == bild.ARM, "Lot nicht genommen"); bild.tue("ja"); ok(k.h.irrt_weg == 1 or k.ausgang != "", "Der Berg hat sich nicht geirrt"); _gesehen["irrt"] = true
 		elif not weg.is_empty() and weg[0][0] == "flug":
-			var war: int = k.h.umgesetzt; var pi: RefCounted = bild.pirmin; bild.tue("zieh"); ok(bild.modus == bild.FLUG, "Vogel nicht genommen"); pi.vogel = weg[0][1]; bild.tue("ja"); var t := 0
+			var war: int = k.h.umgesetzt; var pi: RefCounted = bild.pirmin; if bild.modus != bild.FLUG: bild.tue("vogel")
+			ok(bild.modus == bild.FLUG, "Vogel nicht genommen"); pi.vogel = weg[0][1]; pi._manuell = true; if pi.stufe == 0: bild.tue("ja")
+			else: pi._erster_platz()
+			var t := 0
 			while pi.platz != [weg[0][2], weg[0][3]] and t < 24: bild.tue("rechts"); t += 1
-			bild.tue("ja"); ok(k.h.umgesetzt > war or k.ausgang != "", "Vogel fliegt nicht"); _gesehen["flug"] = true
+			bild.tue("ja")
+			ok(k.h.umgesetzt > war or k.ausgang != "", "Vogel fliegt nicht"); _gesehen["flug"] = true
 		elif not weg.is_empty() and weg[0][0] == "fang":
 			var war := k.gefangen.size(); bild.tue("arm"); ok(bild.modus == bild.ARM, "Kaefig nicht genommen"); bild.ziel = weg[0][2]; bild.tue("ja"); ok(k.gefangen.size() == war + 1, "Niemand gefangen"); _gesehen["fang"] = true
 		elif not weg.is_empty() and weg[0][0] == "oben":
@@ -144,7 +149,9 @@ func _los() -> void:
 ## Ein Besuch bei allem, was in der Kaue steht
 func _kaue_runde() -> void:
 	await _steht("kaue"); _erreichbar(s.schirm); await _druecke("reden"); var z := 0; while not s.schirm._rede.is_empty() and z < 30: z += 1; await _druecke("weiter")
-	ok(z > 0 and z < 30, "Gespraech endet nicht"); await create_timer(0.2).timeout; for o: String in ["geaeder", "sammlung", "faehrten", "buch"]: await _ort(o)
+	ok(z > 0 and z < 30, "Gespraech endet nicht"); ok(s.schirm.felder[s.schirm.wahl].id != "reden", "Fokus springt nach Gespraech auf Odilie zurueck"); await create_timer(0.2).timeout
+	for o: String in ["geaeder", "sammlung", "faehrten", "buch"]:
+		await _ort(o); ok(s.schirm.felder[s.schirm.wahl].id == o, "Kaue vergisst Auswahl %s" % o)
 	await _druecke("abstieg")
 ## Schichtende: art 0 = Akt fuer Akt durchdruecken und jede Eigenheit waehlen, 1 = Eigenheiten auf spaeter, 2 = lange halten und alles ueberspringen
 func _schalter() -> void:

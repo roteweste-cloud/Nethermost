@@ -53,12 +53,13 @@ func _hinweise() -> Array: return [["ja", "Wählen"]]
 func _takt(_d: float) -> void: pass
 ## Welche Karte sich gerade gross ansehen laesst: {karten = alle zum Blaettern, i = diese, ort und mass = wo sie liegt}, leer = keine
 func _ansehen() -> Dictionary: return {}
+func _maus_wahl_erlaubt(_i: int, _p: Vector2) -> bool: return true
 
 # --- Bedienung ---
 func _process(d: float) -> void:
 	zeit += d; _ruettel = maxf(_ruettel - d * 4.0, 0.0); _takt(d); if gesperrt or _ueber != null or zeit < 0.12: return
 	for q: Array in [["links", Vector2.LEFT], ["rechts", Vector2.RIGHT], ["hoch", Vector2.UP], ["runter", Vector2.DOWN]]: if Eingabe.schritt(q[0]): _richtung(q[1])
-	if Eingabe.maus: var p := Eingabe.maus_in(self); var i := unter(p); var q := _ansehen() if i >= 0 and i != wahl else {}; if i >= 0 and (q.is_empty() or not Grosskarte.lupe(q.ort, q.mass).has_point(p)): _setze_wahl(i)      # auf der Lupe bleibt ihre Karte angewaehlt
+	if Eingabe.maus: var p := Eingabe.maus_in(self); var i := unter(p); var q := _ansehen() if i >= 0 and i != wahl else {}; if i >= 0 and _maus_wahl_erlaubt(i, p) and (q.is_empty() or not Grosskarte.lupe(q.ort, q.mass).has_point(p)): _setze_wahl(i)      # auf der Lupe bleibt ihre Karte angewaehlt
 	if Eingabe.gedrueckt("ja"): druecke()
 	elif Eingabe.gedrueckt("nein"): _zurueck()
 	elif Eingabe.gedrueckt("arm"): sieh_an()

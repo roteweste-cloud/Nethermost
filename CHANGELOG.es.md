@@ -1,5 +1,21 @@
 # Novedades
 
+## 1.6.0 – 02/01/2027
+44 nuevos hallazgos, rasgos de reliquia mucho más variados, marcos de cartas pintados a mano con grietas de plata y oro y un manejo más fluido para Pirmin, Hedwig y la casa de lámparas. Tu partida se conserva, también un descenso a medias.
+
+**New**
+- **44 nuevos hallazgos:** 20 eventos varían las mecánicas existentes (riesgo en varios pasos, alquimia de pociones y maldiciones, ventajas temporales y combates especiales) y **24 eventos de historia propios de cada personaje** (6 por héroe).
+- **29 variantes en la Bendición de Odilie:** Cuatro opciones al inicio de cada descenso (cinco con mejora) en cuatro categorías, sin reliquia inicial gratuita.
+- **44 rasgos de pátina:** Rasgos mucho más diferenciados en las 154 reliquias, incluidos 6 rasgos arriesgados con un pequeño precio y 3 propios por personaje.
+
+**Improved**
+- **Marcos pintados a mano según rareza:** Sin grietas en iniciales y comunes, grietas metálicas de plata en poco comunes y grietas ramificadas de oro en raras. Las legendarias siguen igual de rotas.
+- **Control más ágil para Pirmin:** Atajo propio (`V`, `L3` o clic en el ala), orden de más fuerte a más débil, vuelo en cadena y envío múltiple (`X` / `Mayús+clic`) sin cambiar el equilibrio, con opciones en los ajustes.
+- **Ayuda de cálculo para Hedwig:** Al señalar una carta, la cuota muestra cuánto falta y resalta en oro los socios directos y en azul las combinaciones más largas.
+
+**Fixed**
+- **Casa de lámparas y Odilie Brand:** Tras hablar con Odilie el foco ya no vuelve a ella, y al regresar de otras pantallas se mantiene tu selección anterior.
+
 ## 1.5.1 – 30/12/2026
 Más aliento para el camino hacia abajo. Tu partida se conserva, también un descenso a medias.
 

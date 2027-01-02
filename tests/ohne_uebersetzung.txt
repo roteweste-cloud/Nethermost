@@ -18,6 +18,7 @@ karte/rahmen_%s_x
 ding/stuetze_%d
 karte/rahmen_%s_%s
 ader_%s_%s
+karte/ader_%s_%s
 karte/%s_ort
 karte/%s_frei
 vogel/%d_%s

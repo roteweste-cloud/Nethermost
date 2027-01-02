@@ -8,16 +8,27 @@ var _neu_da := ["", 9.0]             # zuletzt aufgestelltes Andenken und wie la
 var _rede: Array = []                # noch offene Zeilen des Gespraechs
 var _rede_id := ""
 var _meldet := false                 # Odilie hat etwas Wichtiges zu sagen
-static func neu(st_: Stand) -> Kauenbild: var k := Kauenbild.new(); k.st = st_; return k
+var _start := ""                     # Rueckkehr aus Geaeder/Sammlung/Faehrten/Buch: Fokus dort behalten
+var _vor_rede := "abstieg"           # Fokus vor dem Gespraech mit Odilie
+var _maus_sperre := Vector2.INF      # nach Gespraechsende nicht sofort per Maus-Ueberlappung auf Odilie zurueckspringen
+static func neu(st_: Stand, start_ := "") -> Kauenbild: var k := Kauenbild.new(); k.st = st_; k._start = start_; return k
 func _ready() -> void:
 	grund("ort/kaue"); _grund.add_child(_leben); super(); var f := st.fort; _leben.ruhig = not st.opt.ruettel; _leben.figuren = f.figuren(); var kommt := f.neue_andenken(); _leben.da = Andenken.da(f.abgeholt).filter(func(a: String) -> bool: return not a in kommt)
 	_leben.steht.connect(_steht_da); _leben.bringe(kommt)
 	_odilie = Figur.neu("odilie", 1.0); _odilie.ort = Vector2(376, 716); add_child(_odilie); move_child(_odilie, 2)
-	_rede_id = Gespraeche.naechstes(st.fort); _meldet = Gespraeche.meldet(st.fort) != ""; waehle("reden" if _meldet else "abstieg")
+	_rede_id = Gespraeche.naechstes(st.fort); _meldet = Gespraeche.meldet(st.fort) != ""
+	_vor_rede = _start if _start != "" and _start != "reden" else "abstieg"
+	waehle(_start if _start != "" else "reden" if _meldet else "abstieg")
 ## Ein neues Andenken ist an seinem Platz angekommen
 func _steht_da(id: String) -> void: st.fort.aufgestellt.append(id); st.sichere(); _neu_da = [id, 0.0]; Klang.spiele("stempel"); Klang.spiele("lohn", 1.1, -6.0)
 func _platz(r: Rect2) -> Rect2: var m := _grund.scale.x / 0.694444; var g := r.size * m; var p := _grund.position + (r.position + Vector2(71.11, 0)) * m; return Rect2(clampf(p.x, li + 20.0, re - g.x - 20.0), p.y, g.x, g.y)      # im hohen Fenster bleibt alles erreichbar
 func _takt(d: float) -> void: _neu_da[1] += d; _leben.zeigt = _leben.unter(_leben.to_local(get_global_mouse_position())) if Eingabe.maus and _rede.is_empty() else ""
+func _setze_wahl(i: int) -> void:
+	super(i); var id := gewaehlt(); if id != "" and id != "reden" and id != "weiter": _vor_rede = id
+func _maus_wahl_erlaubt(i: int, p: Vector2) -> bool:
+	if _maus_sperre == Vector2.INF: return true
+	if p.distance_to(_maus_sperre) > 14.0 or (i < felder.size() and felder[i].id != "reden"): _maus_sperre = Vector2.INF; return true
+	return false
 func _baue() -> void:
 	if not _rede.is_empty(): feld("weiter", Rect2(120, 590, 1040, 170), _naechste_zeile); return
 	for o: Array in ORTE: feld(o[0], o[2] if o[0] == "reden" else _platz(o[2]), _betritt.bind(o[0]), true, {"name": o[1]})
@@ -27,7 +38,7 @@ func _betritt(o: String) -> void:
 func _naechste_zeile() -> void:
 	_rede.pop_front(); zeit = 0.05; if not _rede.is_empty(): Klang.spiele("tick"); return
 	Gespraeche.gefuehrt(_rede_id, st.fort); st.sichere(); _rede_id = Gespraeche.naechstes(st.fort); _meldet = Gespraeche.meldet(st.fort) != ""
-	baue(); waehle("abstieg")
+	_maus_sperre = Eingabe.maus_in(self); baue(); waehle(_vor_rede)
 func _zurueck() -> void:
 	if not _rede.is_empty(): _naechste_zeile()
 	else: ende("titel")

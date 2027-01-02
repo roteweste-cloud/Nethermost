@@ -12,6 +12,7 @@ var _stimmt := 0.0                    # eben aufgegangen, laeuft von 1 nach 0
 var _auf := {}                        # Gegner -> sein Pflock faehrt eben in den Boden
 var _riss := 0.0                      # eben sind alle Schnuere gerissen
 var _dreh := 0.0                      # so steht das Lot auf dem Knopf gerade
+var _hilfe := {"key": [], "rest": -1, "landet": false, "kosten": -1, "direkt": {}, "kombi": {}}
 
 func _init(bild: Kampfbild) -> void: a = bild; _dreh = _neigung(int(a.k.h.abweichung))
 ## Je Abweichung neigt sich das Lot ein Stueck: erst zur Seite, am Ende steht es nach oben
@@ -53,6 +54,26 @@ func _plan() -> int:
 	if a.modus == Kampfbild.ARM and a.armtat == "oben": return a.k.kosten(a.k.zieh[-1])
 	var c: Kartenbild = a.hand.auf if a.modus == Kampfbild.ZIEL else a.hand.gewaehlt() if a.modus == Kampfbild.WAHL else null; if c == null or not c.spielbar: return -1
 	return a.k.kosten(c.karte)
+## Berechnet passende Folge-Karten ueber Mass.kombis()
+static func delta_nach(k: Kampf, karte: Dictionary, ziel := -1) -> Dictionary: return Mass.delta_nach(k, karte, ziel)
+static func kombis(k: Kampf, idx_hand: int, von_oben := false, ziel := -1) -> Dictionary: return Mass.kombis(k, idx_hand, von_oben, ziel)
+func aktualisiere_hilfe() -> void:
+	if a.beschaeftigt or a.k.ausgang != "" or not a.modus in [Kampfbild.WAHL, Kampfbild.ZIEL, Kampfbild.ARM]:
+		if not _hilfe.key.is_empty(): _hilfe = {"key": [], "rest": -1, "landet": false, "kosten": -1, "direkt": {}, "kombi": {}}; for c in a.hand.karten: c.passts = 0
+		return
+	var von_oben: bool = a.modus == Kampfbild.ARM and a.armtat == "oben"
+	var c_sel: Kartenbild = a.hand.auf if a.modus == Kampfbild.ZIEL else a.hand.gewaehlt() if a.modus == Kampfbild.WAHL else null
+	var idx := -1 if von_oben or c_sel == null or not c_sel.spielbar else a.hand.karten.find(c_sel)
+	if not von_oben and idx < 0:
+		if not _hilfe.key.is_empty(): _hilfe = {"key": [], "rest": -1, "landet": false, "kosten": -1, "direkt": {}, "kombi": {}}; for c in a.hand.karten: c.passts = 0
+		return
+	var hand_key := a.k.hand.map(func(x: Dictionary) -> Array: return [x.nr, a.k.kosten(x)])
+	var key := [idx, von_oben, a.ziel, int(a.k.h.licht), int(a.k.h.soll), int(a.k.h.sicher), a.k.schichten.get("feinmass", 0), a.k.zieh[-1].nr if not a.k.zieh.is_empty() else -1, hand_key]
+	if key == _hilfe.key: return
+	var res := kombis(a.k, idx, von_oben, a.ziel); res["key"] = key; _hilfe = res
+	for c in a.hand.karten:
+		var nr: int = c.karte.nr
+		c.passts = 2 if _hilfe.direkt.has(nr) else 1 if _hilfe.kombi.has(nr) else 0
 func male_soll(ci: CanvasItem) -> void:
 	var p := mitte(); var h: Dictionary = a.b.h; var soll := maxi(int(h.soll), 1); var liegt := soll - int(h.licht); var hell: bool = a._hell > 0.0; var voll: bool = h.licht == 0 and hell; var z := a._zeit; var n := _plan(); var trifft := n > 0 and a.k.wuerde_landen(n); var r := 56.0
 	ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(120, 116), Vector2(240, 240)), false, Color(0.02, 0.03, 0.06, 0.88))
@@ -67,7 +88,14 @@ func male_soll(ci: CanvasItem) -> void:
 	var zahl: String = "✓" if voll else str(int(h.licht)); var gr := roundi(42.0 + 10.0 * _puls + 12.0 * _stimmt); Stil.zeile(ci, p + Vector2(0, 11), zahl, gr, Color("fff0b8") if voll else Color("e8f0ff"), "zahl", 0, 8)
 	Stil.zeile(ci, p + Vector2(0, 29), "aufgegangen" if voll and soll > 0 else Sprache.f("von %d", soll), 13 if voll else 16, Color("ffe08a") if voll else Color("a9c2ec"), "fett", 0, 4)
 	if h.sicher > 0: Stil.symbol(ci, "zeichen/mass", p + Vector2(46, -44), 30.0 + 2.0 * sin(z * 4.0)); if h.sicher > 1: Stil.zeile(ci, p + Vector2(58, -32), "×%d" % h.sicher, 16, Color.WHITE, "zahl", 0, 5)
-	if hell and a.k.ausgang == "": Stil.zeile(ci, p + Vector2(0, -70), Sprache.f("danach %d", a.b.dann), 17, Color("a9c2ec"), "fett", 0, 5)
+	var zeig_rest: bool = hell and a.k.ausgang == "" and _hilfe.rest >= 0
+	if zeig_rest:
+		var rt := Sprache.t("→ Punktlandung!") if _hilfe.landet and _hilfe.rest == 0 else Sprache.f("→ noch %d", _hilfe.rest)
+		var rf := Color("ffe08a") if _hilfe.landet or not _hilfe.direkt.is_empty() else Color("a8d4ff") if not _hilfe.kombi.is_empty() else Color("b4c6e0")
+		var rw := Stil.breite(rt, 18, "fett") + 20.0; var rr := Rect2(p.x - rw * 0.5, p.y - 86.0, rw, 24.0)
+		ci.draw_colored_polygon(Stil.achteck(rr, 6), Color(0.03, 0.05, 0.10, 0.92)); ci.draw_polyline(Schirm._zu(Stil.achteck(rr, 6)), Color(rf, 0.7), 1.5, true)
+		Stil.zeile(ci, Vector2(p.x, p.y - 68.0), rt, 18, rf, "fett", 0, 4)
+	if hell and a.k.ausgang == "": Stil.zeile(ci, p + Vector2(0, -98 if zeig_rest else -70), Sprache.f("danach %d", a.b.dann), 17, Color("a9c2ec"), "fett", 0, 5)
 
 # --- Offene Karten: Zettel an einer Leine ueber ihr, links haengt, was als Naechstes kommt ---
 func ort(i: int) -> Vector2: var n := maxi(a.b.get("obere", []).size(), 1); var je := minf(42.0, 330.0 / n); return Vector2(a.li + 100.0 + i * je, a.ob + 92.0 + 5.0 * sin(PI * (i + 0.5) / n))
@@ -81,7 +109,9 @@ func male_leine(ci: CanvasItem) -> void:
 	var oben: bool = a.k.kann_oben() and not a.beschaeftigt; var hier: int = a.schau[1] if a.schau.size() > 1 and a.schau[0] == "offen" else -1
 	for i in range(l.size() - 1, -1, -1):
 		var k: Dictionary = l[i]; var p := ort(i); var d := sin(z * 1.4 + i * 1.7) * 0.045; var m := 1.28 if hier == i or (i == 0 and a.modus == Kampfbild.ARM and a.armtat == "oben") else 1.0; var s := Blatt.kosten(k, "hedwig"); var f := Kartenbild.farbe(k) if not Blatt.hindernis(k.id) else Color("7a7480")
-		if i == 0 and oben: ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(42, 40), Vector2(84, 96)), false, Color(1.0, 0.85, 0.4, 0.55 + 0.2 * sin(z * 4.0)))
+		if i == 0 and oben:
+			var lf := Color(1.0, 0.85, 0.4, 0.85 + 0.15 * sin(z * 6.0)) if _hilfe.direkt.has(-1) else Color(0.5, 0.72, 1.0, 0.65) if _hilfe.kombi.has(-1) else Color(1.0, 0.85, 0.4, 0.55 + 0.2 * sin(z * 4.0))
+			ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(46, 44), Vector2(92, 104)), false, lf)
 		ci.draw_set_transform(p - Vector2(0, 22), d, Vector2(m, m)); var r := Rect2(-ECKE.x * 0.5, 0, ECKE.x, ECKE.y); ci.draw_rect(r.grow(3.0), Color(0.03, 0.04, 0.07, 0.85)); ci.draw_rect(r.grow(1.5), Color("f0e6cc"))
 		var t := Stil.bild("karte/" + k.id); var g := t.get_size(); var w := g.y * ECKE.x / (ECKE.y - 14.0); ci.draw_texture_rect_region(t, Rect2(r.position, Vector2(ECKE.x, ECKE.y - 14.0)), Rect2((g.x - w) * 0.5, 0, w, g.y)); ci.draw_rect(Rect2(r.position.x, r.end.y - 14.0, ECKE.x, 14.0), f.darkened(0.45))
 		Stil.zeile(ci, Vector2(0, r.end.y - 1.5), str(s) if s >= 0 else "–", 16, Color.WHITE, "zahl", 0, 4); ci.draw_circle(Vector2(0, 0), 3.0, ROT); ci.draw_set_transform(Vector2.ZERO)
@@ -122,9 +152,10 @@ func male_ansage(ci: CanvasItem) -> void:
 static func eigen(k: Dictionary) -> bool: return Stil.wer == "hedwig" or Hedwig.KARTEN.has(k.id)
 static func male_zahl(c: Kartenbild, n: int) -> void:
 	var m := c.masse; var p := (Vector2(8, 8) - Kartenbild.G * 0.5) * m; var alles: bool = Blatt.daten(c.karte.id).has("alles"); if n < 0 and not alles: return
-	var gold := c.landet; var rand := Color("ffe08a") if gold else Color("c9a04a"); var grund := Color("8a5a12") if gold else Color("1b3f8f") if n > 0 or alles else Color("2a3038")
+	var gold := c.landet or c.passts == 2; var blau := not gold and c.passts == 1; var rand := Color("ffe08a") if gold else Color("8fd0ff") if blau else Color("c9a04a"); var grund := Color("8a5a12") if gold else Color("2454b8") if blau else Color("1b3f8f") if n > 0 or alles else Color("2a3038")
 	if not c.spielbar and Stil.wer == "hedwig": rand = rand.darkened(0.45); grund = Color("20242c")
 	if gold: c.draw_circle(p, 25.0 * m, Color(1.0, 0.85, 0.4, 0.35)); c.draw_circle(p, 21.0 * m, Color(1.0, 0.85, 0.4, 0.4))
+	elif blau: c.draw_circle(p, 23.0 * m, Color(0.5, 0.76, 1.0, 0.28))
 	c.draw_circle(p, 18.5 * m, Color(0.02, 0.03, 0.06, 0.95), true, -1.0, true); c.draw_circle(p, 16.5 * m, rand, true, -1.0, true); c.draw_circle(p, 13.8 * m, grund, true, -1.0, true)
 	Stil.zeile(c, p + Vector2(0, (8.4 if not alles else 5.0) * m), "Rest" if alles else str(n), roundi((25 if not alles else 13) * m), Color.WHITE if c.spielbar else Color(0.68, 0.72, 0.78), "zahl" if not alles else "fett", 0, roundi(4 * m))
 

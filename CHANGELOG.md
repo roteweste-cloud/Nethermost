@@ -1,5 +1,22 @@
 # Neuigkeiten
 
+## 1.6.0 – 02.01.2027
+44 neue Funde, deutlich vielfältigere Relikt-Eigenheiten, handgemalte Kartenrahmen mit Silber- und Gold-Rissen sowie spürbar flüssigere Bedienung bei Pirmin, Hedwig und in der Kaue. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
+
+**Neu**
+- **44 neue Funde am Weg:** 20 neue Ereignisse variieren bestehende Spielmechaniken – mit mehrstufigen Risiko-Entscheidungen, Trank- und Fluch-Alchemie, zeitlich begrenzten Kampf- und Sohlen-Vorteilen sowie Sonderkämpfen. Dazu kommen **24 charakterabhängige Story-Funde** (6 je Figur), die die Geschichte von Marthe, Jost, Hedwig und Pirmin vertiefen.
+- **29 Varianten bei Odilies Segen:** Vier statt drei Startboni vor jedem Abstieg (fünf mit Ausbau) in vier Kategorien, inklusive figurenbezogener Anfangsboni für die ersten Kämpfe – ohne gratis Start-Relikt.
+- **44 Relikt-Eigenheiten:** Die Patina bietet jetzt deutlich unterschiedlichere Spielstile statt immer derselben Muster – darunter Vorausschau, Blendung, Mürbe, Schicht-/Zug-Auslöser, 6 kantige Eigenheiten mit kleinem Preis und je 3 eigene pro Figur. Alle 154 Relikte wurden dafür neu zusammengestellt.
+
+**Verbessert**
+- **Handgemalte Kartenhintergründe nach Seltenheit:** Grund- und häufige Karten tragen handgemaltes Blech bzw. Emaille ohne Risse, seltene Karten zeigen feine metallische Silber-Risse und kostbare verzweigte Gold-Risse. Legendäre Karten bleiben so gesprengt wie bisher.
+- **Pirmins Vögel steuern sich flüssiger:** Eigener Schnellzugriff (`V`, Controller `L3` oder Klick auf den Flügel), automatische Sortierung vom stärksten zum schwächsten Vogel, direkter Einstieg in die Zielwahl, Kettenflug und Mehrfach-Versand (`X` / `Umschalt+Klick`) bei unveränderter Balance. `L1`/`Q` öffnet wieder direkt den Ziehstapel; *Vögel direkt* und *Kettenflug* lassen sich in den Einstellungen umschalten.
+- **Hedwigs Rechenhilfe:** Beim Zeigen auf eine Karte steht über dem Soll direkt der verbleibende Rest (`→ noch X` bzw. `→ Punktlandung!`), und passende Folge-Karten leuchten zweistufig auf (kräftig golden für direkte Partner, dezent blau für längere Kombinationen).
+
+**Behoben**
+- **Kaue & Odilie Brand:** Nach einem Gespräch mit Odilie springt der Fokus nicht mehr automatisch auf sie zurück, und beim Zurückkehren aus Geäder, Sammlung, Fährten oder Schichtbuch bleibt die bisherige Auswahl erhalten.
+- **Hedwig in bestehenden Funden:** Alle 61 bisherigen Funde sprechen Hedwig Lot nun ebenfalls mit ihrem eigenen Namen und passenden Details an.
+
 ## 1.5.1 – 30.12.2026
 Mehr Atem auf dem Weg nach unten. Dein Spielstand bleibt erhalten, auch ein angefangener Abstieg.
 

@@ -1,5 +1,22 @@
 # What's New
 
+## 1.6.0 – January 2, 2027
+44 new finds, far more varied relic traits, hand-painted card frames with silver and gold cracks, and smoother controls for Pirmin, Hedwig, and the lamp room. Your save is kept, even a descent in progress.
+
+**New**
+- **44 new finds along the way:** 20 new events put fresh twists on the game's mechanics – multi-step risk choices, potion and curse alchemy, temporary combat and level boons, and special fights – plus **24 character-specific story events** (6 per hero) deepening the stories of Marthe, Jost, Hedwig, and Pirmin.
+- **29 variants for Odilie's Blessing:** Four starting choices per descent instead of three (five with the upgrade) across four categories, including hero-flavored early-combat boons – with no free starting relic.
+- **44 relic patina traits:** Relics now mature into sharply distinct playstyles instead of repeating the same patterns – including Foresight, Blind, Brittle, stance/turn triggers, 6 edgy trade-off traits, and 3 unique traits per hero, freshly curated across all 154 relics.
+
+**Improved**
+- **Hand-painted card frames by rarity:** Starter and common cards feature hand-painted sheet metal and enamel without cracks, uncommon cards gleam with light metallic silver cracks, and rare cards show branching metallic gold cracks. Legendary cards remain as shattered as ever.
+- **Smoother controls for Pirmin's birds:** Dedicated shortcut (`V`, controller `L3`, or clicking the wing), automatic strongest-first sorting, direct target selection, chain flight, and multi-bird sending (`X` / `Shift+click`) with unchanged balance. `L1`/`Q` goes straight to the draw pile again; *Birds direct* and *Chain flight* can be toggled in Settings.
+- **Hedwig's Quota helper:** Hovering a card displays the remaining Quota right above the dial (`→ %d left` / `→ Spot On!`) and highlights matching follow-up cards in two tiers (bright gold for direct partners, soft blue for longer combinations).
+
+**Fixed**
+- **Lamp room & Odilie Brand:** Finishing a conversation with Odilie no longer snaps focus back onto her, and returning from the Lode, Collection, Trails, or Shift Log preserves your previous selection.
+- **Hedwig in existing finds:** All 61 existing events now address Hedwig Lot by her own name and details.
+
 ## 1.5.1 – December 30, 2026
 More breath for the way down. Your save is kept, even a descent in progress.
 

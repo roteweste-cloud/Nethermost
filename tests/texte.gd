@@ -6,16 +6,25 @@ const WEG := ["bild", "tun", "haken", "mod", "lauf", "wenn", "was", "ader", "hel
 static var _wort := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 static var _name := RegEx.create_from_string("^[a-z0-9_/#.:~]+$")
 ## Kleingeschriebene Einzelwoerter, die man liest. Sonst sind solche Woerter im Code Kennungen
-const KLEIN := ["kalt", "glimmt", "alles", "an", "aus", "normal", "schnell", "blitzschnell", "aufgegangen", "billiger", "bewacht", "pickt", "steht", "leer", "abgeholt", "selten", "kostbar", "blank", "angelaufen", "gereift"]
+const KLEIN := ["kalt", "glimmt", "alles", "an", "aus", "sofort", "normal", "schnell", "blitzschnell", "aufgegangen", "billiger", "bewacht", "pickt", "steht", "leer", "abgeholt", "selten", "kostbar", "blank", "angelaufen", "gereift"]
 static func ist_text(s: String) -> bool: return s in KLEIN or _wort.search(s) != null and _name.search(s) == null and not "res://" in s
 static func alle() -> Array:
 	var o := []; var da := {}
 	var neu := func(wo: String, s: String) -> void: if not da.has(s) and ist_text(s): da[s] = true; o.append([wo, s])
 	for n: String in TABELLEN: _tabelle(n, neu)
 	for n: String in ["ansicht/stil", "ansicht/deutung", "regeln/tiefe", "regeln/fortschritt", "regeln/kampf", "regeln/glut", "regeln/schwarm"]: _tabelle(n, neu)
-	for id: String in Funde.D: for h: String in ["jost", "hedwig", "pirmin"]:
-		var d: Dictionary = Funde.D[id]; var l := [d.name, d.text]; for w: Dictionary in d.wahl: for k: String in ["text", "folge", "dann", "sonst"]: if w.has(k): l.append(w[k])
-		for s: String in l: neu.call("funde %s %s" % [id, h], Funde.folge(s, h))
+	for id: String in Funde.D:
+		var basis: Dictionary = Funde.D[id]
+		var teile := [basis]
+		if basis.has("spaeter"): teile.append(basis.spaeter)
+		if basis.has("schritte"): for sc: Dictionary in basis.schritte.values(): teile.append(sc)
+		for h: String in ["jost", "hedwig", "pirmin"]:
+			if basis.has("held") and basis.held != h: continue
+			for d: Dictionary in teile:
+				var l := []; if d.has("name"): l.append(d.name)
+				if d.has("text"): l.append(d.text)
+				for w: Dictionary in d.get("wahl", []): for k: String in ["text", "folge", "dann", "sonst"]: if w.has(k): l.append(w[k])
+				for s: String in l: neu.call("funde %s %s" % [id, h], Funde.folge(s, h))
 	neu.call("segen", "In den ersten %d Kämpfen beginnen alle Gegner mit 1 Leben." % Lauf.AUFWAERMEN)
 	for dir: String in ["ansicht", "ansicht/held", "kern", "regeln"]:
 		for f in DirAccess.get_files_at("res://" + dir): if f.ends_with(".gd"): for s: String in _code(dir + "/" + f): neu.call(dir.get_file() + "/" + f, s)

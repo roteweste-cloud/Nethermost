@@ -139,10 +139,18 @@ func _flug(v: int, ort: int, karte: int) -> void:
 	var war: int = k.h.umgesetzt; var fl: int = k.h.fluege; var pi: RefCounted = s.pirmin; var t := 0; _arme += 1; _arten["(Flug)"] = true
 	await _sitzt(v)
 	if _pad:
-		await _knopf(JOY_BUTTON_LEFT_SHOULDER); ok(s.modus == s.FLUG and pi.stufe == 0, "Vogel aussuchen geht nicht auf"); while pi.vogel != v and t < 9: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
-		if _arme % 4 == 0: await _knopf(JOY_BUTTON_A); await _knopf(JOY_BUTTON_B); ok(pi.stufe == 0 and s.modus == s.FLUG, "Zurueck zum Vogel geht nicht")
-		await _knopf(JOY_BUTTON_A); t = 0; while pi.platz != [ort, karte] and t < 24: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+		await _knopf(JOY_BUTTON_LEFT_STICK); ok(s.modus == s.FLUG, "Vogel-Modus geht nicht auf")
+		if _arme % 4 == 0:
+			await _knopf(JOY_BUTTON_B); ok(s.modus == s.WAHL if s.vogel_direkt else (pi.stufe == 0 and s.modus == s.FLUG), "Zurueck aus Flug geht nicht")
+			if s.modus == s.WAHL: await _knopf(JOY_BUTTON_LEFT_STICK)
+		if pi.stufe == 0:
+			while pi.vogel != v and t < 9: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
+			await _knopf(JOY_BUTTON_A)
+		else:
+			while pi.vogel != v and t < 9: await _knopf(JOY_BUTTON_RIGHT_SHOULDER); t += 1
+		t = 0; while pi.platz != [ort, karte] and t < 24: await _knopf(JOY_BUTTON_DPAD_RIGHT); t += 1
 		ok(pi.platz == [ort, karte], "Platz %d nicht erreicht, sondern %s" % [ort, pi.platz]); await _knopf(JOY_BUTTON_A)
+		if s.modus == s.FLUG: await _knopf(JOY_BUTTON_B)
 	else:
 		var hin: Vector2 = s.figuren[ort].mitte() if ort >= 0 else s.held.mitte() if ort == Schwarm.PIRMIN else pi.kaefig() if ort == Schwarm.KAEFIG else s.hand.platz(range(k.hand.size()).filter(func(i: int) -> bool: return k.hand[i].nr == karte)[0]) + Vector2(0, -20)
 		var p: Vector2 = pi.vogelort(v) - Vector2(0, 16); await _maus(p); ok(s.schau == ["vogel", v], "Maus zeigt %s statt Vogel %d" % [s.schau, v]); p = pi.vogelort(v) - Vector2(0, 16); await _maus(p, MOUSE_BUTTON_LEFT); ok(s.modus == s.FLUG and pi.vogel == v, "Vogel %d nicht genommen" % v)
@@ -150,6 +158,7 @@ func _flug(v: int, ort: int, karte: int) -> void:
 		if _arme % 4 == 0: p = pi.vogelort(v) - Vector2(0, 16); await _maus(p); await _maus(p, MOUSE_BUTTON_LEFT)
 		if _arme % 2: await _maus(p.lerp(hin, 0.5)); await _maus(hin); ok(pi.platz == [ort, karte], "Ziehen zeigt auf %s statt %s" % [pi.platz, [ort, karte]]); await _maus(hin, MOUSE_BUTTON_LEFT, false)
 		else: await _maus(p, MOUSE_BUTTON_LEFT, false); await _maus(hin); ok(pi.platz == [ort, karte], "Zeigen auf %s statt %s" % [pi.platz, [ort, karte]]); await _maus(hin, MOUSE_BUTTON_LEFT); await _maus(hin, MOUSE_BUTTON_LEFT, false)
+		if s.modus == s.FLUG: await _maus(hin, MOUSE_BUTTON_RIGHT); await _maus(hin, MOUSE_BUTTON_RIGHT, false)
 	ok(k.h.umgesetzt > war or k.ausgang != "", "Vogel %d flog nicht nach %d (Fluege %d)" % [v, ort, fl])
 ## Kaefig zu: mit zwei Schritten, auch wenn nur einer passt
 func _fange(ziel: int) -> void:

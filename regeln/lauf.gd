@@ -61,6 +61,7 @@ var brand := 0                 # Brandmale (siehe glut.gd)
 var abweichung := 0            # so oft hat sich der Berg geirrt (siehe mass.gd)
 var gefangen: Array = []       # wen Pirmin im Kaefig hat (siehe schwarm.gd)
 var letzter := ""              # Kennung des Gegners, der sie zuletzt besiegt hat
+var temp_effekte: Array = []   # zeitlich begrenzte Boni aus Segen und Funden: {"noch": int, "sohle": bool, "dauer": bool, "quelle": Dictionary}
 
 ## start_ leer = Hauerin ohne Segen und Druck, so wie Tests und Messungen sie brauchen
 static func neu(saat_: int, ausbau_ := {}, start_ := {}) -> Lauf:
@@ -120,6 +121,7 @@ func lauf_wert(n: String) -> int:
 	for q: Dictionary in ausbau.get("quellen", []): s += int(q.get("lauf", {}).get(n, 0))
 	for v in verwerfungen: s += int(Tiefe.verwerfung(v).get("lauf", {}).get(n, 0))
 	for q: Dictionary in _regeln(): s += int(q.get("lauf", {}).get(n, 0))
+	for e: Dictionary in temp_effekte: s += int(e.get("quelle", {}).get("lauf", {}).get(n, 0))
 	return s
 func nimm_relikt(id: String) -> void:
 	relikte.append(id); var d: Dictionary = _mit(id).get("lauf", {}); var n: int = d.get("max", 0); leben_max = maxi(leben_max + n, 10); leben = clampi(leben + n, 1, leben_max); zaehle("relikte_hoch", relikte.size())
@@ -142,10 +144,12 @@ func _steine_frei() -> Array: return Relikte.SCHLUSSSTEINE.keys().filter(func(s:
 func _noch_ein_stein() -> void: var l := _steine_frei(); if not l.is_empty(): schluss_mehr.append(l[z.randi_range(0, l.size() - 1)])
 
 # --- Odilies Segen und der Schrein ---
-## Drei Angebote: ohne Preis, fuer das Deck, mit Preis. Mit Ausbau dazu ein Herzstueck. Wer zuletzt frueh gefallen ist, bekommt statt des ersten ihr Schlafpulver.
+## Vier Angebote: ohne Preis, fuer das Deck, fuer den Anfang, mit Preis. Mit Ausbau dazu ein Herzstueck. Wer zuletzt frueh gefallen ist, bekommt statt des ersten ihr Schlafpulver.
 func _segen() -> Array:
-	var q := _eigener("segen"); var o := []
-	for art: String in ["sicher", "deck", "gier"]: var l := Segen.D.keys().filter(func(s: String) -> bool: return Segen.D[s].art == art); o.append(Segen.D[l[q.randi_range(0, l.size() - 1)]].duplicate(true))
+	var q := _eigener("segen"); var o := []; var wer := held()
+	for art: String in ["sicher", "deck", "taktik", "gier"]:
+		var l := Segen.D.keys().filter(func(s: String) -> bool: return Segen.D[s].art == art and Segen.D[s].get("held", "") in ["", wer])
+		o.append(Segen.D[l[q.randi_range(0, l.size() - 1)]].duplicate(true))
 	if start.get("warm", false): o[0] = {"art": "warm", "name": "Odilies Schlafpulver", "text": "In den ersten %d Kämpfen beginnen alle Gegner mit 1 Leben." % AUFWAERMEN, "tun": [["warm", AUFWAERMEN]], "bild": "relikt/waermflasche"}
 	if hat_kaue("odilie_plus"): var h: String = Relikte.HERZ.keys()[q.randi_range(0, Relikte.HERZ.size() - 1)]; o.append({"art": "herz", "name": Relikte.HERZ[h].name, "text": Relikte.HERZ[h].text + " Dafür gibt es auf der ersten Sohle keinen Schlussstein.", "tun": [["herz", h]], "bild": "relikt/" + h})
 	return o
@@ -233,9 +237,12 @@ func _gruppe(art: String) -> Array:
 	set_meta("letzte", g); return g
 ## Welche Art Kampf gerade ansteht: kampf, brocken oder waechter
 func kampfart() -> String: return angebot.get("als", knoten().art)
-func brennt() -> String: return knoten().get("brennt", "") if kampfart() == "brocken" and not angebot.has("aus_fund") else ""
+func brennt() -> String:
+	if angebot.get("extra", {}).has("brennt"): return str(angebot.extra.brennt)
+	return knoten().get("brennt", "") if kampfart() == "brocken" and not angebot.has("aus_fund") else ""
 func beginne_kampf(stumm := false) -> Kampf:
 	var art := kampfart(); var q: Array = ausbau.get("quellen", []) + _regeln().filter(func(d: Dictionary) -> bool: return d.has("mod") or d.has("haken")); var zweiter: bool = angebot.get("zweiter", false)
+	for e: Dictionary in temp_effekte: var qu: Dictionary = e.get("quelle", {}); if qu.has("mod") or qu.has("haken"): q.append(qu)
 	if gestaehlt: q.append({"haken": [["kampfstart", [["wucht", 2]]]]})
 	if art == "brocken" and lauf_wert("brocken_wucht") > 0: q.append({"mod": {"gegner_wucht": lauf_wert("brocken_wucht")}})
 	if art == "waechter" and lauf_wert("waechter_panzer") > 0: q.append({"mod": {"waechter_panzer": lauf_wert("waechter_panzer")}})
@@ -253,6 +260,12 @@ func beende_kampf(k: Kampf) -> void:
 	for q: String in k.zaehl: if not q.ends_with("_zug"): zaehle(q, k.zaehl[q])
 	for id: String in k.verlauf: gespielt[id] = int(gespielt.get(id, 0)) + int(k.verlauf[id])
 	var geschenkt := warm > 0; warm = maxi(warm - 1, 0); gestaehlt = false      # Kaempfe unter dem Schlafpulver zaehlen weder als unversehrt noch fuer die Patina
+	var neu_temp := []
+	for e: Dictionary in temp_effekte:
+		var c := e.duplicate(true)
+		if c.has("noch"): c.noch = int(c.noch) - 1
+		if c.get("dauer", false) or c.get("sohle", false) or int(c.get("noch", 0)) > 0: neu_temp.append(c)
+	temp_effekte = neu_temp
 	if k.ausgang == "sieg" and k.zaehl.treffer_genommen == 0 and not geschenkt: zaehle("unversehrt")
 	leben = k.h.leben; stein = int(k.h.stein); zaehle("stein_hoch", stein); leben_max = k.h.max; brand = int(k.h.brand); abweichung = int(k.h.abweichung); gefangen = k.gefangen.duplicate(true); deck = deck.filter(func(c: Dictionary) -> bool: return not c.nr in k.geopfert); traenke.assign(k.traenke)
 	if k.ausgang == "tod": letzter = angebot.gegner[0]; _falle(); return
@@ -265,13 +278,17 @@ func beende_kampf(k: Kampf) -> void:
 	if art == "waechter": leben = leben_max      # nach jedem Waechter ganz geheilt, auch mit Stein im Arm
 	if art == "waechter" and not angebot.get("zweiter", false) and waechter().size() > 1: angebot = {"gegner": waechter()[1], "zweiter": true}; return      # gleich weiter zum zweiten
 	if art == "waechter" and sohle == 3: zaehle("druck_frei_hoch", mini(druck() + 1, Tiefe.DRUCK.size())); if druck() > 0: zaehle("tiefendruck_hoch", druck())
-	var fund_erz := roundi((roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) * (2 if feuer else 1) + (lauf_wert("erz_brocken") if art != "kampf" else 0)) * (1.0 + 0.05 * druck()) * (1.0 + lauf_wert("erz_p") / 100.0)); erz += fund_erz
+	var extra: Dictionary = angebot.get("extra", {})
+	var fund_erz := roundi((roundi(ERZ[art] * (1.0 + 0.5 * (sohle - 1))) * (2 if feuer else 1) + (lauf_wert("erz_brocken") if art != "kampf" else 0)) * (1.0 + 0.05 * druck()) * (1.0 + lauf_wert("erz_p") / 100.0)) * (2 if extra.get("erz_doppel", false) else 1); erz += fund_erz
 	var g: Array = LOHN[art]; var n := z.randi_range(g[0], g[1]) * maxi(100 + lauf_wert("lohn_p"), 0) / 100 + (lauf_wert("lohn_nach_kampf") if lauf_wert("lohn_p") > -500 else 0)
 	if kn.dunkel: n = n * 3 / 2
 	lohn = maxi(lohn + n + int(k.h.beute), 0)
-	var wer: String = angebot.gegner[0]; var aus_fund: bool = angebot.has("aus_fund"); angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": _mit_legende(art, _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0)))}
+	var wer: String = angebot.gegner[0]; var aus_fund: bool = angebot.has("aus_fund"); var karten := _mit_legende("waechter" if extra.get("legende_beute", false) else art, _karten(art, maxi(3 + lauf_wert("auswahl"), 1) + (1 if kn.dunkel else 0)))
+	angebot = {"lohn": n, "erz": fund_erz, "als": art, "karten": karten}
 	if art == "waechter": angebot["wer"] = wer
-	if art == "brocken" or aus_fund: angebot["relikt"] = _relikt(); if angebot.relikt == "": angebot["ersatz"] = _schaerfe_eine(); erz += fund_erz; angebot.erz = fund_erz * 2      # nichts mehr uebrig: doppeltes Erz und eine geschaerfte Karte
+	if art == "brocken" or aus_fund:
+		if int(extra.get("relikte", 1)) >= 2: var r0 := _relikt(); if r0 != "": nimm_relikt(r0)
+		angebot["relikt"] = _relikt(); if angebot.relikt == "": angebot["ersatz"] = _schaerfe_eine(); erz += fund_erz; angebot.erz = fund_erz * 2      # nichts mehr uebrig: doppeltes Erz und eine geschaerfte Karte
 	var chance := trank_glueck + lauf_wert("trank_p"); var hat := z.randi_range(1, 100) <= chance or feuer; trank_glueck += -TRANK_SCHRITT if hat else TRANK_SCHRITT; if hat: angebot["trank"] = zufallstrank()
 	if feuer: var g_id := _schaerfe_eine(); if g_id != "": angebot["geschaerft"] = g_id
 	phase = "beute"
@@ -391,27 +408,44 @@ func entferne(platz: int) -> bool:
 func verlasse() -> void: phase = "weg"; angebot = {}
 
 # --- Funde ---
-## Funde gehoeren entweder zu einem Gebiet oder kommen ueberall vor. In einem neuen Gebiet zeigt sich zuerst eher dessen Eigenes
+## Funde gehoeren entweder zu einem Gebiet oder kommen ueberall vor, manche nur zu einer Figur.
+## In einem neuen Gebiet zeigt sich zuerst eher dessen Eigenes; ungesehene Funde der eigenen Figur kommen haeufiger vor.
 func _fund() -> String:
-	var hier := (ausbau.get("funde", Funde.D.keys()) as Array).filter(func(f: String) -> bool: return Funde.D[f].get("zone", "") in ["", zone])
+	var wer := held()
+	var hier := (ausbau.get("funde", Funde.D.keys()) as Array).filter(func(f: String) -> bool: return Funde.D[f].get("zone", "") in ["", zone] and Funde.D[f].get("held", "") in ["", wer])
 	var l := hier.filter(func(f: String) -> bool: return not f in gesehen)
 	if l.is_empty(): for f: String in hier: gesehen.erase(f)
 	if l.is_empty(): l = hier
-	var eigene := l.filter(func(f: String) -> bool: return Funde.D[f].get("zone", "") == zone); if not eigene.is_empty() and z.randf() < 0.5: l = eigene
+	var helden := l.filter(func(f: String) -> bool: return Funde.D[f].get("held", "") == wer)
+	if not helden.is_empty() and z.randf() < 0.38: l = helden
+	else:
+		var eigene := l.filter(func(f: String) -> bool: return Funde.D[f].get("zone", "") == zone)
+		if not eigene.is_empty() and z.randf() < 0.5: l = eigene
 	return l[z.randi_range(0, l.size() - 1)]
-## Der Fund, wie er sich heute zeigt. Manche erinnern sich an fruehere Entscheidungen.
+## Der Fund, wie er sich heute zeigt. Manche erinnern sich an fruehere Entscheidungen oder laufen ueber mehrere Schritte.
 func fund() -> Dictionary:
-	var d: Dictionary = Funde.D[angebot.id]; return d.spaeter if d.has("spaeter") and merk.has(d.spaeter.merk) else d
+	var d: Dictionary = Funde.D[angebot.id]
+	if d.has("spaeter") and merk.has(d.spaeter.merk): d = d.spaeter
+	if angebot.get("schritt", "") != "" and d.has("schritte") and d.schritte.has(angebot.schritt):
+		var s: Dictionary = d.schritte[angebot.schritt]
+		return {"name": s.get("name", d.name), "text": s.text, "wahl": s.wahl}
+	return d
 func fund_geht(i: int) -> bool:
 	var b: Array = fund().wahl[i].get("braucht", []); if b.is_empty(): return true
+	if b[0] == "fluch": return deck.any(func(k: Dictionary) -> bool: return Blatt.fluch(k.id))
+	if b[0] == "eigenkraft": return kann_abschlagen()
+	if b[0] == "leben": return leben > int(b[1])
 	return (traenke.size() if b[0] == "traenke" else relikte.size() if b[0] == "relikte" else int(get(b[0]))) >= int(b[1])
-## Fuehrt die Wahl aus und gibt zurueck, was geschieht. Danach steht phase auf weg, auswahl, beute oder kampf.
+## Fuehrt die Wahl aus und gibt zurueck, was geschieht. Danach steht phase auf weg, fund (naechster Schritt), auswahl, beute oder kampf.
 func waehle_fund(i: int) -> String:
-	assert(phase == "fund" and fund_geht(i)); var w: Dictionary = fund().wahl[i]; phase = "weg"; angebot = {"glueck": true, "aus_fund": true}
+	assert(phase == "fund" and fund_geht(i)); var id: String = angebot.id; var w: Dictionary = fund().wahl[i]; phase = "weg"; angebot = {"glueck": true, "aus_fund": true}
 	for t: Array in w.tun: _f(t)
-	var s: String = Funde.folge(w.dann if angebot.get("glueck", true) else w.get("sonst", w.dann), held()); s = Sprache.t(s)
+	var gut: bool = angebot.get("glueck", true)
+	var naechst: String = w.get("weiter", "") if gut else w.get("sonst_weiter", "")
+	var s: String = Funde.folge(w.dann if gut else w.get("sonst", w.dann), held()); s = Sprache.t(s)
 	s += _bekommen()
-	if phase == "weg": angebot = {}
+	if naechst != "" and phase == "weg": phase = "fund"; angebot = {"id": id, "schritt": naechst}
+	elif phase == "weg": angebot = {}
 	return s
 func _f(t: Array) -> void:
 	match t[0]:
@@ -437,11 +471,44 @@ func _f(t: Array) -> void:
 		"relikt_weg":
 			var l := relikte.filter(func(q: String) -> bool: return not Relikte.herz(q)); if not l.is_empty(): relikte.erase(l[z.randi_range(0, l.size() - 1)])
 		"karten": phase = "beute"; angebot.merge({"lohn": 0, "karten": _karten("brocken", t[1])}, true)
+		"karten_rang":
+			var l := _aus_rang(t[1]).duplicate(); var o := []
+			while o.size() < int(t[2]) and not l.is_empty(): var id: String = l.pop_at(z.randi_range(0, l.size() - 1)); o.append({"id": id, "plus": z.randf() < minf(0.08 * (sohle - 1), 0.5) * (100 + lauf_wert("scharf_p")) / 100.0})
+			phase = "beute"; angebot.merge({"lohn": 0, "karten": o}, true)
+		"karte_legende":
+			var frei := Blatt.legenden(held()).filter(func(id: String) -> bool: return not deck.any(func(k: Dictionary) -> bool: return k.id == id))
+			if frei.is_empty(): frei = _aus_rang("k")
+			var id: String = frei[z.randi_range(0, frei.size() - 1)]; nimm_karte(id); angebot["fund_karte"] = id
+		"wuehlen": wuehlen += int(t[1])
+		"temp":
+			var art_t: String = t[3] if t.size() > 3 else ""
+			if art_t == "sohle": temp_effekte.append({"sohle": true, "quelle": t[2].duplicate(true)})
+			elif art_t == "dauer": temp_effekte.append({"dauer": true, "quelle": t[2].duplicate(true)})
+			else: temp_effekte.append({"noch": int(t[1]), "quelle": t[2].duplicate(true)})
+		"eigenkraft":
+			var d_e := int(t[1])
+			match held():
+				"marthe": stein = clampi(stein + d_e, 0, Ader.STEIN_MAX)
+				"jost":
+					if d_e > 0: var neu_b := clampi(brand + d_e, 0, Glut.BRAND_MAX) - brand; brand += neu_b; leben_max = maxi(leben_max - neu_b * Glut.BRAND_LEBEN, 10); leben = mini(leben, leben_max)
+					elif d_e < 0: var ab_b := mini(brand, -d_e); brand -= ab_b; leben_max += ab_b * Glut.BRAND_LEBEN; leben = mini(leben + ab_b * Glut.BRAND_LEBEN, leben_max)
+				"hedwig": abweichung = clampi(abweichung + d_e, 0, Mass.ABW_MAX)
+				"pirmin":
+					if d_e < 0: for q_p in mini(-d_e, gefangen.size()): gefangen.remove_at(Schwarm.schwacher_fang(gefangen))
+					elif d_e > 0 and not gefangen.is_empty(): var f_i := Schwarm.schwacher_fang(gefangen); gefangen[f_i] = gefangen[f_i].duplicate(); gefangen[f_i].n = int(gefangen[f_i].n) + d_e
+		"verwandle_fluch":
+			var fi := -1; for k_i in deck.size(): if Blatt.fluch(deck[k_i].id): fi = k_i; break
+			if fi >= 0: deck.remove_at(fi); zaehle("entfernt")
+			var l := _aus_rang("k"); var id: String = l[z.randi_range(0, l.size() - 1)]; nimm_karte(id, true); angebot["fund_karte"] = id
+		"schaerfe_grund": for k_c: Dictionary in deck: if Blatt.daten(k_c.id).rang == "g": k_c.plus = true
+		"heile_voll": leben = leben_max
+		"trank_tausch": for p_i in traenke.size(): traenke[p_i] = zufallstrank()
 		"wahl": if not waehlbar(t[1]).is_empty(): phase = "auswahl"; angebot["tun"] = t[1]; angebot["noch"] = int(t[2]) if t.size() > 2 else 1
 		"fluch": var id: String = t[1] if t.size() > 1 else _fluch(); var vor := deck.size(); nimm_karte(id); angebot["fund_fluch"] = id if deck.size() > vor else ""
 		"herz": nimm_relikt(t[1]); ohne_stein = true
 		"warm": warm = int(t[1])
 		"kampf": phase = "kampf"; angebot.merge({"gegner": t[1], "als": "brocken" if Zonen.gross(t[1][0]) else "kampf"}, true)
+		"kampf_extra": phase = "kampf"; angebot.merge({"gegner": t[1], "als": "brocken" if Zonen.gross(t[1][0]) else "kampf", "extra": t[2].duplicate(true)}, true)
 		"glueck":
 			var gut := z.randi_range(1, 100) <= int(t[1]); angebot["glueck"] = gut
 			for u: Array in (t[2] if gut else t[3]): _f(u)
@@ -484,7 +551,7 @@ func _herzen() -> Array:
 	return o
 ## herz = welches Herzstueck mitkommt, "" = keines
 func tiefer(herz := "") -> void:
-	assert(phase == "wende" and (herz == "" or herz in angebot.wahl)); sohle += 1; zone = Zonen.naechste(sohle, zone, z); etage = -1; spalte = -1; spur.clear(); brocken_sohle = 0; _neuer_plan(); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
+	assert(phase == "wende" and (herz == "" or herz in angebot.wahl)); sohle += 1; zone = Zonen.naechste(sohle, zone, z); etage = -1; spalte = -1; spur.clear(); brocken_sohle = 0; temp_effekte = temp_effekte.filter(func(e: Dictionary) -> bool: return not e.get("sohle", false)); _neuer_plan(); heile((leben_max - leben) / 2); wuehlen = lauf_wert("wuehlen"); zaehle("sohle_hoch", sohle)
 	if herz != "": nimm_relikt(herz); zaehle("herzen")
 	_verwerfe()
 ## Nur noch fuer Spielstaende bis 0.8, in denen die Herzstuecke erst nach dem Tiefergehen kamen. "" = keines nehmen
@@ -499,7 +566,7 @@ func _verwerfe() -> void:
 func nimm_verwerfung(id: String) -> void: verwerfungen.append(id); phase = "weg"; angebot = {}; _entzuende()
 
 # --- Speichern ---
-const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "zone", "traenke", "trank_glueck", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter", "start", "schluss_mehr", "ohne_stein", "stein", "brand", "abweichung", "gefangen", "warm", "gestaehlt", "gesaeubert", "schutz", "brocken_sohle", "gemeldet"]
+const FELDER := ["saat", "leben", "leben_max", "deck", "relikte", "schluss", "verwerfungen", "zone", "traenke", "trank_glueck", "lohn", "erz", "sohle", "plan", "etage", "spalte", "spur", "phase", "angebot", "naechste_nr", "kaempfe", "entfernt", "ausgang", "ausbau", "stat", "gespielt", "reife", "merk", "gesehen", "wuehlen", "funke", "letzter", "start", "schluss_mehr", "ohne_stein", "stein", "brand", "abweichung", "gefangen", "warm", "gestaehlt", "gesaeubert", "schutz", "brocken_sohle", "gemeldet", "temp_effekte"]
 func sichern() -> Dictionary:
 	var d := {"stand": z.state, "letzte": get_meta("letzte", [])}
 	for f: String in FELDER: var v: Variant = get(f); d[f] = v.duplicate(true) if v is Array or v is Dictionary else v

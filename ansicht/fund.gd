@@ -7,8 +7,12 @@ var _dann := ""
 static func neu(st_: Stand) -> Fundbild: var f := Fundbild.new(); f.st = st_; f.kopf = true; return f
 func _ready() -> void: _d = st.lauf.fund(); _id = st.lauf.angebot.id; grund("fund/" + _id, 0.66); super()
 func _baue() -> void:
-	if _dann != "": feld("weiter", Rect2(800, 640, 250, 64), ende); return
+	if _dann != "": feld("weiter", Rect2(800, 640, 250, 64), _weiter); return
 	var n: int = _d.wahl.size(); for i in n: feld("f%d" % i, Rect2(640, 716 - (n - i) * 92.0, 600, 80), _waehle.bind(i), st.lauf.fund_geht(i))
+func _weiter() -> void:
+	if st.lauf.phase == "fund" and st.lauf.angebot.get("schritt", "") != "":
+		_d = st.lauf.fund(); _dann = ""; _folge = ""; wahl = 0; zeit = 0.0; baue(); return
+	ende()
 func _waehle(i: int) -> void:
 	var vor := [st.lauf.leben, st.lauf.lohn, st.lauf.erz, st.lauf.leben_max]; _dann = st.lauf.waehle_fund(i); var l := st.lauf; var t := []
 	if l.leben_max != vor[3]: t.append(Sprache.f("%+d höchstes Leben", (l.leben_max - vor[3])))

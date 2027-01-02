@@ -138,6 +138,15 @@ func _geaeder() -> void:
 	k = kampf(g.call("peilung_1").merged({"deck": range(12).map(func(i: int) -> Dictionary: return c("lotschlag", i))})); gleich(k.wahl[0].max, 4, "Erster Ueberblick"); k = _mit(g.call("peilung_2a")); karte(k, "feldstecher"); antworte(k); gleich(k.h.deckung, 3, "Aus sicherer Ferne"); k = _mit(g.call("peilung_2b")); karte(k, "feldstecher"); antworte(k); gleich(schaden(k) + schaden(k, 1), 3, "Angepeilt")
 	k = _mit(g.call("peilung_4a")); k.beende_zug(); gleich(k.wahl[0].max, 1, "Fester Blick"); k = _mit(g.call("peilung_4b")); k.h.offene = 2; k.ziehe(2); gleich(k.h.deckung, 2, "Nichts Neues"); k = _mit(g.call("festpunkt_1")); karte(k, "lotschlag"); karte(k, "lotschlag"); gleich(k.gegner[0].fest, 1, "Erster Nagel"); k = _mit(g.call("festpunkt_2a")); k.festpunkt(0, 1); gleich(k.h.deckung, 2, "Gut verankert")
 	k = _mit(g.call("festpunkt_2b")); k.festpunkt(0, 1); gleich(schaden(k), 2, "Tief eingeschlagen"); k = kampf(g.call("festpunkt_4a")); gleich(k.gegner[0].fest + k.gegner[1].fest, 2, "Schon vermessen"); k = _mit(g.call("festpunkt_4b")); k.festpunkt(0, 9); gleich(k.gegner[0].fest, 7, "Lange Naegel")
+	# Hover-Hilfe: direkte Partner, 3er-Kombi, Passstueck, Feinmass und Abrunden
+	k = leer(11); k.hand = [c("lotschlag", 1), c("krumme_sieben", 2), c("abstand", 3), c("lotschlag", 4)]
+	var h1 := Mass.kombis(k, 0); gleich([h1.rest, h1.landet, h1.direkt.keys(), h1.kombi.keys()], [7, false, [2], [3, 4]], "Hover 4 bei Soll 11: 7 direkt, 3+4 als Kombi")
+	k = leer(8); k.hand = [c("lotschlag", 1), c("passstueck", 2)]
+	var h2 := Mass.kombis(k, 0); gleich([h2.rest, h2.direkt.keys()], [4, [2]], "Passstueck (bis 4) passt direkt auf Rest 4")
+	k = leer(8); k.schichten["feinmass"] = 1; k.hand = [c("lotschlag", 1), c("abstand", 2)]
+	var h3 := Mass.kombis(k, 0); gleich([h3.rest, h3.direkt.keys()], [4, [2]], "Mit Feinmass passt 3 auf Rest 4")
+	k = leer(8); k.hand = [c("abrunden", 1), c("lotschlag", 2), c("krumme_sieben", 3)]
+	var h4 := Mass.kombis(k, 0); gleich([h4.rest, h4.direkt.keys()], [7, [3]], "Abrunden senkt Rest-Soll um 1 auf 7")
 	var f := Fortschritt.new(); f.held = "hedwig"; for q: Array in [["mass_3", "krumme_sieben"], ["peilung_3", "nachrechnen"]]: ok(Hedwig.START.has(q[1]) and Geaeder.D[q[0]].scharf == [q[1]], "Geschaerfte Startkarte " + q[1])
 
 func _stand() -> void:

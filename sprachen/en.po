@@ -18858,3 +18858,1884 @@ msgstr "Back to unsharpened"
 #. grosskarte 4
 msgid "Daneben klicken: zurück"
 msgstr "Click outside: back"
+
+msgid "Wachsam"
+msgstr "Watchful"
+
+msgid "Vor dem ersten Zug: Vorausschau {n}."
+msgstr "Before your first turn: Foresight {n}."
+
+msgid "Blendend"
+msgstr "Dazzling"
+
+msgid "Zu Kampfbeginn: Der stärkste Gegner ist {n}-mal geblendet."
+msgstr "At the start of combat: the strongest enemy has {n} Blind."
+
+msgid "Brüchig"
+msgstr "Crumbling"
+
+msgid "Dein erster Angriff im Kampf: Das Ziel wird {n}-mal mürbe."
+msgstr "Your first attack in combat: apply {n} Brittle to the target."
+
+msgid "Stachelig"
+msgstr "Thorny"
+
+msgid "Wer dich angreift, nimmt je Hieb {n} Schaden."
+msgstr "Anyone who attacks you takes {n} damage per blow."
+
+msgid "Tiefgründig"
+msgstr "Deep-Set"
+
+msgid "Spielst du eine Schicht: {n} Deckung."
+msgstr "When you play a shift: {n} Block."
+
+msgid "Flüchtig"
+msgstr "Fleeting"
+
+msgid "Verbraucht sich eine einmalige Karte: {n} Schaden an einem zufälligen Gegner."
+msgstr "When a single-use card is exhausted: deal {n} damage to a random enemy."
+
+msgid "Sparsam"
+msgstr "Thrifty"
+
+msgid "Jede Karte, die 0 kostet: {n} Schaden an einem zufälligen Gegner."
+msgstr "Every card that costs 0: deal {n} damage to a random enemy."
+
+msgid "Wuchtig"
+msgstr "Hefty"
+
+msgid "Jede Karte, die 2 oder mehr kostet: {n} Deckung."
+msgstr "Every card that costs 2 or more: {n} Block."
+
+msgid "Im Takt"
+msgstr "In Time"
+
+msgid "In jedem dritten Zug: {n} Deckung."
+msgstr "Every third turn: {n} Block."
+
+msgid "Beharrlich"
+msgstr "Steadfast"
+
+msgid "Im vierten Zug: {n} Wucht."
+msgstr "On the fourth turn: {n} Might."
+
+msgid "Flink"
+msgstr "Nimble"
+
+msgid "Im ersten Zug: ziehe 1 Karte mehr und {n} Deckung."
+msgstr "On the first turn: draw 1 more card and gain {n} Block."
+
+msgid "Ausgeräumt"
+msgstr "Cleared Out"
+
+msgid "Endet dein Zug mit leerer Hand: {n} Deckung."
+msgstr "If your turn ends with an empty hand: {n} Block."
+
+msgid "Überschuss"
+msgstr "Surplus"
+
+msgid "Bleibt am Zugende Licht übrig: {n} Schaden an alle."
+msgstr "If you have Light left at the end of your turn: deal {n} damage to all enemies."
+
+msgid "Trotzig"
+msgstr "Defiant"
+
+msgid "Beginnst du den Zug mit höchstens halbem Leben: {n} Deckung."
+msgstr "If you start your turn at half health or less: {n} Block."
+
+msgid "Gastlich"
+msgstr "Hospitable"
+
+msgid "Im Nachtlager heilst du {n} Leben mehr."
+msgstr "You heal {n} more health at camp."
+
+msgid "Feilschend"
+msgstr "Haggling"
+
+msgid "Beim Trödler ist alles {n} % billiger."
+msgstr "Everything at the peddler's is {n}% cheaper."
+
+msgid "Neugierig"
+msgstr "Curious"
+
+msgid "Bei jedem Fund am Weg: {n} Lohn."
+msgstr "At every find along the way: {n} coins."
+
+msgid "Schattengänger"
+msgstr "Shadewalker"
+
+msgid "Jede unbeleuchtete Strecke: {n} Lohn."
+msgstr "Every unlit tunnel: {n} coins."
+
+msgid "Gierig"
+msgstr "Greedy"
+
+msgid "Nach jedem Kampf: {n} Lohn mehr. Beim Trödler ist alles 5 % teurer."
+msgstr "After every combat: {n} more coins. Everything at the peddler's is 5% more expensive."
+
+msgid "Hastig"
+msgstr "Hasty"
+
+msgid "Im ersten Zug: {n} Wucht nur für diesen Zug. Kostet zu Kampfbeginn 2 Leben."
+msgstr "On the first turn: {n} Might for this turn only. Costs 2 health at the start of combat."
+
+msgid "Eigensinnig"
+msgstr "Headstrong"
+
+msgid "Im ersten Zug: {n} Schaden an alle. Dafür 1 Schutt in die Ablage."
+msgstr "On the first turn: deal {n} damage to all enemies. In return, 1 Rubble into your discard pile."
+
+msgid "Blutig"
+msgstr "Bloody"
+
+msgid "Fällt ein Gegner: {n} Deckung. Kostet zu Kampfbeginn 1 Leben."
+msgstr "When an enemy falls: {n} Block. Costs 1 health at the start of combat."
+
+msgid "Überladen"
+msgstr "Overcharged"
+
+msgid "Beim ersten Treffer, der dich Leben kostet: {n} Schaden zurück. Zu Kampfbeginn 1 Schutt in die Ablage."
+msgstr "On the first hit that costs you health: deal {n} damage back. At the start of combat, 1 Rubble into your discard pile."
+
+msgid "Waghalsig"
+msgstr "Reckless"
+
+msgid "Gegen Brocken und Wächter: {n} Wucht. Im Nachtlager heilst du 3 Leben weniger."
+msgstr "Against bruisers and guardians: {n} Might. You heal 3 less health at camp."
+
+msgid "Geschichtet"
+msgstr "Stacked"
+
+msgid "Kommt eine Karte aus dem Meiler: {n} Deckung."
+msgstr "When a card comes out of the Kiln: {n} Block."
+
+msgid "Punktlandung: {n} Schaden an einem zufälligen Gegner."
+msgstr "Spot On: deal {n} damage to a random enemy."
+
+msgid "Nestwarm"
+msgstr "Nest-Warm"
+
+msgid "Fliegt ein Vogel in den Käfig: {n} Deckung."
+msgstr "When a bird flies into the cage: {n} Block."
+
+msgid "Proviantbeutel"
+msgstr "Provision Pouch"
+
+msgid "60 Lohn und 1 Trank an den Gürtel."
+msgstr "60 coins and 1 potion for your belt."
+
+msgid "Abgeschlagenes Erz"
+msgstr "Chipped-Off Ore"
+
+msgid "16 Erz sofort mitnehmen."
+msgstr "Take 16 ore right away."
+
+msgid "Ruhiger Anfang"
+msgstr "Steady Start"
+
+msgid "In den ersten 3 Kämpfen: im ersten Zug 10 Deckung."
+msgstr "For the first 3 combats: 10 Block on the first turn."
+
+msgid "Doppelter Stempel"
+msgstr "Double Stamp"
+
+msgid "Etwas Kostbares"
+msgstr "Something Rare"
+
+msgid "Nimm eine von 3 kostbaren Karten."
+msgstr "Choose 1 of 3 rare cards."
+
+msgid "Leichte Tasche"
+msgstr "Light Pack"
+
+msgid "Entferne eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "Remove a card of your choice and sharpen a random one."
+
+msgid "Guter Schwung"
+msgstr "Good Momentum"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "For the first 3 combats: 2 Might at the start of combat."
+
+msgid "Helle Lampe"
+msgstr "Bright Lamp"
+
+msgid "In den ersten 3 Kämpfen: alle Gegner beginnen 2-mal geblendet und 2-mal mürbe."
+msgstr "For the first 3 combats: all enemies start with 2 Blind and 2 Brittle."
+
+msgid "Frühschicht"
+msgstr "Early Shift"
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug 1 Licht mehr und ziehe 2 Karten mehr."
+msgstr "For the first 2 combats: 1 more Light on the first turn and draw 2 more cards."
+
+msgid "Guter Rat"
+msgstr "Good Advice"
+
+msgid "In den ersten 3 Kämpfen: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "For the first 3 combats: Foresight 2 at the start of every turn."
+
+msgid "Wühlrecht"
+msgstr "Rummage Rights"
+
+msgid "Auf dieser Sohle 2-mal mehr neue Karten aufdecken, dazu 45 Lohn."
+msgstr "Turn over new cards 2 more times on this level, plus 45 coins."
+
+msgid "Kaltes Eisen"
+msgstr "Cold Iron"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner und eine Stütze mit 6."
+msgstr "For the first 3 combats: at the start of combat, 4 Cracks on all enemies and a Prop with 6."
+
+msgid "Vorgeheizt"
+msgstr "Preheated"
+
+msgid "In den ersten 3 Kämpfen: deine erste Hand glimmt schon, dazu 4 Rauch."
+msgstr "For the first 3 combats: your opening hand is already smoldering, plus 4 Smoke."
+
+msgid "Geeichtes Lot"
+msgstr "Calibrated Plumb"
+
+msgid "In den ersten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung, vor dem ersten Zug Peilung 3."
+msgstr "For the first 3 combats: your first card is guaranteed Spot On, and Sighting 3 before your first turn."
+
+msgid "Frische Hirse"
+msgstr "Fresh Millet"
+
+msgid "In den ersten 3 Kämpfen: dein schwächster Vogel bekommt 2 Kraft, im ersten Zug 2 Flüge mehr."
+msgstr "For the first 3 combats: your weakest bird gains 2 Strength, and 2 more flights on the first turn."
+
+msgid "Vorschuss auf Pump"
+msgstr "Advance on Credit"
+
+msgid "240 Lohn. Dafür 10 höchstes Leben weniger."
+msgstr "240 coins. In return, 10 less maximum health."
+
+msgid "Bis aufs Eisen"
+msgstr "Down to the Iron"
+
+msgid "Schärfe 3 Karten deiner Wahl. Dafür beginnst du mit 14 Leben weniger."
+msgstr "Sharpen 3 cards of your choice. In return, you start with 14 less health."
+
+msgid "Die glühende Spalte"
+msgstr "The Glowing Fissure"
+
+msgid "Im Boden klafft ein schmaler Riss, aus dem warmes Bernsteinlicht steigt. Auf drei Absätzen blitzt etwas zwischen den Kristallen."
+msgstr "A narrow crack yawns in the floor, warm amber light rising out of it. On three ledges, something glints between the crystals."
+
+msgid "Bis zum ersten Absatz greifen"
+msgstr "Reach down to the first ledge"
+
+msgid "Finde 45 Lohn. Danach kannst du tiefer greifen."
+msgstr "Gain 45 coins. Afterward, you can reach deeper."
+
+msgid "Deine Finger streifen warmes Metall. Weiter unten glänzt noch mehr."
+msgstr "Your fingers brush warm metal. Deeper down, there is more glinting."
+
+msgid "Lieber nur das Seil mitnehmen"
+msgstr "Just take the rope instead"
+
+msgid "Heile 8 Leben."
+msgstr "Heal 8."
+
+msgid "Gutes Hanfseil. Du wickelst es um die Schulter und lässt die Spalte hinter dir."
+msgstr "Good hemp rope. You coil it over your shoulder and leave the fissure behind."
+
+msgid "Auf dem zweiten Absatz lehnt eine feine Klinge im Kristall, aber die Hitze beißt schon an den Knöcheln."
+msgstr "On the second ledge, a fine blade leans in the crystal, though the heat is already biting at your knuckles."
+
+msgid "Weiter hinabgreifen"
+msgstr "Reach further down"
+
+msgid "Verliere 7 Leben. Schärfe 2 zufällige Karten. Danach geht es noch tiefer."
+msgstr "Lose 7 health. Sharpen 2 random cards. Afterward, you can go deeper still."
+
+msgid "Die Kante versengt deinen Ärmel, doch deine Werkzeuge singen vor Schärfe."
+msgstr "The edge singes your sleeve, yet your tools sing with sharpness."
+
+msgid "Mit dem Lohn abziehen"
+msgstr "Leave with the coins"
+
+msgid "Man muss wissen, wann der Arm lang genug war."
+msgstr "You have to know when your arm has stretched far enough."
+
+msgid "Ganz unten ruht etwas Altes im Goldglanz, so tief, dass die Wände der Spalte langsam atmen."
+msgstr "At the very bottom rests something old in a sheen of gold, so deep that the walls of the fissure slowly breathe."
+
+msgid "Bis auf den Grund fassen"
+msgstr "Reach all the way to the bottom"
+
+msgid "Finde ein Relikt. In 40 % der Fälle nimmst du einen Fluch mit."
+msgstr "Gain a relic. 40% chance to take a curse along with it."
+
+msgid "Deine Hand schnappt zu und zieht es frei, bevor die Spalte sich schließt."
+msgstr "Your hand snaps shut and pulls it free before the fissure closes."
+
+msgid "Etwas Kleines klammert sich an dein Handgelenk, als du dich losreißt."
+msgstr "Something small clings to your wrist as you wrench yourself free."
+
+msgid "Jetzt reicht es"
+msgstr "That's enough"
+
+msgid "Du ziehst den Arm heraus. Das Licht darunter erlischt sofort."
+msgstr "You pull your arm out. The light beneath goes out at once."
+
+msgid "Die Schwarzbrennerei"
+msgstr "The Moonshine Still"
+
+msgid "In einer Nische blubbert eine Kupferdestille über einer blauen Flamme. Niemand ist da, aber drei Kolben dampfen in verschiedenen Farben."
+msgstr "In an alcove, a copper still bubbles over a blue flame. No one is here, yet three flasks steam in different colors."
+
+msgid "Zwei Tränke zusammengießen"
+msgstr "Pour two potions together"
+
+msgid "Gib 1 Trank ab. Am Gürtel ist ab jetzt 1 Platz mehr, dazu eine kostbare Karte."
+msgstr "Give up 1 potion. From now on, 1 more slot on your belt, plus a rare card."
+
+msgid "Es knallt leise wie ein Korken. Der Rest am Boden riecht nach etwas Großem."
+msgstr "It pops softly like a cork. What's left at the bottom smells of something grand."
+
+msgid "Einen Sud überkochen lassen"
+msgstr "Let a brew boil over"
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug 1 Licht mehr."
+msgstr "Give up 1 potion. In the next combat: 3 Might, and 1 more Light on the first turn."
+
+msgid "Ein einziger Schluck brennt bis in die Fingerspitzen."
+msgstr "A single swallow burns all the way to your fingertips."
+
+msgid "Den milden Rest abfüllen"
+msgstr "Bottle the mild dregs"
+
+msgid "Finde 1 Trank und 25 Lohn."
+msgstr "Gain 1 potion and 25 coins."
+
+msgid "Nichts Besonderes, aber ehrlich gebrannt."
+msgstr "Nothing special, but honestly distilled."
+
+msgid "Der Fluchschmied"
+msgstr "The Curse-Smith"
+
+msgid "An einer Esse ohne Feuer schlägt ein krummer Mann mit der Zange auf dunkle Splitter ein. „Schlechte Gedanken“, brummt er, „geben den härtesten Stahl.“"
+msgstr "At a forge without fire, a stooped man holds dark splinters in his tongs and hammers them. “Bad thoughts,” he grumbles, “make the hardest steel.”"
+
+msgid "Einen Fluch umschmieden lassen"
+msgstr "Have a curse reforged"
+
+msgid "Entferne einen Fluch und bekomme eine geschärfte kostbare Karte."
+msgstr "Remove a curse and gain a sharpened rare card."
+
+msgid "Einmal gehämmert, zweimal abgeschreckt. Was dich beschwert hat, schneidet jetzt."
+msgstr "Hammered once, quenched twice. What weighed you down now cuts."
+
+msgid "Eine Last gegen Schärfe tauschen"
+msgstr "Trade a burden for an edge"
+
+msgid "Nimm einen Fluch mit. Schärfe 2 Karten deiner Wahl."
+msgstr "Take a curse. Sharpen 2 cards of your choice."
+
+msgid "Er steckt dir den dunklen Splitter in die Tasche und reicht dir zwei blitzende Klingen."
+msgstr "He slips the dark splinter into your pocket and hands you two gleaming blades."
+
+msgid "Die Zange liegen lassen"
+msgstr "Leave the tongs where they are"
+
+msgid "Finde 15 Lohn."
+msgstr "Gain 15 coins."
+
+msgid "„Kommst wieder“, ruft er dir nach."
+msgstr "“You'll be back,” he calls after you."
+
+msgid "Die Wettbude"
+msgstr "The Betting Booth"
+
+msgid "Eine kleine Holztheke mit leerer Schiefertafel und gestapelten Münzen. „Der nächste Gang wird laut“, sagt eine Stimme aus dem Dunkel. „Wie hoch gehst du mit?“"
+msgstr "A small wooden counter with a blank slate and stacked coins. “The next stretch is going to be loud,” says a voice from the dark. “How high are you willing to go?”"
+
+msgid "Alles auf den Kampf setzen"
+msgstr "Bet everything on the fight"
+
+msgid "Kampf gegen einen brennenden Nachtwächter. Doppeltes Erz und ein Relikt."
+msgstr "Fight a burning Night Watchman. Double ore and a relic."
+
+msgid "Die Tafel klappt um. Am Ende der Gasse schlägt eine Laterne gegen Eisen."
+msgstr "The slate flips over. At the end of the lane, a lantern clangs against iron."
+
+msgid "Auf schnelles Ende wetten"
+msgstr "Bet on a quick finish"
+
+msgid "Gib 40 Lohn. In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "Pay 40 coins. For the next 3 combats: 2 Might at the start of combat."
+
+msgid "Eine kalte Hand schiebt dir einen gestempelten Zettel zu."
+msgstr "A cold hand slides a stamped slip across to you."
+
+msgid "Nur die Kreide einstecken"
+msgstr "Just pocket the chalk"
+
+msgid "Hinter der Tafel klemmten noch ein paar Münzen."
+msgstr "A few coins were still wedged behind the slate."
+
+msgid "Die Rückwärtsuhr"
+msgstr "The Backward Clock"
+
+msgid "Auf einer Werkbank dreht sich ein gewaltiges Messingwerk gegen den Zeigersinn. Wenn du die Hand darüberhältst, kribbeln die alten Narben."
+msgstr "On a workbench, a massive brass mechanism turns counterclockwise. When you hold your hand over it, old scars tingle."
+
+msgid "Zwei Marken einschmelzen"
+msgstr "Melt down two tags"
+
+msgid "Entferne 2 Karten deiner Wahl. Dafür 40 Lohn."
+msgstr "Remove 2 cards of your choice. In return, 40 coins."
+
+msgid "Das Werk tickt zweimal rückwärts, und deine Tasche ist leichter."
+msgstr "The mechanism ticks backward twice, and your pack feels lighter."
+
+msgid "Einen Augenblick festhalten"
+msgstr "Hold onto a moment"
+
+msgid "Verliere 6 höchstes Leben. Verdopple eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "Lose 6 maximum health. Duplicate a card of your choice and sharpen a random one."
+
+msgid "Für einen Herzschlag stehst du zweimal im Raum."
+msgstr "For a heartbeat, you stand in the room twice."
+
+msgid "Eine Feder abnehmen"
+msgstr "Take a spring"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 8 Leben."
+msgstr "Choose 1 of 3 rare cards. Lose 8 health."
+
+msgid "Sie schnellt auf deine Finger, lässt sich aber bändigen."
+msgstr "It snaps at your fingers, though it can be tamed."
+
+msgid "Der verdeckte Händler"
+msgstr "The Veiled Merchant"
+
+msgid "Unter einer tief hängenden Laterne stehen drei verschlossene Kisten auf rotem Tuch. Der Mann im Mantel hebt die Hände: „Immer eine nach der anderen.“"
+msgstr "Beneath a low-hanging lantern sit three locked chests on red cloth. The man in the coat raises his hands: “One at a time, always.”"
+
+msgid "Erste Kiste kaufen"
+msgstr "Buy the first chest"
+
+msgid "Gib 35 Lohn. Finde einen Trank und 1 geschärfte zufällige Karte."
+msgstr "Pay 35 coins. Gain a potion and 1 sharpened random card."
+
+msgid "Der Deckel springt auf. Er schiebt schon die mittlere Kiste vor."
+msgstr "The lid pops open. He is already sliding the middle chest forward."
+
+msgid "Er schlägt das Tuch wieder über die Kisten."
+msgstr "He folds the cloth back over the chests."
+
+msgid "Die mittlere Kiste ist schwerer und riecht nach altem Öl. „Diesmal nicht mit Geld“, flüstert er."
+msgstr "The middle chest is heavier and smells of old oil. “Not with money this time,” he whispers."
+
+msgid "Zweite Kiste öffnen"
+msgstr "Open the second chest"
+
+msgid "Verliere 9 Leben. Nimm eine von 3 kostbaren Karten."
+msgstr "Lose 9 health. Choose 1 of 3 rare cards."
+
+msgid "Der Riegel klemmt kurz an deinem Daumen, dann liegt der Inhalt frei."
+msgstr "The latch pinches your thumb briefly, then the contents lie open."
+
+msgid "Lieber die dritte Kiste sehen"
+msgstr "See the third chest instead"
+
+msgid "Gib 55 Lohn. Finde ein Relikt."
+msgstr "Pay 55 coins. Gain a relic."
+
+msgid "Er nickt anerkennend. Die kleinste Kiste war immer die teuerste."
+msgstr "He nods in approval. The smallest chest was always the dearest."
+
+msgid "Genug gehandelt"
+msgstr "Enough bargaining"
+
+msgid "„Ein kluger Kunde“, murmelt er und löscht die Lampe."
+msgstr "“A shrewd customer,” he murmurs, and puts out the lamp."
+
+msgid "Das Eichamt"
+msgstr "The Assay Office"
+
+msgid "Auf einer grauen Steinplatte steht eine Messingwaage. Links liegt ein klarer Kristall, rechts eine Feder. Sie stehen nicht im Gleichgewicht."
+msgstr "A brass scale stands on a gray stone slab. On the left lies a clear crystal, on the right a feather. They are not in balance."
+
+msgid "Last abwiegen und abgeben"
+msgstr "Weigh your burden and set it down"
+
+msgid "Gib 35 Lohn. Nimm deine Spur der Eigenkraft um 1 zurück und heile 10 Leben."
+msgstr "Pay 35 coins. Reduce the mark of your power by 1 and heal 10."
+
+msgid "Die Zunge der Waage zittert und kommt genau in der Mitte zur Ruhe."
+msgstr "The tongue of the scale trembles and comes to rest dead center."
+
+msgid "Schwerer werden"
+msgstr "Grow heavier"
+
+msgid "Deine Spur der Eigenkraft wächst um 1. Dafür findest du ein Relikt."
+msgstr "The mark of your power grows by 1. In return, you gain a relic."
+
+msgid "Die Schale sinkt tief. Aus der Schublade unter dem Tisch schiebt sich ein altes Stück."
+msgstr "The pan sinks low. From the drawer under the table slides an old piece."
+
+msgid "Die Gewichte mitnehmen"
+msgstr "Take the weights"
+
+msgid "Gutes Messing. Unten fragt niemand nach dem Eichstempel."
+msgstr "Good brass. Down here, no one asks for an official stamp."
+
+msgid "Die drei Feuerkörbe"
+msgstr "The Three Braziers"
+
+msgid "Drei Eisenkörbe brennen mitten im Stollen: rot, blau und golden. Jeder wärmt anders, aber nur eine Glut hält bis zu den nächsten Gängen."
+msgstr "Three iron braziers burn in the middle of the drift: red, blue and gold. Each warms differently, yet only one ember lasts into the next passages."
+
+msgid "Am roten Feuer wärmen"
+msgstr "Warm yourself by the red fire"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "For the next 3 combats: 2 Might at the start of combat."
+
+msgid "Deine Arme werden schwer und ruhig zugleich."
+msgstr "Your arms grow heavy and steady at once."
+
+msgid "Am blauen Feuer wärmen"
+msgstr "Warm yourself by the blue fire"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 12 Deckung."
+msgstr "For the next 3 combats: 12 Block on the first turn."
+
+msgid "Kühle Luft legt sich wie ein Mantel um deine Schultern."
+msgstr "Cool air settles around your shoulders like a coat."
+
+msgid "Am goldenen Feuer wärmen"
+msgstr "Warm yourself by the gold fire"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug ziehe 2 Karten mehr."
+msgstr "For the next 3 combats: draw 2 more cards on the first turn."
+
+msgid "Die Funken tanzen genau dort, wo du gleich hinsehen musst."
+msgstr "The sparks dance right where you will need to look next."
+
+msgid "Die Vitrine"
+msgstr "The Display Case"
+
+msgid "Mitten auf dem Pflaster steht ein hoher Schaukasten unter einem einsamen Lichtstrahl. Darin dreht sich langsam ein goldenes Stück."
+msgstr "In the middle of the cobbles stands a tall glass case beneath a single beam of light. Inside, a golden piece turns slowly."
+
+msgid "Gegen ein eigenes Relikt tauschen"
+msgstr "Trade one of your own relics"
+
+msgid "Gib ein zufälliges Relikt her. Nimm eine von 3 kostbaren Karten und 100 Lohn."
+msgstr "Give up a random relic. Choose 1 of 3 rare cards and gain 100 coins."
+
+msgid "Die Scheibe gibt lautlos nach, als wäre sie schon auf dich eingestellt gewesen."
+msgstr "The glass yields without a sound, as if it had already been set for you."
+
+msgid "Das Glas einschlagen"
+msgstr "Smash the glass"
+
+msgid "Kampf gegen einen Blechernen Schutzmann und eine Gehende Uhr. Danach 2 Relikte."
+msgstr "Fight a Tin Constable and a Walking Clock. Afterward, 2 relics."
+
+msgid "Die Scherben klingeln die ganze Straße hinunter. Zwei Schatten lösen sich aus dem Torbogen."
+msgstr "The shards chime all the way down the street. Two shadows detach themselves from the archway."
+
+msgid "Nur das Schild lesen"
+msgstr "Just read the placard"
+
+msgid "Finde 20 Lohn."
+msgstr "Gain 20 coins."
+
+msgid "Darunter steht kein Preis, aber im Sockel klemmte Wechselgeld."
+msgstr "There's no price written on it, though spare change was wedged in the plinth."
+
+msgid "Das Salzfass"
+msgstr "The Salt Barrel"
+
+msgid "Auf einem nassen Steg steht ein übervolles Fass mit grobem, schimmerndem Salz. Jedes Korn knistert, wenn man ihm zu nahe kommt."
+msgstr "On a wet pier stands an overflowing barrel of coarse, shimmering salt. Every grain crackles when you come too close."
+
+msgid "Die Wunden einreiben"
+msgstr "Rub it into your wounds"
+
+msgid "Verliere 12 Leben. Höchstes Leben +10."
+msgstr "Lose 12 health. Maximum health +10."
+
+msgid "Es brennt weiß vor den Augen, aber die Haut darunter wird hart wie Leder."
+msgstr "It burns white before your eyes, yet the skin underneath turns tough as leather."
+
+msgid "Salzwasser schöpfen"
+msgstr "Scoop up salt water"
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf 1 Licht mehr im ersten Zug."
+msgstr "Lose 6 maximum health. Heal to full, and 1 more Light on the first turn of the next combat."
+
+msgid "Ein tiefer Zug, und alle Müdigkeit fällt ab — nur etwas anderes schrumpft dabei mit."
+msgstr "One deep draught, and all fatigue falls away — though something else shrinks along with it."
+
+msgid "Eine Handvoll einpacken"
+msgstr "Pack a handful"
+
+msgid "Finde 1 Trank und 5 Erz."
+msgstr "Gain 1 potion and 5 ore."
+
+msgid "Unten hält Salz länger als Brot."
+msgstr "Down here, salt keeps longer than bread."
+
+msgid "Der alte Taucheranzug"
+msgstr "The Old Diving Suit"
+
+msgid "Auf den Planken sitzt ein schwerer Messinghelm samt Anzug, noch feucht. Tief im klaren Wasser unter dem Steg schimmert es in drei Stufen."
+msgstr "On the planks sits a heavy brass helmet and suit, still damp. Deep in the clear water beneath the pier, something shimmers at three depths."
+
+msgid "Flach abtauchen"
+msgstr "Dive shallow"
+
+msgid "Verliere 5 Leben. Finde 8 Erz. Danach kannst du tiefer tauchen."
+msgstr "Lose 5 health. Gain 8 ore. Afterward, you can dive deeper."
+
+msgid "Der Schlauch pfeift, aber du hebst eine volle Hand Erz vom Grund."
+msgstr "The hose whistles, yet you lift a full handful of ore from the bottom."
+
+msgid "Am Steg bleiben"
+msgstr "Stay on the pier"
+
+msgid "Der Helm sieht dir nach, bis das Wasser still wird."
+msgstr "The helmet watches you go until the water grows still."
+
+msgid "Zehn Meter tiefer liegt eine trockene Blechbüchse zwischen den Algen. Der Druck auf der Brust wird spürbar."
+msgstr "Ten meters down lies a dry tin box among the weeds. The pressure on your chest is starting to tell."
+
+msgid "Noch tiefer gehen"
+msgstr "Go deeper still"
+
+msgid "Verliere 7 Leben. Finde eine geschärfte seltene Karte. Danach lockt der Grund."
+msgstr "Lose 7 health. Gain a sharpened uncommon card. Afterward, the bottom beckons."
+
+msgid "Die Ohren sausen, doch die Büchse lässt sich aufdrehen."
+msgstr "Your ears roar, yet the tin twists open."
+
+msgid "Auftauchen"
+msgstr "Surface"
+
+msgid "Du ziehst an der Leine und schnappst oben dankbar nach Luft."
+msgstr "You tug the line and gasp gratefully for air at the top."
+
+msgid "Ganz unten ruht eine schwere Truhe im blauen Schlick. Noch ein Atemzug reicht kaum."
+msgstr "At the very bottom rests a heavy chest in the blue silt. One breath is barely enough."
+
+msgid "Bis zum Grund tauchen"
+msgstr "Dive to the bottom"
+
+msgid "Verliere 10 Leben. Finde ein Relikt und 50 Lohn."
+msgstr "Lose 10 health. Gain a relic and 50 coins."
+
+msgid "Mit letzter Luft stemmst du den Deckel auf und stößt dich nach oben ab."
+msgstr "With your last breath you pry the lid open and kick off toward the surface."
+
+msgid "Jetzt hinauf"
+msgstr "Back up now"
+
+msgid "Besser lebendig am Steg als reich am Grund."
+msgstr "Better alive on the pier than rich on the bottom."
+
+msgid "Die offenen Flaschen"
+msgstr "The Open Bottles"
+
+msgid "Halb versunken im seichten Wasser stehen bunte Flaschen. Aus einer steigt goldener Rauch und wickelt sich fragend um deinen Gürtel."
+msgstr "Half-sunk in the shallows stand colored bottles. From one rises golden smoke, curling inquiringly around your belt."
+
+msgid "Alle Tränke neu mischen"
+msgstr "Remix all potions"
+
+msgid "Tausche alle Tränke am Gürtel aus. Dazu 1 Platz mehr am Gürtel und 1 Trank."
+msgstr "Replace every potion on your belt. Plus 1 more slot on your belt and 1 potion."
+
+msgid "Die Farben wirbeln durcheinander und setzen sich klarer wieder ab."
+msgstr "The colors swirl together and settle back clearer than before."
+
+msgid "Den Rauch einatmen"
+msgstr "Breathe in the smoke"
+
+msgid "In den nächsten 3 Kämpfen: Alle Gegner beginnen 3-mal mürbe."
+msgstr "For the next 3 combats: all enemies start with 3 Brittle."
+
+msgid "Es riecht nach Gewitter über dem Meer. Jede Rüstung wirkt plötzlich dünn."
+msgstr "It smells of a storm over the sea. Every suit of armor suddenly looks thin."
+
+msgid "Den Korken wieder draufdrücken"
+msgstr "Press the cork back in"
+
+msgid "Ein leises Seufzen aus dem Glas, dann Ruhe."
+msgstr "A quiet sigh from the glass, then stillness."
+
+msgid "Die Strandgut-Auktion"
+msgstr "The Flotsam Auction"
+
+msgid "Auf dem Steg steht ein leeres Pult mit einer Messingglocke. Niemand ist zu sehen, doch als du herantrittst, läutet die Glocke einmal: „Dreißig Lohn für die Kiste!“"
+msgstr "On the pier stands an empty lectern with a brass bell. No one is in sight, yet as you step up, the bell rings once: “Thirty coins for the crate!”"
+
+msgid "30 Lohn bieten"
+msgstr "Bid 30 coins"
+
+msgid "Gib 30 Lohn. Vielleicht gehört die Kiste dir — oder jemand überbietet."
+msgstr "Pay 30 coins. The crate may be yours — or someone might outbid you."
+
+msgid "Eine unsichtbare Stimme aus dem Nebel ruft sofort: „Sechzig!“"
+msgstr "An unseen voice from the fog calls out at once: “Sixty!”"
+
+msgid "Nur die Kisten durchstöbern"
+msgstr "Just rummage through the crates"
+
+msgid "Neben dem Pult lag noch ein verlorener Beutel."
+msgstr "A stray pouch was still lying beside the lectern."
+
+msgid "Die Glocke schwingt ungeduldig. Der Nebel bietet mit."
+msgstr "The bell swings impatiently. The fog is bidding too."
+
+msgid "Noch 45 Lohn drauflegen"
+msgstr "Put another 45 coins on top"
+
+msgid "Gib 45 Lohn. Finde ein Relikt und 1 Trank."
+msgstr "Pay 45 coins. Gain a relic and 1 potion."
+
+msgid "„Zum Dritten!“ Die Glocke verstummt, und das Schloss springt auf."
+msgstr "“Sold!” The bell falls silent, and the lock springs open."
+
+msgid "Aussteigen"
+msgstr "Drop out"
+
+msgid "Finde eine seltene Karte als Trost."
+msgstr "Gain an uncommon card for consolation."
+
+msgid "Etwas Kleines rutscht über die Planken vor deine Füße."
+msgstr "Something small slides across the planks to your feet."
+
+msgid "Das singende Riff"
+msgstr "The Singing Reef"
+
+msgid "Zwischen den Klippen ragen helle Kristallnadeln aus dem Wasser. Wenn eine Welle sie streift, klingt jeder Ton zweimal nach."
+msgstr "Between the crags, pale crystal needles rise from the water. Whenever a wave brushes them, each note rings back twice."
+
+msgid "Dem Echo lauschen"
+msgstr "Listen to the echo"
+
+msgid "In den nächsten 2 Kämpfen wirkt deine erste Karte jedes Zuges zweimal. Dafür 1 Fluch."
+msgstr "For the next 2 combats, your first card each turn triggers twice. In return, 1 curse."
+
+msgid "Der Klang bleibt in deinen Ohren hängen, süß und ein wenig zu laut."
+msgstr "The note lingers in your ears, sweet and a little too loud."
+
+msgid "Einen Kristall abschlagen"
+msgstr "Break off a crystal"
+
+msgid "Das Riff bricht mitten im Ton ab und schweigt."
+msgstr "The reef breaks off mid-note and falls silent."
+
+msgid "Vorbeirudern"
+msgstr "Row past"
+
+msgid "Finde 7 Erz."
+msgstr "Gain 7 ore."
+
+msgid "Am Rand des Riffs schimmert gutes Gestein."
+msgstr "Along the edge of the reef, good rock gleams."
+
+msgid "Der Wolkenamboss"
+msgstr "The Cloud Anvil"
+
+msgid "Auf einer Klippe aus Nebel und Stein steht ein riesiger Amboss. Jeder Hammerschlag klingt hier oben wie fernes Wetterleuchten."
+msgstr "On a cliff of mist and stone stands a vast anvil. Up here, every hammer blow sounds like distant sheet lightning."
+
+msgid "Alle Grundkarten schärfen"
+msgstr "Sharpen all basic cards"
+
+msgid "Verliere 8 höchstes Leben. Alle Grundkarten in deinem Deck werden geschärft."
+msgstr "Lose 8 maximum health. All basic cards in your deck are sharpened."
+
+msgid "Funken treiben waagerecht in die Wolken. Das alte Werkzeug glänzt wie neu."
+msgstr "Sparks drift sideways into the clouds. Your old tools shine like new."
+
+msgid "Eine Karte verdoppeln"
+msgstr "Duplicate a card"
+
+msgid "Ein Schlag, ein klarer Klang, und es liegen zwei vor dir."
+msgstr "One blow, one clear ring, and two lie before you."
+
+msgid "Altes Eisen einschmelzen"
+msgstr "Melt down old iron"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 50 Lohn."
+msgstr "Remove a card of your choice. Gain 50 coins."
+
+msgid "Was weg ist, trägt nicht mehr nach unten."
+msgstr "What's gone no longer drags you down."
+
+msgid "Die Sternenkarte"
+msgstr "The Star Chart"
+
+msgid "Auf einer steinernen Balustrade liegt eine riesige Himmelskarte, darauf zwei Zirkel aus Messing. Die eingezeichneten Sterne bewegen sich langsam."
+msgstr "On a stone balustrade lies a vast celestial chart, weighted by two brass dividers. The drawn stars move slowly."
+
+msgid "Den Kurs für diese Sohle abstecken"
+msgstr "Plot your course for this level"
+
+msgid "Gib 50 Lohn. Auf dieser Sohle: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "Pay 50 coins. On this level: Foresight 2 at the start of every turn."
+
+msgid "Du weißt schon, was hinter der nächsten Wolke liegt."
+msgstr "You already know what lies behind the next cloud."
+
+msgid "Neue Wege eintragen"
+msgstr "Chart new paths"
+
+msgid "Verliere 8 Leben. Auf dieser Sohle nach Kämpfen 1 Karte mehr zur Auswahl."
+msgstr "Lose 8 health. On this level, 1 more card to choose from after combats."
+
+msgid "Die Zirkelspitze sticht kurz, aber die Linien stimmen."
+msgstr "The compass point pricks briefly, yet the lines are true."
+
+msgid "Die Karte aufrollen"
+msgstr "Roll up the chart"
+
+msgid "Zwischen den Seiten rieselt Sternenstaub, schwer wie Erz."
+msgstr "Between the sheets trickles stardust, heavy as ore."
+
+msgid "Das Luftschiff am Steg"
+msgstr "The Airship at the Mooring"
+
+msgid "Ein altes Messingschiff wiegt sich sanft an den Tauen. An Deck steht ein fremder Kapitän — oder nur ein Sturm, der eine Mütze trägt."
+msgstr "An old brass ship rocks gently at its lines. On deck stands a strange captain — or only a storm wearing a cap."
+
+msgid "Um die Fracht kämpfen"
+msgstr "Fight for the cargo"
+
+msgid "Kampf gegen ein brennendes Gewitter. Bei Sieg: eine legendäre Karte zur Wahl und ein Relikt."
+msgstr "Fight a burning Thunderstorm. If you win: choose a legendary card and gain a relic."
+
+msgid "Die Taue reißen, und der Himmel über dem Steg wird schwarz."
+msgstr "The ropes snap, and the sky above the mooring turns black."
+
+msgid "Ein Stück mitfliegen"
+msgstr "Fly along for a stretch"
+
+msgid "Heile 20 Leben und finde 1 Trank."
+msgstr "Heal 20 and gain 1 potion."
+
+msgid "Keiner fragt, wohin. Der Wind trägt dich zwei Wolken weiter."
+msgstr "No one asks where you're bound. The wind carries you two clouds further."
+
+msgid "Proviant tauschen"
+msgstr "Trade provisions"
+
+msgid "Tausche eine Karte deiner Wahl gegen eine zufällige seltene. Finde 35 Lohn."
+msgstr "Trade a card of your choice for a random uncommon one. Gain 35 coins."
+
+msgid "Aus der Kombüse reicht man dir ein warmes Paket."
+msgstr "From the galley, someone hands you a warm parcel."
+
+msgid "Die große Pendeluhr"
+msgstr "The Tall Pendulum Clock"
+
+msgid "Zwischen zwei Nebelsäulen tickt eine mannshohe Standuhr. Ihr Zifferblatt hat keine Stunden, sondern kleine Zeichen für Glück und Pech."
+msgstr "Between two pillars of mist ticks a grandfather clock tall as a person. Its face has no hours, only small marks for luck and ill luck."
+
+msgid "Am Pendel anstoßen"
+msgstr "Nudge the pendulum"
+
+msgid "Finde 50 Lohn und 6 Erz. Danach kannst du noch einmal drehen."
+msgstr "Gain 50 coins and 6 ore. Afterward, you can spin once more."
+
+msgid "Die Zahnräder singen. Der Zeiger zittert vor dem nächsten Feld."
+msgstr "The gears sing. The hand trembles before the next mark."
+
+msgid "Die Uhr anhalten"
+msgstr "Stop the clock"
+
+msgid "Für einen Moment vergeht keine Zeit. Das tut gut."
+msgstr "For a moment, no time passes. That feels good."
+
+msgid "Das Werk läuft schneller. Die Zeiger stehen knapp vor einem goldenen Zeichen — daneben wartet ein schwarzes."
+msgstr "The works run faster. The hands hover just short of a golden mark — right beside it waits a black one."
+
+msgid "Noch einmal drehen"
+msgstr "Spin once more"
+
+msgid "In 60 % der Fälle ein Relikt und 1 Karte schärfen, sonst ein Fluch und 8 Leben Verlust."
+msgstr "60% chance of a relic and sharpening 1 card; otherwise a curse and lose 8 health."
+
+msgid "Die Glocke schlägt hell. Eine Klappe im Sockel springt auf."
+msgstr "The bell chimes bright. A hatch in the base springs open."
+
+msgid "Die Feder schnarrt laut und schlägt dir über die Hand."
+msgstr "The spring rasps loudly and lashes across your hand."
+
+msgid "Es dabei belassen"
+msgstr "Leave it at that"
+
+msgid "Du trittst zurück, bevor die nächste Stunde schlägt."
+msgstr "You step back before the next hour strikes."
+
+msgid "Der vernagelte Stollen"
+msgstr "The Boarded-Up Drift"
+
+msgid "Hinter losen Brettern verbirgt sich eine alte Kammer mit Kisten, Seilen und Werkbänken. Jemand hat hier Vorräte zurückgelassen."
+msgstr "Behind loose planks hides an old chamber with crates, ropes and workbenches. Someone left supplies behind here."
+
+msgid "Die Ausrüstung ausmisten"
+msgstr "Sort through your gear"
+
+msgid "Verliere 10 Leben. Entferne 2 Karten deiner Wahl."
+msgstr "Lose 10 health. Remove 2 cards of your choice."
+
+msgid "Die Nägel wehren sich, aber dein Bündel ist danach halb so schwer."
+msgstr "The nails put up a fight, yet your pack is half as heavy afterward."
+
+msgid "Die hintere Kiste aufbrechen"
+msgstr "Pry open the back crate"
+
+msgid "Finde ein Relikt und 1 Fluch."
+msgstr "Gain a relic and 1 curse."
+
+msgid "Sie war aus gutem Grund vernagelt. Du nimmst trotzdem, was drin lag."
+msgstr "It was nailed shut for good reason. You take what was inside anyway."
+
+msgid "Frisches Lampenöl zapfen"
+msgstr "Tap fresh lamp oil"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 1 Licht mehr."
+msgstr "For the next 3 combats: 1 more Light on the first turn."
+
+msgid "Klares Öl. Die Flamme steht kerzengerade."
+msgstr "Clear oil. The flame stands straight as a candle."
+
+msgid "Die Echokammer"
+msgstr "The Echo Chamber"
+
+msgid "Ein rundes Steingewölbe, in der Mitte eine einsame Laterne. Jedes Geräusch kommt dreimal aus den Bögen zurück, und jedes Mal ein wenig deutlicher."
+msgstr "A round stone vault with a single lantern in the center. Every sound comes back three times from the arches, a little clearer each time."
+
+msgid "Eine Karte doppelt rufen"
+msgstr "Call a card twice"
+
+msgid "Verdopple eine Karte deiner Wahl. Dafür 10 Leben Verlust."
+msgstr "Duplicate a card of your choice. In return, lose 10 health."
+
+msgid "Das Echo legt dir das Abbild direkt in die offene Hand."
+msgstr "The echo places the twin right into your open hand."
+
+msgid "Die Laterne schärfen lassen"
+msgstr "Let the lantern sharpen it"
+
+msgid "Der Klang schneidet wie Glas."
+msgstr "The sound cuts like glass."
+
+msgid "Schweigend sammeln"
+msgstr "Gather in silence"
+
+msgid "Kein Laut. Nur das leise Knirschen der Sohlen."
+msgstr "Not a sound. Only the quiet crunch of your soles."
+
+msgid "Ein Faden Rot"
+msgstr "A Thread of Red"
+
+msgid "An einem rostigen Nagel im Stempel hängt ein ausgefranster roter Wollschal. Du fasst instinktiv an deinen Hals — deiner ist noch da, aber an genau derselben Stelle fehlt ein Stück."
+msgstr "On a rusty nail in the pit prop hangs a frayed red wool scarf. Instinctively you reach for your neck — yours is still there, yet a piece is missing in the exact same spot."
+
+msgid "Den Faden herausziehen"
+msgstr "Pull the thread out"
+
+msgid "Er riecht nach Kohlenstaub und nach dem ersten Morgen, an dem du den Korb betratst."
+msgstr "It smells of coal dust and of the first morning you stepped into the cage."
+
+msgid "Den Stempel prüfen"
+msgstr "Check the pit prop"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner."
+msgstr "For the next 3 combats: 4 Cracks on all enemies at the start of combat."
+
+msgid "Dein rechter Arm kennt das Holz. Es war schon einmal knapp hier."
+msgstr "Your right arm knows this timber. It was close here once before."
+
+msgid "Ihn hängen lassen"
+msgstr "Leave it hanging"
+
+msgid "Vielleicht braucht ihn noch jemand, der den Weg zurück sucht."
+msgstr "Maybe someone else looking for the way back will still need it."
+
+msgid "Noch ein Faden Rot"
+msgstr "Another Thread of Red"
+
+msgid "An demselben Nagel hängen jetzt zwei rote Fäden, sauber verknotet. Daneben lehnt ein kleiner Beutel, warm, als hätte ihn eben erst jemand abgestellt."
+msgstr "On the same nail now hang two red threads, neatly knotted. Beside it leans a small pouch, warm as if someone had only just set it down."
+
+msgid "Den Beutel öffnen"
+msgstr "Open the pouch"
+
+msgid "Finde ein Relikt und 30 Lohn."
+msgstr "Gain a relic and 30 coins."
+
+msgid "Kein Zettel drin. Du wüsstest die Handschrift ohnehin."
+msgstr "No note inside. You would know the handwriting anyway."
+
+msgid "Einen dritten Knoten machen"
+msgstr "Tie a third knot"
+
+msgid "Dreimal hält besser als einmal."
+msgstr "Three times holds better than once."
+
+msgid "Wo der Arm herkommt"
+msgstr "Where the Arm Comes From"
+
+msgid "In der Schieferwand ist eine dunkle Vertiefung, geformt wie ein Unterarm mit geballter Faust. Wenn du deinen Felsarm dagegenhältst, passt jeder Knöchel auf den Millimeter."
+msgstr "In the slate wall is a dark hollow shaped like a forearm with a clenched fist. When you hold your stone arm against it, every knuckle fits to the millimeter."
+
+msgid "Die Faust hineinlegen"
+msgstr "Place your fist inside"
+
+msgid "Ein Stein mehr im Arm. Dafür findest du ein Relikt und 40 Lohn."
+msgstr "One Stone more in your arm. In return, you gain a relic and 40 coins."
+
+msgid "Der Berg drückt zurück — kurz, fest, wie ein alter Gruß. Etwas löst sich aus der Spalte."
+msgstr "The mountain presses back — brief, firm, like an old greeting. Something works loose from the crevice."
+
+msgid "Stein abklopfen"
+msgstr "Tap off the stone"
+
+msgid "Ein Stein weniger im Arm. Heile 16 Leben."
+msgstr "One Stone fewer in your arm. Heal 16."
+
+msgid "Graue Splitter fallen auf deine Schuhe. Für eine Weile spürst du wieder Wärme in den Fingern."
+msgstr "Gray splinters fall onto your boots. For a while, you feel warmth in your fingers again."
+
+msgid "Du ziehst den Ärmel herunter. Manche Fragen sind schwer genug."
+msgstr "You pull your sleeve down. Some questions are heavy enough."
+
+msgid "Der Tisch in der Bergstraße"
+msgstr "The Table on Bergstrasse"
+
+msgid "Hinter einer halboffenen Tür steht der Küchentisch eurer alten Wohnung. Ein Stuhl ist leicht abgerückt, und auf der Platte dampfen zwei emaillierte Schüsseln Suppe."
+msgstr "Behind a half-open door stands the kitchen table from your old flat. One chair is pushed back slightly, and on the tabletop two enamel bowls of soup are steaming."
+
+msgid "Sich an den freien Platz setzen"
+msgstr "Sit in the empty seat"
+
+msgid "Höchstes Leben +6 und heile 18 Leben."
+msgstr "Maximum health +6 and heal 18."
+
+msgid "Lauch, Kartoffeln, ein bisschen zu viel Salz. Genau wie früher. Niemand kommt herein."
+msgstr "Leeks, potatoes, a touch too much salt. Just like before. No one comes in."
+
+msgid "Das Messer vom Tisch mitnehmen"
+msgstr "Take the knife from the table"
+
+msgid "Es hat denselben kleinen Brandfleck am Griff wie oben."
+msgstr "It has the same small burn mark on the handle as the one up top."
+
+msgid "Die Tür leise zuziehen"
+msgstr "Pull the door quietly shut"
+
+msgid "Es ist besser, wenn die Suppe warm bleibt."
+msgstr "It's better if the soup stays warm."
+
+msgid "Marke 311"
+msgstr "Tag 311"
+
+msgid "In einer verlassenen Steigerstube hängt das Markenbrett. Auf dem offenen Schichtbuch stehen seitenweise dieselben Eintragungen, immer in deiner Handschrift — immer die 311."
+msgstr "In an abandoned foreman's room hangs the tally board. On the open shift ledger are pages of the same entry, always in your handwriting — always 311."
+
+msgid "Eine Zeile streichen"
+msgstr "Cross out a line"
+
+msgid "Die Tinte ist noch nicht ganz trocken. Ein Stück weiter oben raschelt Papier."
+msgstr "The ink isn't quite dry yet. A little further up, paper rustles."
+
+msgid "Das Buch durchblättern"
+msgstr "Leaf through the book"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 7 Leben."
+msgstr "Choose 1 of 3 rare cards. Lose 7 health."
+
+msgid "Zwischen den letzten Seiten steckt ein schweres Stück Eisen, scharf geschliffen."
+msgstr "Between the last pages lies a heavy piece of iron, honed sharp."
+
+msgid "Den Haken polieren"
+msgstr "Polish the hook"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn eine Stütze mit 8."
+msgstr "For the next 3 combats: a Prop with 8 at the start of combat."
+
+msgid "Ordnung muss sein, sagt Odilie immer."
+msgstr "Order must be kept, Odilie always says."
+
+msgid "Salz im Gestein"
+msgstr "Salt in the Rock"
+
+msgid "Kaltes Meerwasser schwappt über eine niedrige Schieferbank. Wo die Gischt deinen rechten Arm trifft, löst sich alter grauer Staub in dünnen Fäden."
+msgstr "Cold seawater laps over a low shelf of slate. Where the spray hits your right arm, old gray dust dissolves in thin threads."
+
+msgid "Den Arm ins Wasser halten"
+msgstr "Hold your arm in the water"
+
+msgid "Ein Stein weniger im Arm. Heile 22 Leben."
+msgstr "One Stone fewer in your arm. Heal 22."
+
+msgid "Das Salz brennt in den Rissen, aber das Gelenk knackt endlich wieder leicht."
+msgstr "The salt stings in the cracks, yet the joint finally clicks freely again."
+
+msgid "Salz in die Risse reiben"
+msgstr "Rub salt into the cracks"
+
+msgid "Schärfe 2 zufällige Karten. Verliere 6 Leben."
+msgstr "Sharpen 2 random cards. Lose 6 health."
+
+msgid "Es funkelt weiß zwischen dem dunklen Stein. Jeder Schlag sitzt härter."
+msgstr "It glints white between the dark stone. Every blow lands harder."
+
+msgid "Kristalle auflesen"
+msgstr "Gather crystals"
+
+msgid "Krummholz zahlt gut für trockenes Tiefensalz."
+msgstr "Krummholz pays well for dry deep-salt."
+
+msgid "Der zweite Hammer"
+msgstr "The Second Hammer"
+
+msgid "An der Kante einer Wolkenklippe lehnt ein alter Fäustel. Der Holzgriff ist genau an den Stellen blank, an denen deine Finger liegen."
+msgstr "At the edge of a cloud cliff leans an old lump hammer. The wooden handle is worn smooth in the exact spots where your fingers rest."
+
+msgid "Ihn ausprobieren"
+msgstr "Try it out"
+
+msgid "Finde eine legendäre Karte. Verliere 12 Leben."
+msgstr "Gain a legendary card. Lose 12 health."
+
+msgid "Er ist schwerer als deiner — und seltsamerweise leichter zugleich."
+msgstr "It's heavier than yours — and strangely lighter at the same time."
+
+msgid "Den eigenen daran wetzen"
+msgstr "Whet your own against it"
+
+msgid "Schärfe 2 Karten deiner Wahl."
+msgstr "Sharpen 2 cards of your choice."
+
+msgid "Metall auf Metall. Der Ton trägt weit in den unteren Himmel."
+msgstr "Metal on metal. The ring carries far into the lower sky."
+
+msgid "Ihn stehen lassen"
+msgstr "Leave it standing"
+
+msgid "Höchstes Leben +8."
+msgstr "Maximum health +8."
+
+msgid "Du hast schon einen. Und wer ihn hier abgestellt hat, weiß vermutlich, warum."
+msgstr "You already have one. And whoever left it here probably knows why."
+
+msgid "Der kalte Meiler"
+msgstr "The Cold Kiln"
+
+msgid "Mitten im Stollen steht ein sauber geschichteter Kohlenmeiler, genau wie oben an deinem Hang über Hollern. Er ist kalt — aber das Holz ist trocken."
+msgstr "In the middle of the drift stands a neatly stacked charcoal kiln, just like the one up on your slope above Hollern. It is cold — yet the wood is dry."
+
+msgid "Ihn wieder anfachen"
+msgstr "Kindle it again"
+
+msgid "In den nächsten 3 Kämpfen: deine erste Hand glimmt schon, dazu 5 Rauch."
+msgstr "For the next 3 combats: your opening hand is already smoldering, plus 5 Smoke."
+
+msgid "Ein einziger Funke reicht. Der vertraute Geruch füllt den ganzen Gang."
+msgstr "A single spark is enough. The familiar smell fills the whole passage."
+
+msgid "Gute Buche herausziehen"
+msgstr "Pull out a good beech log"
+
+msgid "Trocken wie Zunder. Du weißt genau, wie man damit umgeht."
+msgstr "Dry as tinder. You know just how to handle it."
+
+msgid "Die Erde festklopfen"
+msgstr "Pat the earth firm"
+
+msgid "Ein ruhiger Griff, hundertmal geübt. Deine Schultern sinken."
+msgstr "A calm motion, practiced a hundred times. Your shoulders drop."
+
+msgid "Die fertige Kohle"
+msgstr "The Finished Charcoal"
+
+msgid "Dein Meiler hier unten ist durchgebrannt. Als du die Erde aufreißt, liegt tiefschwarze, klingende Kohle darunter — die beste, die du je gebrannt hast."
+msgstr "Your kiln down here has burned all the way through. When you break open the earth, pitch-black, ringing charcoal lies beneath — the finest you have ever burned."
+
+msgid "Die Herzstücke herauslesen"
+msgstr "Pick out the heart pieces"
+
+msgid "Finde ein Relikt und 50 Lohn."
+msgstr "Gain a relic and 50 coins."
+
+msgid "Sie klingt wie Glas, wenn man sie aneinanderschlägt."
+msgstr "It rings like glass when you knock two pieces together."
+
+msgid "Eine Handvoll einstecken"
+msgstr "Pocket a handful"
+
+msgid "Schärfe 2 zufällige Karten und 8 Erz."
+msgstr "Sharpen 2 random cards and gain 8 ore."
+
+msgid "Gute Arbeit hält auch unter Tage."
+msgstr "Good work holds up underground too."
+
+msgid "Brot im Tuch"
+msgstr "Bread in a Cloth"
+
+msgid "Auf einem bemoosten Baumstumpf liegt ein halber Laib Bauernbrot, sauber in helles Leinen gewickelt. Du erinnerst dich an die Sonntage, an denen immer ein Laib am Zaun lag."
+msgstr "On a mossy stump lies half a loaf of farmhouse bread, neatly wrapped in pale linen. You remember the Sundays when there was always a loaf by the fence."
+
+msgid "Essen und kurz ausruhen"
+msgstr "Eat and rest a moment"
+
+msgid "Höchstes Leben +5 und heile 18 Leben."
+msgstr "Maximum health +5 and heal 18."
+
+msgid "Noch lauwarm. Du hast nie gefragt, wer es hochgetragen hat. Vielleicht hättest du es tun sollen."
+msgstr "Still lukewarm. You never asked who carried it up. Maybe you should have."
+
+msgid "Das kühle Tuch auf die Brandmale legen"
+msgstr "Lay the cool cloth on your Brands"
+
+msgid "Ein Brandmal weniger. Heile 10 Leben."
+msgstr "One Brand fewer. Heal 10."
+
+msgid "Es zischt leise, dann lässt das Ziehen unter der Haut nach."
+msgstr "It hisses softly, then the pulling beneath the skin eases."
+
+msgid "Ein paar Münzen darunterlegen"
+msgstr "Slip a few coins underneath"
+
+msgid "Gib 20 Lohn. Nimm eine von 4 Karten."
+msgstr "Pay 20 coins. Choose 1 of 4 cards."
+
+msgid "Man schuldet niemandem gern ein Brot."
+msgstr "No one likes owing anybody a loaf of bread."
+
+msgid "Am Waldrand von Unterhollern"
+msgstr "At the Wood's Edge of Underhollern"
+
+msgid "Wo die letzte Straße endet, stehen hohe Bäume aus grauem, stehendem Rauch. Es riecht nach Harz und nach dem Herbst, in dem du nicht mehr ins Dorf gegangen bist."
+msgstr "Where the last street ends stand tall trees of gray, motionless smoke. It smells of resin and of the autumn you stopped going down into the village."
+
+msgid "Eine alte Karte einäschern"
+msgstr "Reduce an old card to ash"
+
+msgid "Entferne eine Karte deiner Wahl. In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Rauch."
+msgstr "Remove a card of your choice. For the next 3 combats: 4 Smoke at the start of combat."
+
+msgid "Sie löst sich ohne Flamme auf und zieht zu den Kronen empor."
+msgstr "It dissolves without a flame and drifts up toward the crowns."
+
+msgid "Durch den Rauch gehen"
+msgstr "Walk through the smoke"
+
+msgid "Die Augen tränen, aber du kennst jeden Schritt blind."
+msgstr "Your eyes water, yet you know every step blind."
+
+msgid "Am Rand stehen bleiben"
+msgstr "Stay at the edge"
+
+msgid "Auf dem Grenzstein liegt altes Holzgeld."
+msgstr "Old timber coins lie on the boundary stone."
+
+msgid "Die zweite Ofentür"
+msgstr "The Second Furnace Door"
+
+msgid "In einer dunklen Mauer sitzt eine schwere gusseiserne Ofentür. Durch das Schlüsselloch glüht es orange, und auf dem Riegel ist dein eigenes Zeichen eingebrannt."
+msgstr "Set into a dark wall is a heavy cast-iron furnace door. Orange light glows through the keyhole, and your own mark is burned into the latch."
+
+msgid "Mit bloßer Hand öffnen"
+msgstr "Open it bare-handed"
+
+msgid "Ein Brandmal mehr. Dafür ein Relikt und eine kostbare Karte."
+msgstr "One Brand more. In return, a relic and a rare card."
+
+msgid "Es riecht kurz nach versengtem Leder. Drinnen lag etwas, das nur Hitze verträgt."
+msgstr "There's a brief smell of scorched leather. Inside lay something that only endures heat."
+
+msgid "Die Klinke kalt werden lassen"
+msgstr "Let the latch cool down"
+
+msgid "Ein Brandmal weniger. Heile 12 Leben."
+msgstr "One Brand fewer. Heal 12."
+
+msgid "Du wartest, bis der Riegel dunkel wird. Man muss nicht jedes Feuer anfassen."
+msgstr "You wait until the bolt goes dark. You don't have to touch every fire."
+
+msgid "Asche aus dem Kasten kehren"
+msgstr "Sweep ash from the box"
+
+msgid "Unten im Rost glänzen schwere Klumpen."
+msgstr "Down in the grate, heavy lumps gleam."
+
+msgid "Nasses Treibholz"
+msgstr "Wet Driftwood"
+
+msgid "Am schwarzen Kieselstrand liegt verkohltes Treibholz. Obwohl die Wellen darüberlaufen, glimmt unter der Rinde noch ein schmaler orangefarbener Streifen."
+msgstr "On the black shingle beach lies charred driftwood. Though the waves wash over it, a narrow orange strip still smolders beneath the bark."
+
+msgid "Die Glut anblasen"
+msgstr "Blow on the embers"
+
+msgid "Schärfe 1 zufällige Karte. Danach kannst du weiter anfachen."
+msgstr "Sharpen 1 random card. Afterward, you can fan it further."
+
+msgid "Zischender Dampf steigt auf, und die Glut frisst sich tiefer ins nasse Holz."
+msgstr "Hissing steam rises, and the embers eat deeper into the wet wood."
+
+msgid "Dich ruhig daran wärmen"
+msgstr "Warm yourself quietly by it"
+
+msgid "Salzluft und Holzrauch. Seltsam friedlich."
+msgstr "Salt air and woodsmoke. Strangely peaceful."
+
+msgid "Das Holz knackt laut und schlägt weiße Funken. Noch ein Zug Luft, und es bricht auf — oder verbrennt dir die Hände."
+msgstr "The wood cracks loudly and throws white sparks. One more breath of air and it splits open — or burns your hands."
+
+msgid "Bis zur Weißglut treiben"
+msgstr "Drive it to white heat"
+
+msgid "Verliere 9 Leben. Finde ein Relikt und 35 Lohn."
+msgstr "Lose 9 health. Gain a relic and 35 coins."
+
+msgid "Der Stamm platzt der Länge nach auf und gibt seinen Kern frei."
+msgstr "The trunk splits lengthwise and gives up its core."
+
+msgid "Das Wasser löschen lassen"
+msgstr "Let the water put it out"
+
+msgid "Finde 5 Erz."
+msgstr "Gain 5 ore."
+
+msgid "Die nächste Welle nimmt das Zischen mit."
+msgstr "The next wave carries the hiss away."
+
+msgid "Rauch über dem Wald"
+msgstr "Smoke Above the Woods"
+
+msgid "Von einer hohen Wolkenkante siehst du fern einen dünnen, ruhigen Rauchfaden aufsteigen. Genau so steigt der Rauch deines Meilers, wenn die Luftlöcher stimmen. Jemand legt noch Holz nach."
+msgstr "From a high cloud ledge you see a thin, steady thread of smoke rising far off. That is just how your kiln's smoke rises when the vents are right. Someone is still feeding it wood."
+
+msgid "Lange zusehen"
+msgstr "Watch for a long while"
+
+msgid "Höchstes Leben +8 und heile 15 Leben."
+msgstr "Maximum health +8 and heal 15."
+
+msgid "Es geht also weiter da oben. Das nimmt dir eine Last von der Brust."
+msgstr "So it's still going up there. That lifts a weight from your chest."
+
+msgid "Ein Stück Glut mitnehmen"
+msgstr "Take a piece of ember along"
+
+msgid "Was gut gebrannt ist, hält zweimal."
+msgstr "What's well burned lasts twice as long."
+
+msgid "Die Spur verfolgen"
+msgstr "Follow the trail"
+
+msgid "Finde 14 Erz."
+msgstr "Gain 14 ore."
+
+msgid "Unter dem Nebel liegt ein ganzer Schwaden dunklen Gesteins."
+msgstr "Beneath the mist lies a whole swath of dark stone."
+
+msgid "Die verlorene Leine"
+msgstr "The Lost Line"
+
+msgid "Eine straff gespannte Messleine verschwindet senkrecht im festen Felsboden. Daneben liegt eine alte Messinghaspel mit den eingekratzten Anfangsbuchstaben deines Vaters."
+msgstr "A taut survey line vanishes straight down into solid rock. Beside it lies an old brass reel scratched with your father's initials."
+
+msgid "Nachmessen und notieren"
+msgstr "Measure and take notes"
+
+msgid "In den nächsten 3 Kämpfen: vor dem ersten Zug Peilung 3."
+msgstr "For the next 3 combats: Sighting 3 before your first turn."
+
+msgid "Die Knotenabstände sind enger als im Lehrbuch. Er hat etwas gefunden, das er nicht melden konnte."
+msgstr "The knots are spaced closer than in the handbook. He found something he couldn't report."
+
+msgid "Die Leine einholen"
+msgstr "Haul in the line"
+
+msgid "Schärfe eine Karte deiner Wahl und finde 35 Lohn."
+msgstr "Sharpen a card of your choice and gain 35 coins."
+
+msgid "Sie gibt Zentimeter um Zentimeter nach — ganz am Ende hängt gar kein Gewicht mehr."
+msgstr "It yields centimeter by centimeter — at the very end, there's no weight left at all."
+
+msgid "Ein eigenes Lot dazuhängen"
+msgstr "Hang your own plumb beside it"
+
+msgid "Eine Abweichung weniger. Heile 12 Leben."
+msgstr "One Deviation fewer. Heal 12."
+
+msgid "Beide Schnüre hängen still. Für einen Moment stimmt der Berg wieder."
+msgstr "Both cords hang still. For a moment, the mountain adds up again."
+
+msgid "Die gespannte Leine"
+msgstr "The Taut Line"
+
+msgid "Die Messleine deines Vaters bewegt sich. Zweimal kurz, einmal lang — das alte Zeichen für: Sohle erreicht. Neben der Haspel liegt ein kleines Päckchen."
+msgstr "Your father's survey line moves. Two short tugs, one long — the old signal for: level reached. Beside the reel lies a small parcel."
+
+msgid "Das Päckchen öffnen"
+msgstr "Open the parcel"
+
+msgid "Finde ein Relikt und 1 Trank."
+msgstr "Gain a relic and 1 potion."
+
+msgid "Ein sauber kalibriertes Stück. Noch warm vom Halten."
+msgstr "A cleanly calibrated piece. Still warm from being held."
+
+msgid "Zurückzupfen"
+msgstr "Tug back"
+
+msgid "Die Leine erschlafft. Aber jetzt weißt du die genaue Tiefe."
+msgstr "The line goes slack. Still, now you know the exact depth."
+
+msgid "Der falsche Grubenriss"
+msgstr "The Wrong Mine Map"
+
+msgid "Auf einem staubigen Zeichentisch liegt ein alter Grubenriss der Zeche. Er zeigt eine Sohle mehr, als in den Büchern steht — jede Zahl sauber in der Handschrift deines Vaters."
+msgstr "On a dusty drafting table lies an old plan of the mine. It shows one more level than is on the books — every figure neatly in your father's hand."
+
+msgid "Die Fehler korrigieren"
+msgstr "Correct the errors"
+
+msgid "Tausche 2 Karten deiner Wahl gegen zufällige seltene."
+msgstr "Trade 2 cards of your choice for random uncommon ones."
+
+msgid "Während du radierst, erscheinen neue Linien unter dem Papier."
+msgstr "As you erase, new lines appear beneath the paper."
+
+msgid "Die extra Sohle abpausen"
+msgstr "Trace the extra level"
+
+msgid "Sie ergibt rechnerisch keinen Sinn. Und trotzdem führt dein Weg genau dort lang."
+msgstr "Mathematically it makes no sense. And yet your road runs right along it."
+
+msgid "Den Zirkel einstecken"
+msgstr "Pocket the dividers"
+
+msgid "Schweres Messing. Die Spitzen sind noch tadellos."
+msgstr "Heavy brass. The points are still spotless."
+
+msgid "Das Vermessungsamt"
+msgstr "The Survey Office"
+
+msgid "Reihen leerer Schreibtische voller Rechenschieber und Protokolle. Auf dem vordersten Blatt steht ein roter Stempel über einer unmöglichen Tiefenzahl."
+msgstr "Rows of empty desks piled with slide rules and logs. On the frontmost sheet sits a red stamp over an impossible depth figure."
+
+msgid "Die Abweichung gegenrechnen"
+msgstr "Balance out the Deviation"
+
+msgid "Eine Abweichung weniger. Heile 14 Leben."
+msgstr "One Deviation fewer. Heal 14."
+
+msgid "Die Spalten gehen wieder auf. Das Brummen hinter deiner Stirn lässt nach."
+msgstr "The columns tally again. The hum behind your forehead fades."
+
+msgid "Die unmögliche Zahl übernehmen"
+msgstr "Adopt the impossible figure"
+
+msgid "Eine Abweichung mehr. Dafür eine kostbare Karte und 75 Lohn."
+msgstr "One Deviation more. In return, a rare card and 75 coins."
+
+msgid "Wenn der Berg lügt, kann man auch mit der Lüge rechnen."
+msgstr "If the mountain lies, you can calculate with the lie too."
+
+msgid "Einen sauberen Bogen mitnehmen"
+msgstr "Take a clean sheet"
+
+msgid "Weniger Papier, klarerer Blick."
+msgstr "Less paper, clearer eye."
+
+msgid "Rotweiße Pflöcke"
+msgstr "Red-and-White Stakes"
+
+msgid "Eine schnurgerade Reihe identischer Holzpflöcke führt mitten durch die neblige Straße — direkt auf eine geschlossene Steinwand zu. Du misst nach: jeder steht genau 1,81 Meter vom nächsten."
+msgstr "A dead-straight row of identical wooden stakes runs down the middle of the misty street — straight toward a solid stone wall. You measure: each stands exactly 1.81 meters from the next."
+
+msgid "Die Linie ins Gedächtnis brennen"
+msgstr "Burn the line into memory"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn bekommt jeder Gegner 2 Festpunkte."
+msgstr "For the next 3 combats: every enemy gets 2 Markers at the start of combat."
+
+msgid "Die Winkel im Raum fügen sich von selbst."
+msgstr "The angles of the room fall into place on their own."
+
+msgid "Einen Pflock herausziehen"
+msgstr "Pull out a stake"
+
+msgid "Im Loch darunter steht schon der nächste, genau bündig."
+msgstr "In the hole beneath, the next one is already standing, dead flush."
+
+msgid "An der Wand abklopfen"
+msgstr "Tap along the wall"
+
+msgid "Massiver Stein. Aber hinter dem Putz klappert etwas Metallisches."
+msgstr "Solid stone. Yet behind the plaster, something metallic rattles."
+
+msgid "Lot über dem Grund"
+msgstr "Plumb Over the Bottom"
+
+msgid "Du lässt dein Messinglot ins stille Meerwasser sinken. Es fällt nicht nach unten, sondern zieht schräg seitwärts zu einer dunklen Turmspitze unter den Wellen."
+msgstr "You lower your brass plumb into the still seawater. It does not drop straight down, but pulls sideways at an angle toward a dark spire beneath the waves."
+
+msgid "Die Schnur weiter geben"
+msgstr "Pay out more line"
+
+msgid "Finde 7 Erz. Danach kannst du noch weiter loten."
+msgstr "Gain 7 ore. Afterward, you can sound deeper still."
+
+msgid "Zehn Meter, zwanzig. Das Lot scharrt an sauber behauenem Stein."
+msgstr "Ten meters, twenty. The plumb scrapes against cleanly dressed stone."
+
+msgid "Das Lot einholen"
+msgstr "Haul in the plumb"
+
+msgid "Nicht jede Tiefe muss heute vermessen werden."
+msgstr "Not every depth has to be measured today."
+
+msgid "Fünfzig Meter Schnur sind draußen. Ein leichter Ruck geht durch das Messing, als hätte unten jemand das Lot kurz angehoben."
+msgstr "Fifty meters of line are out. A slight tug runs through the brass, as if someone down below had briefly lifted the weight."
+
+msgid "Bis zum Anschlag loten"
+msgstr "Sound to the very end"
+
+msgid "Verliere 8 Leben. Finde ein Relikt und eine seltene Karte."
+msgstr "Lose 8 health. Gain a relic and an uncommon card."
+
+msgid "Die Schnur schneidet dir in die Handfläche, aber was du heraufziehst, war festgebunden."
+msgstr "The cord cuts into your palm, yet what you haul up had been tied on."
+
+msgid "Die Messung abbrechen"
+msgstr "Break off the sounding"
+
+msgid "Schärfe 1 zufällige Karte."
+msgstr "Sharpen 1 random card."
+
+msgid "Du machst einen Strich ins Heft. Die Richtung merkst du dir."
+msgstr "You make a mark in your notebook. You remember the bearing."
+
+msgid "Verkehrtes Lot"
+msgstr "Inverted Plumb"
+
+msgid "An einem Geländer hängen fünf Messinglote — alle zeigen gerade nach oben in die Wolken. Nur deines schwingt ruhig zur Seite und zeigt waagerecht in den Nebel."
+msgstr "Five brass plumbs hang from a railing — all pointing straight up into the clouds. Only yours swings calmly aside, pointing level into the mist."
+
+msgid "Dem eigenen Lot folgen"
+msgstr "Follow your own plumb"
+
+msgid "Höchstes Leben +7. In den nächsten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung."
+msgstr "Maximum health +7. For the next 3 combats: your first card is guaranteed Spot On."
+
+msgid "Im Nebel ist niemand mehr zu sehen, aber im Staub liegt ein frischer Fußabdruck."
+msgstr "No one is in sight in the mist anymore, yet a fresh footprint lies in the dust."
+
+msgid "Die fremden Lote abnehmen"
+msgstr "Take down the strange plumbs"
+
+msgid "Schweres, reines Messing. Deine Berechnungen sitzen auf den Strich."
+msgstr "Heavy, pure brass. Your figures hit the mark to the line."
+
+msgid "Alte Rechnungen wegwerfen"
+msgstr "Throw out old calculations"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 55 Lohn."
+msgstr "Remove a card of your choice. Gain 55 coins."
+
+msgid "Die Zettel treiben aufwärts, wie umgekehrter Schnee."
+msgstr "The slips drift upward, like upside-down snow."
+
+msgid "Haus in der Birkengasse"
+msgstr "House on Birkengasse"
+
+msgid "Eine dunkelgrüne Haustür steht einen Spalt breit offen. Drinnen brennt warmes Licht, und ein Tisch ist für zwei gedeckt. Der Schlüssel in deiner Jackentasche passt genau ins Schloss."
+msgstr "A dark green front door stands a crack open. Inside, warm light burns and a table is set for two. The key in your coat pocket fits the lock exactly."
+
+msgid "Leise anklopfen"
+msgstr "Knock softly"
+
+msgid "Niemand antwortet, doch ein Stuhl knarrt ganz leise. Lotte legt den Kopf schief."
+msgstr "No one answers, yet a chair creaks very softly. Lotte tilts her head."
+
+msgid "Einen Krümel auf die Schwelle legen"
+msgstr "Leave a crumb on the threshold"
+
+msgid "In den nächsten 3 Kämpfen: alle Vögel beginnen mit +1 Kraft."
+msgstr "For the next 3 combats: all birds start with +1 Strength."
+
+msgid "Der Schwarm zwitschert leise, fast wie zu Hause."
+msgstr "The flock chirps quietly, almost like back home."
+
+msgid "Die Tür nur anlehnen und gehen"
+msgstr "Just pull the door to and go"
+
+msgid "Manche Türen öffnet man erst, wenn der Weg zu Ende ist."
+msgstr "Some doors you only open when the road is finished."
+
+msgid "Licht in der Birkengasse"
+msgstr "Light on Birkengasse"
+
+msgid "Die grüne Tür ist wieder angelehnt. Auf der Fensterbank steht eine kleine Schale Hirse, frisch gestreut, und daneben ein sauber gewickeltes Päckchen."
+msgstr "The green door stands ajar again. On the sill sits a small dish of millet, freshly scattered, and beside it a neatly wrapped parcel."
+
+msgid "Das Päckchen mitnehmen"
+msgstr "Take the parcel"
+
+msgid "Finde ein Relikt und 45 Lohn."
+msgstr "Gain a relic and 45 coins."
+
+msgid "Elfriede pickt ein Korn auf und flattert zufrieden zurück auf deine Schulter."
+msgstr "Elfriede pecks up a seed and flutters back onto your shoulder, content."
+
+msgid "Den Schwarm füttern lassen"
+msgstr "Let the flock feed"
+
+msgid "Heile 24 Leben und schärfe 1 zufällige Karte."
+msgstr "Heal 24 and sharpen 1 random card."
+
+msgid "Es reicht für alle acht. Und für einen Moment bist du nicht allein."
+msgstr "There's enough for all eight. And for a moment, you are not alone."
+
+msgid "Der alte Nistkasten"
+msgstr "The Old Nest Box"
+
+msgid "Hoch an einem Stempel hängt ein verbeulter Holzkasten, wie du sie neunzehn Jahre lang gewartet hast. Im Stroh liegen winzige Messingringe und ein paar gelbe Federn."
+msgstr "High on a pit prop hangs a battered wooden box like the ones you tended for nineteen years. In the straw lie tiny brass rings and a few yellow feathers."
+
+msgid "Die Ringe säubern"
+msgstr "Clean the rings"
+
+msgid "In den nächsten 3 Kämpfen: dein schwächster Vogel bekommt +2 Kraft."
+msgstr "For the next 3 combats: your weakest bird gains +2 Strength."
+
+msgid "Du erkennst jeden einzelnen Schlag der Zange. Damals zitterten deine Hände noch nicht."
+msgstr "You recognize every single crimp of the pliers. Back then, your hands didn't shake yet."
+
+msgid "Das Stroh durchsuchen"
+msgstr "Search the straw"
+
+msgid "Finde 1 Trank und 35 Lohn."
+msgstr "Gain 1 potion and 35 coins."
+
+msgid "Die Vögel tragen eben alles zusammen, was glänzt."
+msgstr "Birds just carry off anything that shines."
+
+msgid "Den Kasten richten"
+msgstr "Set the box straight"
+
+msgid "Gerade aufgehängt, Dach dicht. Gute Arbeit."
+msgstr "Hung straight, roof tight. Good work."
+
+msgid "Der leere Vogelstand"
+msgstr "The Empty Bird Stall"
+
+msgid "Auf dem nebligen Platz schwanken leere Messingkäfige an einem Holzstand. Auf dem Tresen liegt verstreute Hirse, als sei der Händler eben erst weggegangen."
+msgstr "On the misty square, empty brass cages sway from a wooden stall. Scattered millet lies on the counter, as if the seller had only just stepped away."
+
+msgid "Einen Gefangenen gut versorgen"
+msgstr "Feed a Captive well"
+
+msgid "Gib 30 Lohn. Dein schwächster Gefangener wird um 2 stärker."
+msgstr "Pay 30 coins. Your weakest Captive grows 2 stronger."
+
+msgid "Er schnappt nach der Hirse und knurrt zum ersten Mal fast dankbar."
+msgstr "It snaps at the millet and growls, for the first time almost gratefully."
+
+msgid "Einen Gefangenen hier lassen"
+msgstr "Leave a Captive here"
+
+msgid "Lass deinen schwächsten Gefangenen frei. Finde ein Relikt."
+msgstr "Release your weakest Captive. Gain a relic."
+
+msgid "Er huscht in den Nebel. Auf dem Tresen liegt plötzlich ein altes Stück Messing."
+msgstr "It slips away into the mist. Suddenly an old piece of brass lies on the counter."
+
+msgid "Die Hirse einsammeln"
+msgstr "Gather the millet"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 2 Flüge mehr."
+msgstr "For the next 3 combats: 2 more flights on the first turn."
+
+msgid "Die Flügel rascheln ungeduldig. Heute hören sie aufs erste Pfeifen."
+msgstr "Wings rustle impatiently. Today they answer the first whistle."
+
+msgid "Zwei Töne, der zweite tiefer"
+msgstr "Two Notes, the Second Lower"
+
+msgid "Aus einem dunklen Seitengang pfeift jemand exakt deinen eigenen Lockruf — zwei Töne, der zweite eine Terz tiefer. Alle deine Vögel erstarren auf einmal."
+msgstr "From a dark side passage, someone whistles your exact call — two notes, the second a third lower. All your birds freeze at once."
+
+msgid "Dem Ruf nachgehen"
+msgstr "Follow the call"
+
+msgid "Kampf gegen einen Verirrten Hauer und zwei Lampenmotten. Danach ein Relikt."
+msgstr "Fight a Lost Hewer and two Lamp Moths. Afterward, a relic."
+
+msgid "Wer dort pfeift, weiß schon gar nicht mehr, wen er eigentlich ruft."
+msgstr "Whoever is whistling in there no longer remembers who they are calling."
+
+msgid "Leise zurückpfeifen"
+msgstr "Whistle softly back"
+
+msgid "Der Gang wird still. Dann antwortet nur noch Kasimir, ein wenig trotzig."
+msgstr "The passage falls silent. Then only Kasimir answers, a little defiantly."
+
+msgid "Den Käfig zudecken"
+msgstr "Cover the cage"
+
+msgid "Am Eingang zum Seitengang liegt eine abgewetzte Blechpfeife neben ein paar Münzen."
+msgstr "At the mouth of the side passage lies a worn tin whistle beside a few coins."
+
+msgid "Die Küste der Zugvögel"
+msgstr "The Coast of Passage Birds"
+
+msgid "Auf einer langen Mole sitzen Dutzende fremder Singvögel still im Nebel. Elfriede flattert hinüber, neigt den Kopf — und einer der fremden Vögel neigt ihn genau gleich zurück."
+msgstr "Along a long breakwater sit dozens of strange songbirds, still in the fog. Elfriede flutters over, tilts her head — and one of the strange birds tilts its head back the exact same way."
+
+msgid "Sie ziehen lassen"
+msgstr "Let them migrate"
+
+msgid "Höchstes Leben +6 und heile 12 Leben."
+msgstr "Maximum health +6 and heal 12."
+
+msgid "Sie heben gemeinsam ab, Richtung Horizont, obwohl es hier gar keinen gibt."
+msgstr "They lift off together toward the horizon, though there isn't one here."
+
+msgid "Den Wind beobachten"
+msgstr "Watch the wind"
+
+msgid "Dein Schwarm lernt den Aufwind sofort ab."
+msgstr "Your flock picks up the updraft at once."
+
+msgid "Altes Gepäck ablegen"
+msgstr "Set down old baggage"
+
+msgid "Wer weit fliegen will, trägt nichts Überflüssiges."
+msgstr "Anyone who wants to fly far carries nothing spare."
+
+msgid "Der neunte Ring"
+msgstr "The Ninth Ring"
+
+msgid "An einer dünnen Wolkenleine hängt ein einzelner kleiner Messingring — genau wie die an den Füßen deiner acht Vögel, nur noch leer und seltsam warm."
+msgstr "From a thin cloud line hangs a single small brass ring — just like the ones around the legs of your eight birds, only empty still, and strangely warm."
+
+msgid "Ihn einstecken"
+msgstr "Pocket it"
+
+msgid "Vielleicht kommt irgendwann noch einer dazu. Platz auf der Schulter wäre noch."
+msgstr "Maybe one more will join someday. There's still room on your shoulder."
+
+msgid "Die anderen Ringe nachbiegen"
+msgstr "Re-bend the other rings"
+
+msgid "Jeder sitzt locker und sauber, keiner drückt."
+msgstr "Every one sits loose and clean; none of them pinch."
+
+msgid "Finde 12 Erz."
+msgstr "Gain 12 ore."
+
+msgid "Der Wind lässt ihn leise klingen, fast wie ein kleiner Ruf."
+msgstr "The wind makes it chime softly, almost like a small call."
+
+msgid "Dein Messinglot wird glühend heiß. Was du herausziehst, schneidet Luft."
+msgstr "Your brass plumb turns red-hot. What you pull out cuts the air."
+
+msgid "Mitten in der Strecke hängt ein gelber Briefkasten. Darin steckt ein Umschlag: „Hedwig Lot, unterwegs“. Die Handschrift ist deine."
+msgstr "In the middle of the tunnel hangs a yellow mailbox. There's an envelope in it: “Hedwig Lot, on the road.” The handwriting is yours."
+
+msgid "Eine Lohntüte liegt auf den Schienen, prall gefüllt und zugeklebt. „Lot, H.“ steht darauf und ein Datum im nächsten Monat."
+msgstr "A pay packet lies on the rails, stuffed full and glued shut. It says “Lot, H.” and a date next month."
+
+msgid "Der Fels ist hier glatt wie ein Spiegel. Deine Spiegelung kommt einen halben Schritt zu spät und hält das Lot in der falschen Hand."
+msgstr "The rock here is as smooth as a mirror. Your reflection arrives half a step late and holds the plumb in the wrong hand."
+
+msgid "Das Lot richten"
+msgstr "Straighten the plumb"
+
+msgid "Er ist kleiner als in deiner Erinnerung. Er riecht nach Kreide und altem Papier."
+msgstr "He's smaller than you remember. He smells of chalk and old paper."
+
+msgid "Die Kapuze mitwaschen"
+msgstr "Wash the hood too"
+
+msgid "Jemand ruft nach Hedwig. Jemand antwortet."
+msgstr "Someone calls for Hedwig. Someone answers."
+
+msgid "Eine Glocke aus Messing hängt an einer Kette ins Wasser. Durch das Bullauge siehst du eine Bank, eine Lampe und noch eine Frau mit Messinglot, von hinten."
+msgstr "A brass bell hangs in the water on a chain. Through the porthole you see a bench, a lamp and another woman with a brass plumb, from behind."
+
+msgid "„Herr Aschenbrenner“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Bart tragen."
+msgstr "“Mr. Aschenbrenner,” says the teller, “your balance has been developing.” He slides a tray across to you. Behind it stands a line of people, all wearing your beard."
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Aschenbrenner nahm Bargeld.“"
+msgstr "“A wise choice,” he says. “The last Mr. Aschenbrenner took cash.”"
+
+msgid "„Frau Lot“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deine Kapuze tragen."
+msgstr "“Miss Lot,” says the teller, “your balance has been developing.” He slides a tray across to you. Behind it stands a line of people, all wearing your hood."
+
+msgid "„Eine kluge Wahl“, sagt er. „Die letzte Frau Lot nahm Bargeld.“"
+msgstr "“A wise choice,” he says. “The last Miss Lot took cash.”"
+
+msgid "„Herr Zeisig“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Käfig tragen."
+msgstr "“Mr. Zeisig,” says the teller, “your balance has been developing.” He slides a tray across to you. Behind it stands a line of people, all carrying your cage."
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Zeisig nahm Bargeld.“"
+msgstr "“A wise choice,” he says. “The last Mr. Zeisig took cash.”"
+
+msgid "Ein Flugzeug aus gefaltetem Papier landet neben dir. Der Pilot ist ein Spatz. „Lot? Unterschreiben Sie hier. Und hier. Und hier für die andere.“"
+msgstr "A plane made of folded paper lands beside you. The pilot is a sparrow. “Lot? Sign here. And here. And here for the other one.”"
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug Soll +4."
+msgstr "Give up 1 potion. In the next combat: 3 Might, and Quota +4 on the first turn."
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf Soll +4 im ersten Zug."
+msgstr "Lose 6 maximum health. Heal to full, and Quota +4 on the first turn of the next combat."
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug Soll +4."
+msgstr "For the next 3 combats: Quota +4 on the first turn."
+
+msgid "Alle (%d)"
+msgstr "All (%d)"
+
+msgid "Vögel direkt"
+msgstr "Direct birds"
+
+msgid "Kettenflug"
+msgstr "Chain flight"
+
+msgid "sofort"
+msgstr "instant"
+
+msgid "erst wählen"
+msgstr "select first"
+
+msgid "für den Anfang"
+msgstr "for a head start"
+
+msgid "→ Punktlandung!"
+msgstr "→ Spot On!"
+
+msgid "→ noch %d"
+msgstr "→ %d left"
+
+msgid "Umschalt+Klick: %d zugleich"
+msgstr "Shift+Click: %d at once"
+
+msgid "%s: %d zugleich"
+msgstr "%s: %d at once"
+
+msgid "Bleibt am Zugende Maß übrig: {n} Schaden an alle."
+msgstr "If you have points left at the end of your turn: deal {n} damage to all enemies."
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug Soll +4 und ziehe 2 Karten mehr."
+msgstr "For the first 2 combats: Quota +4 on the first turn and draw 2 more cards."

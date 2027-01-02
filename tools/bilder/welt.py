@@ -9,7 +9,15 @@ ORTE = {"plan": 1500, "kaue": 1920, "troedler": 1920, "rast": 1920, "geaeder": 1
 FUNDE = {"a": "schmiede spieltisch singendes_loch waage", "b": "wasser vogel briefkasten kind", "c": "markentafel tausch draisine schlafender",
     "d": "klopfzeichen lohntuete apotheke wanderhaendler spiegelwand wegweiser", "e": "suppenkueche hoehenmesser kinderzeichnung holzlager sprengkiste fahrkorb", "f": "stammtisch schulzimmer fundbuero fenster waschhaus zeitungsjunge",
     "g": "pfandhaus standesamt musikpavillon friedhof bruecke baeckerei", "h": "strassenbahn ruderboot leuchtfeuer muschel flaschen taucherglocke", "i": "fischmarkt wrack gezeiten insel walbauch nebelhorn",
-    "j": "perlentaucherin sternwarte wolkenbank drachenschnur regenfass postflieger", "k": "mondfaehre treppe uhrwerk vogelschwarm schneekugel gewitterkoch", "l": "letzte_laterne"}
+    "j": "perlentaucherin sternwarte wolkenbank drachenschnur regenfass postflieger", "k": "mondfaehre treppe uhrwerk vogelschwarm schneekugel gewitterkoch", "l": "letzte_laterne",
+    "m": "tiefenschacht schwarzbrenner fluchschmied wettbuero uhr_zurueck schattenmarkt",
+    "n": "eichamt kohlenfeuer glaskasten salzfass taucheranzug flaschengeist",
+    "o": "strandgut_auktion sirenenriff wolkenamboss sternenkarte luftschiff pendeluhr",
+    "p": "verlorener_stollen echo_kammer m_schal m_steinbruch m_kuechentisch m_nummer_311",
+    "q": "m_salz_am_stein m_hammer_oben j_meilerplatz j_sonntagsbrot j_forsthaus j_ofentuer",
+    "r": "j_treibholz j_rauchfahne h_vaters_leine h_risszeichnung h_vermessungsamt h_pflockreihe",
+    "s": "h_lot_im_wasser h_himmelswinkel p_birkengasse p_altes_nest",
+    "t": "p_vogelhaendler p_fremder_pfiff p_zugvogel_kueste p_neunter_ring"}
 WEG = "kampf brocken fuellort truhe troedler fund waechter dunkel abstieg geaeder buch faehrten sammlung erz reden zahnrad".split()
 def jpg(p, im, q=88): p.parent.mkdir(parents=True, exist_ok=True); cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, q])[1].tofile(str(p))
 def orte(*nur):

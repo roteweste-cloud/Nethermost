@@ -18858,3 +18858,1884 @@ msgstr "恢复未打磨"
 #. grosskarte 4
 msgid "Daneben klicken: zurück"
 msgstr "点击空白处：返回"
+
+msgid "Wachsam"
+msgstr "警觉"
+
+msgid "Vor dem ersten Zug: Vorausschau {n}."
+msgstr "第一回合前：预见{n}。"
+
+msgid "Blendend"
+msgstr "耀眼"
+
+msgid "Zu Kampfbeginn: Der stärkste Gegner ist {n}-mal geblendet."
+msgstr "战斗开始时：最强的敌人获得{n}层目眩。"
+
+msgid "Brüchig"
+msgstr "脆裂"
+
+msgid "Dein erster Angriff im Kampf: Das Ziel wird {n}-mal mürbe."
+msgstr "你在战斗中的第一次攻击：对目标施加{n}层脆弱。"
+
+msgid "Stachelig"
+msgstr "带刺"
+
+msgid "Wer dich angreift, nimmt je Hieb {n} Schaden."
+msgstr "攻击你的敌人每次击打受到{n}点伤害。"
+
+msgid "Tiefgründig"
+msgstr "深沉"
+
+msgid "Spielst du eine Schicht: {n} Deckung."
+msgstr "打出班次牌时：获得{n}点格挡。"
+
+msgid "Flüchtig"
+msgstr "易逝"
+
+msgid "Verbraucht sich eine einmalige Karte: {n} Schaden an einem zufälligen Gegner."
+msgstr "一次性牌被消耗时：对随机敌人造成{n}点伤害。"
+
+msgid "Sparsam"
+msgstr "节俭"
+
+msgid "Jede Karte, die 0 kostet: {n} Schaden an einem zufälligen Gegner."
+msgstr "每张花费为0的牌：对随机敌人造成{n}点伤害。"
+
+msgid "Wuchtig"
+msgstr "沉重"
+
+msgid "Jede Karte, die 2 oder mehr kostet: {n} Deckung."
+msgstr "每张花费2以上的牌：获得{n}点格挡。"
+
+msgid "Im Takt"
+msgstr "合拍"
+
+msgid "In jedem dritten Zug: {n} Deckung."
+msgstr "每三个回合：获得{n}点格挡。"
+
+msgid "Beharrlich"
+msgstr "坚韧"
+
+msgid "Im vierten Zug: {n} Wucht."
+msgstr "第四回合：获得{n}点力道。"
+
+msgid "Flink"
+msgstr "敏捷"
+
+msgid "Im ersten Zug: ziehe 1 Karte mehr und {n} Deckung."
+msgstr "第一回合：多抽1张牌，获得{n}点格挡。"
+
+msgid "Ausgeräumt"
+msgstr "空手"
+
+msgid "Endet dein Zug mit leerer Hand: {n} Deckung."
+msgstr "如果回合结束时手牌为空：获得{n}点格挡。"
+
+msgid "Überschuss"
+msgstr "余光"
+
+msgid "Bleibt am Zugende Licht übrig: {n} Schaden an alle."
+msgstr "回合结束时若还有剩余灯火：对所有敌人造成{n}点伤害。"
+
+msgid "Trotzig"
+msgstr "倔强"
+
+msgid "Beginnst du den Zug mit höchstens halbem Leben: {n} Deckung."
+msgstr "如果回合开始时生命不超过一半：获得{n}点格挡。"
+
+msgid "Gastlich"
+msgstr "好客"
+
+msgid "Im Nachtlager heilst du {n} Leben mehr."
+msgstr "在营地多恢复{n}点生命。"
+
+msgid "Feilschend"
+msgstr "会讲价"
+
+msgid "Beim Trödler ist alles {n} % billiger."
+msgstr "货郎的东西一律便宜{n}%。"
+
+msgid "Neugierig"
+msgstr "好奇"
+
+msgid "Bei jedem Fund am Weg: {n} Lohn."
+msgstr "途中每次奇遇：获得{n}枚铜币。"
+
+msgid "Schattengänger"
+msgstr "暗行"
+
+msgid "Jede unbeleuchtete Strecke: {n} Lohn."
+msgstr "每走过一段没有灯的路：获得{n}枚铜币。"
+
+msgid "Gierig"
+msgstr "贪心"
+
+msgid "Nach jedem Kampf: {n} Lohn mehr. Beim Trödler ist alles 5 % teurer."
+msgstr "每场战斗后多得{n}枚铜币。货郎的东西一律贵5%。"
+
+msgid "Hastig"
+msgstr "急躁"
+
+msgid "Im ersten Zug: {n} Wucht nur für diesen Zug. Kostet zu Kampfbeginn 2 Leben."
+msgstr "第一回合：仅本回合获得{n}点力道。战斗开始时失去2点生命。"
+
+msgid "Eigensinnig"
+msgstr "固执"
+
+msgid "Im ersten Zug: {n} Schaden an alle. Dafür 1 Schutt in die Ablage."
+msgstr "第一回合：对所有敌人造成{n}点伤害。将1张碎石放入弃牌堆。"
+
+msgid "Blutig"
+msgstr "染血"
+
+msgid "Fällt ein Gegner: {n} Deckung. Kostet zu Kampfbeginn 1 Leben."
+msgstr "敌人倒下时：获得{n}点格挡。战斗开始时失去1点生命。"
+
+msgid "Überladen"
+msgstr "超载"
+
+msgid "Beim ersten Treffer, der dich Leben kostet: {n} Schaden zurück. Zu Kampfbeginn 1 Schutt in die Ablage."
+msgstr "第一次受到失去生命的攻击时：反弹{n}点伤害。战斗开始时将1张碎石放入弃牌堆。"
+
+msgid "Waghalsig"
+msgstr "孤勇"
+
+msgid "Gegen Brocken und Wächter: {n} Wucht. Im Nachtlager heilst du 3 Leben weniger."
+msgstr "对战大块头和守卫时：获得{n}点力道。在营地少恢复3点生命。"
+
+msgid "Geschichtet"
+msgstr "层叠"
+
+msgid "Kommt eine Karte aus dem Meiler: {n} Deckung."
+msgstr "有牌出窑时：获得{n}点格挡。"
+
+msgid "Punktlandung: {n} Schaden an einem zufälligen Gegner."
+msgstr "分毫不差：对随机敌人造成{n}点伤害。"
+
+msgid "Nestwarm"
+msgstr "巢暖"
+
+msgid "Fliegt ein Vogel in den Käfig: {n} Deckung."
+msgstr "鸟飞进鸟笼时：获得{n}点格挡。"
+
+msgid "Proviantbeutel"
+msgstr "干粮袋"
+
+msgid "60 Lohn und 1 Trank an den Gürtel."
+msgstr "60枚铜币和1瓶药水，挂在腰带上。"
+
+msgid "Abgeschlagenes Erz"
+msgstr "敲下的矿石"
+
+msgid "16 Erz sofort mitnehmen."
+msgstr "立刻带走16点矿石。"
+
+msgid "Ruhiger Anfang"
+msgstr "安稳起头"
+
+msgid "In den ersten 3 Kämpfen: im ersten Zug 10 Deckung."
+msgstr "前3场战斗中：第一回合获得10点格挡。"
+
+msgid "Doppelter Stempel"
+msgstr "双重印记"
+
+msgid "Etwas Kostbares"
+msgstr "稀有货"
+
+msgid "Nimm eine von 3 kostbaren Karten."
+msgstr "从3张稀有牌中选1张。"
+
+msgid "Leichte Tasche"
+msgstr "轻装行囊"
+
+msgid "Entferne eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "移除一张你选择的牌，并随机打磨一张牌。"
+
+msgid "Guter Schwung"
+msgstr "好势头"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "前3场战斗中：战斗开始时获得2点力道。"
+
+msgid "Helle Lampe"
+msgstr "明灯"
+
+msgid "In den ersten 3 Kämpfen: alle Gegner beginnen 2-mal geblendet und 2-mal mürbe."
+msgstr "前3场战斗中：所有敌人开始时带有2层目眩和2层脆弱。"
+
+msgid "Frühschicht"
+msgstr "早班"
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug 1 Licht mehr und ziehe 2 Karten mehr."
+msgstr "前2场战斗中：第一回合多1点灯火，多抽2张牌。"
+
+msgid "Guter Rat"
+msgstr "良言"
+
+msgid "In den ersten 3 Kämpfen: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "前3场战斗中：每回合开始时预见2。"
+
+msgid "Wühlrecht"
+msgstr "翻挑权"
+
+msgid "Auf dieser Sohle 2-mal mehr neue Karten aufdecken, dazu 45 Lohn."
+msgstr "在这一层可多2次重新翻开新牌，另得45枚铜币。"
+
+msgid "Kaltes Eisen"
+msgstr "冷铁"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner und eine Stütze mit 6."
+msgstr "前3场战斗中：战斗开始时对所有敌人施加4层裂痕，并立起6点的支柱。"
+
+msgid "Vorgeheizt"
+msgstr "预热"
+
+msgid "In den ersten 3 Kämpfen: deine erste Hand glimmt schon, dazu 4 Rauch."
+msgstr "前3场战斗中：你的起手牌已处于微燃状态，另得4点烟。"
+
+msgid "Geeichtes Lot"
+msgstr "校过的铅锤"
+
+msgid "In den ersten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung, vor dem ersten Zug Peilung 3."
+msgstr "前3场战斗中：你的第一张牌必定分毫不差，第一回合前观测3。"
+
+msgid "Frische Hirse"
+msgstr "新鲜小米"
+
+msgid "In den ersten 3 Kämpfen: dein schwächster Vogel bekommt 2 Kraft, im ersten Zug 2 Flüge mehr."
+msgstr "前3场战斗中：你最弱的鸟获得2点力量，第一回合多2次飞行。"
+
+msgid "Vorschuss auf Pump"
+msgstr "预支工钱"
+
+msgid "240 Lohn. Dafür 10 höchstes Leben weniger."
+msgstr "240枚铜币。作为交换，生命上限−10。"
+
+msgid "Bis aufs Eisen"
+msgstr "磨到见铁"
+
+msgid "Schärfe 3 Karten deiner Wahl. Dafür beginnst du mit 14 Leben weniger."
+msgstr "打磨3张你选择的牌。作为交换，开始时少14点生命。"
+
+msgid "Die glühende Spalte"
+msgstr "发光的裂缝"
+
+msgid "Im Boden klafft ein schmaler Riss, aus dem warmes Bernsteinlicht steigt. Auf drei Absätzen blitzt etwas zwischen den Kristallen."
+msgstr "地面裂开一道窄缝，暖黄的琥珀光从底下升上来。三层岩阶上的晶体间，各自闪着一点亮光。"
+
+msgid "Bis zum ersten Absatz greifen"
+msgstr "伸手探向第一层岩阶"
+
+msgid "Finde 45 Lohn. Danach kannst du tiefer greifen."
+msgstr "获得45枚铜币。之后可以往更深处探。"
+
+msgid "Deine Finger streifen warmes Metall. Weiter unten glänzt noch mehr."
+msgstr "你的指尖擦过温热的金属。更下面还有东西在闪光。"
+
+msgid "Lieber nur das Seil mitnehmen"
+msgstr "还是只拿走绳子吧"
+
+msgid "Heile 8 Leben."
+msgstr "恢复8点生命。"
+
+msgid "Gutes Hanfseil. Du wickelst es um die Schulter und lässt die Spalte hinter dir."
+msgstr "结实的麻绳。你把它绕在肩上，将裂缝抛在身后。"
+
+msgid "Auf dem zweiten Absatz lehnt eine feine Klinge im Kristall, aber die Hitze beißt schon an den Knöcheln."
+msgstr "第二层岩阶的晶体里斜倚着一把细刃，但热气已经开始灼咬你的指节。"
+
+msgid "Weiter hinabgreifen"
+msgstr "再往深处伸手"
+
+msgid "Verliere 7 Leben. Schärfe 2 zufällige Karten. Danach geht es noch tiefer."
+msgstr "失去7点生命。随机打磨2张牌。之后还能探得更深。"
+
+msgid "Die Kante versengt deinen Ärmel, doch deine Werkzeuge singen vor Schärfe."
+msgstr "岩边烤焦了你的袖口，可你的工具锋利得仿佛在轻鸣。"
+
+msgid "Mit dem Lohn abziehen"
+msgstr "拿着铜币离开"
+
+msgid "Man muss wissen, wann der Arm lang genug war."
+msgstr "人得知道，胳膊伸到哪儿就该收手了。"
+
+msgid "Ganz unten ruht etwas Altes im Goldglanz, so tief, dass die Wände der Spalte langsam atmen."
+msgstr "最底下的金光里静静躺着一件古物，深得连裂缝的岩壁都在缓缓起伏，像在呼吸。"
+
+msgid "Bis auf den Grund fassen"
+msgstr "一直探到最底"
+
+msgid "Finde ein Relikt. In 40 % der Fälle nimmst du einen Fluch mit."
+msgstr "获得一件遗物。有40%的几率带上一个诅咒。"
+
+msgid "Deine Hand schnappt zu und zieht es frei, bevor die Spalte sich schließt."
+msgstr "你一把抓住，赶在裂缝合拢之前将它抽了出来。"
+
+msgid "Etwas Kleines klammert sich an dein Handgelenk, als du dich losreißt."
+msgstr "你用力挣脱时，有个小小的东西攀在了你的手腕上。"
+
+msgid "Jetzt reicht es"
+msgstr "到此为止"
+
+msgid "Du ziehst den Arm heraus. Das Licht darunter erlischt sofort."
+msgstr "你抽回手臂。底下的光立刻熄灭了。"
+
+msgid "Die Schwarzbrennerei"
+msgstr "私酿酒坊"
+
+msgid "In einer Nische blubbert eine Kupferdestille über einer blauen Flamme. Niemand ist da, aber drei Kolben dampfen in verschiedenen Farben."
+msgstr "壁龛里，一只铜蒸馏器正架在蓝色火苗上咕嘟冒泡。四下无人，三个烧瓶却冒着不同颜色的蒸汽。"
+
+msgid "Zwei Tränke zusammengießen"
+msgstr "把两瓶药水倒在一起"
+
+msgid "Gib 1 Trank ab. Am Gürtel ist ab jetzt 1 Platz mehr, dazu eine kostbare Karte."
+msgstr "交出1瓶药水。此后腰带多1个位置，另得一张稀有牌。"
+
+msgid "Es knallt leise wie ein Korken. Der Rest am Boden riecht nach etwas Großem."
+msgstr "传来一声轻响，像拔开木塞。瓶底剩下的那点东西闻起来不同寻常。"
+
+msgid "Einen Sud überkochen lassen"
+msgstr "让一锅药汁煮沸溢出"
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug 1 Licht mehr."
+msgstr "交出1瓶药水。下一场战斗：获得3点力道，第一回合多1点灯火。"
+
+msgid "Ein einziger Schluck brennt bis in die Fingerspitzen."
+msgstr "只抿一口，灼热便直冲指尖。"
+
+msgid "Den milden Rest abfüllen"
+msgstr "装走温和的余液"
+
+msgid "Finde 1 Trank und 25 Lohn."
+msgstr "获得1瓶药水和25枚铜币。"
+
+msgid "Nichts Besonderes, aber ehrlich gebrannt."
+msgstr "算不上珍品，但酿得实实在在。"
+
+msgid "Der Fluchschmied"
+msgstr "锻咒铁匠"
+
+msgid "An einer Esse ohne Feuer schlägt ein krummer Mann mit der Zange auf dunkle Splitter ein. „Schlechte Gedanken“, brummt er, „geben den härtesten Stahl.“"
+msgstr "一座没有火的锻炉旁，一个驼背男人用铁钳夹着暗色碎片敲打。“坏念头，”他低声嘟囔，“才打得出最硬的钢。”"
+
+msgid "Einen Fluch umschmieden lassen"
+msgstr "请他重锻一个诅咒"
+
+msgid "Entferne einen Fluch und bekomme eine geschärfte kostbare Karte."
+msgstr "移除一个诅咒，获得一张已打磨的稀有牌。"
+
+msgid "Einmal gehämmert, zweimal abgeschreckt. Was dich beschwert hat, schneidet jetzt."
+msgstr "一锤锻打，两次淬火。曾经拖累你的东西，如今成了利刃。"
+
+msgid "Eine Last gegen Schärfe tauschen"
+msgstr "以重担换锋利"
+
+msgid "Nimm einen Fluch mit. Schärfe 2 Karten deiner Wahl."
+msgstr "带上一个诅咒。打磨2张你选择的牌。"
+
+msgid "Er steckt dir den dunklen Splitter in die Tasche und reicht dir zwei blitzende Klingen."
+msgstr "他把暗色碎片塞进你口袋，递过来两把雪亮的刀刃。"
+
+msgid "Die Zange liegen lassen"
+msgstr "不碰那把铁钳"
+
+msgid "Finde 15 Lohn."
+msgstr "获得15枚铜币。"
+
+msgid "„Kommst wieder“, ruft er dir nach."
+msgstr "“你还会回来的。”他在身后喊道。"
+
+msgid "Die Wettbude"
+msgstr "赌坊小摊"
+
+msgid "Eine kleine Holztheke mit leerer Schiefertafel und gestapelten Münzen. „Der nächste Gang wird laut“, sagt eine Stimme aus dem Dunkel. „Wie hoch gehst du mit?“"
+msgstr "一张小木柜台，上面摆着空白的石板和叠好的硬币。“下一条巷道会很热闹，”黑暗里传出一个声音，“你敢押多少？”"
+
+msgid "Alles auf den Kampf setzen"
+msgstr "全押在这一战上"
+
+msgid "Kampf gegen einen brennenden Nachtwächter. Doppeltes Erz und ein Relikt."
+msgstr "与一个燃烧的守夜人战斗。获胜得双倍矿石和一件遗物。"
+
+msgid "Die Tafel klappt um. Am Ende der Gasse schlägt eine Laterne gegen Eisen."
+msgstr "石板翻了过去。巷子尽头，一盏提灯敲上了铁器。"
+
+msgid "Auf schnelles Ende wetten"
+msgstr "押一场速胜"
+
+msgid "Gib 40 Lohn. In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "付40枚铜币。接下来3场战斗：战斗开始时获得2点力道。"
+
+msgid "Eine kalte Hand schiebt dir einen gestempelten Zettel zu."
+msgstr "一只冰凉的手把一张盖了章的票据推到你面前。"
+
+msgid "Nur die Kreide einstecken"
+msgstr "只顺走粉笔"
+
+msgid "Hinter der Tafel klemmten noch ein paar Münzen."
+msgstr "石板后面还卡着几枚硬币。"
+
+msgid "Die Rückwärtsuhr"
+msgstr "倒走之钟"
+
+msgid "Auf einer Werkbank dreht sich ein gewaltiges Messingwerk gegen den Zeigersinn. Wenn du die Hand darüberhältst, kribbeln die alten Narben."
+msgstr "工作台上，一座庞大的黄铜机芯正逆着时针转动。把手悬在上面时，旧伤疤隐隐发麻。"
+
+msgid "Zwei Marken einschmelzen"
+msgstr "熔掉两枚牌子"
+
+msgid "Entferne 2 Karten deiner Wahl. Dafür 40 Lohn."
+msgstr "移除2张你选择的牌。获得40枚铜币。"
+
+msgid "Das Werk tickt zweimal rückwärts, und deine Tasche ist leichter."
+msgstr "机芯倒着滴答了两声，你的行囊轻了不少。"
+
+msgid "Einen Augenblick festhalten"
+msgstr "留住一个瞬间"
+
+msgid "Verliere 6 höchstes Leben. Verdopple eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "生命上限−6。复制一张你选择的牌，并随机打磨一张牌。"
+
+msgid "Für einen Herzschlag stehst du zweimal im Raum."
+msgstr "有那么一刹那，屋里站着两个你。"
+
+msgid "Eine Feder abnehmen"
+msgstr "取下一根发条"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 8 Leben."
+msgstr "从3张稀有牌中选1张。失去8点生命。"
+
+msgid "Sie schnellt auf deine Finger, lässt sich aber bändigen."
+msgstr "它猛地弹上你的手指，好在终究被你驯服了。"
+
+msgid "Der verdeckte Händler"
+msgstr "遮面商贩"
+
+msgid "Unter einer tief hängenden Laterne stehen drei verschlossene Kisten auf rotem Tuch. Der Mann im Mantel hebt die Hände: „Immer eine nach der anderen.“"
+msgstr "低垂的提灯下，红布上摆着三只上了锁的箱子。穿大衣的男人抬起双手：“每次只看一只。”"
+
+msgid "Erste Kiste kaufen"
+msgstr "买下第一只箱子"
+
+msgid "Gib 35 Lohn. Finde einen Trank und 1 geschärfte zufällige Karte."
+msgstr "付35枚铜币。获得一瓶药水和1张随机的已打磨牌。"
+
+msgid "Der Deckel springt auf. Er schiebt schon die mittlere Kiste vor."
+msgstr "箱盖弹开了。他已经把中间那只箱子推了过来。"
+
+msgid "Er schlägt das Tuch wieder über die Kisten."
+msgstr "他又把红布盖回了箱子上。"
+
+msgid "Die mittlere Kiste ist schwerer und riecht nach altem Öl. „Diesmal nicht mit Geld“, flüstert er."
+msgstr "中间这只箱子更沉，带着陈年机油的味道。“这一次不要钱，”他低语道。"
+
+msgid "Zweite Kiste öffnen"
+msgstr "打开第二只箱子"
+
+msgid "Verliere 9 Leben. Nimm eine von 3 kostbaren Karten."
+msgstr "失去9点生命。从3张稀有牌中选1张。"
+
+msgid "Der Riegel klemmt kurz an deinem Daumen, dann liegt der Inhalt frei."
+msgstr "插销夹了一下你的拇指，随后里面的东西露了出来。"
+
+msgid "Lieber die dritte Kiste sehen"
+msgstr "还是看看第三只箱子"
+
+msgid "Gib 55 Lohn. Finde ein Relikt."
+msgstr "付55枚铜币。获得一件遗物。"
+
+msgid "Er nickt anerkennend. Die kleinste Kiste war immer die teuerste."
+msgstr "他赞许地点点头。最小的那只箱子向来最贵。"
+
+msgid "Genug gehandelt"
+msgstr "交易到此为止"
+
+msgid "„Ein kluger Kunde“, murmelt er und löscht die Lampe."
+msgstr "“聪明的客人。”他低语一句，熄灭了灯。"
+
+msgid "Das Eichamt"
+msgstr "检定所"
+
+msgid "Auf einer grauen Steinplatte steht eine Messingwaage. Links liegt ein klarer Kristall, rechts eine Feder. Sie stehen nicht im Gleichgewicht."
+msgstr "灰石板上立着一架黄铜天平。左边放着一块透明晶体，右边是一根羽毛。两边并不平衡。"
+
+msgid "Last abwiegen und abgeben"
+msgstr "称量并卸下重负"
+
+msgid "Gib 35 Lohn. Nimm deine Spur der Eigenkraft um 1 zurück und heile 10 Leben."
+msgstr "付35枚铜币。你的自身之痕减1，并恢复10点生命。"
+
+msgid "Die Zunge der Waage zittert und kommt genau in der Mitte zur Ruhe."
+msgstr "天平的指针微微颤动，最终稳稳停在正中。"
+
+msgid "Schwerer werden"
+msgstr "变得更沉重"
+
+msgid "Deine Spur der Eigenkraft wächst um 1. Dafür findest du ein Relikt."
+msgstr "你的自身之痕加1。作为回报，获得一件遗物。"
+
+msgid "Die Schale sinkt tief. Aus der Schublade unter dem Tisch schiebt sich ein altes Stück."
+msgstr "秤盘深深下沉。桌下的抽屉里滑出一件旧物。"
+
+msgid "Die Gewichte mitnehmen"
+msgstr "带走配重"
+
+msgid "Gutes Messing. Unten fragt niemand nach dem Eichstempel."
+msgstr "上好的黄铜。到了底下，没人会查检定印章。"
+
+msgid "Die drei Feuerkörbe"
+msgstr "三只火盆"
+
+msgid "Drei Eisenkörbe brennen mitten im Stollen: rot, blau und golden. Jeder wärmt anders, aber nur eine Glut hält bis zu den nächsten Gängen."
+msgstr "巷道正中燃着三只铁火盆：红的、蓝的、金的。每一只暖意都不同，但只有一种余烬能留到接下来的几段路。"
+
+msgid "Am roten Feuer wärmen"
+msgstr "在红火旁烤火"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "接下来3场战斗：战斗开始时获得2点力道。"
+
+msgid "Deine Arme werden schwer und ruhig zugleich."
+msgstr "你的双臂变得既沉稳又有力。"
+
+msgid "Am blauen Feuer wärmen"
+msgstr "在蓝火旁烤火"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 12 Deckung."
+msgstr "接下来3场战斗：第一回合获得12点格挡。"
+
+msgid "Kühle Luft legt sich wie ein Mantel um deine Schultern."
+msgstr "微凉的空气像大衣一样披上你的肩头。"
+
+msgid "Am goldenen Feuer wärmen"
+msgstr "在金火旁烤火"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug ziehe 2 Karten mehr."
+msgstr "接下来3场战斗：第一回合多抽2张牌。"
+
+msgid "Die Funken tanzen genau dort, wo du gleich hinsehen musst."
+msgstr "火星恰恰跳在你正要看去的地方。"
+
+msgid "Die Vitrine"
+msgstr "玻璃展柜"
+
+msgid "Mitten auf dem Pflaster steht ein hoher Schaukasten unter einem einsamen Lichtstrahl. Darin dreht sich langsam ein goldenes Stück."
+msgstr "石板路中央立着一只高大的展柜，上方落下一束孤零零的光。里面有件金色器物正在缓缓旋转。"
+
+msgid "Gegen ein eigenes Relikt tauschen"
+msgstr "用自己的遗物交换"
+
+msgid "Gib ein zufälliges Relikt her. Nimm eine von 3 kostbaren Karten und 100 Lohn."
+msgstr "交出一件随机遗物。从3张稀有牌中选1张，并得100枚铜币。"
+
+msgid "Die Scheibe gibt lautlos nach, als wäre sie schon auf dich eingestellt gewesen."
+msgstr "玻璃无声地让开，仿佛早就为你调好了机关。"
+
+msgid "Das Glas einschlagen"
+msgstr "砸碎玻璃"
+
+msgid "Kampf gegen einen Blechernen Schutzmann und eine Gehende Uhr. Danach 2 Relikte."
+msgstr "与一个铁皮警察和一座走路的钟战斗。获胜得2件遗物。"
+
+msgid "Die Scherben klingeln die ganze Straße hinunter. Zwei Schatten lösen sich aus dem Torbogen."
+msgstr "碎玻璃叮叮当当滚了一整条街。两道黑影从拱门下走了出来。"
+
+msgid "Nur das Schild lesen"
+msgstr "只读一读标牌"
+
+msgid "Finde 20 Lohn."
+msgstr "获得20枚铜币。"
+
+msgid "Darunter steht kein Preis, aber im Sockel klemmte Wechselgeld."
+msgstr "下面没写价钱，但底座里卡着些零钱。"
+
+msgid "Das Salzfass"
+msgstr "盐桶"
+
+msgid "Auf einem nassen Steg steht ein übervolles Fass mit grobem, schimmerndem Salz. Jedes Korn knistert, wenn man ihm zu nahe kommt."
+msgstr "潮湿的木栈道上摆着一只装得满溢的木桶，里面是闪闪发亮的粗盐。靠得太近，每颗盐粒都在细碎作响。"
+
+msgid "Die Wunden einreiben"
+msgstr "往伤口上擦盐"
+
+msgid "Verliere 12 Leben. Höchstes Leben +10."
+msgstr "失去12点生命。生命上限+10。"
+
+msgid "Es brennt weiß vor den Augen, aber die Haut darunter wird hart wie Leder."
+msgstr "眼前痛得发白，但底下的皮肤却硬得像皮革一样。"
+
+msgid "Salzwasser schöpfen"
+msgstr "舀起盐水"
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf 1 Licht mehr im ersten Zug."
+msgstr "生命上限−6。恢复全部生命，下一场战斗第一回合多1点灯火。"
+
+msgid "Ein tiefer Zug, und alle Müdigkeit fällt ab — nur etwas anderes schrumpft dabei mit."
+msgstr "深深饮下一口，所有疲惫一扫而空——只是另一样东西也随之缩水了。"
+
+msgid "Eine Handvoll einpacken"
+msgstr "抓一把包起来"
+
+msgid "Finde 1 Trank und 5 Erz."
+msgstr "获得1瓶药水和5点矿石。"
+
+msgid "Unten hält Salz länger als Brot."
+msgstr "在底下，盐比面包更耐放。"
+
+msgid "Der alte Taucheranzug"
+msgstr "旧潜水服"
+
+msgid "Auf den Planken sitzt ein schwerer Messinghelm samt Anzug, noch feucht. Tief im klaren Wasser unter dem Steg schimmert es in drei Stufen."
+msgstr "木板上放着一顶沉重的黄铜头盔和整套潜水服，还带着湿气。栈道下清澈的深水里，分作三层泛着微光。"
+
+msgid "Flach abtauchen"
+msgstr "浅潜下去"
+
+msgid "Verliere 5 Leben. Finde 8 Erz. Danach kannst du tiefer tauchen."
+msgstr "失去5点生命。获得8点矿石。之后可以潜得更深。"
+
+msgid "Der Schlauch pfeift, aber du hebst eine volle Hand Erz vom Grund."
+msgstr "气管嘶嘶作响，不过你从水底捞起满满一把矿石。"
+
+msgid "Am Steg bleiben"
+msgstr "留在栈道上"
+
+msgid "Der Helm sieht dir nach, bis das Wasser still wird."
+msgstr "那顶头盔目送着你，直到水面归于平静。"
+
+msgid "Zehn Meter tiefer liegt eine trockene Blechbüchse zwischen den Algen. Der Druck auf der Brust wird spürbar."
+msgstr "再往下十米，水草间躺着一只干爽的铁皮盒。胸口已经能感到水压。"
+
+msgid "Noch tiefer gehen"
+msgstr "再往下潜"
+
+msgid "Verliere 7 Leben. Finde eine geschärfte seltene Karte. Danach lockt der Grund."
+msgstr "失去7点生命。获得一张已打磨的罕见牌。更深的水底仍在诱人。"
+
+msgid "Die Ohren sausen, doch die Büchse lässt sich aufdrehen."
+msgstr "双耳嗡嗡作响，好在铁盒拧得开。"
+
+msgid "Auftauchen"
+msgstr "浮上水面"
+
+msgid "Du ziehst an der Leine und schnappst oben dankbar nach Luft."
+msgstr "你拉动绳索，回到水面上，感激地大口喘气。"
+
+msgid "Ganz unten ruht eine schwere Truhe im blauen Schlick. Noch ein Atemzug reicht kaum."
+msgstr "最底下的蓝色淤泥里沉着一只沉重的箱子。剩下的那口气几乎不够用了。"
+
+msgid "Bis zum Grund tauchen"
+msgstr "潜到水底"
+
+msgid "Verliere 10 Leben. Finde ein Relikt und 50 Lohn."
+msgstr "失去10点生命。获得一件遗物和50枚铜币。"
+
+msgid "Mit letzter Luft stemmst du den Deckel auf und stößt dich nach oben ab."
+msgstr "凭着最后一口气，你撬开箱盖，双脚一蹬浮了上去。"
+
+msgid "Jetzt hinauf"
+msgstr "现在就上去"
+
+msgid "Besser lebendig am Steg als reich am Grund."
+msgstr "宁可活着站在栈道上，也别发了财沉在水底。"
+
+msgid "Die offenen Flaschen"
+msgstr "敞口的瓶子"
+
+msgid "Halb versunken im seichten Wasser stehen bunte Flaschen. Aus einer steigt goldener Rauch und wickelt sich fragend um deinen Gürtel."
+msgstr "浅水里半沉着几只彩色的瓶子。其中一只升起金色的烟，试探似的缠上你的腰带。"
+
+msgid "Alle Tränke neu mischen"
+msgstr "重新调配所有药水"
+
+msgid "Tausche alle Tränke am Gürtel aus. Dazu 1 Platz mehr am Gürtel und 1 Trank."
+msgstr "替换腰带上的所有药水。另加1个腰带位置和1瓶药水。"
+
+msgid "Die Farben wirbeln durcheinander und setzen sich klarer wieder ab."
+msgstr "各种颜色旋转交融，又沉淀得更加清澈。"
+
+msgid "Den Rauch einatmen"
+msgstr "吸入这缕烟"
+
+msgid "In den nächsten 3 Kämpfen: Alle Gegner beginnen 3-mal mürbe."
+msgstr "接下来3场战斗：所有敌人开始时带有3层脆弱。"
+
+msgid "Es riecht nach Gewitter über dem Meer. Jede Rüstung wirkt plötzlich dünn."
+msgstr "闻起来像海面上的雷雨。每副护甲顿时显得单薄无比。"
+
+msgid "Den Korken wieder draufdrücken"
+msgstr "把软木塞重新按回去"
+
+msgid "Ein leises Seufzen aus dem Glas, dann Ruhe."
+msgstr "玻璃瓶里传出一声轻叹，随即归于寂静。"
+
+msgid "Die Strandgut-Auktion"
+msgstr "漂流物拍卖"
+
+msgid "Auf dem Steg steht ein leeres Pult mit einer Messingglocke. Niemand ist zu sehen, doch als du herantrittst, läutet die Glocke einmal: „Dreißig Lohn für die Kiste!“"
+msgstr "栈道上摆着一张空讲台，上面放着一只黄铜铃。四下不见人影，可你一走近，铜铃便叮地一响：“这只箱子，三十枚铜币！”"
+
+msgid "30 Lohn bieten"
+msgstr "出价30枚铜币"
+
+msgid "Gib 30 Lohn. Vielleicht gehört die Kiste dir — oder jemand überbietet."
+msgstr "付30枚铜币。箱子也许归你——或者有人加价。"
+
+msgid "Eine unsichtbare Stimme aus dem Nebel ruft sofort: „Sechzig!“"
+msgstr "雾里立刻传来一个看不见的声音：“六十！”"
+
+msgid "Nur die Kisten durchstöbern"
+msgstr "只翻翻旁边的箱子"
+
+msgid "Neben dem Pult lag noch ein verlorener Beutel."
+msgstr "讲台旁边还躺着一只遗落的钱袋。"
+
+msgid "Die Glocke schwingt ungeduldig. Der Nebel bietet mit."
+msgstr "铜铃不耐烦地摇晃起来。浓雾也在跟着竞价。"
+
+msgid "Noch 45 Lohn drauflegen"
+msgstr "再加45枚铜币"
+
+msgid "Gib 45 Lohn. Finde ein Relikt und 1 Trank."
+msgstr "付45枚铜币。获得一件遗物和1瓶药水。"
+
+msgid "„Zum Dritten!“ Die Glocke verstummt, und das Schloss springt auf."
+msgstr "“第三次！”铜铃停了，锁也应声弹开。"
+
+msgid "Aussteigen"
+msgstr "退出竞价"
+
+msgid "Finde eine seltene Karte als Trost."
+msgstr "获得一张罕见牌聊作安慰。"
+
+msgid "Etwas Kleines rutscht über die Planken vor deine Füße."
+msgstr "有个小东西顺着木板滑到你脚边。"
+
+msgid "Das singende Riff"
+msgstr "歌唱的礁石"
+
+msgid "Zwischen den Klippen ragen helle Kristallnadeln aus dem Wasser. Wenn eine Welle sie streift, klingt jeder Ton zweimal nach."
+msgstr "崖石之间，雪亮的晶体细针探出水面。每当浪花拂过，每一个音都会回响两遍。"
+
+msgid "Dem Echo lauschen"
+msgstr "倾听回声"
+
+msgid "In den nächsten 2 Kämpfen wirkt deine erste Karte jedes Zuges zweimal. Dafür 1 Fluch."
+msgstr "接下来2场战斗中，你每回合打出的第一张牌生效两次。作为交换，获得1个诅咒。"
+
+msgid "Der Klang bleibt in deinen Ohren hängen, süß und ein wenig zu laut."
+msgstr "那声音久久徘徊在耳畔，甜美，却又响得过了头。"
+
+msgid "Einen Kristall abschlagen"
+msgstr "敲下一根晶体"
+
+msgid "Das Riff bricht mitten im Ton ab und schweigt."
+msgstr "礁石在半个音里骤然中断，从此沉默。"
+
+msgid "Vorbeirudern"
+msgstr "划船绕过"
+
+msgid "Finde 7 Erz."
+msgstr "获得7点矿石。"
+
+msgid "Am Rand des Riffs schimmert gutes Gestein."
+msgstr "礁石边缘闪着成色极好的矿岩。"
+
+msgid "Der Wolkenamboss"
+msgstr "云上铁砧"
+
+msgid "Auf einer Klippe aus Nebel und Stein steht ein riesiger Amboss. Jeder Hammerschlag klingt hier oben wie fernes Wetterleuchten."
+msgstr "雾与岩石构成的悬崖上，立着一座巨大的铁砧。在这里敲下的每一锤，听起来都像远方的闪电。"
+
+msgid "Alle Grundkarten schärfen"
+msgstr "打磨所有基础牌"
+
+msgid "Verliere 8 höchstes Leben. Alle Grundkarten in deinem Deck werden geschärft."
+msgstr "生命上限−8。打磨你牌组中的所有基础牌。"
+
+msgid "Funken treiben waagerecht in die Wolken. Das alte Werkzeug glänzt wie neu."
+msgstr "火星横着飘进云层。老工具亮得焕然一新。"
+
+msgid "Eine Karte verdoppeln"
+msgstr "复制一张牌"
+
+msgid "Ein Schlag, ein klarer Klang, und es liegen zwei vor dir."
+msgstr "一锤落下，清音一响，面前便躺着两张一模一样的。"
+
+msgid "Altes Eisen einschmelzen"
+msgstr "熔掉旧铁"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 50 Lohn."
+msgstr "移除一张你选择的牌。获得50枚铜币。"
+
+msgid "Was weg ist, trägt nicht mehr nach unten."
+msgstr "扔掉了的东西，就不再拖你往下沉。"
+
+msgid "Die Sternenkarte"
+msgstr "星图"
+
+msgid "Auf einer steinernen Balustrade liegt eine riesige Himmelskarte, darauf zwei Zirkel aus Messing. Die eingezeichneten Sterne bewegen sich langsam."
+msgstr "石栏杆上摊着一幅巨大的天体图，上面放着两把黄铜圆规。画在上面的星星正在缓缓移动。"
+
+msgid "Den Kurs für diese Sohle abstecken"
+msgstr "为这一层定下航向"
+
+msgid "Gib 50 Lohn. Auf dieser Sohle: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "付50枚铜币。在这一层：每回合开始时预见2。"
+
+msgid "Du weißt schon, was hinter der nächsten Wolke liegt."
+msgstr "你已经知道下一朵云后藏着什么了。"
+
+msgid "Neue Wege eintragen"
+msgstr "绘入新路"
+
+msgid "Verliere 8 Leben. Auf dieser Sohle nach Kämpfen 1 Karte mehr zur Auswahl."
+msgstr "失去8点生命。在这一层，战斗后多1张牌可选。"
+
+msgid "Die Zirkelspitze sticht kurz, aber die Linien stimmen."
+msgstr "圆规尖轻刺了一下，但画出的线条分毫不差。"
+
+msgid "Die Karte aufrollen"
+msgstr "卷起星图"
+
+msgid "Zwischen den Seiten rieselt Sternenstaub, schwer wie Erz."
+msgstr "纸页间簌簌落下星尘，沉得像矿石。"
+
+msgid "Das Luftschiff am Steg"
+msgstr "栈桥旁的飞艇"
+
+msgid "Ein altes Messingschiff wiegt sich sanft an den Tauen. An Deck steht ein fremder Kapitän — oder nur ein Sturm, der eine Mütze trägt."
+msgstr "一艘古老的黄铜飞艇拴在缆绳上轻轻摇晃。甲板上站着一位陌生的船长——或者只是一场戴着帽子的风暴。"
+
+msgid "Um die Fracht kämpfen"
+msgstr "争夺货物"
+
+msgid "Kampf gegen ein brennendes Gewitter. Bei Sieg: eine legendäre Karte zur Wahl und ein Relikt."
+msgstr "与一场燃烧的雷雨战斗。获胜可得一张自选传说牌和一件遗物。"
+
+msgid "Die Taue reißen, und der Himmel über dem Steg wird schwarz."
+msgstr "缆绳崩断，栈桥上方的天空瞬间漆黑。"
+
+msgid "Ein Stück mitfliegen"
+msgstr "搭一程顺风艇"
+
+msgid "Heile 20 Leben und finde 1 Trank."
+msgstr "恢复20点生命并获得1瓶药水。"
+
+msgid "Keiner fragt, wohin. Der Wind trägt dich zwei Wolken weiter."
+msgstr "没人问去哪儿。风把你送出了两朵云那么远。"
+
+msgid "Proviant tauschen"
+msgstr "交换补给"
+
+msgid "Tausche eine Karte deiner Wahl gegen eine zufällige seltene. Finde 35 Lohn."
+msgstr "用一张你选择的牌换一张随机的罕见牌。获得35枚铜币。"
+
+msgid "Aus der Kombüse reicht man dir ein warmes Paket."
+msgstr "有人从船舱厨房递给你一包温热的东西。"
+
+msgid "Die große Pendeluhr"
+msgstr "大摆钟"
+
+msgid "Zwischen zwei Nebelsäulen tickt eine mannshohe Standuhr. Ihr Zifferblatt hat keine Stunden, sondern kleine Zeichen für Glück und Pech."
+msgstr "两根雾柱之间，一座一人高的立钟正在滴答走动。表盘上没有小时，只有代表好运与厄运的小符号。"
+
+msgid "Am Pendel anstoßen"
+msgstr "轻推钟摆"
+
+msgid "Finde 50 Lohn und 6 Erz. Danach kannst du noch einmal drehen."
+msgstr "获得50枚铜币和6点矿石。之后还能再转一次。"
+
+msgid "Die Zahnräder singen. Der Zeiger zittert vor dem nächsten Feld."
+msgstr "齿轮发出轻鸣。指针停在下一格前微微发抖。"
+
+msgid "Die Uhr anhalten"
+msgstr "停住大钟"
+
+msgid "Für einen Moment vergeht keine Zeit. Das tut gut."
+msgstr "有那么一会儿，时间不再流逝。这感觉真好。"
+
+msgid "Das Werk läuft schneller. Die Zeiger stehen knapp vor einem goldenen Zeichen — daneben wartet ein schwarzes."
+msgstr "机芯转得更快了。指针紧贴在一个金色符号前面——紧挨着它的，是一个黑色符号。"
+
+msgid "Noch einmal drehen"
+msgstr "再转一次"
+
+msgid "In 60 % der Fälle ein Relikt und 1 Karte schärfen, sonst ein Fluch und 8 Leben Verlust."
+msgstr "有60%的几率获得一件遗物并打磨1张牌，否则获得一个诅咒并失去8点生命。"
+
+msgid "Die Glocke schlägt hell. Eine Klappe im Sockel springt auf."
+msgstr "钟声清脆一响。底座里弹开一道小门。"
+
+msgid "Die Feder schnarrt laut und schlägt dir über die Hand."
+msgstr "发条刺耳地一震，狠狠抽在你手背上。"
+
+msgid "Es dabei belassen"
+msgstr "就此作罢"
+
+msgid "Du trittst zurück, bevor die nächste Stunde schlägt."
+msgstr "在下一个整点敲响前，你退后了一步。"
+
+msgid "Der vernagelte Stollen"
+msgstr "钉死的巷道"
+
+msgid "Hinter losen Brettern verbirgt sich eine alte Kammer mit Kisten, Seilen und Werkbänken. Jemand hat hier Vorräte zurückgelassen."
+msgstr "松动的木板后面藏着一间旧石室，堆着箱子、绳索和工作台。有人在这里留下过存货。"
+
+msgid "Die Ausrüstung ausmisten"
+msgstr "清理装备"
+
+msgid "Verliere 10 Leben. Entferne 2 Karten deiner Wahl."
+msgstr "失去10点生命。移除2张你选择的牌。"
+
+msgid "Die Nägel wehren sich, aber dein Bündel ist danach halb so schwer."
+msgstr "铁钉顽抗了一番，但完事后你的包裹轻了一半。"
+
+msgid "Die hintere Kiste aufbrechen"
+msgstr "撬开后面的箱子"
+
+msgid "Finde ein Relikt und 1 Fluch."
+msgstr "获得一件遗物和1个诅咒。"
+
+msgid "Sie war aus gutem Grund vernagelt. Du nimmst trotzdem, was drin lag."
+msgstr "它被钉死是有道理的。可你还是拿走了里面的东西。"
+
+msgid "Frisches Lampenöl zapfen"
+msgstr "灌些新灯油"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 1 Licht mehr."
+msgstr "接下来3场战斗：第一回合多1点灯火。"
+
+msgid "Klares Öl. Die Flamme steht kerzengerade."
+msgstr "清亮的灯油。火苗直直地立着。"
+
+msgid "Die Echokammer"
+msgstr "回音室"
+
+msgid "Ein rundes Steingewölbe, in der Mitte eine einsame Laterne. Jedes Geräusch kommt dreimal aus den Bögen zurück, und jedes Mal ein wenig deutlicher."
+msgstr "一座圆形石拱室，正中孤零零放着一盏提灯。每一声响动都会从拱壁传回三次，一次比一次更清晰。"
+
+msgid "Eine Karte doppelt rufen"
+msgstr "唤出双份回声"
+
+msgid "Verdopple eine Karte deiner Wahl. Dafür 10 Leben Verlust."
+msgstr "复制一张你选择的牌。作为交换，失去10点生命。"
+
+msgid "Das Echo legt dir das Abbild direkt in die offene Hand."
+msgstr "回声把那张复本直接放进你摊开的手心里。"
+
+msgid "Die Laterne schärfen lassen"
+msgstr "让回声打磨提灯"
+
+msgid "Der Klang schneidet wie Glas."
+msgstr "那声音锋利得像玻璃。"
+
+msgid "Schweigend sammeln"
+msgstr "静静拾取"
+
+msgid "Kein Laut. Nur das leise Knirschen der Sohlen."
+msgstr "没有一点声响，只有鞋底轻轻的摩擦声。"
+
+msgid "Ein Faden Rot"
+msgstr "一缕红线"
+
+msgid "An einem rostigen Nagel im Stempel hängt ein ausgefranster roter Wollschal. Du fasst instinktiv an deinen Hals — deiner ist noch da, aber an genau derselben Stelle fehlt ein Stück."
+msgstr "坑木的锈钉上挂着一条磨毛了的红毛线围巾。你本能地摸向脖子——你的还在，但恰恰就在同一个位置缺了一块。"
+
+msgid "Den Faden herausziehen"
+msgstr "抽出那根红线"
+
+msgid "Er riecht nach Kohlenstaub und nach dem ersten Morgen, an dem du den Korb betratst."
+msgstr "它闻起来有煤灰的味道，还有你第一天踏进篮子那个清晨的气息。"
+
+msgid "Den Stempel prüfen"
+msgstr "检查那根坑木"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner."
+msgstr "接下来3场战斗：战斗开始时对所有敌人施加4层裂痕。"
+
+msgid "Dein rechter Arm kennt das Holz. Es war schon einmal knapp hier."
+msgstr "你的右臂认得这块木头。这里从前就险些出过事。"
+
+msgid "Ihn hängen lassen"
+msgstr "让它继续挂着"
+
+msgid "Vielleicht braucht ihn noch jemand, der den Weg zurück sucht."
+msgstr "也许还有某个在找回头路的人用得上它。"
+
+msgid "Noch ein Faden Rot"
+msgstr "又一缕红线"
+
+msgid "An demselben Nagel hängen jetzt zwei rote Fäden, sauber verknotet. Daneben lehnt ein kleiner Beutel, warm, als hätte ihn eben erst jemand abgestellt."
+msgstr "同一根钉子上如今挂着两缕红线，打着整齐的结。旁边靠着一只小布袋，还带着余温，像刚有人放下似的。"
+
+msgid "Den Beutel öffnen"
+msgstr "打开小布袋"
+
+msgid "Finde ein Relikt und 30 Lohn."
+msgstr "获得一件遗物和30枚铜币。"
+
+msgid "Kein Zettel drin. Du wüsstest die Handschrift ohnehin."
+msgstr "里面没有字条。反正你一眼就能认出那笔迹。"
+
+msgid "Einen dritten Knoten machen"
+msgstr "再打上第三个结"
+
+msgid "Dreimal hält besser als einmal."
+msgstr "三个结，总比一个牢靠。"
+
+msgid "Wo der Arm herkommt"
+msgstr "手臂的来处"
+
+msgid "In der Schieferwand ist eine dunkle Vertiefung, geformt wie ein Unterarm mit geballter Faust. Wenn du deinen Felsarm dagegenhältst, passt jeder Knöchel auf den Millimeter."
+msgstr "板岩壁上有道暗色的凹痕，形状正像一条握紧拳头的小臂。你把岩石手臂贴上去，每一处指节都分毫不差地严丝合缝。"
+
+msgid "Die Faust hineinlegen"
+msgstr "将拳头按进凹痕"
+
+msgid "Ein Stein mehr im Arm. Dafür findest du ein Relikt und 40 Lohn."
+msgstr "手臂多一层石化。作为回报，获得一件遗物和40枚铜币。"
+
+msgid "Der Berg drückt zurück — kurz, fest, wie ein alter Gruß. Etwas löst sich aus der Spalte."
+msgstr "大山回握了一下——短促、有力，像老友打招呼。裂缝里有什么东西松动落了下来。"
+
+msgid "Stein abklopfen"
+msgstr "敲落石壳"
+
+msgid "Ein Stein weniger im Arm. Heile 16 Leben."
+msgstr "手臂少一层石化。恢复16点生命。"
+
+msgid "Graue Splitter fallen auf deine Schuhe. Für eine Weile spürst du wieder Wärme in den Fingern."
+msgstr "灰色碎屑落在你的鞋面上。有那么一会儿，你的手指又感到了暖意。"
+
+msgid "Du ziehst den Ärmel herunter. Manche Fragen sind schwer genug."
+msgstr "你拉下袖子。有些问题本身就已经够沉重了。"
+
+msgid "Der Tisch in der Bergstraße"
+msgstr "山坡街的餐桌"
+
+msgid "Hinter einer halboffenen Tür steht der Küchentisch eurer alten Wohnung. Ein Stuhl ist leicht abgerückt, und auf der Platte dampfen zwei emaillierte Schüsseln Suppe."
+msgstr "半掩的门后摆着你们老屋的厨房餐桌。一张椅子微微拉开，桌面上放着两只冒热气的搪瓷汤碗。"
+
+msgid "Sich an den freien Platz setzen"
+msgstr "在空位上坐下"
+
+msgid "Höchstes Leben +6 und heile 18 Leben."
+msgstr "生命上限+6，并恢复18点生命。"
+
+msgid "Lauch, Kartoffeln, ein bisschen zu viel Salz. Genau wie früher. Niemand kommt herein."
+msgstr "韭葱、土豆，盐稍微放重了一点。和从前一模一样。没有人走进来。"
+
+msgid "Das Messer vom Tisch mitnehmen"
+msgstr "带走桌上的小刀"
+
+msgid "Es hat denselben kleinen Brandfleck am Griff wie oben."
+msgstr "刀柄上有着和上面那把一模一样的小焦痕。"
+
+msgid "Die Tür leise zuziehen"
+msgstr "轻轻带上房门"
+
+msgid "Es ist besser, wenn die Suppe warm bleibt."
+msgstr "让汤保持温热，这样更好。"
+
+msgid "Marke 311"
+msgstr "311号牌"
+
+msgid "In einer verlassenen Steigerstube hängt das Markenbrett. Auf dem offenen Schichtbuch stehen seitenweise dieselben Eintragungen, immer in deiner Handschrift — immer die 311."
+msgstr "废弃的工头室里挂着考勤牌板。摊开的值班簿上，一页又一页都是同样的记录，全是你的笔迹——永远都是311。"
+
+msgid "Eine Zeile streichen"
+msgstr "划掉一行"
+
+msgid "Die Tinte ist noch nicht ganz trocken. Ein Stück weiter oben raschelt Papier."
+msgstr "墨水还没完全干透。稍高一点的地方传来纸张沙沙声。"
+
+msgid "Das Buch durchblättern"
+msgstr "翻看值班簿"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 7 Leben."
+msgstr "从3张稀有牌中选1张。失去7点生命。"
+
+msgid "Zwischen den letzten Seiten steckt ein schweres Stück Eisen, scharf geschliffen."
+msgstr "最后几页之间夹着一块沉甸甸的铁片，磨得雪亮锋利。"
+
+msgid "Den Haken polieren"
+msgstr "擦亮挂钩"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn eine Stütze mit 8."
+msgstr "接下来3场战斗：战斗开始时立起8点的支柱。"
+
+msgid "Ordnung muss sein, sagt Odilie immer."
+msgstr "奥迪莉总说，规矩不能乱。"
+
+msgid "Salz im Gestein"
+msgstr "岩中之盐"
+
+msgid "Kaltes Meerwasser schwappt über eine niedrige Schieferbank. Wo die Gischt deinen rechten Arm trifft, löst sich alter grauer Staub in dünnen Fäden."
+msgstr "冰冷的海水漫过低矮的板岩滩。浪沫溅上你的右臂，陈年的灰尘便化作细丝散开。"
+
+msgid "Den Arm ins Wasser halten"
+msgstr "把手臂浸进水里"
+
+msgid "Ein Stein weniger im Arm. Heile 22 Leben."
+msgstr "手臂少一层石化。恢复22点生命。"
+
+msgid "Das Salz brennt in den Rissen, aber das Gelenk knackt endlich wieder leicht."
+msgstr "盐水在裂口里蛰得生疼，但关节终于又轻快地响了一声。"
+
+msgid "Salz in die Risse reiben"
+msgstr "把盐揉进裂痕"
+
+msgid "Schärfe 2 zufällige Karten. Verliere 6 Leben."
+msgstr "随机打磨2张牌。失去6点生命。"
+
+msgid "Es funkelt weiß zwischen dem dunklen Stein. Jeder Schlag sitzt härter."
+msgstr "暗色岩石间闪着白晶。每一击都更沉、更实。"
+
+msgid "Kristalle auflesen"
+msgstr "拾起盐晶"
+
+msgid "Krummholz zahlt gut für trockenes Tiefensalz."
+msgstr "克鲁姆霍尔茨给干透的深层盐出价很高。"
+
+msgid "Der zweite Hammer"
+msgstr "第二把锤子"
+
+msgid "An der Kante einer Wolkenklippe lehnt ein alter Fäustel. Der Holzgriff ist genau an den Stellen blank, an denen deine Finger liegen."
+msgstr "云崖边缘倚着一把老手锤。木柄磨得发亮的地方，正好贴合你的手指。"
+
+msgid "Ihn ausprobieren"
+msgstr "试着挥一挥"
+
+msgid "Finde eine legendäre Karte. Verliere 12 Leben."
+msgstr "获得一张传说牌。失去12点生命。"
+
+msgid "Er ist schwerer als deiner — und seltsamerweise leichter zugleich."
+msgstr "它比你的那把更沉——却又奇异地更轻。"
+
+msgid "Den eigenen daran wetzen"
+msgstr "拿自己的锤子在上面磨一磨"
+
+msgid "Schärfe 2 Karten deiner Wahl."
+msgstr "打磨2张你选择的牌。"
+
+msgid "Metall auf Metall. Der Ton trägt weit in den unteren Himmel."
+msgstr "铁碰铁。清音远远传进了下方的天空。"
+
+msgid "Ihn stehen lassen"
+msgstr "把它留在原地"
+
+msgid "Höchstes Leben +8."
+msgstr "生命上限+8。"
+
+msgid "Du hast schon einen. Und wer ihn hier abgestellt hat, weiß vermutlich, warum."
+msgstr "你已经有一把了。而把它放在这里的人，想必知道缘由。"
+
+msgid "Der kalte Meiler"
+msgstr "冷掉的炭窑"
+
+msgid "Mitten im Stollen steht ein sauber geschichteter Kohlenmeiler, genau wie oben an deinem Hang über Hollern. Er ist kalt — aber das Holz ist trocken."
+msgstr "巷道当中立着一座码得整整齐齐的炭窑，和你老家霍伦上方山坡上的那座一模一样。窑是冷的——但木头干透了。"
+
+msgid "Ihn wieder anfachen"
+msgstr "重新点起窑火"
+
+msgid "In den nächsten 3 Kämpfen: deine erste Hand glimmt schon, dazu 5 Rauch."
+msgstr "接下来3场战斗：你的起手牌已处于微燃状态，另得5点烟。"
+
+msgid "Ein einziger Funke reicht. Der vertraute Geruch füllt den ganzen Gang."
+msgstr "一颗火星就够了。熟悉的气味瞬间灌满整条巷道。"
+
+msgid "Gute Buche herausziehen"
+msgstr "抽出一根好硬木"
+
+msgid "Trocken wie Zunder. Du weißt genau, wie man damit umgeht."
+msgstr "干得像火绒。你最懂得怎么摆弄它。"
+
+msgid "Die Erde festklopfen"
+msgstr "拍实覆土"
+
+msgid "Ein ruhiger Griff, hundertmal geübt. Deine Schultern sinken."
+msgstr "沉稳的手法，早已练过百遍。你的双肩松弛下来。"
+
+msgid "Die fertige Kohle"
+msgstr "烧成的木炭"
+
+msgid "Dein Meiler hier unten ist durchgebrannt. Als du die Erde aufreißt, liegt tiefschwarze, klingende Kohle darunter — die beste, die du je gebrannt hast."
+msgstr "你在底下的这座炭窑已经烧透了。扒开覆土，下面躺着乌黑发亮、敲之有声的木炭——是你这辈子烧得最好的一窑。"
+
+msgid "Die Herzstücke herauslesen"
+msgstr "挑出窑心好炭"
+
+msgid "Finde ein Relikt und 50 Lohn."
+msgstr "获得一件遗物和50枚铜币。"
+
+msgid "Sie klingt wie Glas, wenn man sie aneinanderschlägt."
+msgstr "两块相碰，发出玻璃般的清响。"
+
+msgid "Eine Handvoll einstecken"
+msgstr "抓一把揣进兜里"
+
+msgid "Schärfe 2 zufällige Karten und 8 Erz."
+msgstr "随机打磨2张牌，并得8点矿石。"
+
+msgid "Gute Arbeit hält auch unter Tage."
+msgstr "好手艺，到了地底下也一样经得住。"
+
+msgid "Brot im Tuch"
+msgstr "布包里的面包"
+
+msgid "Auf einem bemoosten Baumstumpf liegt ein halber Laib Bauernbrot, sauber in helles Leinen gewickelt. Du erinnerst dich an die Sonntage, an denen immer ein Laib am Zaun lag."
+msgstr "长满青苔的树桩上放着半块农家面包，用干净的浅色亚麻布包着。你想起从前每个星期天，篱笆旁总会放着这样一块面包。"
+
+msgid "Essen und kurz ausruhen"
+msgstr "吃点东西，歇一会儿"
+
+msgid "Höchstes Leben +5 und heile 18 Leben."
+msgstr "生命上限+5，并恢复18点生命。"
+
+msgid "Noch lauwarm. Du hast nie gefragt, wer es hochgetragen hat. Vielleicht hättest du es tun sollen."
+msgstr "还带着一点温热。你从没问过是谁送上山的。或许当年该问一句的。"
+
+msgid "Das kühle Tuch auf die Brandmale legen"
+msgstr "把微凉的布敷在烙印上"
+
+msgid "Ein Brandmal weniger. Heile 10 Leben."
+msgstr "烙印减1。恢复10点生命。"
+
+msgid "Es zischt leise, dann lässt das Ziehen unter der Haut nach."
+msgstr "轻轻咝了一声，皮下的灼痛随之缓和下来。"
+
+msgid "Ein paar Münzen darunterlegen"
+msgstr "在布下压几枚硬币"
+
+msgid "Gib 20 Lohn. Nimm eine von 4 Karten."
+msgstr "付20枚铜币。从4张牌中选1张。"
+
+msgid "Man schuldet niemandem gern ein Brot."
+msgstr "谁都不愿白欠别人一块面包。"
+
+msgid "Am Waldrand von Unterhollern"
+msgstr "下霍伦的林边"
+
+msgid "Wo die letzte Straße endet, stehen hohe Bäume aus grauem, stehendem Rauch. Es riecht nach Harz und nach dem Herbst, in dem du nicht mehr ins Dorf gegangen bist."
+msgstr "最后一条路的尽头，矗立着灰色凝固烟雾化作的高树。空气里有松脂味，也有你不再回村子那个秋天的气息。"
+
+msgid "Eine alte Karte einäschern"
+msgstr "把一张旧牌烧成灰"
+
+msgid "Entferne eine Karte deiner Wahl. In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Rauch."
+msgstr "移除一张你选择的牌。接下来3场战斗：战斗开始时获得4点烟。"
+
+msgid "Sie löst sich ohne Flamme auf und zieht zu den Kronen empor."
+msgstr "它不见明火便化散开来，缓缓飘向树冠。"
+
+msgid "Durch den Rauch gehen"
+msgstr "穿过烟雾"
+
+msgid "Die Augen tränen, aber du kennst jeden Schritt blind."
+msgstr "烟熏得眼泪直流，但闭着眼你也认得每一步路。"
+
+msgid "Am Rand stehen bleiben"
+msgstr "停在林边"
+
+msgid "Auf dem Grenzstein liegt altes Holzgeld."
+msgstr "界石上放着旧时的柴薪钱。"
+
+msgid "Die zweite Ofentür"
+msgstr "第二扇炉门"
+
+msgid "In einer dunklen Mauer sitzt eine schwere gusseiserne Ofentür. Durch das Schlüsselloch glüht es orange, und auf dem Riegel ist dein eigenes Zeichen eingebrannt."
+msgstr "昏暗的墙上嵌着一扇沉重的铸铁炉门。锁孔里透出橙红的火光，门闩上烙着你自己的记号。"
+
+msgid "Mit bloßer Hand öffnen"
+msgstr "徒手拉开门"
+
+msgid "Ein Brandmal mehr. Dafür ein Relikt und eine kostbare Karte."
+msgstr "烙印加1。作为回报，获得一件遗物和一张稀有牌。"
+
+msgid "Es riecht kurz nach versengtem Leder. Drinnen lag etwas, das nur Hitze verträgt."
+msgstr "空气里掠过焦皮味。里面放着一件只耐高温的东西。"
+
+msgid "Die Klinke kalt werden lassen"
+msgstr "等门把手冷下来"
+
+msgid "Ein Brandmal weniger. Heile 12 Leben."
+msgstr "烙印减1。恢复12点生命。"
+
+msgid "Du wartest, bis der Riegel dunkel wird. Man muss nicht jedes Feuer anfassen."
+msgstr "你等到门闩暗下来。不是每一团火都非要去碰的。"
+
+msgid "Asche aus dem Kasten kehren"
+msgstr "清扫灰箱里的炉灰"
+
+msgid "Unten im Rost glänzen schwere Klumpen."
+msgstr "炉栅底下闪着沉甸甸的块矿。"
+
+msgid "Nasses Treibholz"
+msgstr "湿润的浮木"
+
+msgid "Am schwarzen Kieselstrand liegt verkohltes Treibholz. Obwohl die Wellen darüberlaufen, glimmt unter der Rinde noch ein schmaler orangefarbener Streifen."
+msgstr "黑色砾石滩上躺着一段烧焦的浮木。尽管浪头一遍遍冲刷，树皮下仍有一道细细的橙色余火在微燃。"
+
+msgid "Die Glut anblasen"
+msgstr "吹旺余烬"
+
+msgid "Schärfe 1 zufällige Karte. Danach kannst du weiter anfachen."
+msgstr "随机打磨1张牌。之后还可以继续吹旺。"
+
+msgid "Zischender Dampf steigt auf, und die Glut frisst sich tiefer ins nasse Holz."
+msgstr "白汽咝咝升起，暗火朝湿木头更深处咬了进去。"
+
+msgid "Dich ruhig daran wärmen"
+msgstr "静静靠在旁边取暖"
+
+msgid "Salzluft und Holzrauch. Seltsam friedlich."
+msgstr "海盐的气息混着木烟。出奇地安宁。"
+
+msgid "Das Holz knackt laut und schlägt weiße Funken. Noch ein Zug Luft, und es bricht auf — oder verbrennt dir die Hände."
+msgstr "木头啪啪爆响，溅起白色火星。再吹一口气，它就会裂开——或者烫伤你的双手。"
+
+msgid "Bis zur Weißglut treiben"
+msgstr "吹到白热"
+
+msgid "Verliere 9 Leben. Finde ein Relikt und 35 Lohn."
+msgstr "失去9点生命。获得一件遗物和35枚铜币。"
+
+msgid "Der Stamm platzt der Länge nach auf und gibt seinen Kern frei."
+msgstr "木干顺着纹理炸开，露出了里面的木芯。"
+
+msgid "Das Wasser löschen lassen"
+msgstr "任海水将它浇灭"
+
+msgid "Finde 5 Erz."
+msgstr "获得5点矿石。"
+
+msgid "Die nächste Welle nimmt das Zischen mit."
+msgstr "下一道浪打来，带走了最后的咝响。"
+
+msgid "Rauch über dem Wald"
+msgstr "林上的炊烟"
+
+msgid "Von einer hohen Wolkenkante siehst du fern einen dünnen, ruhigen Rauchfaden aufsteigen. Genau so steigt der Rauch deines Meilers, wenn die Luftlöcher stimmen. Jemand legt noch Holz nach."
+msgstr "站在高高的云崖边，你望见远处升起一缕细长平稳的烟。你家炭窑风眼调准了，烟就是这样升起来的。还有人在往里添柴。"
+
+msgid "Lange zusehen"
+msgstr "久久凝望"
+
+msgid "Höchstes Leben +8 und heile 15 Leben."
+msgstr "生命上限+8，并恢复15点生命。"
+
+msgid "Es geht also weiter da oben. Das nimmt dir eine Last von der Brust."
+msgstr "原来上面一切还在继续。你胸口一下子松快了不少。"
+
+msgid "Ein Stück Glut mitnehmen"
+msgstr "带走一点余烬"
+
+msgid "Was gut gebrannt ist, hält zweimal."
+msgstr "烧得透彻的东西，用两次也经得住。"
+
+msgid "Die Spur verfolgen"
+msgstr "顺着烟迹寻去"
+
+msgid "Finde 14 Erz."
+msgstr "获得14点矿石。"
+
+msgid "Unter dem Nebel liegt ein ganzer Schwaden dunklen Gesteins."
+msgstr "云雾底下，绵延着一整片暗色矿石。"
+
+msgid "Die verlorene Leine"
+msgstr "遗失的测绳"
+
+msgid "Eine straff gespannte Messleine verschwindet senkrecht im festen Felsboden. Daneben liegt eine alte Messinghaspel mit den eingekratzten Anfangsbuchstaben deines Vaters."
+msgstr "一根绷得笔直的测绳垂直没入坚硬的岩地。旁边躺着一只旧黄铜绞盘，上面刻着你父亲名字的缩写。"
+
+msgid "Nachmessen und notieren"
+msgstr "复测并记下"
+
+msgid "In den nächsten 3 Kämpfen: vor dem ersten Zug Peilung 3."
+msgstr "接下来3场战斗：第一回合前观测3。"
+
+msgid "Die Knotenabstände sind enger als im Lehrbuch. Er hat etwas gefunden, das er nicht melden konnte."
+msgstr "绳结的间距比教科书上的更密。他当年发现了某些不能上报的东西。"
+
+msgid "Die Leine einholen"
+msgstr "收起测绳"
+
+msgid "Schärfe eine Karte deiner Wahl und finde 35 Lohn."
+msgstr "打磨一张你选择的牌，并得35枚铜币。"
+
+msgid "Sie gibt Zentimeter um Zentimeter nach — ganz am Ende hängt gar kein Gewicht mehr."
+msgstr "它一寸一寸地被拉了上来——到了尽头，上面根本没有坠重。"
+
+msgid "Ein eigenes Lot dazuhängen"
+msgstr "挂上自己的铅锤"
+
+msgid "Eine Abweichung weniger. Heile 12 Leben."
+msgstr "误差减1。恢复12点生命。"
+
+msgid "Beide Schnüre hängen still. Für einen Moment stimmt der Berg wieder."
+msgstr "两根细绳静静垂着。有那么一刻，大山又合乎规矩了。"
+
+msgid "Die gespannte Leine"
+msgstr "绷紧的测绳"
+
+msgid "Die Messleine deines Vaters bewegt sich. Zweimal kurz, einmal lang — das alte Zeichen für: Sohle erreicht. Neben der Haspel liegt ein kleines Päckchen."
+msgstr "父亲的测绳动了。两短一长——那是“已达矿层”的旧信号。绞盘旁放着一个小包裹。"
+
+msgid "Das Päckchen öffnen"
+msgstr "打开小包裹"
+
+msgid "Finde ein Relikt und 1 Trank."
+msgstr "获得一件遗物和1瓶药水。"
+
+msgid "Ein sauber kalibriertes Stück. Noch warm vom Halten."
+msgstr "一件校准得极精细的器具，还留着掌心的余温。"
+
+msgid "Zurückzupfen"
+msgstr "轻轻拉绳回应"
+
+msgid "Die Leine erschlafft. Aber jetzt weißt du die genaue Tiefe."
+msgstr "测绳松了下来。可如今你已经知道了确切的深度。"
+
+msgid "Der falsche Grubenriss"
+msgstr "错误的矿井图"
+
+msgid "Auf einem staubigen Zeichentisch liegt ein alter Grubenriss der Zeche. Er zeigt eine Sohle mehr, als in den Büchern steht — jede Zahl sauber in der Handschrift deines Vaters."
+msgstr "满是灰尘的绘图桌上摊着一张老矿井图。上面比账簿里多画了一层——每个数字都是你父亲工整的笔迹。"
+
+msgid "Die Fehler korrigieren"
+msgstr "修正错处"
+
+msgid "Tausche 2 Karten deiner Wahl gegen zufällige seltene."
+msgstr "用2张你选择的牌换取随机的罕见牌。"
+
+msgid "Während du radierst, erscheinen neue Linien unter dem Papier."
+msgstr "你擦拭之时，纸面底下浮现出新的线条。"
+
+msgid "Die extra Sohle abpausen"
+msgstr "临摹多出的那一层"
+
+msgid "Sie ergibt rechnerisch keinen Sinn. Und trotzdem führt dein Weg genau dort lang."
+msgstr "算起来毫无道理。可你的路偏偏正从那里经过。"
+
+msgid "Den Zirkel einstecken"
+msgstr "收起圆规"
+
+msgid "Schweres Messing. Die Spitzen sind noch tadellos."
+msgstr "沉甸甸的黄铜。规尖依旧完好无损。"
+
+msgid "Das Vermessungsamt"
+msgstr "测绘局"
+
+msgid "Reihen leerer Schreibtische voller Rechenschieber und Protokolle. Auf dem vordersten Blatt steht ein roter Stempel über einer unmöglichen Tiefenzahl."
+msgstr "一排排空书桌上堆满计算尺和记录簿。最前面那张纸上，一个红章盖在某个不可能的深度数字上。"
+
+msgid "Die Abweichung gegenrechnen"
+msgstr "核算误差"
+
+msgid "Eine Abweichung weniger. Heile 14 Leben."
+msgstr "误差减1。恢复14点生命。"
+
+msgid "Die Spalten gehen wieder auf. Das Brummen hinter deiner Stirn lässt nach."
+msgstr "各列数字又对上了账。额头深处的嗡鸣随之退去。"
+
+msgid "Die unmögliche Zahl übernehmen"
+msgstr "采纳那个不可能的数字"
+
+msgid "Eine Abweichung mehr. Dafür eine kostbare Karte und 75 Lohn."
+msgstr "误差加1。作为回报，获得一张稀有牌和75枚铜币。"
+
+msgid "Wenn der Berg lügt, kann man auch mit der Lüge rechnen."
+msgstr "既然大山在撒谎，那就用谎言来算账也无妨。"
+
+msgid "Einen sauberen Bogen mitnehmen"
+msgstr "拿走一张干净的图纸"
+
+msgid "Weniger Papier, klarerer Blick."
+msgstr "纸张少了，视线反而更清明。"
+
+msgid "Rotweiße Pflöcke"
+msgstr "红白标桩"
+
+msgid "Eine schnurgerade Reihe identischer Holzpflöcke führt mitten durch die neblige Straße — direkt auf eine geschlossene Steinwand zu. Du misst nach: jeder steht genau 1,81 Meter vom nächsten."
+msgstr "一排笔直且一模一样的木桩穿过雾气弥漫的街道——径直指向一堵封死的石墙。你量了一下：每两根之间不多不少，正好1.81米。"
+
+msgid "Die Linie ins Gedächtnis brennen"
+msgstr "把这条线刻进脑海"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn bekommt jeder Gegner 2 Festpunkte."
+msgstr "接下来3场战斗：战斗开始时每个敌人获得2根标桩。"
+
+msgid "Die Winkel im Raum fügen sich von selbst."
+msgstr "空间里的角度自己对齐了。"
+
+msgid "Einen Pflock herausziehen"
+msgstr "拔出一根木桩"
+
+msgid "Im Loch darunter steht schon der nächste, genau bündig."
+msgstr "底下的坑洞里已经立着下一根，严丝合缝。"
+
+msgid "An der Wand abklopfen"
+msgstr "敲一敲石墙"
+
+msgid "Massiver Stein. Aber hinter dem Putz klappert etwas Metallisches."
+msgstr "实心的石墙。但灰泥后面有什么金属在轻响。"
+
+msgid "Lot über dem Grund"
+msgstr "水底铅锤"
+
+msgid "Du lässt dein Messinglot ins stille Meerwasser sinken. Es fällt nicht nach unten, sondern zieht schräg seitwärts zu einer dunklen Turmspitze unter den Wellen."
+msgstr "你把黄铜铅锤放进平静的海水里。它没有垂直下沉，而是斜着拉向波涛下一座暗色塔尖。"
+
+msgid "Die Schnur weiter geben"
+msgstr "继续放绳"
+
+msgid "Finde 7 Erz. Danach kannst du noch weiter loten."
+msgstr "获得7点矿石。之后还能继续测深。"
+
+msgid "Zehn Meter, zwanzig. Das Lot scharrt an sauber behauenem Stein."
+msgstr "十米、二十米。铅锤擦过雕琢规整的石面。"
+
+msgid "Das Lot einholen"
+msgstr "收回铅锤"
+
+msgid "Nicht jede Tiefe muss heute vermessen werden."
+msgstr "并非每处深度都非得今天量清。"
+
+msgid "Fünfzig Meter Schnur sind draußen. Ein leichter Ruck geht durch das Messing, als hätte unten jemand das Lot kurz angehoben."
+msgstr "放出去五十米绳了。黄铜传回轻微一扯，仿佛底下有人把铅锤托了一下。"
+
+msgid "Bis zum Anschlag loten"
+msgstr "测到尽头"
+
+msgid "Verliere 8 Leben. Finde ein Relikt und eine seltene Karte."
+msgstr "失去8点生命。获得一件遗物和一张罕见牌。"
+
+msgid "Die Schnur schneidet dir in die Handfläche, aber was du heraufziehst, war festgebunden."
+msgstr "细绳勒进你的掌心，可你拉上来的东西，是被人牢牢绑在上面的。"
+
+msgid "Die Messung abbrechen"
+msgstr "中止测量"
+
+msgid "Schärfe 1 zufällige Karte."
+msgstr "随机打磨1张牌。"
+
+msgid "Du machst einen Strich ins Heft. Die Richtung merkst du dir."
+msgstr "你在本子上画了一道记号。这个方向，你记住了。"
+
+msgid "Verkehrtes Lot"
+msgstr "倒悬的铅锤"
+
+msgid "An einem Geländer hängen fünf Messinglote — alle zeigen gerade nach oben in die Wolken. Nur deines schwingt ruhig zur Seite und zeigt waagerecht in den Nebel."
+msgstr "栏杆上挂着五只黄铜铅锤——全都笔直朝上指着云端。唯独你的那只安静地偏向一旁，水平指向浓雾。"
+
+msgid "Dem eigenen Lot folgen"
+msgstr "跟着自己的铅锤走"
+
+msgid "Höchstes Leben +7. In den nächsten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung."
+msgstr "生命上限+7。接下来3场战斗：你的第一张牌必定分毫不差。"
+
+msgid "Im Nebel ist niemand mehr zu sehen, aber im Staub liegt ein frischer Fußabdruck."
+msgstr "雾里已经看不见任何人影，但灰尘上留着一只崭新的脚印。"
+
+msgid "Die fremden Lote abnehmen"
+msgstr "摘下陌生的铅锤"
+
+msgid "Schweres, reines Messing. Deine Berechnungen sitzen auf den Strich."
+msgstr "沉重而纯净的黄铜。你的测算精确到了每一道刻度。"
+
+msgid "Alte Rechnungen wegwerfen"
+msgstr "扔掉旧算稿"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 55 Lohn."
+msgstr "移除一张你选择的牌。获得55枚铜币。"
+
+msgid "Die Zettel treiben aufwärts, wie umgekehrter Schnee."
+msgstr "纸片朝上飘散，像倒着落的雪。"
+
+msgid "Haus in der Birkengasse"
+msgstr "桦树巷的屋子"
+
+msgid "Eine dunkelgrüne Haustür steht einen Spalt breit offen. Drinnen brennt warmes Licht, und ein Tisch ist für zwei gedeckt. Der Schlüssel in deiner Jackentasche passt genau ins Schloss."
+msgstr "一扇墨绿色的屋门虚掩着一条缝。屋里亮着暖灯，餐桌上摆着两副餐具。你上衣口袋里的钥匙正合这把锁。"
+
+msgid "Leise anklopfen"
+msgstr "轻轻敲门"
+
+msgid "Niemand antwortet, doch ein Stuhl knarrt ganz leise. Lotte legt den Kopf schief."
+msgstr "没人应声，但一把椅子极轻地嘎吱响了一下。洛蒂歪起了脑袋。"
+
+msgid "Einen Krümel auf die Schwelle legen"
+msgstr "在门槛上放一点面包屑"
+
+msgid "In den nächsten 3 Kämpfen: alle Vögel beginnen mit +1 Kraft."
+msgstr "接下来3场战斗：所有鸟开始时力量+1。"
+
+msgid "Der Schwarm zwitschert leise, fast wie zu Hause."
+msgstr "鸟群轻声啾啾叫着，几乎就像回了家。"
+
+msgid "Die Tür nur anlehnen und gehen"
+msgstr "只把门掩上离开"
+
+msgid "Manche Türen öffnet man erst, wenn der Weg zu Ende ist."
+msgstr "有些门，要等路走到头了才推开。"
+
+msgid "Licht in der Birkengasse"
+msgstr "桦树巷的灯光"
+
+msgid "Die grüne Tür ist wieder angelehnt. Auf der Fensterbank steht eine kleine Schale Hirse, frisch gestreut, und daneben ein sauber gewickeltes Päckchen."
+msgstr "绿门又虚掩着。窗台上摆着一小碟刚撒好的小米，旁边放着一只包扎整齐的小包。"
+
+msgid "Das Päckchen mitnehmen"
+msgstr "带走小包"
+
+msgid "Finde ein Relikt und 45 Lohn."
+msgstr "获得一件遗物和45枚铜币。"
+
+msgid "Elfriede pickt ein Korn auf und flattert zufrieden zurück auf deine Schulter."
+msgstr "埃尔芙丽德啄起一粒小米，心满意足地扑棱棱飞回你肩头。"
+
+msgid "Den Schwarm füttern lassen"
+msgstr "让鸟群吃个饱"
+
+msgid "Heile 24 Leben und schärfe 1 zufällige Karte."
+msgstr "恢复24点生命，并随机打磨1张牌。"
+
+msgid "Es reicht für alle acht. Und für einen Moment bist du nicht allein."
+msgstr "八只鸟全都够吃。有那么一刻，你不再孤单。"
+
+msgid "Der alte Nistkasten"
+msgstr "旧鸟巢箱"
+
+msgid "Hoch an einem Stempel hängt ein verbeulter Holzkasten, wie du sie neunzehn Jahre lang gewartet hast. Im Stroh liegen winzige Messingringe und ein paar gelbe Federn."
+msgstr "高高的坑木上挂着一只磕瘪的木箱，正是你照料了十九年的那种。稻草里躺着细小的黄铜脚环和几根黄羽毛。"
+
+msgid "Die Ringe säubern"
+msgstr "擦净脚环"
+
+msgid "In den nächsten 3 Kämpfen: dein schwächster Vogel bekommt +2 Kraft."
+msgstr "接下来3场战斗：你最弱的鸟力量+2。"
+
+msgid "Du erkennst jeden einzelnen Schlag der Zange. Damals zitterten deine Hände noch nicht."
+msgstr "你认得每一道钳印。那时候你的手还不抖。"
+
+msgid "Das Stroh durchsuchen"
+msgstr "翻找稻草"
+
+msgid "Finde 1 Trank und 35 Lohn."
+msgstr "获得1瓶药水和35枚铜币。"
+
+msgid "Die Vögel tragen eben alles zusammen, was glänzt."
+msgstr "凡是闪亮的东西，鸟儿总爱衔到一块儿。"
+
+msgid "Den Kasten richten"
+msgstr "扶正巢箱"
+
+msgid "Gerade aufgehängt, Dach dicht. Gute Arbeit."
+msgstr "挂平了，顶也严实。干得不错。"
+
+msgid "Der leere Vogelstand"
+msgstr "空荡的鸟摊"
+
+msgid "Auf dem nebligen Platz schwanken leere Messingkäfige an einem Holzstand. Auf dem Tresen liegt verstreute Hirse, als sei der Händler eben erst weggegangen."
+msgstr "雾气笼罩的广场上，木摊挂着一排摇晃的空黄铜鸟笼。柜台上撒着小米，仿佛摊主才刚刚走开。"
+
+msgid "Einen Gefangenen gut versorgen"
+msgstr "好好照料一名俘虏"
+
+msgid "Gib 30 Lohn. Dein schwächster Gefangener wird um 2 stärker."
+msgstr "付30枚铜币。你最弱的俘虏力量+2。"
+
+msgid "Er schnappt nach der Hirse und knurrt zum ersten Mal fast dankbar."
+msgstr "它一口叼住小米，头一回低吼出几分近乎感激的声音。"
+
+msgid "Einen Gefangenen hier lassen"
+msgstr "把一名俘虏留在这里"
+
+msgid "Lass deinen schwächsten Gefangenen frei. Finde ein Relikt."
+msgstr "放走你最弱的俘虏。获得一件遗物。"
+
+msgid "Er huscht in den Nebel. Auf dem Tresen liegt plötzlich ein altes Stück Messing."
+msgstr "它一溜烟钻进雾里。柜台上忽然多出一件旧黄铜器物。"
+
+msgid "Die Hirse einsammeln"
+msgstr "收起小米"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 2 Flüge mehr."
+msgstr "接下来3场战斗：第一回合多2次飞行。"
+
+msgid "Die Flügel rascheln ungeduldig. Heute hören sie aufs erste Pfeifen."
+msgstr "翅膀不耐烦地沙沙作响。今天它们听见第一声口哨就会动。"
+
+msgid "Zwei Töne, der zweite tiefer"
+msgstr "两声哨音，后一声更低"
+
+msgid "Aus einem dunklen Seitengang pfeift jemand exakt deinen eigenen Lockruf — zwei Töne, der zweite eine Terz tiefer. Alle deine Vögel erstarren auf einmal."
+msgstr "幽暗的岔道里，有人吹响了和你一模一样的唤鸟哨——两声，后一声低一个三度。你所有的鸟瞬间僵住。"
+
+msgid "Dem Ruf nachgehen"
+msgstr "循着哨声找去"
+
+msgid "Kampf gegen einen Verirrten Hauer und zwei Lampenmotten. Danach ein Relikt."
+msgstr "与一个迷路的矿工和两只灯蛾战斗。获胜得一件遗物。"
+
+msgid "Wer dort pfeift, weiß schon gar nicht mehr, wen er eigentlich ruft."
+msgstr "在那里吹哨的人，早已不记得自己究竟在唤谁了。"
+
+msgid "Leise zurückpfeifen"
+msgstr "轻轻吹哨回应"
+
+msgid "Der Gang wird still. Dann antwortet nur noch Kasimir, ein wenig trotzig."
+msgstr "巷道安静下来。接着只有卡西米尔应了一声，带着点倔强。"
+
+msgid "Den Käfig zudecken"
+msgstr "盖上鸟笼"
+
+msgid "Am Eingang zum Seitengang liegt eine abgewetzte Blechpfeife neben ein paar Münzen."
+msgstr "岔道口放着一只磨旧的铁皮哨子，旁边还有几枚硬币。"
+
+msgid "Die Küste der Zugvögel"
+msgstr "候鸟海岸"
+
+msgid "Auf einer langen Mole sitzen Dutzende fremder Singvögel still im Nebel. Elfriede flattert hinüber, neigt den Kopf — und einer der fremden Vögel neigt ihn genau gleich zurück."
+msgstr "长堤上，几十只陌生的鸣禽静静停在雾中。埃尔芙丽德扑棱着飞过去，歪了歪头——其中一只陌生的小鸟也以同样的角度歪头回应。"
+
+msgid "Sie ziehen lassen"
+msgstr "目送它们远行"
+
+msgid "Höchstes Leben +6 und heile 12 Leben."
+msgstr "生命上限+6，并恢复12点生命。"
+
+msgid "Sie heben gemeinsam ab, Richtung Horizont, obwohl es hier gar keinen gibt."
+msgstr "它们一齐振翅升空，飞向地平线——尽管这里根本没有地平线。"
+
+msgid "Den Wind beobachten"
+msgstr "观察风向"
+
+msgid "Dein Schwarm lernt den Aufwind sofort ab."
+msgstr "你的鸟群立刻学会了借上升气流飞行。"
+
+msgid "Altes Gepäck ablegen"
+msgstr "放下旧行囊"
+
+msgid "Wer weit fliegen will, trägt nichts Überflüssiges."
+msgstr "想飞得远，就不能带着多余的累赘。"
+
+msgid "Der neunte Ring"
+msgstr "第九只脚环"
+
+msgid "An einer dünnen Wolkenleine hängt ein einzelner kleiner Messingring — genau wie die an den Füßen deiner acht Vögel, nur noch leer und seltsam warm."
+msgstr "一根细细的云绳上孤零零挂着一只小黄铜脚环——和你那八只鸟脚上的别无二致，只是还空着，却奇异地发暖。"
+
+msgid "Ihn einstecken"
+msgstr "收进兜里"
+
+msgid "Vielleicht kommt irgendwann noch einer dazu. Platz auf der Schulter wäre noch."
+msgstr "也许哪天还会多出一只来。肩头上总还有空位。"
+
+msgid "Die anderen Ringe nachbiegen"
+msgstr "把别的脚环再调一调"
+
+msgid "Jeder sitzt locker und sauber, keiner drückt."
+msgstr "每一只都松紧得当，干干净净，绝不勒脚。"
+
+msgid "Finde 12 Erz."
+msgstr "获得12点矿石。"
+
+msgid "Der Wind lässt ihn leise klingen, fast wie ein kleiner Ruf."
+msgstr "风吹过，它轻轻一响，几乎像一声小小的呼唤。"
+
+msgid "Dein Messinglot wird glühend heiß. Was du herausziehst, schneidet Luft."
+msgstr "你的黄铜铅锤烧得通红。你抽出来的东西，能划开空气。"
+
+msgid "Mitten in der Strecke hängt ein gelber Briefkasten. Darin steckt ein Umschlag: „Hedwig Lot, unterwegs“. Die Handschrift ist deine."
+msgstr "巷道中间挂着一个黄色的信箱。里面有个信封：“海德薇·洛特，路上收”。是你自己的笔迹。"
+
+msgid "Eine Lohntüte liegt auf den Schienen, prall gefüllt und zugeklebt. „Lot, H.“ steht darauf und ein Datum im nächsten Monat."
+msgstr "铁轨上放着一个工钱袋，鼓鼓的，封了口。上面写着“洛特，海”，还有下个月的一个日期。"
+
+msgid "Der Fels ist hier glatt wie ein Spiegel. Deine Spiegelung kommt einen halben Schritt zu spät und hält das Lot in der falschen Hand."
+msgstr "这里的岩石像镜子一样平。你的倒影慢了半步，铅锤也拿在另一只手里。"
+
+msgid "Das Lot richten"
+msgstr "把铅锤扶正"
+
+msgid "Er ist kleiner als in deiner Erinnerung. Er riecht nach Kreide und altem Papier."
+msgstr "它比你记忆中的小。它有粉笔和旧纸的味道。"
+
+msgid "Die Kapuze mitwaschen"
+msgstr "把兜帽一起洗了"
+
+msgid "Jemand ruft nach Hedwig. Jemand antwortet."
+msgstr "有人在喊海德薇。有人答应了。"
+
+msgid "Eine Glocke aus Messing hängt an einer Kette ins Wasser. Durch das Bullauge siehst du eine Bank, eine Lampe und noch eine Frau mit Messinglot, von hinten."
+msgstr "一口黄铜潜水钟用链子吊进水里。透过圆窗，你看见一张长凳、一盏灯，还有另一个拿着黄铜铅锤的女人的背影。"
+
+msgid "„Herr Aschenbrenner“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Bart tragen."
+msgstr "“阿申布伦纳先生，”出纳说，“您的存款涨了不少。”他把一个托盘推到你面前。后面排着一队人，个个都留着你的胡子。"
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Aschenbrenner nahm Bargeld.“"
+msgstr "“明智的选择，”他说，“上一位阿申布伦纳先生拿的是现金。”"
+
+msgid "„Frau Lot“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deine Kapuze tragen."
+msgstr "“洛特女士，”出纳说，“您的存款涨了不少。”他把一个托盘推到你面前。后面排着一队人，个个都戴着你的兜帽。"
+
+msgid "„Eine kluge Wahl“, sagt er. „Die letzte Frau Lot nahm Bargeld.“"
+msgstr "“明智的选择，”他说，“上一位洛特女士拿的是现金。”"
+
+msgid "„Herr Zeisig“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Käfig tragen."
+msgstr "“蔡西格先生，”出纳说，“您的存款涨了不少。”他把一个托盘推到你面前。后面排着一队人，个个都提着你的鸟笼。"
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Zeisig nahm Bargeld.“"
+msgstr "“明智的选择，”他说，“上一位蔡西格先生拿的是现金。”"
+
+msgid "Ein Flugzeug aus gefaltetem Papier landet neben dir. Der Pilot ist ein Spatz. „Lot? Unterschreiben Sie hier. Und hier. Und hier für die andere.“"
+msgstr "一架纸折的飞机降落在你身边。驾驶员是只麻雀。“洛特？请在这儿签字。还有这儿。这儿替另一位签。”"
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug Soll +4."
+msgstr "交出1瓶药水。下一场战斗：获得3点力道，第一回合定额+4。"
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf Soll +4 im ersten Zug."
+msgstr "生命上限−6。恢复全部生命，下一场战斗第一回合定额+4。"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug Soll +4."
+msgstr "接下来3场战斗：第一回合定额+4。"
+
+msgid "Alle (%d)"
+msgstr "全部(%d)"
+
+msgid "Vögel direkt"
+msgstr "直接派鸟"
+
+msgid "Kettenflug"
+msgstr "连续飞行"
+
+msgid "sofort"
+msgstr "立即"
+
+msgid "erst wählen"
+msgstr "先选择"
+
+msgid "für den Anfang"
+msgstr "用于开局"
+
+msgid "→ Punktlandung!"
+msgstr "→ 分毫不差！"
+
+msgid "→ noch %d"
+msgstr "→ 还差%d"
+
+msgid "Umschalt+Klick: %d zugleich"
+msgstr "Shift+点击：同时%d只"
+
+msgid "%s: %d zugleich"
+msgstr "%s：同时%d只"
+
+msgid "Bleibt am Zugende Maß übrig: {n} Schaden an alle."
+msgstr "回合结束时若有剩余度量：对所有敌人造成{n}点伤害。"
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug Soll +4 und ziehe 2 Karten mehr."
+msgstr "前2场战斗中：第一回合定额+4，多抽2张牌。"

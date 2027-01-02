@@ -67,6 +67,10 @@ func _fluege() -> void:
 	k = leer([[3, 0], [2, 0]]); k.h.fluege = 1; k.schade(0, 999); gleich([k.zahl_auf(P), k.h.umgesetzt], [2, 0], "Faellt der Gegner, kommen sie heim, und das zaehlt nicht"); ok(not k.geht(0, 0), "Auf Tote setzt sich keiner")
 	k = leer([[1, P], [1, P], [1, P], [1, P], [1, P], [1, P], [1, P]]); k.h.fluege = 9; for v in 7: k.fliege(v, KF)
 	gleich([k.zahl_auf(KF), k.zahl_auf(P)], [6, 1], "Im Kaefig ist Platz fuer sechs"); k.neuer_vogel(2); k.neuer_vogel(2); gleich([k.voegel.size(), kraft(k)], [8, 10], "Mehr als acht werden es nie, dafuer waechst einer"); gleich(k.voegel.map(func(v: Dictionary) -> int: return v.wer), range(8), "Jeder hat seinen Namen")
+	# Staerkste zuerst und Mehrfach-Flug (exakt 1 Flug je Vogel, Balance unveraendert)
+	k = leer([[1, P], [4, P], [2, P], [5, KF]]); gleich(k.voegel_nach_staerke(true), [1, 2, 0, 3], "Draussen nach Staerke zuerst")
+	k.h.fluege = 2; gleich(k.fliege_mehrere(0), 2, "Zwei Fluege schicken genau zwei Voegel"); gleich([k.zahl_auf(0), k.h.fluege, k.voegel[1].ort, k.voegel[2].ort, k.voegel[0].ort], [2, 0, 0, 0, P], "Die zwei staerksten fliegen")
+	k = leer([[3, P], [2, P]]); k.h.fluege = 4; k.hand = [c("stockhieb", 5)]; gleich(k.fliege_mehrere(Schwarm.KARTE, 5), 1, "Auf eine Handkarte immer nur 1 Vogel"); gleich(k.h.fluege, 3, "Und nur 1 Flug verbraucht")
 
 func _zugende() -> void:
 	var k := leer([[3, 0], [2, P], [1, P], [2, KF]]); k._zugende(); gleich([schaden(k), k.h.deckung, k.voegel[3].kraft, k.zaehl.gepickt], [3, 3, 3, 1], "Picken, Deckung, Wachsen")

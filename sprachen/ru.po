@@ -18858,3 +18858,1884 @@ msgstr "Показать обычной"
 #. grosskarte 4
 msgid "Daneben klicken: zurück"
 msgstr "Клик мимо карты: назад"
+
+msgid "Wachsam"
+msgstr "Бдительная"
+
+msgid "Vor dem ersten Zug: Vorausschau {n}."
+msgstr "Перед первым ходом: Предвидение {n}."
+
+msgid "Blendend"
+msgstr "Ослепляющая"
+
+msgid "Zu Kampfbeginn: Der stärkste Gegner ist {n}-mal geblendet."
+msgstr "В начале боя: сильнейшему врагу {n} Слепоты."
+
+msgid "Brüchig"
+msgstr "Ломкая"
+
+msgid "Dein erster Angriff im Kampf: Das Ziel wird {n}-mal mürbe."
+msgstr "Твоя первая атака в бою: {n} Хрупкости цели."
+
+msgid "Stachelig"
+msgstr "Колючая"
+
+msgid "Wer dich angreift, nimmt je Hieb {n} Schaden."
+msgstr "Кто тебя атакует, получает {n} урона за каждый удар."
+
+msgid "Tiefgründig"
+msgstr "Глубокая"
+
+msgid "Spielst du eine Schicht: {n} Deckung."
+msgstr "Когда играешь Смену: {n} Блока."
+
+msgid "Flüchtig"
+msgstr "Летучая"
+
+msgid "Verbraucht sich eine einmalige Karte: {n} Schaden an einem zufälligen Gegner."
+msgstr "Когда расходуется одноразовая карта: {n} урона случайному врагу."
+
+msgid "Sparsam"
+msgstr "Бережливая"
+
+msgid "Jede Karte, die 0 kostet: {n} Schaden an einem zufälligen Gegner."
+msgstr "Каждая карта, которая стоит 0: {n} урона случайному врагу."
+
+msgid "Wuchtig"
+msgstr "Увесистая"
+
+msgid "Jede Karte, die 2 oder mehr kostet: {n} Deckung."
+msgstr "Каждая карта, которая стоит 2 или больше: {n} Блока."
+
+msgid "Im Takt"
+msgstr "В такт"
+
+msgid "In jedem dritten Zug: {n} Deckung."
+msgstr "Каждый третий ход: {n} Блока."
+
+msgid "Beharrlich"
+msgstr "Настойчивая"
+
+msgid "Im vierten Zug: {n} Wucht."
+msgstr "В четвёртый ход: {n} Напора."
+
+msgid "Flink"
+msgstr "Проворная"
+
+msgid "Im ersten Zug: ziehe 1 Karte mehr und {n} Deckung."
+msgstr "В первый ход: возьми на 1 карту больше и {n} Блока."
+
+msgid "Ausgeräumt"
+msgstr "Без остатка"
+
+msgid "Endet dein Zug mit leerer Hand: {n} Deckung."
+msgstr "Если заканчиваешь ход с пустой рукой: {n} Блока."
+
+msgid "Überschuss"
+msgstr "Избыточная"
+
+msgid "Bleibt am Zugende Licht übrig: {n} Schaden an alle."
+msgstr "Если в конце хода остаётся Свет: {n} урона всем."
+
+msgid "Trotzig"
+msgstr "Непокорная"
+
+msgid "Beginnst du den Zug mit höchstens halbem Leben: {n} Deckung."
+msgstr "Если начинаешь ход не выше половины здоровья: {n} Блока."
+
+msgid "Gastlich"
+msgstr "Гостеприимная"
+
+msgid "Im Nachtlager heilst du {n} Leben mehr."
+msgstr "На привале ты лечишь на {n} здоровья больше."
+
+msgid "Feilschend"
+msgstr "Расчётливая"
+
+msgid "Beim Trödler ist alles {n} % billiger."
+msgstr "У старьёвщика всё на {n} % дешевле."
+
+msgid "Neugierig"
+msgstr "Любопытная"
+
+msgid "Bei jedem Fund am Weg: {n} Lohn."
+msgstr "При каждой находке в пути: {n} {n|монета|монеты|монет}."
+
+msgid "Schattengänger"
+msgstr "Идущая в тени"
+
+msgid "Jede unbeleuchtete Strecke: {n} Lohn."
+msgstr "Каждый неосвещённый отрезок: {n} {n|монета|монеты|монет}."
+
+msgid "Gierig"
+msgstr "Жадная"
+
+msgid "Nach jedem Kampf: {n} Lohn mehr. Beim Trödler ist alles 5 % teurer."
+msgstr "После каждого боя: на {n} монет больше. У старьёвщика всё на 5 % дороже."
+
+msgid "Hastig"
+msgstr "Поспешная"
+
+msgid "Im ersten Zug: {n} Wucht nur für diesen Zug. Kostet zu Kampfbeginn 2 Leben."
+msgstr "В первый ход: {n} Напора только на этот ход. В начале боя отнимает 2 здоровья."
+
+msgid "Eigensinnig"
+msgstr "Своевольная"
+
+msgid "Im ersten Zug: {n} Schaden an alle. Dafür 1 Schutt in die Ablage."
+msgstr "В первый ход: {n} урона всем. Взамен 1 Щебня в сброс."
+
+msgid "Blutig"
+msgstr "Кровавая"
+
+msgid "Fällt ein Gegner: {n} Deckung. Kostet zu Kampfbeginn 1 Leben."
+msgstr "Когда падает враг: {n} Блока. В начале боя отнимает 1 здоровье."
+
+msgid "Überladen"
+msgstr "Перегруженная"
+
+msgid "Beim ersten Treffer, der dich Leben kostet: {n} Schaden zurück. Zu Kampfbeginn 1 Schutt in die Ablage."
+msgstr "При первом ударе, отнявшем у тебя здоровье: {n} урона в ответ. В начале боя 1 Щебня в сброс."
+
+msgid "Waghalsig"
+msgstr "Отчаянная"
+
+msgid "Gegen Brocken und Wächter: {n} Wucht. Im Nachtlager heilst du 3 Leben weniger."
+msgstr "Против Громил и стражей: {n} Напора. На привале лечишь на 3 здоровья меньше."
+
+msgid "Geschichtet"
+msgstr "Уложенная"
+
+msgid "Kommt eine Karte aus dem Meiler: {n} Deckung."
+msgstr "Когда карта возвращается из Печи: {n} Блока."
+
+msgid "Punktlandung: {n} Schaden an einem zufälligen Gegner."
+msgstr "Точь-в-точь: {n} урона случайному врагу."
+
+msgid "Nestwarm"
+msgstr "Тёплая от гнезда"
+
+msgid "Fliegt ein Vogel in den Käfig: {n} Deckung."
+msgstr "Когда птица влетает в клетку: {n} Блока."
+
+msgid "Proviantbeutel"
+msgstr "Узелок с припасами"
+
+msgid "60 Lohn und 1 Trank an den Gürtel."
+msgstr "60 монет и 1 зелье на пояс."
+
+msgid "Abgeschlagenes Erz"
+msgstr "Отколотая руда"
+
+msgid "16 Erz sofort mitnehmen."
+msgstr "Забери 16 руды сразу."
+
+msgid "Ruhiger Anfang"
+msgstr "Спокойное начало"
+
+msgid "In den ersten 3 Kämpfen: im ersten Zug 10 Deckung."
+msgstr "В первых 3 боях: в первый ход 10 Блока."
+
+msgid "Doppelter Stempel"
+msgstr "Двойная печать"
+
+msgid "Etwas Kostbares"
+msgstr "Кое-что редкое"
+
+msgid "Nimm eine von 3 kostbaren Karten."
+msgstr "Возьми одну из 3 редких карт."
+
+msgid "Leichte Tasche"
+msgstr "Лёгкая сумка"
+
+msgid "Entferne eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "Убери одну карту на выбор и заточи одну случайную."
+
+msgid "Guter Schwung"
+msgstr "Хороший размах"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "В первых 3 боях: в начале боя 2 Напора."
+
+msgid "Helle Lampe"
+msgstr "Яркая лампа"
+
+msgid "In den ersten 3 Kämpfen: alle Gegner beginnen 2-mal geblendet und 2-mal mürbe."
+msgstr "В первых 3 боях: все враги начинают с 2 Слепоты и 2 Хрупкости."
+
+msgid "Frühschicht"
+msgstr "Ранняя смена"
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug 1 Licht mehr und ziehe 2 Karten mehr."
+msgstr "В первых 2 боях: в первый ход на 1 Свет больше и возьми на 2 карты больше."
+
+msgid "Guter Rat"
+msgstr "Добрый совет"
+
+msgid "In den ersten 3 Kämpfen: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "В первых 3 боях: в начале каждого хода Предвидение 2."
+
+msgid "Wühlrecht"
+msgstr "Право порыться"
+
+msgid "Auf dieser Sohle 2-mal mehr neue Karten aufdecken, dazu 45 Lohn."
+msgstr "На этом горизонте можно открыть новые карты на 2 раза больше, и ещё 45 монет."
+
+msgid "Kaltes Eisen"
+msgstr "Холодное железо"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner und eine Stütze mit 6."
+msgstr "В первых 3 боях: в начале боя 4 Трещины всем врагам и Подпорка на 6."
+
+msgid "Vorgeheizt"
+msgstr "Протоплено заранее"
+
+msgid "In den ersten 3 Kämpfen: deine erste Hand glimmt schon, dazu 4 Rauch."
+msgstr "В первых 3 боях: твоя первая рука уже тлеет, и ещё 4 Дыма."
+
+msgid "Geeichtes Lot"
+msgstr "Выверенный отвес"
+
+msgid "In den ersten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung, vor dem ersten Zug Peilung 3."
+msgstr "В первых 3 боях: твоя первая карта точно сойдётся Точь-в-точь, а перед первым ходом Замер 3."
+
+msgid "Frische Hirse"
+msgstr "Свежее просо"
+
+msgid "In den ersten 3 Kämpfen: dein schwächster Vogel bekommt 2 Kraft, im ersten Zug 2 Flüge mehr."
+msgstr "В первых 3 боях: твоя слабейшая птица получает +2 к Силе, а в первый ход ещё 2 перелёта."
+
+msgid "Vorschuss auf Pump"
+msgstr "Аванс в долг"
+
+msgid "240 Lohn. Dafür 10 höchstes Leben weniger."
+msgstr "240 монет. Взамен предел здоровья −10."
+
+msgid "Bis aufs Eisen"
+msgstr "До самого железа"
+
+msgid "Schärfe 3 Karten deiner Wahl. Dafür beginnst du mit 14 Leben weniger."
+msgstr "Заточи 3 карты на выбор. Взамен начинаешь спуск без 14 здоровья."
+
+msgid "Die glühende Spalte"
+msgstr "Светящаяся расселина"
+
+msgid "Im Boden klafft ein schmaler Riss, aus dem warmes Bernsteinlicht steigt. Auf drei Absätzen blitzt etwas zwischen den Kristallen."
+msgstr "В полу зияет узкая трещина, из которой поднимается тёплый янтарный свет. На трёх уступах что-то поблёскивает среди кристаллов."
+
+msgid "Bis zum ersten Absatz greifen"
+msgstr "Дотянуться до первого уступа"
+
+msgid "Finde 45 Lohn. Danach kannst du tiefer greifen."
+msgstr "Получаешь 45 монет. Потом можно дотянуться глубже."
+
+msgid "Deine Finger streifen warmes Metall. Weiter unten glänzt noch mehr."
+msgstr "Пальцы нащупывают тёплый металл. Ниже блестит ещё что-то."
+
+msgid "Lieber nur das Seil mitnehmen"
+msgstr "Лучше забрать только верёвку"
+
+msgid "Heile 8 Leben."
+msgstr "Лечишь 8 здоровья."
+
+msgid "Gutes Hanfseil. Du wickelst es um die Schulter und lässt die Spalte hinter dir."
+msgstr "Добротная пеньковая верёвка. Ты наматываешь её на плечо и оставляешь расселину позади."
+
+msgid "Auf dem zweiten Absatz lehnt eine feine Klinge im Kristall, aber die Hitze beißt schon an den Knöcheln."
+msgstr "На втором уступе к кристаллу прислонён тонкий клинок, но жар уже кусает за костяшки пальцев."
+
+msgid "Weiter hinabgreifen"
+msgstr "Потянуться ниже"
+
+msgid "Verliere 7 Leben. Schärfe 2 zufällige Karten. Danach geht es noch tiefer."
+msgstr "Теряешь 7 здоровья. Заточи 2 случайные карты. Потом можно спуститься ещё глубже."
+
+msgid "Die Kante versengt deinen Ärmel, doch deine Werkzeuge singen vor Schärfe."
+msgstr "Край опаляет рукав, зато твои инструменты звенят от остроты."
+
+msgid "Mit dem Lohn abziehen"
+msgstr "Уйти с монетами"
+
+msgid "Man muss wissen, wann der Arm lang genug war."
+msgstr "Нужно знать, когда рука уже дотянулась достаточно далеко."
+
+msgid "Ganz unten ruht etwas Altes im Goldglanz, so tief, dass die Wände der Spalte langsam atmen."
+msgstr "На самом дне в золотом сиянии покоится нечто древнее — так глубоко, что стены расселины медленно дышат."
+
+msgid "Bis auf den Grund fassen"
+msgstr "Достать до самого дна"
+
+msgid "Finde ein Relikt. In 40 % der Fälle nimmst du einen Fluch mit."
+msgstr "Получаешь реликвию. В 40 % случаев берёшь с собой проклятие."
+
+msgid "Deine Hand schnappt zu und zieht es frei, bevor die Spalte sich schließt."
+msgstr "Рука хватает находку и выдёргивает её прежде, чем расселина смыкается."
+
+msgid "Etwas Kleines klammert sich an dein Handgelenk, als du dich losreißt."
+msgstr "Что-то мелкое вцепляется в запястье, пока ты вырываешься наружу."
+
+msgid "Jetzt reicht es"
+msgstr "Хватит и этого"
+
+msgid "Du ziehst den Arm heraus. Das Licht darunter erlischt sofort."
+msgstr "Ты вынимаешь руку. Свет в глубине тут же гаснет."
+
+msgid "Die Schwarzbrennerei"
+msgstr "Подпольная винокурня"
+
+msgid "In einer Nische blubbert eine Kupferdestille über einer blauen Flamme. Niemand ist da, aber drei Kolben dampfen in verschiedenen Farben."
+msgstr "В нише над синим пламенем булькает медный перегонный куб. Вокруг ни души, но три колбы дымятся разными цветами."
+
+msgid "Zwei Tränke zusammengießen"
+msgstr "Слить два зелья вместе"
+
+msgid "Gib 1 Trank ab. Am Gürtel ist ab jetzt 1 Platz mehr, dazu eine kostbare Karte."
+msgstr "Отдай 1 зелье. На поясе становится на 1 место больше, и ещё редкая карта."
+
+msgid "Es knallt leise wie ein Korken. Der Rest am Boden riecht nach etwas Großem."
+msgstr "Раздаётся тихий хлопок, как от пробки. Остаток на дне пахнет чем-то серьёзным."
+
+msgid "Einen Sud überkochen lassen"
+msgstr "Дать вареву выкипеть"
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug 1 Licht mehr."
+msgstr "Отдай 1 зелье. В следующем бою: 3 Напора и в первый ход на 1 Свет больше."
+
+msgid "Ein einziger Schluck brennt bis in die Fingerspitzen."
+msgstr "Один-единственный глоток обжигает до самых кончиков пальцев."
+
+msgid "Den milden Rest abfüllen"
+msgstr "Слить мягкий остаток"
+
+msgid "Finde 1 Trank und 25 Lohn."
+msgstr "Получаешь 1 зелье и 25 монет."
+
+msgid "Nichts Besonderes, aber ehrlich gebrannt."
+msgstr "Ничего особенного, но перегнано на совесть."
+
+msgid "Der Fluchschmied"
+msgstr "Кузнец проклятий"
+
+msgid "An einer Esse ohne Feuer schlägt ein krummer Mann mit der Zange auf dunkle Splitter ein. „Schlechte Gedanken“, brummt er, „geben den härtesten Stahl.“"
+msgstr "У горна без огня сгорбленный человек бьёт клещами по тёмным осколкам. «Дурные мысли, — бурчит он, — дают самую твёрдую сталь»."
+
+msgid "Einen Fluch umschmieden lassen"
+msgstr "Перековать проклятие"
+
+msgid "Entferne einen Fluch und bekomme eine geschärfte kostbare Karte."
+msgstr "Убери проклятие и получи заточенную редкую карту."
+
+msgid "Einmal gehämmert, zweimal abgeschreckt. Was dich beschwert hat, schneidet jetzt."
+msgstr "Раз проковано, дважды закалено. То, что тянуло тебя вниз, теперь режет."
+
+msgid "Eine Last gegen Schärfe tauschen"
+msgstr "Обменять ношу на остроту"
+
+msgid "Nimm einen Fluch mit. Schärfe 2 Karten deiner Wahl."
+msgstr "Возьми с собой проклятие. Заточи 2 карты на выбор."
+
+msgid "Er steckt dir den dunklen Splitter in die Tasche und reicht dir zwei blitzende Klingen."
+msgstr "Он суёт тебе в карман тёмный осколок и протягивает два сверкающих клинка."
+
+msgid "Die Zange liegen lassen"
+msgstr "Оставить клещи в покое"
+
+msgid "Finde 15 Lohn."
+msgstr "Получаешь 15 монет."
+
+msgid "„Kommst wieder“, ruft er dir nach."
+msgstr "«Ещё вернёшься», — кричит он тебе вслед."
+
+msgid "Die Wettbude"
+msgstr "Будка ставок"
+
+msgid "Eine kleine Holztheke mit leerer Schiefertafel und gestapelten Münzen. „Der nächste Gang wird laut“, sagt eine Stimme aus dem Dunkel. „Wie hoch gehst du mit?“"
+msgstr "Маленькая деревянная стойка с чистой грифельной доской и стопками монет. «Следующий ход будет шумным, — говорит голос из темноты. — Сколько поставишь?»"
+
+msgid "Alles auf den Kampf setzen"
+msgstr "Поставить всё на бой"
+
+msgid "Kampf gegen einen brennenden Nachtwächter. Doppeltes Erz und ein Relikt."
+msgstr "Бой с горящим Ночным сторожем. Вдвое больше руды и реликвия."
+
+msgid "Die Tafel klappt um. Am Ende der Gasse schlägt eine Laterne gegen Eisen."
+msgstr "Доска захлопывается. В конце переулка фонарь ударяется о железо."
+
+msgid "Auf schnelles Ende wetten"
+msgstr "Поставить на скорый исход"
+
+msgid "Gib 40 Lohn. In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "Отдай 40 монет. В следующих 3 боях: в начале боя 2 Напора."
+
+msgid "Eine kalte Hand schiebt dir einen gestempelten Zettel zu."
+msgstr "Холодная рука подвигает тебе листок со штампом."
+
+msgid "Nur die Kreide einstecken"
+msgstr "Забрать только мел"
+
+msgid "Hinter der Tafel klemmten noch ein paar Münzen."
+msgstr "За доской завалялось ещё несколько монет."
+
+msgid "Die Rückwärtsuhr"
+msgstr "Часы с обратным ходом"
+
+msgid "Auf einer Werkbank dreht sich ein gewaltiges Messingwerk gegen den Zeigersinn. Wenn du die Hand darüberhältst, kribbeln die alten Narben."
+msgstr "На верстаке против часовой стрелки вращается огромный латунный механизм. Если подержать над ним ладонь, покалывают старые шрамы."
+
+msgid "Zwei Marken einschmelzen"
+msgstr "Переплавить два жетона"
+
+msgid "Entferne 2 Karten deiner Wahl. Dafür 40 Lohn."
+msgstr "Убери 2 карты на выбор. Взамен 40 монет."
+
+msgid "Das Werk tickt zweimal rückwärts, und deine Tasche ist leichter."
+msgstr "Механизм дважды тикает назад, и твоя сумка становится легче."
+
+msgid "Einen Augenblick festhalten"
+msgstr "Удержать мгновение"
+
+msgid "Verliere 6 höchstes Leben. Verdopple eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "Предел здоровья −6. Удвой одну карту на выбор и заточи одну случайную."
+
+msgid "Für einen Herzschlag stehst du zweimal im Raum."
+msgstr "На один удар сердца ты оказываешься в комнате дважды."
+
+msgid "Eine Feder abnehmen"
+msgstr "Снять пружину"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 8 Leben."
+msgstr "Возьми одну из 3 редких карт. Теряешь 8 здоровья."
+
+msgid "Sie schnellt auf deine Finger, lässt sich aber bändigen."
+msgstr "Она щёлкает по пальцам, но поддаётся."
+
+msgid "Der verdeckte Händler"
+msgstr "Скрытый торговец"
+
+msgid "Unter einer tief hängenden Laterne stehen drei verschlossene Kisten auf rotem Tuch. Der Mann im Mantel hebt die Hände: „Immer eine nach der anderen.“"
+msgstr "Под низко висящим фонарём на красном сукне стоят три запертых ящика. Человек в пальто поднимает ладони: «Только по одному»."
+
+msgid "Erste Kiste kaufen"
+msgstr "Купить первый ящик"
+
+msgid "Gib 35 Lohn. Finde einen Trank und 1 geschärfte zufällige Karte."
+msgstr "Отдай 35 монет. Получаешь зелье и 1 заточенную случайную карту."
+
+msgid "Der Deckel springt auf. Er schiebt schon die mittlere Kiste vor."
+msgstr "Крышка откидывается. Он уже пододвигает средний ящик."
+
+msgid "Er schlägt das Tuch wieder über die Kisten."
+msgstr "Он снова накрывает ящики сукном."
+
+msgid "Die mittlere Kiste ist schwerer und riecht nach altem Öl. „Diesmal nicht mit Geld“, flüstert er."
+msgstr "Средний ящик тяжелее и пахнет старым маслом. «На этот раз не деньгами», — шепчет он."
+
+msgid "Zweite Kiste öffnen"
+msgstr "Открыть второй ящик"
+
+msgid "Verliere 9 Leben. Nimm eine von 3 kostbaren Karten."
+msgstr "Теряешь 9 здоровья. Возьми одну из 3 редких карт."
+
+msgid "Der Riegel klemmt kurz an deinem Daumen, dann liegt der Inhalt frei."
+msgstr "Задвижка на миг прищемляет большой палец, а затем ящик открывается."
+
+msgid "Lieber die dritte Kiste sehen"
+msgstr "Лучше взглянуть на третий ящик"
+
+msgid "Gib 55 Lohn. Finde ein Relikt."
+msgstr "Отдай 55 монет. Получаешь реликвию."
+
+msgid "Er nickt anerkennend. Die kleinste Kiste war immer die teuerste."
+msgstr "Он одобрительно кивает. Самый маленький ящик всегда стоил дороже всех."
+
+msgid "Genug gehandelt"
+msgstr "Хватит торговаться"
+
+msgid "„Ein kluger Kunde“, murmelt er und löscht die Lampe."
+msgstr "«Разумный покупатель», — бормочет он и гасит лампу."
+
+msgid "Das Eichamt"
+msgstr "Палата мер"
+
+msgid "Auf einer grauen Steinplatte steht eine Messingwaage. Links liegt ein klarer Kristall, rechts eine Feder. Sie stehen nicht im Gleichgewicht."
+msgstr "На серой каменной плите стоят латунные весы. Слева лежит чистый кристалл, справа — перо. Они не в равновесии."
+
+msgid "Last abwiegen und abgeben"
+msgstr "Взвесить ношу и сдать"
+
+msgid "Gib 35 Lohn. Nimm deine Spur der Eigenkraft um 1 zurück und heile 10 Leben."
+msgstr "Отдай 35 монет. Уменьши след своей силы на 1 и вылечи 10 здоровья."
+
+msgid "Die Zunge der Waage zittert und kommt genau in der Mitte zur Ruhe."
+msgstr "Стрелка весов дрожит и замирает ровно посередине."
+
+msgid "Schwerer werden"
+msgstr "Стать тяжелее"
+
+msgid "Deine Spur der Eigenkraft wächst um 1. Dafür findest du ein Relikt."
+msgstr "След твоей силы растёт на 1. Взамен получаешь реликвию."
+
+msgid "Die Schale sinkt tief. Aus der Schublade unter dem Tisch schiebt sich ein altes Stück."
+msgstr "Чаша опускается низко. Из ящика под столом выдвигается старая вещь."
+
+msgid "Die Gewichte mitnehmen"
+msgstr "Забрать гирьки"
+
+msgid "Gutes Messing. Unten fragt niemand nach dem Eichstempel."
+msgstr "Хорошая латунь. Внизу никто не спросит о поверочном клейме."
+
+msgid "Die drei Feuerkörbe"
+msgstr "Три жаровни"
+
+msgid "Drei Eisenkörbe brennen mitten im Stollen: rot, blau und golden. Jeder wärmt anders, aber nur eine Glut hält bis zu den nächsten Gängen."
+msgstr "Посреди штольни горят три железные жаровни: красная, синяя и золотая. Каждая греет по-своему, но лишь один жар дотянет до следующих переходов."
+
+msgid "Am roten Feuer wärmen"
+msgstr "Погреться у красного огня"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "В следующих 3 боях: в начале боя 2 Напора."
+
+msgid "Deine Arme werden schwer und ruhig zugleich."
+msgstr "Руки становятся тяжёлыми и спокойными разом."
+
+msgid "Am blauen Feuer wärmen"
+msgstr "Погреться у синего огня"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 12 Deckung."
+msgstr "В следующих 3 боях: в первый ход 12 Блока."
+
+msgid "Kühle Luft legt sich wie ein Mantel um deine Schultern."
+msgstr "Прохладный воздух ложится на плечи, словно плащ."
+
+msgid "Am goldenen Feuer wärmen"
+msgstr "Погреться у золотого огня"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug ziehe 2 Karten mehr."
+msgstr "В следующих 3 боях: в первый ход возьми на 2 карты больше."
+
+msgid "Die Funken tanzen genau dort, wo du gleich hinsehen musst."
+msgstr "Искры пляшут как раз там, куда тебе вот-вот смотреть."
+
+msgid "Die Vitrine"
+msgstr "Витрина"
+
+msgid "Mitten auf dem Pflaster steht ein hoher Schaukasten unter einem einsamen Lichtstrahl. Darin dreht sich langsam ein goldenes Stück."
+msgstr "Посреди мостовой под одиноким лучом света стоит высокая витрина. Внутри медленно вращается золотая вещица."
+
+msgid "Gegen ein eigenes Relikt tauschen"
+msgstr "Обменять на свою реликвию"
+
+msgid "Gib ein zufälliges Relikt her. Nimm eine von 3 kostbaren Karten und 100 Lohn."
+msgstr "Отдай случайную реликвию. Возьми одну из 3 редких карт и 100 монет."
+
+msgid "Die Scheibe gibt lautlos nach, als wäre sie schon auf dich eingestellt gewesen."
+msgstr "Стекло беззвучно поддаётся, словно уже было настроено под тебя."
+
+msgid "Das Glas einschlagen"
+msgstr "Разбить стекло"
+
+msgid "Kampf gegen einen Blechernen Schutzmann und eine Gehende Uhr. Danach 2 Relikte."
+msgstr "Бой с Жестяным городовым и Ходячими часами. После него 2 реликвии."
+
+msgid "Die Scherben klingeln die ganze Straße hinunter. Zwei Schatten lösen sich aus dem Torbogen."
+msgstr "Осколки звенят по всей улице. Из-под арки отделяются две тени."
+
+msgid "Nur das Schild lesen"
+msgstr "Только прочесть табличку"
+
+msgid "Finde 20 Lohn."
+msgstr "Получаешь 20 монет."
+
+msgid "Darunter steht kein Preis, aber im Sockel klemmte Wechselgeld."
+msgstr "Цены под ней нет, зато в подставке застряла сдача."
+
+msgid "Das Salzfass"
+msgstr "Бочка с солью"
+
+msgid "Auf einem nassen Steg steht ein übervolles Fass mit grobem, schimmerndem Salz. Jedes Korn knistert, wenn man ihm zu nahe kommt."
+msgstr "На мокрых мостках стоит переполненная бочка крупной мерцающей соли. Каждая крупинка потрескивает, стоит подойти поближе."
+
+msgid "Die Wunden einreiben"
+msgstr "Натереть раны"
+
+msgid "Verliere 12 Leben. Höchstes Leben +10."
+msgstr "Теряешь 12 здоровья. Предел здоровья +10."
+
+msgid "Es brennt weiß vor den Augen, aber die Haut darunter wird hart wie Leder."
+msgstr "В глазах вспыхивает белая резь, но кожа под ней становится твёрдой, как выделанная."
+
+msgid "Salzwasser schöpfen"
+msgstr "Зачерпнуть солёной воды"
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf 1 Licht mehr im ersten Zug."
+msgstr "Предел здоровья −6. Лечишь всё здоровье, а в следующем бою в первый ход на 1 Свет больше."
+
+msgid "Ein tiefer Zug, und alle Müdigkeit fällt ab — nur etwas anderes schrumpft dabei mit."
+msgstr "Глубокий глоток, и вся усталость спадает — только кое-что другое сжимается вместе с ней."
+
+msgid "Eine Handvoll einpacken"
+msgstr "Забрать горсть с собой"
+
+msgid "Finde 1 Trank und 5 Erz."
+msgstr "Получаешь 1 зелье и 5 руды."
+
+msgid "Unten hält Salz länger als Brot."
+msgstr "Внизу соль держится дольше хлеба."
+
+msgid "Der alte Taucheranzug"
+msgstr "Старый водолазный костюм"
+
+msgid "Auf den Planken sitzt ein schwerer Messinghelm samt Anzug, noch feucht. Tief im klaren Wasser unter dem Steg schimmert es in drei Stufen."
+msgstr "На досках сидит тяжёлый латунный шлем вместе со скафандром, ещё сырой. Глубоко в прозрачной воде под мостками мерцают три уступа."
+
+msgid "Flach abtauchen"
+msgstr "Нырнуть неглубоко"
+
+msgid "Verliere 5 Leben. Finde 8 Erz. Danach kannst du tiefer tauchen."
+msgstr "Теряешь 5 здоровья. Получаешь 8 руды. Потом можно нырнуть глубже."
+
+msgid "Der Schlauch pfeift, aber du hebst eine volle Hand Erz vom Grund."
+msgstr "Шланг свистит, но ты поднимаешь со дна полную горсть руды."
+
+msgid "Am Steg bleiben"
+msgstr "Остаться на мостках"
+
+msgid "Der Helm sieht dir nach, bis das Wasser still wird."
+msgstr "Шлем смотрит тебе вслед, пока вода не затихает."
+
+msgid "Zehn Meter tiefer liegt eine trockene Blechbüchse zwischen den Algen. Der Druck auf der Brust wird spürbar."
+msgstr "Десятью метрами глубже среди водорослей лежит сухая жестянка. Грудь начинает сдавливать."
+
+msgid "Noch tiefer gehen"
+msgstr "Спуститься ещё глубже"
+
+msgid "Verliere 7 Leben. Finde eine geschärfte seltene Karte. Danach lockt der Grund."
+msgstr "Теряешь 7 здоровья. Получаешь заточенную необычную карту. Ниже манит дно."
+
+msgid "Die Ohren sausen, doch die Büchse lässt sich aufdrehen."
+msgstr "В ушах звенит, но жестянка поддаётся."
+
+msgid "Auftauchen"
+msgstr "Вынырнуть"
+
+msgid "Du ziehst an der Leine und schnappst oben dankbar nach Luft."
+msgstr "Ты дёргаешь за трос и наверху с благодарностью хватаешь воздух."
+
+msgid "Ganz unten ruht eine schwere Truhe im blauen Schlick. Noch ein Atemzug reicht kaum."
+msgstr "На самом дне в синем иле покоится тяжёлый сундук. Ещё одного вдоха едва хватит."
+
+msgid "Bis zum Grund tauchen"
+msgstr "Нырнуть до самого дна"
+
+msgid "Verliere 10 Leben. Finde ein Relikt und 50 Lohn."
+msgstr "Теряешь 10 здоровья. Получаешь реликвию и 50 монет."
+
+msgid "Mit letzter Luft stemmst du den Deckel auf und stößt dich nach oben ab."
+msgstr "На последнем дыхании ты поддеваешь крышку и отталкиваешься вверх."
+
+msgid "Jetzt hinauf"
+msgstr "Теперь наверх"
+
+msgid "Besser lebendig am Steg als reich am Grund."
+msgstr "Лучше остаться в живых на мостках, чем с богатством на дне."
+
+msgid "Die offenen Flaschen"
+msgstr "Откупоренные бутылки"
+
+msgid "Halb versunken im seichten Wasser stehen bunte Flaschen. Aus einer steigt goldener Rauch und wickelt sich fragend um deinen Gürtel."
+msgstr "Наполовину увязнув на мелководье, стоят разноцветные бутылки. Из одной поднимается золотой дым и вопросительно обвивает твой пояс."
+
+msgid "Alle Tränke neu mischen"
+msgstr "Перемешать все зелья заново"
+
+msgid "Tausche alle Tränke am Gürtel aus. Dazu 1 Platz mehr am Gürtel und 1 Trank."
+msgstr "Замени все зелья на поясе. К тому же на поясе на 1 место больше и 1 зелье."
+
+msgid "Die Farben wirbeln durcheinander und setzen sich klarer wieder ab."
+msgstr "Краски смешиваются в вихре и оседают чище прежнего."
+
+msgid "Den Rauch einatmen"
+msgstr "Вдохнуть дым"
+
+msgid "In den nächsten 3 Kämpfen: Alle Gegner beginnen 3-mal mürbe."
+msgstr "В следующих 3 боях: все враги начинают с 3 Хрупкости."
+
+msgid "Es riecht nach Gewitter über dem Meer. Jede Rüstung wirkt plötzlich dünn."
+msgstr "Пахнет грозой над морем. Любая броня вдруг кажется тонкой."
+
+msgid "Den Korken wieder draufdrücken"
+msgstr "Заткнуть пробку обратно"
+
+msgid "Ein leises Seufzen aus dem Glas, dann Ruhe."
+msgstr "Тихий вздох из стекла, а потом тишина."
+
+msgid "Die Strandgut-Auktion"
+msgstr "Торги выброшенного морем"
+
+msgid "Auf dem Steg steht ein leeres Pult mit einer Messingglocke. Niemand ist zu sehen, doch als du herantrittst, läutet die Glocke einmal: „Dreißig Lohn für die Kiste!“"
+msgstr "На мостках стоит пустой пюпитр с латунным колокольчиком. Никого не видно, но стоит подойти, колокольчик звенит: «Тридцать монет за ящик!»"
+
+msgid "30 Lohn bieten"
+msgstr "Дать 30 монет"
+
+msgid "Gib 30 Lohn. Vielleicht gehört die Kiste dir — oder jemand überbietet."
+msgstr "Отдай 30 монет. Может, ящик достанется тебе — а может, кто-то перебьёт цену."
+
+msgid "Eine unsichtbare Stimme aus dem Nebel ruft sofort: „Sechzig!“"
+msgstr "Невидимый голос из тумана тут же кричит: «Шестьдесят!»"
+
+msgid "Nur die Kisten durchstöbern"
+msgstr "Просто порыться в ящиках"
+
+msgid "Neben dem Pult lag noch ein verlorener Beutel."
+msgstr "Возле пюпитра валялся ещё один забытый мешочек."
+
+msgid "Die Glocke schwingt ungeduldig. Der Nebel bietet mit."
+msgstr "Колокольчик нетерпеливо раскачивается. Туман тоже торгуется."
+
+msgid "Noch 45 Lohn drauflegen"
+msgstr "Накинуть ещё 45 монет"
+
+msgid "Gib 45 Lohn. Finde ein Relikt und 1 Trank."
+msgstr "Отдай 45 монет. Получаешь реликвию и 1 зелье."
+
+msgid "„Zum Dritten!“ Die Glocke verstummt, und das Schloss springt auf."
+msgstr "«Продано!» Колокольчик умолкает, и замок отскакивает."
+
+msgid "Aussteigen"
+msgstr "Выйти из торгов"
+
+msgid "Finde eine seltene Karte als Trost."
+msgstr "Получаешь необычную карту в утешение."
+
+msgid "Etwas Kleines rutscht über die Planken vor deine Füße."
+msgstr "Что-то небольшое скользит по доскам прямо к твоим ногам."
+
+msgid "Das singende Riff"
+msgstr "Поющий риф"
+
+msgid "Zwischen den Klippen ragen helle Kristallnadeln aus dem Wasser. Wenn eine Welle sie streift, klingt jeder Ton zweimal nach."
+msgstr "Между скалами из воды торчат светлые иглы кристаллов. Когда их задевает волна, каждый звук отдаётся дважды."
+
+msgid "Dem Echo lauschen"
+msgstr "Прислушаться к эху"
+
+msgid "In den nächsten 2 Kämpfen wirkt deine erste Karte jedes Zuges zweimal. Dafür 1 Fluch."
+msgstr "В следующих 2 боях твоя первая карта каждого хода срабатывает дважды. Взамен 1 проклятие."
+
+msgid "Der Klang bleibt in deinen Ohren hängen, süß und ein wenig zu laut."
+msgstr "Звук остаётся в ушах, сладкий и чуть слишком громкий."
+
+msgid "Einen Kristall abschlagen"
+msgstr "Отколоть кристалл"
+
+msgid "Das Riff bricht mitten im Ton ab und schweigt."
+msgstr "Риф обрывается на полуноте и замолкает."
+
+msgid "Vorbeirudern"
+msgstr "Прогрести мимо"
+
+msgid "Finde 7 Erz."
+msgstr "Получаешь 7 руды."
+
+msgid "Am Rand des Riffs schimmert gutes Gestein."
+msgstr "По краю рифа поблёскивает добрая порода."
+
+msgid "Der Wolkenamboss"
+msgstr "Облачная наковальня"
+
+msgid "Auf einer Klippe aus Nebel und Stein steht ein riesiger Amboss. Jeder Hammerschlag klingt hier oben wie fernes Wetterleuchten."
+msgstr "На утёсе из тумана и камня стоит огромная наковальня. Каждый удар молота здесь, наверху, звучит как далёкая зарница."
+
+msgid "Alle Grundkarten schärfen"
+msgstr "Заточить все базовые карты"
+
+msgid "Verliere 8 höchstes Leben. Alle Grundkarten in deinem Deck werden geschärft."
+msgstr "Предел здоровья −8. Все базовые карты в твоей колоде затачиваются."
+
+msgid "Funken treiben waagerecht in die Wolken. Das alte Werkzeug glänzt wie neu."
+msgstr "Искры несутся горизонтально в облака. Старый инструмент блестит как новый."
+
+msgid "Eine Karte verdoppeln"
+msgstr "Удвоить карту"
+
+msgid "Ein Schlag, ein klarer Klang, und es liegen zwei vor dir."
+msgstr "Один удар, чистый звон — и перед тобой их уже две."
+
+msgid "Altes Eisen einschmelzen"
+msgstr "Переплавить старое железо"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 50 Lohn."
+msgstr "Убери одну карту на выбор. Получаешь 50 монет."
+
+msgid "Was weg ist, trägt nicht mehr nach unten."
+msgstr "Чего нет, то больше не тянет вниз."
+
+msgid "Die Sternenkarte"
+msgstr "Звёздная карта"
+
+msgid "Auf einer steinernen Balustrade liegt eine riesige Himmelskarte, darauf zwei Zirkel aus Messing. Die eingezeichneten Sterne bewegen sich langsam."
+msgstr "На каменной балюстраде лежит огромная карта неба, а на ней два латунных циркуля. Нарисованные звёзды медленно движутся."
+
+msgid "Den Kurs für diese Sohle abstecken"
+msgstr "Проложить курс на этот горизонт"
+
+msgid "Gib 50 Lohn. Auf dieser Sohle: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "Отдай 50 монет. На этом горизонте: в начале каждого хода Предвидение 2."
+
+msgid "Du weißt schon, was hinter der nächsten Wolke liegt."
+msgstr "Ты уже знаешь, что скрывается за следующим облаком."
+
+msgid "Neue Wege eintragen"
+msgstr "Нанести новые пути"
+
+msgid "Verliere 8 Leben. Auf dieser Sohle nach Kämpfen 1 Karte mehr zur Auswahl."
+msgstr "Теряешь 8 здоровья. На этом горизонте после боёв на 1 карту больше на выбор."
+
+msgid "Die Zirkelspitze sticht kurz, aber die Linien stimmen."
+msgstr "Остриё циркуля на миг колет палец, но линии сходятся."
+
+msgid "Die Karte aufrollen"
+msgstr "Свернуть карту"
+
+msgid "Zwischen den Seiten rieselt Sternenstaub, schwer wie Erz."
+msgstr "Между листами сыплется звёздная пыль, тяжёлая, как руда."
+
+msgid "Das Luftschiff am Steg"
+msgstr "Дирижабль у причала"
+
+msgid "Ein altes Messingschiff wiegt sich sanft an den Tauen. An Deck steht ein fremder Kapitän — oder nur ein Sturm, der eine Mütze trägt."
+msgstr "Старое латунное судно мягко покачивается на канатах. На палубе стоит незнакомый капитан — а может, просто буря в фуражке."
+
+msgid "Um die Fracht kämpfen"
+msgstr "Сразиться за груз"
+
+msgid "Kampf gegen ein brennendes Gewitter. Bei Sieg: eine legendäre Karte zur Wahl und ein Relikt."
+msgstr "Бой с горящей Грозой. За победу: легендарная карта на выбор и реликвия."
+
+msgid "Die Taue reißen, und der Himmel über dem Steg wird schwarz."
+msgstr "Канаты рвутся, и небо над причалом чернеет."
+
+msgid "Ein Stück mitfliegen"
+msgstr "Пролететь часть пути"
+
+msgid "Heile 20 Leben und finde 1 Trank."
+msgstr "Лечишь 20 здоровья и получаешь 1 зелье."
+
+msgid "Keiner fragt, wohin. Der Wind trägt dich zwei Wolken weiter."
+msgstr "Никто не спрашивает, куда. Ветер относит тебя на два облака дальше."
+
+msgid "Proviant tauschen"
+msgstr "Обменяться припасами"
+
+msgid "Tausche eine Karte deiner Wahl gegen eine zufällige seltene. Finde 35 Lohn."
+msgstr "Обменяй одну карту на выбор на случайную необычную. Получаешь 35 монет."
+
+msgid "Aus der Kombüse reicht man dir ein warmes Paket."
+msgstr "Из камбуза тебе протягивают тёплый свёрток."
+
+msgid "Die große Pendeluhr"
+msgstr "Большие маятниковые часы"
+
+msgid "Zwischen zwei Nebelsäulen tickt eine mannshohe Standuhr. Ihr Zifferblatt hat keine Stunden, sondern kleine Zeichen für Glück und Pech."
+msgstr "Между двумя столбами тумана тикают напольные часы в человеческий рост. На их циферблате не часы, а мелкие знаки удачи и беды."
+
+msgid "Am Pendel anstoßen"
+msgstr "Подтолкнуть маятник"
+
+msgid "Finde 50 Lohn und 6 Erz. Danach kannst du noch einmal drehen."
+msgstr "Получаешь 50 монет и 6 руды. Потом можно крутануть ещё раз."
+
+msgid "Die Zahnräder singen. Der Zeiger zittert vor dem nächsten Feld."
+msgstr "Шестерёнки поют. Стрелка дрожит перед следующим делением."
+
+msgid "Die Uhr anhalten"
+msgstr "Остановить часы"
+
+msgid "Für einen Moment vergeht keine Zeit. Das tut gut."
+msgstr "На миг время замирает. И от этого становится легче."
+
+msgid "Das Werk läuft schneller. Die Zeiger stehen knapp vor einem goldenen Zeichen — daneben wartet ein schwarzes."
+msgstr "Механизм идёт быстрее. Стрелки почти у золотого знака — а рядом ждёт чёрный."
+
+msgid "Noch einmal drehen"
+msgstr "Крутануть ещё раз"
+
+msgid "In 60 % der Fälle ein Relikt und 1 Karte schärfen, sonst ein Fluch und 8 Leben Verlust."
+msgstr "В 60 % случаев реликвия и заточка 1 карты, иначе проклятие и потеря 8 здоровья."
+
+msgid "Die Glocke schlägt hell. Eine Klappe im Sockel springt auf."
+msgstr "Колокол бьёт звонко. В основании откидывается дверца."
+
+msgid "Die Feder schnarrt laut und schlägt dir über die Hand."
+msgstr "Пружина громко срывается и бьёт тебя по руке."
+
+msgid "Es dabei belassen"
+msgstr "На этом остановиться"
+
+msgid "Du trittst zurück, bevor die nächste Stunde schlägt."
+msgstr "Ты отступаешь прежде, чем пробьёт следующий час."
+
+msgid "Der vernagelte Stollen"
+msgstr "Заколоченная штольня"
+
+msgid "Hinter losen Brettern verbirgt sich eine alte Kammer mit Kisten, Seilen und Werkbänken. Jemand hat hier Vorräte zurückgelassen."
+msgstr "За шаткими досками скрывается старая камера с ящиками, верёвками и верстаками. Кто-то оставил здесь припасы."
+
+msgid "Die Ausrüstung ausmisten"
+msgstr "Разобрать снаряжение"
+
+msgid "Verliere 10 Leben. Entferne 2 Karten deiner Wahl."
+msgstr "Теряешь 10 здоровья. Убери 2 карты на выбор."
+
+msgid "Die Nägel wehren sich, aber dein Bündel ist danach halb so schwer."
+msgstr "Гвозди не поддаются, зато твоя поклажа потом вдвое легче."
+
+msgid "Die hintere Kiste aufbrechen"
+msgstr "Взломать дальний ящик"
+
+msgid "Finde ein Relikt und 1 Fluch."
+msgstr "Получаешь реликвию и 1 проклятие."
+
+msgid "Sie war aus gutem Grund vernagelt. Du nimmst trotzdem, was drin lag."
+msgstr "Его не зря заколотили. Ты всё равно забираешь то, что лежало внутри."
+
+msgid "Frisches Lampenöl zapfen"
+msgstr "Нацедить свежего масла для лампы"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 1 Licht mehr."
+msgstr "В следующих 3 боях: в первый ход на 1 Свет больше."
+
+msgid "Klares Öl. Die Flamme steht kerzengerade."
+msgstr "Чистое масло. Пламя стоит ровно, как свеча."
+
+msgid "Die Echokammer"
+msgstr "Камера эха"
+
+msgid "Ein rundes Steingewölbe, in der Mitte eine einsame Laterne. Jedes Geräusch kommt dreimal aus den Bögen zurück, und jedes Mal ein wenig deutlicher."
+msgstr "Круглый каменный свод, посредине — одинокий фонарь. Каждый звук возвращается из-под арок трижды, и всякий раз чуть отчётливее."
+
+msgid "Eine Karte doppelt rufen"
+msgstr "Окликнуть карту дважды"
+
+msgid "Verdopple eine Karte deiner Wahl. Dafür 10 Leben Verlust."
+msgstr "Удвой одну карту на выбор. Взамен теряешь 10 здоровья."
+
+msgid "Das Echo legt dir das Abbild direkt in die offene Hand."
+msgstr "Эхо кладёт отражение прямо в раскрытую ладонь."
+
+msgid "Die Laterne schärfen lassen"
+msgstr "Дать фонарю наточить"
+
+msgid "Der Klang schneidet wie Glas."
+msgstr "Звук режет, как стекло."
+
+msgid "Schweigend sammeln"
+msgstr "Молча собраться с силами"
+
+msgid "Kein Laut. Nur das leise Knirschen der Sohlen."
+msgstr "Ни звука. Только тихий скрип подошв."
+
+msgid "Ein Faden Rot"
+msgstr "Красная нитка"
+
+msgid "An einem rostigen Nagel im Stempel hängt ein ausgefranster roter Wollschal. Du fasst instinktiv an deinen Hals — deiner ist noch da, aber an genau derselben Stelle fehlt ein Stück."
+msgstr "На ржавом гвозде в стойке висит обтрёпанный красный шерстяной шарф. Ты невольно трогаешь шею — твой на месте, но в том самом месте не хватает клочка."
+
+msgid "Den Faden herausziehen"
+msgstr "Вытянуть нитку"
+
+msgid "Er riecht nach Kohlenstaub und nach dem ersten Morgen, an dem du den Korb betratst."
+msgstr "Она пахнет угольной пылью и тем первым утром, когда ты шагнула в клеть."
+
+msgid "Den Stempel prüfen"
+msgstr "Проверить стойку"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner."
+msgstr "В следующих 3 боях: в начале боя 4 Трещины всем врагам."
+
+msgid "Dein rechter Arm kennt das Holz. Es war schon einmal knapp hier."
+msgstr "Твоя правая рука помнит это дерево. Однажды здесь уже было на волосок."
+
+msgid "Ihn hängen lassen"
+msgstr "Оставить его висеть"
+
+msgid "Vielleicht braucht ihn noch jemand, der den Weg zurück sucht."
+msgstr "Может, он ещё пригодится тому, кто ищет дорогу назад."
+
+msgid "Noch ein Faden Rot"
+msgstr "Ещё одна красная нитка"
+
+msgid "An demselben Nagel hängen jetzt zwei rote Fäden, sauber verknotet. Daneben lehnt ein kleiner Beutel, warm, als hätte ihn eben erst jemand abgestellt."
+msgstr "На том же гвозде теперь висят две красные нитки, аккуратно связанные узлом. Рядом прислонён маленький мешочек, ещё тёплый, словно его только что поставили."
+
+msgid "Den Beutel öffnen"
+msgstr "Открыть мешочек"
+
+msgid "Finde ein Relikt und 30 Lohn."
+msgstr "Получаешь реликвию и 30 монет."
+
+msgid "Kein Zettel drin. Du wüsstest die Handschrift ohnehin."
+msgstr "Записки внутри нет. Ты бы и без того узнала почерк."
+
+msgid "Einen dritten Knoten machen"
+msgstr "Завязать третий узел"
+
+msgid "Dreimal hält besser als einmal."
+msgstr "Трижды держится крепче, чем однажды."
+
+msgid "Wo der Arm herkommt"
+msgstr "Откуда взялась рука"
+
+msgid "In der Schieferwand ist eine dunkle Vertiefung, geformt wie ein Unterarm mit geballter Faust. Wenn du deinen Felsarm dagegenhältst, passt jeder Knöchel auf den Millimeter."
+msgstr "В сланцевой стене темнеет углубление в форме предплечья со сжатым кулаком. Если приложить твою каменную руку, каждая костяшка совпадает до миллиметра."
+
+msgid "Die Faust hineinlegen"
+msgstr "Вложить кулак"
+
+msgid "Ein Stein mehr im Arm. Dafür findest du ein Relikt und 40 Lohn."
+msgstr "На один Камень в руке больше. Взамен получаешь реликвию и 40 монет."
+
+msgid "Der Berg drückt zurück — kurz, fest, wie ein alter Gruß. Etwas löst sich aus der Spalte."
+msgstr "Гора отвечает пожатием — коротко, крепко, как старое приветствие. Из расщелины что-то выпадает."
+
+msgid "Stein abklopfen"
+msgstr "Отколоть камень"
+
+msgid "Ein Stein weniger im Arm. Heile 16 Leben."
+msgstr "На один Камень в руке меньше. Лечишь 16 здоровья."
+
+msgid "Graue Splitter fallen auf deine Schuhe. Für eine Weile spürst du wieder Wärme in den Fingern."
+msgstr "Серые осколки осыпаются на ботинки. На какое-то время ты снова чувствуешь тепло в пальцах."
+
+msgid "Du ziehst den Ärmel herunter. Manche Fragen sind schwer genug."
+msgstr "Ты одёргиваешь рукав. Иные вопросы и так достаточно тяжелы."
+
+msgid "Der Tisch in der Bergstraße"
+msgstr "Стол на Бергштрассе"
+
+msgid "Hinter einer halboffenen Tür steht der Küchentisch eurer alten Wohnung. Ein Stuhl ist leicht abgerückt, und auf der Platte dampfen zwei emaillierte Schüsseln Suppe."
+msgstr "За приоткрытой дверью стоит кухонный стол из вашей старой квартиры. Один стул чуть отодвинут, а на столешнице дымятся две эмалированные миски супа."
+
+msgid "Sich an den freien Platz setzen"
+msgstr "Сесть на свободное место"
+
+msgid "Höchstes Leben +6 und heile 18 Leben."
+msgstr "Предел здоровья +6 и лечишь 18 здоровья."
+
+msgid "Lauch, Kartoffeln, ein bisschen zu viel Salz. Genau wie früher. Niemand kommt herein."
+msgstr "Лук-порей, картошка, чуть пересолено. Точь-в-точь как раньше. Никто не входит."
+
+msgid "Das Messer vom Tisch mitnehmen"
+msgstr "Забрать нож со стола"
+
+msgid "Es hat denselben kleinen Brandfleck am Griff wie oben."
+msgstr "На ручке у него точно такая же подпалина, как наверху."
+
+msgid "Die Tür leise zuziehen"
+msgstr "Тихо прикрыть дверь"
+
+msgid "Es ist besser, wenn die Suppe warm bleibt."
+msgstr "Пусть лучше суп останется горячим."
+
+msgid "Marke 311"
+msgstr "Жетон 311"
+
+msgid "In einer verlassenen Steigerstube hängt das Markenbrett. Auf dem offenen Schichtbuch stehen seitenweise dieselben Eintragungen, immer in deiner Handschrift — immer die 311."
+msgstr "В заброшенной штейгерской висит доска жетонов. В раскрытом журнале смен страница за страницей идут одни и те же записи, всё твоим почерком — всё те же 311."
+
+msgid "Eine Zeile streichen"
+msgstr "Вычеркнуть строчку"
+
+msgid "Die Tinte ist noch nicht ganz trocken. Ein Stück weiter oben raschelt Papier."
+msgstr "Чернила ещё не совсем высохли. Чуть выше шуршит бумага."
+
+msgid "Das Buch durchblättern"
+msgstr "Пролистать журнал"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 7 Leben."
+msgstr "Возьми одну из 3 редких карт. Теряешь 7 здоровья."
+
+msgid "Zwischen den letzten Seiten steckt ein schweres Stück Eisen, scharf geschliffen."
+msgstr "Между последними страницами зажат тяжёлый кусок железа, остро отточенный."
+
+msgid "Den Haken polieren"
+msgstr "Начистить крючок"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn eine Stütze mit 8."
+msgstr "В следующих 3 боях: в начале боя Подпорка на 8."
+
+msgid "Ordnung muss sein, sagt Odilie immer."
+msgstr "Порядок есть порядок, всегда говорит Одилия."
+
+msgid "Salz im Gestein"
+msgstr "Соль в породе"
+
+msgid "Kaltes Meerwasser schwappt über eine niedrige Schieferbank. Wo die Gischt deinen rechten Arm trifft, löst sich alter grauer Staub in dünnen Fäden."
+msgstr "Холодная морская вода плещет через низкий сланцевый уступ. Там, где брызги попадают на твою правую руку, старая серая пыль сходит тонкими струйками."
+
+msgid "Den Arm ins Wasser halten"
+msgstr "Опустить руку в воду"
+
+msgid "Ein Stein weniger im Arm. Heile 22 Leben."
+msgstr "На один Камень в руке меньше. Лечишь 22 здоровья."
+
+msgid "Das Salz brennt in den Rissen, aber das Gelenk knackt endlich wieder leicht."
+msgstr "Соль жжёт трещины, но сустав наконец снова хрустит легко."
+
+msgid "Salz in die Risse reiben"
+msgstr "Втереть соль в трещины"
+
+msgid "Schärfe 2 zufällige Karten. Verliere 6 Leben."
+msgstr "Заточи 2 случайные карты. Теряешь 6 здоровья."
+
+msgid "Es funkelt weiß zwischen dem dunklen Stein. Jeder Schlag sitzt härter."
+msgstr "Среди тёмного камня белеют искорки. Каждый удар ложится жёстче."
+
+msgid "Kristalle auflesen"
+msgstr "Собрать кристаллы"
+
+msgid "Krummholz zahlt gut für trockenes Tiefensalz."
+msgstr "Круммхольц хорошо платит за сухую глубинную соль."
+
+msgid "Der zweite Hammer"
+msgstr "Второй молот"
+
+msgid "An der Kante einer Wolkenklippe lehnt ein alter Fäustel. Der Holzgriff ist genau an den Stellen blank, an denen deine Finger liegen."
+msgstr "У края облачного утёса прислонён старый молот. Деревянная рукоять отполирована ровно в тех местах, где ложатся твои пальцы."
+
+msgid "Ihn ausprobieren"
+msgstr "Опробовать его"
+
+msgid "Finde eine legendäre Karte. Verliere 12 Leben."
+msgstr "Получаешь легендарную карту. Теряешь 12 здоровья."
+
+msgid "Er ist schwerer als deiner — und seltsamerweise leichter zugleich."
+msgstr "Он тяжелее твоего — и странным образом легче одновременно."
+
+msgid "Den eigenen daran wetzen"
+msgstr "Наточить об него свой"
+
+msgid "Schärfe 2 Karten deiner Wahl."
+msgstr "Заточи 2 карты на выбор."
+
+msgid "Metall auf Metall. Der Ton trägt weit in den unteren Himmel."
+msgstr "Металл о металл. Звон уходит далеко в нижнее небо."
+
+msgid "Ihn stehen lassen"
+msgstr "Оставить его стоять"
+
+msgid "Höchstes Leben +8."
+msgstr "Предел здоровья +8."
+
+msgid "Du hast schon einen. Und wer ihn hier abgestellt hat, weiß vermutlich, warum."
+msgstr "У тебя уже есть один. А кто поставил этот сюда, наверное, знает зачем."
+
+msgid "Der kalte Meiler"
+msgstr "Остывшая печь"
+
+msgid "Mitten im Stollen steht ein sauber geschichteter Kohlenmeiler, genau wie oben an deinem Hang über Hollern. Er ist kalt — aber das Holz ist trocken."
+msgstr "Посреди штольни стоит аккуратно сложенная угольная печь, точно такая же, как наверху, на твоём склоне над Холлерном. Она остыла — но дрова сухие."
+
+msgid "Ihn wieder anfachen"
+msgstr "Разжечь её снова"
+
+msgid "In den nächsten 3 Kämpfen: deine erste Hand glimmt schon, dazu 5 Rauch."
+msgstr "В следующих 3 боях: твоя первая рука уже тлеет, и ещё 5 Дыма."
+
+msgid "Ein einziger Funke reicht. Der vertraute Geruch füllt den ganzen Gang."
+msgstr "Хватает одной искры. Знакомый запах наполняет весь ход."
+
+msgid "Gute Buche herausziehen"
+msgstr "Вытянуть добрый бук"
+
+msgid "Trocken wie Zunder. Du weißt genau, wie man damit umgeht."
+msgstr "Сухой, как трут. Ты точно знаешь, как с ним обращаться."
+
+msgid "Die Erde festklopfen"
+msgstr "Утоптать землю"
+
+msgid "Ein ruhiger Griff, hundertmal geübt. Deine Schultern sinken."
+msgstr "Спокойное движение, отработанное сотни раз. Плечи опускаются."
+
+msgid "Die fertige Kohle"
+msgstr "Готовый уголь"
+
+msgid "Dein Meiler hier unten ist durchgebrannt. Als du die Erde aufreißt, liegt tiefschwarze, klingende Kohle darunter — die beste, die du je gebrannt hast."
+msgstr "Твоя печь здесь, внизу, прогорела. Когда ты разрываешь землю, под ней лежит иссиня-чёрный, звонкий уголь — лучший из всех, что ты когда-либо обжигал."
+
+msgid "Die Herzstücke herauslesen"
+msgstr "Выбрать лучшие куски"
+
+msgid "Finde ein Relikt und 50 Lohn."
+msgstr "Получаешь реликвию и 50 монет."
+
+msgid "Sie klingt wie Glas, wenn man sie aneinanderschlägt."
+msgstr "Он звенит, как стекло, если ударить кусок о кусок."
+
+msgid "Eine Handvoll einstecken"
+msgstr "Забрать горсть"
+
+msgid "Schärfe 2 zufällige Karten und 8 Erz."
+msgstr "Заточи 2 случайные карты и получи 8 руды."
+
+msgid "Gute Arbeit hält auch unter Tage."
+msgstr "Хорошая работа держится и под землёй."
+
+msgid "Brot im Tuch"
+msgstr "Хлеб в полотенце"
+
+msgid "Auf einem bemoosten Baumstumpf liegt ein halber Laib Bauernbrot, sauber in helles Leinen gewickelt. Du erinnerst dich an die Sonntage, an denen immer ein Laib am Zaun lag."
+msgstr "На замшелом пне лежит полбуханки деревенского хлеба, аккуратно завёрнутой в светлый лён. Ты вспоминаешь те воскресенья, когда у забора всегда лежала буханка."
+
+msgid "Essen und kurz ausruhen"
+msgstr "Поесть и немного отдохнуть"
+
+msgid "Höchstes Leben +5 und heile 18 Leben."
+msgstr "Предел здоровья +5 и лечишь 18 здоровья."
+
+msgid "Noch lauwarm. Du hast nie gefragt, wer es hochgetragen hat. Vielleicht hättest du es tun sollen."
+msgstr "Ещё чуть тёплый. Ты ни разу не спросил, кто его приносил наверх. Может, стоило спросить."
+
+msgid "Das kühle Tuch auf die Brandmale legen"
+msgstr "Приложить прохладную ткань к ожогам"
+
+msgid "Ein Brandmal weniger. Heile 10 Leben."
+msgstr "На один Ожог меньше. Лечишь 10 здоровья."
+
+msgid "Es zischt leise, dann lässt das Ziehen unter der Haut nach."
+msgstr "Раздаётся тихое шипение, и тянущая боль под кожей отпускает."
+
+msgid "Ein paar Münzen darunterlegen"
+msgstr "Подложить под него несколько монет"
+
+msgid "Gib 20 Lohn. Nimm eine von 4 Karten."
+msgstr "Отдай 20 монет. Возьми одну из 4 карт."
+
+msgid "Man schuldet niemandem gern ein Brot."
+msgstr "Никому не хочется оставаться в долгу за хлеб."
+
+msgid "Am Waldrand von Unterhollern"
+msgstr "На опушке Нижнего Холлерна"
+
+msgid "Wo die letzte Straße endet, stehen hohe Bäume aus grauem, stehendem Rauch. Es riecht nach Harz und nach dem Herbst, in dem du nicht mehr ins Dorf gegangen bist."
+msgstr "Там, где кончается последняя улица, стоят высокие деревья из серого неподвижного дыма. Пахнет смолой и той осенью, когда ты перестал ходить в деревню."
+
+msgid "Eine alte Karte einäschern"
+msgstr "Превратить старую карту в пепел"
+
+msgid "Entferne eine Karte deiner Wahl. In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Rauch."
+msgstr "Убери одну карту на выбор. В следующих 3 боях: в начале боя 4 Дыма."
+
+msgid "Sie löst sich ohne Flamme auf und zieht zu den Kronen empor."
+msgstr "Она рассыпается без пламени и поднимается к кронам."
+
+msgid "Durch den Rauch gehen"
+msgstr "Пройти сквозь дым"
+
+msgid "Die Augen tränen, aber du kennst jeden Schritt blind."
+msgstr "Глаза слезятся, но ты знаешь каждый шаг вслепую."
+
+msgid "Am Rand stehen bleiben"
+msgstr "Остаться на краю"
+
+msgid "Auf dem Grenzstein liegt altes Holzgeld."
+msgstr "На межевом камне лежат старые лесные деньги."
+
+msgid "Die zweite Ofentür"
+msgstr "Вторая печная дверца"
+
+msgid "In einer dunklen Mauer sitzt eine schwere gusseiserne Ofentür. Durch das Schlüsselloch glüht es orange, und auf dem Riegel ist dein eigenes Zeichen eingebrannt."
+msgstr "В тёмной стене сидит тяжёлая чугунная печная дверца. Сквозь замочную скважину светит оранжевым, а на задвижке выжжен твой собственный знак."
+
+msgid "Mit bloßer Hand öffnen"
+msgstr "Открыть голой рукой"
+
+msgid "Ein Brandmal mehr. Dafür ein Relikt und eine kostbare Karte."
+msgstr "На один Ожог больше. Взамен реликвия и редкая карта."
+
+msgid "Es riecht kurz nach versengtem Leder. Drinnen lag etwas, das nur Hitze verträgt."
+msgstr "На миг пахнет палёной кожей. Внутри лежало то, что выдерживает лишь жар."
+
+msgid "Die Klinke kalt werden lassen"
+msgstr "Дать ручке остыть"
+
+msgid "Ein Brandmal weniger. Heile 12 Leben."
+msgstr "На один Ожог меньше. Лечишь 12 здоровья."
+
+msgid "Du wartest, bis der Riegel dunkel wird. Man muss nicht jedes Feuer anfassen."
+msgstr "Ты ждёшь, пока задвижка потемнеет. Не за всякий огонь нужно браться."
+
+msgid "Asche aus dem Kasten kehren"
+msgstr "Вымести золу из зольника"
+
+msgid "Unten im Rost glänzen schwere Klumpen."
+msgstr "Внизу, на колоснике, поблёскивают тяжёлые комья."
+
+msgid "Nasses Treibholz"
+msgstr "Мокрый плавник"
+
+msgid "Am schwarzen Kieselstrand liegt verkohltes Treibholz. Obwohl die Wellen darüberlaufen, glimmt unter der Rinde noch ein schmaler orangefarbener Streifen."
+msgstr "На чёрной гальке лежит обугленный плавник. Хоть по нему и пробегают волны, под корой всё ещё тлеет узкая оранжевая полоска."
+
+msgid "Die Glut anblasen"
+msgstr "Раздуть жар"
+
+msgid "Schärfe 1 zufällige Karte. Danach kannst du weiter anfachen."
+msgstr "Заточи 1 случайную карту. Потом можно раздувать дальше."
+
+msgid "Zischender Dampf steigt auf, und die Glut frisst sich tiefer ins nasse Holz."
+msgstr "Поднимается шипящий пар, и жар вгрызается глубже в сырое дерево."
+
+msgid "Dich ruhig daran wärmen"
+msgstr "Спокойно погреться рядом"
+
+msgid "Salzluft und Holzrauch. Seltsam friedlich."
+msgstr "Солёный воздух и древесный дым. Странно спокойно."
+
+msgid "Das Holz knackt laut und schlägt weiße Funken. Noch ein Zug Luft, und es bricht auf — oder verbrennt dir die Hände."
+msgstr "Дерево громко трещит и сыплет белыми искрами. Ещё один порыв воздуха, и оно расколется — или обожжёт тебе руки."
+
+msgid "Bis zur Weißglut treiben"
+msgstr "Раскалить добела"
+
+msgid "Verliere 9 Leben. Finde ein Relikt und 35 Lohn."
+msgstr "Теряешь 9 здоровья. Получаешь реликвию и 35 монет."
+
+msgid "Der Stamm platzt der Länge nach auf und gibt seinen Kern frei."
+msgstr "Ствол лопается вдоль и открывает сердцевину."
+
+msgid "Das Wasser löschen lassen"
+msgstr "Дать воде погасить"
+
+msgid "Finde 5 Erz."
+msgstr "Получаешь 5 руды."
+
+msgid "Die nächste Welle nimmt das Zischen mit."
+msgstr "Следующая волна уносит шипение с собой."
+
+msgid "Rauch über dem Wald"
+msgstr "Дым над лесом"
+
+msgid "Von einer hohen Wolkenkante siehst du fern einen dünnen, ruhigen Rauchfaden aufsteigen. Genau so steigt der Rauch deines Meilers, wenn die Luftlöcher stimmen. Jemand legt noch Holz nach."
+msgstr "С высокого края облака ты видишь вдалеке тонкую спокойную нить дыма. Точно так же поднимается дым из твоей печи, когда отдушины сделаны правильно. Кто-то ещё подкладывает дрова."
+
+msgid "Lange zusehen"
+msgstr "Долго смотреть"
+
+msgid "Höchstes Leben +8 und heile 15 Leben."
+msgstr "Предел здоровья +8 и лечишь 15 здоровья."
+
+msgid "Es geht also weiter da oben. Das nimmt dir eine Last von der Brust."
+msgstr "Значит, там наверху всё продолжается. С души словно камень свалился."
+
+msgid "Ein Stück Glut mitnehmen"
+msgstr "Взять с собой уголёк"
+
+msgid "Was gut gebrannt ist, hält zweimal."
+msgstr "Что хорошо обожжено, продержится вдвое дольше."
+
+msgid "Die Spur verfolgen"
+msgstr "Пойти по следу"
+
+msgid "Finde 14 Erz."
+msgstr "Получаешь 14 руды."
+
+msgid "Unter dem Nebel liegt ein ganzer Schwaden dunklen Gesteins."
+msgstr "Под туманом тянется целая жила тёмной породы."
+
+msgid "Die verlorene Leine"
+msgstr "Потерянный шнур"
+
+msgid "Eine straff gespannte Messleine verschwindet senkrecht im festen Felsboden. Daneben liegt eine alte Messinghaspel mit den eingekratzten Anfangsbuchstaben deines Vaters."
+msgstr "Туго натянутый мерный шнур вертикально уходит в сплошной каменный пол. Рядом лежит старая латунная катушка с нацарапанными инициалами твоего отца."
+
+msgid "Nachmessen und notieren"
+msgstr "Перемерить и записать"
+
+msgid "In den nächsten 3 Kämpfen: vor dem ersten Zug Peilung 3."
+msgstr "В следующих 3 боях: перед первым ходом Замер 3."
+
+msgid "Die Knotenabstände sind enger als im Lehrbuch. Er hat etwas gefunden, das er nicht melden konnte."
+msgstr "Узлы завязаны чаще, чем по учебнику. Он нашёл что-то, о чём не мог доложить."
+
+msgid "Die Leine einholen"
+msgstr "Вытянуть шнур"
+
+msgid "Schärfe eine Karte deiner Wahl und finde 35 Lohn."
+msgstr "Заточи одну карту на выбор и получи 35 монет."
+
+msgid "Sie gibt Zentimeter um Zentimeter nach — ganz am Ende hängt gar kein Gewicht mehr."
+msgstr "Он поддаётся сантиметр за сантиметром — но на самом конце уже нет никакого груза."
+
+msgid "Ein eigenes Lot dazuhängen"
+msgstr "Подвесить свой отвес рядом"
+
+msgid "Eine Abweichung weniger. Heile 12 Leben."
+msgstr "На одну Погрешность меньше. Лечишь 12 здоровья."
+
+msgid "Beide Schnüre hängen still. Für einen Moment stimmt der Berg wieder."
+msgstr "Оба шнура висят неподвижно. На миг гора снова сходится."
+
+msgid "Die gespannte Leine"
+msgstr "Натянутый шнур"
+
+msgid "Die Messleine deines Vaters bewegt sich. Zweimal kurz, einmal lang — das alte Zeichen für: Sohle erreicht. Neben der Haspel liegt ein kleines Päckchen."
+msgstr "Мерный шнур твоего отца шевелится. Дважды коротко, один раз длинно — старый знак: горизонт достигнут. Рядом с катушкой лежит небольшой свёрток."
+
+msgid "Das Päckchen öffnen"
+msgstr "Развернуть свёрток"
+
+msgid "Finde ein Relikt und 1 Trank."
+msgstr "Получаешь реликвию и 1 зелье."
+
+msgid "Ein sauber kalibriertes Stück. Noch warm vom Halten."
+msgstr "Точно выверенный прибор. Ещё тёплый от чьих-то рук."
+
+msgid "Zurückzupfen"
+msgstr "Дёрнуть в ответ"
+
+msgid "Die Leine erschlafft. Aber jetzt weißt du die genaue Tiefe."
+msgstr "Шнур ослабевает. Зато теперь ты знаешь точную глубину."
+
+msgid "Der falsche Grubenriss"
+msgstr "Неверный план выработок"
+
+msgid "Auf einem staubigen Zeichentisch liegt ein alter Grubenriss der Zeche. Er zeigt eine Sohle mehr, als in den Büchern steht — jede Zahl sauber in der Handschrift deines Vaters."
+msgstr "На пыльном чертёжном столе лежит старый план шахты. На нём на один горизонт больше, чем в книгах — каждая цифра выведена аккуратным почерком твоего отца."
+
+msgid "Die Fehler korrigieren"
+msgstr "Исправить ошибки"
+
+msgid "Tausche 2 Karten deiner Wahl gegen zufällige seltene."
+msgstr "Обменяй 2 карты на выбор на случайные необычные."
+
+msgid "Während du radierst, erscheinen neue Linien unter dem Papier."
+msgstr "Пока ты стираешь ластиком, из-под бумаги проступают новые линии."
+
+msgid "Die extra Sohle abpausen"
+msgstr "Срисовать лишний горизонт"
+
+msgid "Sie ergibt rechnerisch keinen Sinn. Und trotzdem führt dein Weg genau dort lang."
+msgstr "По расчётам он невозможен. И всё же твоя дорога ведёт именно туда."
+
+msgid "Den Zirkel einstecken"
+msgstr "Забрать циркуль"
+
+msgid "Schweres Messing. Die Spitzen sind noch tadellos."
+msgstr "Тяжёлая латунь. Иглы всё ещё безупречны."
+
+msgid "Das Vermessungsamt"
+msgstr "Межевая контора"
+
+msgid "Reihen leerer Schreibtische voller Rechenschieber und Protokolle. Auf dem vordersten Blatt steht ein roter Stempel über einer unmöglichen Tiefenzahl."
+msgstr "Ряды пустых столов, заваленных логарифмическими линейками и протоколами. На первом листе поверх невозможного числа глубины стоит красный штамп."
+
+msgid "Die Abweichung gegenrechnen"
+msgstr "Пересчитать погрешность"
+
+msgid "Eine Abweichung weniger. Heile 14 Leben."
+msgstr "На одну Погрешность меньше. Лечишь 14 здоровья."
+
+msgid "Die Spalten gehen wieder auf. Das Brummen hinter deiner Stirn lässt nach."
+msgstr "Столбцы снова сходятся. Гул за лбом стихает."
+
+msgid "Die unmögliche Zahl übernehmen"
+msgstr "Принять невозможное число"
+
+msgid "Eine Abweichung mehr. Dafür eine kostbare Karte und 75 Lohn."
+msgstr "На одну Погрешность больше. Взамен редкая карта и 75 монет."
+
+msgid "Wenn der Berg lügt, kann man auch mit der Lüge rechnen."
+msgstr "Если гора лжёт, можно считать и с её ложью."
+
+msgid "Einen sauberen Bogen mitnehmen"
+msgstr "Взять чистый лист"
+
+msgid "Weniger Papier, klarerer Blick."
+msgstr "Меньше бумаги — яснее взгляд."
+
+msgid "Rotweiße Pflöcke"
+msgstr "Красно-белые колышки"
+
+msgid "Eine schnurgerade Reihe identischer Holzpflöcke führt mitten durch die neblige Straße — direkt auf eine geschlossene Steinwand zu. Du misst nach: jeder steht genau 1,81 Meter vom nächsten."
+msgstr "Идеально ровный ряд одинаковых деревянных колышков тянется прямо через туманную улицу — вплотную к глухой каменной стене. Ты перемеряешь: между каждыми двумя ровно 1,81 метра."
+
+msgid "Die Linie ins Gedächtnis brennen"
+msgstr "Впечатать линию в память"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn bekommt jeder Gegner 2 Festpunkte."
+msgstr "В следующих 3 боях: в начале боя каждый враг получает 2 Вехи."
+
+msgid "Die Winkel im Raum fügen sich von selbst."
+msgstr "Углы в пространстве складываются сами собой."
+
+msgid "Einen Pflock herausziehen"
+msgstr "Вытащить один колышек"
+
+msgid "Im Loch darunter steht schon der nächste, genau bündig."
+msgstr "В лунке под ним уже стоит следующий, ровно вровень с землёй."
+
+msgid "An der Wand abklopfen"
+msgstr "Простучать стену"
+
+msgid "Massiver Stein. Aber hinter dem Putz klappert etwas Metallisches."
+msgstr "Сплошной камень. Но за штукатуркой дребезжит что-то металлическое."
+
+msgid "Lot über dem Grund"
+msgstr "Отвес над дном"
+
+msgid "Du lässt dein Messinglot ins stille Meerwasser sinken. Es fällt nicht nach unten, sondern zieht schräg seitwärts zu einer dunklen Turmspitze unter den Wellen."
+msgstr "Ты опускаешь латунный отвес в тихую морскую воду. Он уходит не вниз, а тянет наискосок вбок — к тёмному шпилю под волнами."
+
+msgid "Die Schnur weiter geben"
+msgstr "Отпустить шнур дальше"
+
+msgid "Finde 7 Erz. Danach kannst du noch weiter loten."
+msgstr "Получаешь 7 руды. Потом можно промерить ещё глубже."
+
+msgid "Zehn Meter, zwanzig. Das Lot scharrt an sauber behauenem Stein."
+msgstr "Десять метров, двадцать. Отвес скребётся о ровно обтёсанный камень."
+
+msgid "Das Lot einholen"
+msgstr "Вытянуть отвес"
+
+msgid "Nicht jede Tiefe muss heute vermessen werden."
+msgstr "Не всякую глубину нужно измерить сегодня."
+
+msgid "Fünfzig Meter Schnur sind draußen. Ein leichter Ruck geht durch das Messing, als hätte unten jemand das Lot kurz angehoben."
+msgstr "Вышло пятьдесят метров шнура. По латуни пробегает лёгкий рывок, словно внизу кто-то на миг приподнял груз."
+
+msgid "Bis zum Anschlag loten"
+msgstr "Опустить до самого предела"
+
+msgid "Verliere 8 Leben. Finde ein Relikt und eine seltene Karte."
+msgstr "Теряешь 8 здоровья. Получаешь реликвию и необычную карту."
+
+msgid "Die Schnur schneidet dir in die Handfläche, aber was du heraufziehst, war festgebunden."
+msgstr "Шнур режет ладонь, но то, что ты вытягиваешь, было крепко привязано."
+
+msgid "Die Messung abbrechen"
+msgstr "Прервать замер"
+
+msgid "Schärfe 1 zufällige Karte."
+msgstr "Заточи 1 случайную карту."
+
+msgid "Du machst einen Strich ins Heft. Die Richtung merkst du dir."
+msgstr "Ты ставишь чёрточку в тетради. Направление запомнится."
+
+msgid "Verkehrtes Lot"
+msgstr "Перевёрнутый отвес"
+
+msgid "An einem Geländer hängen fünf Messinglote — alle zeigen gerade nach oben in die Wolken. Nur deines schwingt ruhig zur Seite und zeigt waagerecht in den Nebel."
+msgstr "На перилах висят пять латунных отвесов — все тянутся строго вверх, в облака. Только твой спокойно качается вбок и указывает горизонтально в туман."
+
+msgid "Dem eigenen Lot folgen"
+msgstr "Пойти за своим отвесом"
+
+msgid "Höchstes Leben +7. In den nächsten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung."
+msgstr "Предел здоровья +7. В следующих 3 боях: твоя первая карта точно сойдётся Точь-в-точь."
+
+msgid "Im Nebel ist niemand mehr zu sehen, aber im Staub liegt ein frischer Fußabdruck."
+msgstr "В тумане уже никого не видно, но в пыли остался свежий след."
+
+msgid "Die fremden Lote abnehmen"
+msgstr "Снять чужие отвесы"
+
+msgid "Schweres, reines Messing. Deine Berechnungen sitzen auf den Strich."
+msgstr "Тяжёлая чистая латунь. Твои расчёты сходятся до миллиметра."
+
+msgid "Alte Rechnungen wegwerfen"
+msgstr "Выбросить старые расчёты"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 55 Lohn."
+msgstr "Убери одну карту на выбор. Получаешь 55 монет."
+
+msgid "Die Zettel treiben aufwärts, wie umgekehrter Schnee."
+msgstr "Листки улетают вверх, словно обратный снег."
+
+msgid "Haus in der Birkengasse"
+msgstr "Дом в Берёзовом переулке"
+
+msgid "Eine dunkelgrüne Haustür steht einen Spalt breit offen. Drinnen brennt warmes Licht, und ein Tisch ist für zwei gedeckt. Der Schlüssel in deiner Jackentasche passt genau ins Schloss."
+msgstr "Тёмно-зелёная входная дверь приоткрыта на щёлочку. Внутри горит тёплый свет, и стол накрыт на двоих. Ключ в кармане твоей куртки точно подходит к замку."
+
+msgid "Leise anklopfen"
+msgstr "Тихо постучать"
+
+msgid "Niemand antwortet, doch ein Stuhl knarrt ganz leise. Lotte legt den Kopf schief."
+msgstr "Никто не отвечает, но совсем тихо скрипит стул. Лотта склоняет голову набок."
+
+msgid "Einen Krümel auf die Schwelle legen"
+msgstr "Положить крошку на порог"
+
+msgid "In den nächsten 3 Kämpfen: alle Vögel beginnen mit +1 Kraft."
+msgstr "В следующих 3 боях: все птицы начинают с +1 к Силе."
+
+msgid "Der Schwarm zwitschert leise, fast wie zu Hause."
+msgstr "Стая тихо щебечет, почти как дома."
+
+msgid "Die Tür nur anlehnen und gehen"
+msgstr "Просто прикрыть дверь и уйти"
+
+msgid "Manche Türen öffnet man erst, wenn der Weg zu Ende ist."
+msgstr "Иные двери открывают лишь тогда, когда путь окончен."
+
+msgid "Licht in der Birkengasse"
+msgstr "Свет в Берёзовом переулке"
+
+msgid "Die grüne Tür ist wieder angelehnt. Auf der Fensterbank steht eine kleine Schale Hirse, frisch gestreut, und daneben ein sauber gewickeltes Päckchen."
+msgstr "Зелёная дверь снова прикрыта. На подоконнике стоит маленькая плошка со свежесыпанным просом, а рядом — аккуратно обёрнутый свёрток."
+
+msgid "Das Päckchen mitnehmen"
+msgstr "Забрать свёрток"
+
+msgid "Finde ein Relikt und 45 Lohn."
+msgstr "Получаешь реликвию и 45 монет."
+
+msgid "Elfriede pickt ein Korn auf und flattert zufrieden zurück auf deine Schulter."
+msgstr "Эльфрида подбирает зёрнышко и довольно перепархивает обратно на твоё плечо."
+
+msgid "Den Schwarm füttern lassen"
+msgstr "Дать стае поклевать"
+
+msgid "Heile 24 Leben und schärfe 1 zufällige Karte."
+msgstr "Лечишь 24 здоровья и затачиваешь 1 случайную карту."
+
+msgid "Es reicht für alle acht. Und für einen Moment bist du nicht allein."
+msgstr "Хватает на всех восьмерых. И на мгновение ты не один."
+
+msgid "Der alte Nistkasten"
+msgstr "Старый скворечник"
+
+msgid "Hoch an einem Stempel hängt ein verbeulter Holzkasten, wie du sie neunzehn Jahre lang gewartet hast. Im Stroh liegen winzige Messingringe und ein paar gelbe Federn."
+msgstr "Высоко на стойке висит помятый деревянный ящик — точно такой, за какими ты ухаживал девятнадцать лет. В соломе лежат крошечные латунные колечки и несколько жёлтых перьев."
+
+msgid "Die Ringe säubern"
+msgstr "Почистить колечки"
+
+msgid "In den nächsten 3 Kämpfen: dein schwächster Vogel bekommt +2 Kraft."
+msgstr "В следующих 3 боях: твоя слабейшая птица получает +2 к Силе."
+
+msgid "Du erkennst jeden einzelnen Schlag der Zange. Damals zitterten deine Hände noch nicht."
+msgstr "Ты узнаёшь каждый след щипцов. Тогда твои руки ещё не дрожали."
+
+msgid "Das Stroh durchsuchen"
+msgstr "Порыться в соломе"
+
+msgid "Finde 1 Trank und 35 Lohn."
+msgstr "Получаешь 1 зелье и 35 монет."
+
+msgid "Die Vögel tragen eben alles zusammen, was glänzt."
+msgstr "Птицы ведь тащат в гнездо всё, что блестит."
+
+msgid "Den Kasten richten"
+msgstr "Поправить скворечник"
+
+msgid "Gerade aufgehängt, Dach dicht. Gute Arbeit."
+msgstr "Висит ровно, крыша не течёт. Хорошая работа."
+
+msgid "Der leere Vogelstand"
+msgstr "Пустой птичий ларёк"
+
+msgid "Auf dem nebligen Platz schwanken leere Messingkäfige an einem Holzstand. Auf dem Tresen liegt verstreute Hirse, als sei der Händler eben erst weggegangen."
+msgstr "На туманной площади над деревянным прилавком качаются пустые латунные клетки. На доске рассыпано просо, будто торговец отошёл минуту назад."
+
+msgid "Einen Gefangenen gut versorgen"
+msgstr "Хорошо позаботиться о пленнике"
+
+msgid "Gib 30 Lohn. Dein schwächster Gefangener wird um 2 stärker."
+msgstr "Отдай 30 монет. Твой слабейший Пленник становится на 2 сильнее."
+
+msgid "Er schnappt nach der Hirse und knurrt zum ersten Mal fast dankbar."
+msgstr "Он хватает просо и впервые ворчит почти благодарно."
+
+msgid "Einen Gefangenen hier lassen"
+msgstr "Оставить пленника здесь"
+
+msgid "Lass deinen schwächsten Gefangenen frei. Finde ein Relikt."
+msgstr "Отпусти своего слабейшего Пленника на волю. Получаешь реликвию."
+
+msgid "Er huscht in den Nebel. Auf dem Tresen liegt plötzlich ein altes Stück Messing."
+msgstr "Он юркает в туман. На прилавке вдруг оказывается старая латунная вещица."
+
+msgid "Die Hirse einsammeln"
+msgstr "Собрать просо"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 2 Flüge mehr."
+msgstr "В следующих 3 боях: в первый ход ещё 2 перелёта."
+
+msgid "Die Flügel rascheln ungeduldig. Heute hören sie aufs erste Pfeifen."
+msgstr "Крылья нетерпеливо шуршат. Сегодня они слушаются с первого свиста."
+
+msgid "Zwei Töne, der zweite tiefer"
+msgstr "Две ноты, вторая ниже"
+
+msgid "Aus einem dunklen Seitengang pfeift jemand exakt deinen eigenen Lockruf — zwei Töne, der zweite eine Terz tiefer. Alle deine Vögel erstarren auf einmal."
+msgstr "Из тёмного бокового хода кто-то высвистывает точь-в-точь твой собственный манок — две ноты, вторая на терцию ниже. Все твои птицы разом замирают."
+
+msgid "Dem Ruf nachgehen"
+msgstr "Пойти на свист"
+
+msgid "Kampf gegen einen Verirrten Hauer und zwei Lampenmotten. Danach ein Relikt."
+msgstr "Бой с Заблудшим забойщиком и двумя Ламповыми мотыльками. После него реликвия."
+
+msgid "Wer dort pfeift, weiß schon gar nicht mehr, wen er eigentlich ruft."
+msgstr "Тот, кто там свистит, уже сам не знает, кого зовёт."
+
+msgid "Leise zurückpfeifen"
+msgstr "Тихо свистнуть в ответ"
+
+msgid "Der Gang wird still. Dann antwortet nur noch Kasimir, ein wenig trotzig."
+msgstr "В ходе наступает тишина. Потом отвечает один Казимир, чуть задиристо."
+
+msgid "Den Käfig zudecken"
+msgstr "Накрыть клетку"
+
+msgid "Am Eingang zum Seitengang liegt eine abgewetzte Blechpfeife neben ein paar Münzen."
+msgstr "У входа в боковой ход рядом с горсткой монет лежит потёртый жестяной свисток."
+
+msgid "Die Küste der Zugvögel"
+msgstr "Берег перелётных птиц"
+
+msgid "Auf einer langen Mole sitzen Dutzende fremder Singvögel still im Nebel. Elfriede flattert hinüber, neigt den Kopf — und einer der fremden Vögel neigt ihn genau gleich zurück."
+msgstr "На длинном молу десятки чужих певчих птиц тихо сидят в тумане. Эльфрида перелетает туда, наклоняет голову — и одна из чужих птиц точно так же наклоняет голову в ответ."
+
+msgid "Sie ziehen lassen"
+msgstr "Отпустить их в путь"
+
+msgid "Höchstes Leben +6 und heile 12 Leben."
+msgstr "Предел здоровья +6 и лечишь 12 здоровья."
+
+msgid "Sie heben gemeinsam ab, Richtung Horizont, obwohl es hier gar keinen gibt."
+msgstr "Они дружно поднимаются в воздух, к горизонту, хоть его здесь и нет."
+
+msgid "Den Wind beobachten"
+msgstr "Понаблюдать за ветром"
+
+msgid "Dein Schwarm lernt den Aufwind sofort ab."
+msgstr "Твоя стая тут же подхватывает восходящий поток."
+
+msgid "Altes Gepäck ablegen"
+msgstr "Сбросить старую поклажу"
+
+msgid "Wer weit fliegen will, trägt nichts Überflüssiges."
+msgstr "Кто хочет лететь далеко, не носит ничего лишнего."
+
+msgid "Der neunte Ring"
+msgstr "Девятое кольцо"
+
+msgid "An einer dünnen Wolkenleine hängt ein einzelner kleiner Messingring — genau wie die an den Füßen deiner acht Vögel, nur noch leer und seltsam warm."
+msgstr "На тонкой облачной нити висит одно маленькое латунное колечко — точно такое же, как на лапках твоих восьми птиц, только ещё пустое и странно тёплое."
+
+msgid "Ihn einstecken"
+msgstr "Убрать его в карман"
+
+msgid "Vielleicht kommt irgendwann noch einer dazu. Platz auf der Schulter wäre noch."
+msgstr "Может, когда-нибудь появится ещё одна. Места на плече ещё хватит."
+
+msgid "Die anderen Ringe nachbiegen"
+msgstr "Подогнуть остальные кольца"
+
+msgid "Jeder sitzt locker und sauber, keiner drückt."
+msgstr "Каждое сидит свободно и ровно, ни одно не жмёт."
+
+msgid "Finde 12 Erz."
+msgstr "Получаешь 12 руды."
+
+msgid "Der Wind lässt ihn leise klingen, fast wie ein kleiner Ruf."
+msgstr "Ветер заставляет его тихо звенеть, почти как короткий зов."
+
+msgid "Dein Messinglot wird glühend heiß. Was du herausziehst, schneidet Luft."
+msgstr "Твой латунный отвес раскаляется докрасна. То, что ты вынимаешь, режет воздух."
+
+msgid "Mitten in der Strecke hängt ein gelber Briefkasten. Darin steckt ein Umschlag: „Hedwig Lot, unterwegs“. Die Handschrift ist deine."
+msgstr "Посреди штрека висит жёлтый почтовый ящик. В нём конверт: «Хедвиг Лот, в пути». Почерк твой."
+
+msgid "Eine Lohntüte liegt auf den Schienen, prall gefüllt und zugeklebt. „Lot, H.“ steht darauf und ein Datum im nächsten Monat."
+msgstr "На рельсах лежит конверт с получкой, туго набитый и заклеенный. На нём написано «Лот Х.» и дата следующего месяца."
+
+msgid "Der Fels ist hier glatt wie ein Spiegel. Deine Spiegelung kommt einen halben Schritt zu spät und hält das Lot in der falschen Hand."
+msgstr "Порода здесь гладкая, как зеркало. Твоё отражение опаздывает на полшага и держит отвес не в той руке."
+
+msgid "Das Lot richten"
+msgstr "Поправить отвес"
+
+msgid "Er ist kleiner als in deiner Erinnerung. Er riecht nach Kreide und altem Papier."
+msgstr "Он меньше, чем тебе помнилось. Пахнет мелом и старой бумагой."
+
+msgid "Die Kapuze mitwaschen"
+msgstr "Заодно постирать капюшон"
+
+msgid "Jemand ruft nach Hedwig. Jemand antwortet."
+msgstr "Кто-то зовёт Хедвиг. Кто-то отвечает."
+
+msgid "Eine Glocke aus Messing hängt an einer Kette ins Wasser. Durch das Bullauge siehst du eine Bank, eine Lampe und noch eine Frau mit Messinglot, von hinten."
+msgstr "Латунный колокол на цепи уходит под воду. В иллюминатор видно скамью, лампу и ещё одну женщину с латунным отвесом, со спины."
+
+msgid "„Herr Aschenbrenner“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Bart tragen."
+msgstr "«Господин Ашенбреннер, — говорит кассир, — ваш вклад подрос». Он пододвигает тебе поднос. За ним стоит очередь, и у всех твоя борода."
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Aschenbrenner nahm Bargeld.“"
+msgstr "«Разумный выбор, — говорит он. — Прошлый господин Ашенбреннер взял наличными»."
+
+msgid "„Frau Lot“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deine Kapuze tragen."
+msgstr "«Госпожа Лот, — говорит кассир, — ваш вклад подрос». Он пододвигает тебе поднос. За ним стоит очередь, и на всех твой капюшон."
+
+msgid "„Eine kluge Wahl“, sagt er. „Die letzte Frau Lot nahm Bargeld.“"
+msgstr "«Разумный выбор, — говорит он. — Прошлая госпожа Лот взяла наличными»."
+
+msgid "„Herr Zeisig“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Käfig tragen."
+msgstr "«Господин Цайзиг, — говорит кассир, — ваш вклад подрос». Он пододвигает тебе поднос. За ним стоит очередь, и у всех твоя клетка."
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Zeisig nahm Bargeld.“"
+msgstr "«Разумный выбор, — говорит он. — Прошлый господин Цайзиг взял наличными»."
+
+msgid "Ein Flugzeug aus gefaltetem Papier landet neben dir. Der Pilot ist ein Spatz. „Lot? Unterschreiben Sie hier. Und hier. Und hier für die andere.“"
+msgstr "Рядом с тобой садится самолётик из сложенной бумаги. Пилот — воробей. «Лот? Распишитесь здесь. И здесь. И здесь за ту, другую»."
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug Soll +4."
+msgstr "Отдай 1 зелье. В следующем бою: 3 Напора и в первый ход Норма +4."
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf Soll +4 im ersten Zug."
+msgstr "Предел здоровья −6. Лечишь всё здоровье, а в следующем бою в первый ход Норма +4."
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug Soll +4."
+msgstr "В следующих 3 боях: в первый ход Норма +4."
+
+msgid "Alle (%d)"
+msgstr "Все (%d)"
+
+msgid "Vögel direkt"
+msgstr "Птицы сразу"
+
+msgid "Kettenflug"
+msgstr "Цепной перелёт"
+
+msgid "sofort"
+msgstr "сразу"
+
+msgid "erst wählen"
+msgstr "сперва выбор"
+
+msgid "für den Anfang"
+msgstr "для начала"
+
+msgid "→ Punktlandung!"
+msgstr "→ Точь-в-точь!"
+
+msgid "→ noch %d"
+msgstr "→ ещё %d"
+
+msgid "Umschalt+Klick: %d zugleich"
+msgstr "Shift+клик: %d сразу"
+
+msgid "%s: %d zugleich"
+msgstr "%s: %d сразу"
+
+msgid "Bleibt am Zugende Maß übrig: {n} Schaden an alle."
+msgstr "Если в конце хода остаётся Мера: {n} урона всем."
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug Soll +4 und ziehe 2 Karten mehr."
+msgstr "В первых 2 боях: в первый ход Норма +4 и возьми на 2 карты больше."

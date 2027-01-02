@@ -23,7 +23,9 @@ func ordne() -> void:
 		var c := karten[i]; var m := i - (n - 1) * 0.5; c.z_index = i; c.ziel_mass = 1.0; c.ziel_ort = platz(i) + Vector2(0, unten * 190.0); c.ziel_dreh = m * (0.028 if n > 6 else 0.04)
 		if c == auf: c.z_index = 40; c.ziel_ort = auf_ort; c.ziel_dreh = 0.0; c.ziel_mass = auf_mass
 		elif i == wahl and auf == null and not ruhig: c.z_index = 30; c.ziel_mass = GROSS; c.ziel_dreh = 0.0; c.ziel_ort = Vector2(c.ziel_ort.x, 796 - Kartenbild.G.y * GROSS * 0.5)
-		elif wahl >= 0 and auf == null and not ruhig: var a := absi(i - wahl); c.ziel_ort.x += signi(i - wahl) * (56.0 if a == 1 else 30.0 if a == 2 else 14.0)
+		elif wahl >= 0 and auf == null and not ruhig:
+			var a := absi(i - wahl); c.ziel_ort.x += signi(i - wahl) * (56.0 if a == 1 else 30.0 if a == 2 else 14.0)
+			if c.passts == 2: c.ziel_ort.y -= 18.0
 func _process(_d: float) -> void: ordne()
 ## Karte unter dem Zeiger. Die gewaehlte bleibt gewaehlt, solange der Zeiger in ihrer Naehe ist.
 func unter(p: Vector2) -> int:

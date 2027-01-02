@@ -22,6 +22,8 @@ var licht := -99:                     # was sie gerade kostet, wenn es vom Aufdr
 	set(v): if v != licht: licht = v; queue_redraw()
 var landet := false:                  # Hedwig: Mit ihr ginge das Soll genau auf
 	set(v): if v != landet: landet = v; queue_redraw()
+var passts := 0:                      # Hedwig Hover-Hilfe: 2 = direkter Partner (Gold), 1 = 3+-Kombi (Blau-Silber)
+	set(v): if v != passts: passts = v; queue_redraw()
 var vergleich := false                # geschaerfte Karte: Aenderungen gruen
 var _glanz: Sprite2D                  # Lichtschimmer auf geschaerften und gepraegten Karten
 var _hof: Sprite2D                    # atmender Schein hinter legendaeren Karten
@@ -107,6 +109,8 @@ func _draw() -> void:
 	Jostbild.male_karte(self); if Hedwigbild.eigen(karte) and not karte.has("eis"): Hedwigbild.male_zahl(self, Blatt.kosten(karte, Stil.wer) if licht == -99 else licht)
 	# Der Steiger zeigt auf diese Karte, der Buergermeister hat sie fuer ungueltig erklaert
 	if karte.has("befehl"): draw_polyline(_rand(5.0), Color("ffd25a"), 3.5 * m, true); draw_polyline(_rand(1.0), Color(1.0, 0.75, 0.3, 0.45), 5.0 * m, true); Stil.symbol(self, "zeichen/stock", (Vector2(18, 84) - G * 0.5) * m, 38 * m)
+	if passts == 2: draw_polyline(_rand(2.0), Color("ffe08a"), 3.2 * m, true)
+	elif passts == 1: draw_polyline(_rand(2.0), Color(0.56, 0.80, 1.0, 0.85), 2.2 * m, true)
 	if karte.has("stempel"):
 		draw_set_transform((Vector2(66, 88) - G * 0.5) * m, -0.32); var r := Rect2(Vector2(-54, -15) * m, Vector2(108, 30) * m); draw_rect(r, Color(0.98, 0.93, 0.84, 0.80)); draw_rect(r, Color("c4221c"), false, 3.0 * m); draw_rect(r.grow(-4.5 * m), Color("c4221c"), false, 1.2 * m); Stil.zeile(self, Vector2(0, 7.5) * m, "UNGÜLTIG", roundi(20.5 * m), Color("c4221c"), "zahl", 0); draw_set_transform(Vector2.ZERO)
 	if behalten: Stil.symbol(self, "ding/tasche", (Vector2(139, 8) - G * 0.5) * m, 30 * m)
@@ -147,7 +151,7 @@ func _male_rahmen(ra: String, fo: String, grau: Color) -> void:
 	var t := Stil.bild("karte/" + karte.id); var bg := t.get_size(); var hoch := bg.x * BILDFELD.size.y / BILDFELD.size.x; var ort := PackedVector2Array(); var uv := PackedVector2Array()
 	for p in fenster(fo): var u := (p - BILDFELD.position) / BILDFELD.size; ort.append((p - G * 0.5) * m); uv.append(Vector2(u.x, 0.5 + (u.y - 0.5) * hoch / bg.y))
 	draw_colored_polygon(ort, grau, uv, t); draw_texture_rect(Stil.bild("karte/rahmen_%s_%s" % [ra, fo]), _r(ganz), false, grau)
-	if ra in ["s", "k"]: var g := _toene(1, grau); lage(self, "ader_%s_%s" % [ra, fo], ganz, m, g[0], g[1], g[2])
+	if ra in ["s", "k"]: draw_texture_rect(Stil.bild("karte/ader_%s_%s" % [ra, fo]), _r(ganz), false, grau)
 ## Legendaer: hinten der Ort und die offene Ader, davor die Bruchstuecke, davor die freigestellte Figur, unten Name und Text
 func _male_gesprengt(fo: String, grau: Color) -> void:
 	var m := masse; var e := _toene(0, grau); var g := _toene(1, grau); draw_texture_rect(Stil.bild("karte/%s_ort" % karte.id), _r(Rect2(6, 4, 146, 148)), false, grau)

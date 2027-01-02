@@ -18858,3 +18858,1884 @@ msgstr "Volver a sin afilar"
 #. grosskarte 4
 msgid "Daneben klicken: zurück"
 msgstr "Clic fuera: volver"
+
+msgid "Wachsam"
+msgstr "Vigilante"
+
+msgid "Vor dem ersten Zug: Vorausschau {n}."
+msgstr "Antes del primer turno: Previsión {n}."
+
+msgid "Blendend"
+msgstr "Deslumbrante"
+
+msgid "Zu Kampfbeginn: Der stärkste Gegner ist {n}-mal geblendet."
+msgstr "Al inicio del combate: {n} de Ceguera al enemigo más fuerte."
+
+msgid "Brüchig"
+msgstr "Quebradiza"
+
+msgid "Dein erster Angriff im Kampf: Das Ziel wird {n}-mal mürbe."
+msgstr "Tu primer ataque del combate: {n} de Frágil al objetivo."
+
+msgid "Stachelig"
+msgstr "Espinosa"
+
+msgid "Wer dich angreift, nimmt je Hieb {n} Schaden."
+msgstr "Quien te ataca recibe {n} de daño por golpe."
+
+msgid "Tiefgründig"
+msgstr "Profunda"
+
+msgid "Spielst du eine Schicht: {n} Deckung."
+msgstr "Cuando juegas una Jornada: {n} de Bloqueo."
+
+msgid "Flüchtig"
+msgstr "Fugaz"
+
+msgid "Verbraucht sich eine einmalige Karte: {n} Schaden an einem zufälligen Gegner."
+msgstr "Cuando se agota una carta de un solo uso: {n} de daño a un enemigo al azar."
+
+msgid "Sparsam"
+msgstr "Ahorrativa"
+
+msgid "Jede Karte, die 0 kostet: {n} Schaden an einem zufälligen Gegner."
+msgstr "Cada carta que cuesta 0: {n} de daño a un enemigo al azar."
+
+msgid "Wuchtig"
+msgstr "Contundente"
+
+msgid "Jede Karte, die 2 oder mehr kostet: {n} Deckung."
+msgstr "Cada carta que cuesta 2 o más: {n} de Bloqueo."
+
+msgid "Im Takt"
+msgstr "A compás"
+
+msgid "In jedem dritten Zug: {n} Deckung."
+msgstr "Cada tres turnos: {n} de Bloqueo."
+
+msgid "Beharrlich"
+msgstr "Tenaz"
+
+msgid "Im vierten Zug: {n} Wucht."
+msgstr "En el cuarto turno: {n} de Ímpetu."
+
+msgid "Flink"
+msgstr "Ágil"
+
+msgid "Im ersten Zug: ziehe 1 Karte mehr und {n} Deckung."
+msgstr "En el primer turno: roba 1 carta más y {n} de Bloqueo."
+
+msgid "Ausgeräumt"
+msgstr "Despejada"
+
+msgid "Endet dein Zug mit leerer Hand: {n} Deckung."
+msgstr "Si acabas el turno con la mano vacía: {n} de Bloqueo."
+
+msgid "Überschuss"
+msgstr "Rebosante"
+
+msgid "Bleibt am Zugende Licht übrig: {n} Schaden an alle."
+msgstr "Si te sobra Luz al final del turno: {n} de daño a todos."
+
+msgid "Trotzig"
+msgstr "Desafiante"
+
+msgid "Beginnst du den Zug mit höchstens halbem Leben: {n} Deckung."
+msgstr "Si empiezas el turno con la mitad de la vida o menos: {n} de Bloqueo."
+
+msgid "Gastlich"
+msgstr "Hospitalaria"
+
+msgid "Im Nachtlager heilst du {n} Leben mehr."
+msgstr "En el campamento curas {n} más de vida."
+
+msgid "Feilschend"
+msgstr "Regateadora"
+
+msgid "Beim Trödler ist alles {n} % billiger."
+msgstr "Con el buhonero todo cuesta un {n} % menos."
+
+msgid "Neugierig"
+msgstr "Curiosa"
+
+msgid "Bei jedem Fund am Weg: {n} Lohn."
+msgstr "En cada Hallazgo del camino: {n} monedas."
+
+msgid "Schattengänger"
+msgstr "Andasombras"
+
+msgid "Jede unbeleuchtete Strecke: {n} Lohn."
+msgstr "Cada tramo sin luz: {n} monedas."
+
+msgid "Gierig"
+msgstr "Codiciosa"
+
+msgid "Nach jedem Kampf: {n} Lohn mehr. Beim Trödler ist alles 5 % teurer."
+msgstr "Tras cada combate: {n} monedas más. Con el buhonero todo cuesta un 5 % más."
+
+msgid "Hastig"
+msgstr "Apresurada"
+
+msgid "Im ersten Zug: {n} Wucht nur für diesen Zug. Kostet zu Kampfbeginn 2 Leben."
+msgstr "En el primer turno: {n} de Ímpetu solo para ese turno. Cuesta 2 de vida al inicio del combate."
+
+msgid "Eigensinnig"
+msgstr "Obstinada"
+
+msgid "Im ersten Zug: {n} Schaden an alle. Dafür 1 Schutt in die Ablage."
+msgstr "En el primer turno: {n} de daño a todos. A cambio, 1 de Escombros al descarte."
+
+msgid "Blutig"
+msgstr "Sangrienta"
+
+msgid "Fällt ein Gegner: {n} Deckung. Kostet zu Kampfbeginn 1 Leben."
+msgstr "Cuando cae un enemigo: {n} de Bloqueo. Cuesta 1 de vida al inicio del combate."
+
+msgid "Überladen"
+msgstr "Sobrecargada"
+
+msgid "Beim ersten Treffer, der dich Leben kostet: {n} Schaden zurück. Zu Kampfbeginn 1 Schutt in die Ablage."
+msgstr "Con el primer golpe que te cueste vida: devuelve {n} de daño. Al inicio del combate, 1 de Escombros al descarte."
+
+msgid "Waghalsig"
+msgstr "Temeraria"
+
+msgid "Gegen Brocken und Wächter: {n} Wucht. Im Nachtlager heilst du 3 Leben weniger."
+msgstr "Contra Moles y Guardianes: {n} de Ímpetu. En el campamento curas 3 menos de vida."
+
+msgid "Geschichtet"
+msgstr "Apilada"
+
+msgid "Kommt eine Karte aus dem Meiler: {n} Deckung."
+msgstr "Cuando sale una carta de la Carbonera: {n} de Bloqueo."
+
+msgid "Punktlandung: {n} Schaden an einem zufälligen Gegner."
+msgstr "En el clavo: {n} de daño a un enemigo al azar."
+
+msgid "Nestwarm"
+msgstr "Cálida de nido"
+
+msgid "Fliegt ein Vogel in den Käfig: {n} Deckung."
+msgstr "Cuando un pájaro vuela a la jaula: {n} de Bloqueo."
+
+msgid "Proviantbeutel"
+msgstr "Bolsa de provisiones"
+
+msgid "60 Lohn und 1 Trank an den Gürtel."
+msgstr "60 monedas y 1 poción para el cinturón."
+
+msgid "Abgeschlagenes Erz"
+msgstr "Mineral desprendido"
+
+msgid "16 Erz sofort mitnehmen."
+msgstr "Te llevas 16 de mineral al instante."
+
+msgid "Ruhiger Anfang"
+msgstr "Comienzo tranquilo"
+
+msgid "In den ersten 3 Kämpfen: im ersten Zug 10 Deckung."
+msgstr "En los primeros 3 combates: 10 de Bloqueo en el primer turno."
+
+msgid "Doppelter Stempel"
+msgstr "Doble sello"
+
+msgid "Etwas Kostbares"
+msgstr "Algo raro"
+
+msgid "Nimm eine von 3 kostbaren Karten."
+msgstr "Toma 1 de 3 cartas raras."
+
+msgid "Leichte Tasche"
+msgstr "Bolsa ligera"
+
+msgid "Entferne eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "Quita una carta a tu elección y afila una al azar."
+
+msgid "Guter Schwung"
+msgstr "Buen impulso"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "En los primeros 3 combates: 2 de Ímpetu al inicio del combate."
+
+msgid "Helle Lampe"
+msgstr "Lámpara brillante"
+
+msgid "In den ersten 3 Kämpfen: alle Gegner beginnen 2-mal geblendet und 2-mal mürbe."
+msgstr "En los primeros 3 combates: todos los enemigos empiezan con 2 de Ceguera y 2 de Frágil."
+
+msgid "Frühschicht"
+msgstr "Primer turno"
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug 1 Licht mehr und ziehe 2 Karten mehr."
+msgstr "En los primeros 2 combates: 1 más de Luz en el primer turno y roba 2 cartas más."
+
+msgid "Guter Rat"
+msgstr "Buen consejo"
+
+msgid "In den ersten 3 Kämpfen: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "En los primeros 3 combates: Previsión 2 al inicio de cada turno."
+
+msgid "Wühlrecht"
+msgstr "Derecho a rebuscar"
+
+msgid "Auf dieser Sohle 2-mal mehr neue Karten aufdecken, dazu 45 Lohn."
+msgstr "En este nivel puedes destapar cartas nuevas 2 veces más; además, 45 monedas."
+
+msgid "Kaltes Eisen"
+msgstr "Hierro frío"
+
+msgid "In den ersten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner und eine Stütze mit 6."
+msgstr "En los primeros 3 combates: al inicio del combate, 4 Grietas a todos los enemigos y un Puntal de 6."
+
+msgid "Vorgeheizt"
+msgstr "Precalentado"
+
+msgid "In den ersten 3 Kämpfen: deine erste Hand glimmt schon, dazu 4 Rauch."
+msgstr "En los primeros 3 combates: las cartas de tu primera mano ya están tibias; además, 4 de Humo."
+
+msgid "Geeichtes Lot"
+msgstr "Plomada calibrada"
+
+msgid "In den ersten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung, vor dem ersten Zug Peilung 3."
+msgstr "En los primeros 3 combates: tu primera carta acierta seguro (En el clavo) y antes del primer turno tienes Otear 3."
+
+msgid "Frische Hirse"
+msgstr "Mijo fresco"
+
+msgid "In den ersten 3 Kämpfen: dein schwächster Vogel bekommt 2 Kraft, im ersten Zug 2 Flüge mehr."
+msgstr "En los primeros 3 combates: tu pájaro más débil recibe 2 de Fuerza y tienes 2 vuelos más en el primer turno."
+
+msgid "Vorschuss auf Pump"
+msgstr "Adelanto a crédito"
+
+msgid "240 Lohn. Dafür 10 höchstes Leben weniger."
+msgstr "240 monedas. A cambio, 10 menos de vida máxima."
+
+msgid "Bis aufs Eisen"
+msgstr "Hasta el hierro"
+
+msgid "Schärfe 3 Karten deiner Wahl. Dafür beginnst du mit 14 Leben weniger."
+msgstr "Afila 3 cartas a tu elección. A cambio, empiezas con 14 menos de vida."
+
+msgid "Die glühende Spalte"
+msgstr "La grieta incandescente"
+
+msgid "Im Boden klafft ein schmaler Riss, aus dem warmes Bernsteinlicht steigt. Auf drei Absätzen blitzt etwas zwischen den Kristallen."
+msgstr "En el suelo se abre una hendidura estrecha de la que sube una cálida luz ámbar. En tres repisas reluce algo entre los cristales."
+
+msgid "Bis zum ersten Absatz greifen"
+msgstr "Alcanzar hasta la primera repisa"
+
+msgid "Finde 45 Lohn. Danach kannst du tiefer greifen."
+msgstr "Encuentras 45 monedas. Después puedes meter la mano más hondo."
+
+msgid "Deine Finger streifen warmes Metall. Weiter unten glänzt noch mehr."
+msgstr "Tus dedos rozan metal tibio. Más abajo brilla todavía más."
+
+msgid "Lieber nur das Seil mitnehmen"
+msgstr "Mejor llevarse solo la cuerda"
+
+msgid "Heile 8 Leben."
+msgstr "Curas 8 de vida."
+
+msgid "Gutes Hanfseil. Du wickelst es um die Schulter und lässt die Spalte hinter dir."
+msgstr "Buena cuerda de cáñamo. Te la enrollas al hombro y dejas atrás la grieta."
+
+msgid "Auf dem zweiten Absatz lehnt eine feine Klinge im Kristall, aber die Hitze beißt schon an den Knöcheln."
+msgstr "En la segunda repisa se apoya una hoja fina contra el cristal, pero el calor ya te muerde los nudillos."
+
+msgid "Weiter hinabgreifen"
+msgstr "Meter el brazo más abajo"
+
+msgid "Verliere 7 Leben. Schärfe 2 zufällige Karten. Danach geht es noch tiefer."
+msgstr "Pierdes 7 de vida. Afilas 2 cartas al azar. Después puedes bajar aún más."
+
+msgid "Die Kante versengt deinen Ärmel, doch deine Werkzeuge singen vor Schärfe."
+msgstr "El borde te chamusca la manga, pero tus herramientas cantan de lo afiladas que quedan."
+
+msgid "Mit dem Lohn abziehen"
+msgstr "Retirarse con las monedas"
+
+msgid "Man muss wissen, wann der Arm lang genug war."
+msgstr "Hay que saber cuándo el brazo ya ha llegado bastante lejos."
+
+msgid "Ganz unten ruht etwas Altes im Goldglanz, so tief, dass die Wände der Spalte langsam atmen."
+msgstr "En el fondo del todo descansa algo antiguo bajo un brillo dorado, tan hondo que las paredes de la grieta respiran despacio."
+
+msgid "Bis auf den Grund fassen"
+msgstr "Llegar hasta el fondo"
+
+msgid "Finde ein Relikt. In 40 % der Fälle nimmst du einen Fluch mit."
+msgstr "Encuentras una reliquia. En un 40 % de los casos te llevas una maldición."
+
+msgid "Deine Hand schnappt zu und zieht es frei, bevor die Spalte sich schließt."
+msgstr "Tu mano lo agarra de golpe y lo saca antes de que la grieta se cierre."
+
+msgid "Etwas Kleines klammert sich an dein Handgelenk, als du dich losreißt."
+msgstr "Algo pequeño se aferra a tu muñeca mientras te zafas."
+
+msgid "Jetzt reicht es"
+msgstr "Ya es suficiente"
+
+msgid "Du ziehst den Arm heraus. Das Licht darunter erlischt sofort."
+msgstr "Sacas el brazo. La luz de abajo se apaga al instante."
+
+msgid "Die Schwarzbrennerei"
+msgstr "El alambique clandestino"
+
+msgid "In einer Nische blubbert eine Kupferdestille über einer blauen Flamme. Niemand ist da, aber drei Kolben dampfen in verschiedenen Farben."
+msgstr "En una hornacina borbotea un alambique de cobre sobre una llama azul. No hay nadie, pero tres matraces humean en colores distintos."
+
+msgid "Zwei Tränke zusammengießen"
+msgstr "Mezclar dos pociones"
+
+msgid "Gib 1 Trank ab. Am Gürtel ist ab jetzt 1 Platz mehr, dazu eine kostbare Karte."
+msgstr "Entregas 1 poción. Desde ahora tienes 1 hueco más en el cinturón y además una carta rara."
+
+msgid "Es knallt leise wie ein Korken. Der Rest am Boden riecht nach etwas Großem."
+msgstr "Suena un chasquido suave, como un corcho. El poso del fondo huele a algo grande."
+
+msgid "Einen Sud überkochen lassen"
+msgstr "Dejar que el brebaje rebose"
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug 1 Licht mehr."
+msgstr "Entregas 1 poción. En el próximo combate: 3 de Ímpetu y 1 más de Luz en el primer turno."
+
+msgid "Ein einziger Schluck brennt bis in die Fingerspitzen."
+msgstr "Un solo trago arde hasta la punta de los dedos."
+
+msgid "Den milden Rest abfüllen"
+msgstr "Embotellar el resto suave"
+
+msgid "Finde 1 Trank und 25 Lohn."
+msgstr "Encuentras 1 poción y 25 monedas."
+
+msgid "Nichts Besonderes, aber ehrlich gebrannt."
+msgstr "Nada del otro mundo, pero destilado con honradez."
+
+msgid "Der Fluchschmied"
+msgstr "El herrero de maldiciones"
+
+msgid "An einer Esse ohne Feuer schlägt ein krummer Mann mit der Zange auf dunkle Splitter ein. „Schlechte Gedanken“, brummt er, „geben den härtesten Stahl.“"
+msgstr "Junto a una fragua sin fuego, un hombre encorvado golpea esquirlas oscuras con unas tenazas. «Los malos pensamientos», gruñe, «dan el acero más duro»."
+
+msgid "Einen Fluch umschmieden lassen"
+msgstr "Hacer reforjar una maldición"
+
+msgid "Entferne einen Fluch und bekomme eine geschärfte kostbare Karte."
+msgstr "Eliminas una maldición y recibes una carta rara afilada."
+
+msgid "Einmal gehämmert, zweimal abgeschreckt. Was dich beschwert hat, schneidet jetzt."
+msgstr "Un golpe de martillo, dos templados. Lo que te pesaba ahora corta."
+
+msgid "Eine Last gegen Schärfe tauschen"
+msgstr "Cambiar una carga por filo"
+
+msgid "Nimm einen Fluch mit. Schärfe 2 Karten deiner Wahl."
+msgstr "Te llevas una maldición. Afilas 2 cartas a tu elección."
+
+msgid "Er steckt dir den dunklen Splitter in die Tasche und reicht dir zwei blitzende Klingen."
+msgstr "Te mete la esquirla oscura en el bolsillo y te tiende dos hojas relucientes."
+
+msgid "Die Zange liegen lassen"
+msgstr "Dejar las tenazas donde están"
+
+msgid "Finde 15 Lohn."
+msgstr "Encuentras 15 monedas."
+
+msgid "„Kommst wieder“, ruft er dir nach."
+msgstr "«Ya volverás», te grita a la espalda."
+
+msgid "Die Wettbude"
+msgstr "El puesto de apuestas"
+
+msgid "Eine kleine Holztheke mit leerer Schiefertafel und gestapelten Münzen. „Der nächste Gang wird laut“, sagt eine Stimme aus dem Dunkel. „Wie hoch gehst du mit?“"
+msgstr "Un pequeño mostrador de madera con una pizarra vacía y pilas de monedas. «El próximo asalto va a hacer ruido», dice una voz desde la oscuridad. «¿Hasta dónde subes?»."
+
+msgid "Alles auf den Kampf setzen"
+msgstr "Apostarlo todo al combate"
+
+msgid "Kampf gegen einen brennenden Nachtwächter. Doppeltes Erz und ein Relikt."
+msgstr "Combate contra un sereno en llamas. Doble de mineral y una reliquia."
+
+msgid "Die Tafel klappt um. Am Ende der Gasse schlägt eine Laterne gegen Eisen."
+msgstr "La pizarra se voltea. Al final del callejón, un farol golpea contra el hierro."
+
+msgid "Auf schnelles Ende wetten"
+msgstr "Apostar por un final rápido"
+
+msgid "Gib 40 Lohn. In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "Das 40 monedas. En los próximos 3 combates: 2 de Ímpetu al inicio del combate."
+
+msgid "Eine kalte Hand schiebt dir einen gestempelten Zettel zu."
+msgstr "Una mano fría te desliza un resguardo sellado."
+
+msgid "Nur die Kreide einstecken"
+msgstr "Guardarte solo la tiza"
+
+msgid "Hinter der Tafel klemmten noch ein paar Münzen."
+msgstr "Detrás de la pizarra quedaban encajadas unas cuantas monedas."
+
+msgid "Die Rückwärtsuhr"
+msgstr "El reloj al revés"
+
+msgid "Auf einer Werkbank dreht sich ein gewaltiges Messingwerk gegen den Zeigersinn. Wenn du die Hand darüberhältst, kribbeln die alten Narben."
+msgstr "Sobre un banco de trabajo gira una enorme maquinaria de latón en sentido contrario a las agujas. Cuando acercas la mano, te hormiguean las viejas cicatrices."
+
+msgid "Zwei Marken einschmelzen"
+msgstr "Fundir dos fichas"
+
+msgid "Entferne 2 Karten deiner Wahl. Dafür 40 Lohn."
+msgstr "Eliminas 2 cartas a tu elección. A cambio, 40 monedas."
+
+msgid "Das Werk tickt zweimal rückwärts, und deine Tasche ist leichter."
+msgstr "La maquinaria da dos tictacs hacia atrás y tu bolsa pesa menos."
+
+msgid "Einen Augenblick festhalten"
+msgstr "Retener un instante"
+
+msgid "Verliere 6 höchstes Leben. Verdopple eine Karte deiner Wahl und schärfe eine zufällige."
+msgstr "Pierdes 6 de vida máxima. Duplicas una carta a tu elección y afilas una al azar."
+
+msgid "Für einen Herzschlag stehst du zweimal im Raum."
+msgstr "Durante un latido estás dos veces en la sala."
+
+msgid "Eine Feder abnehmen"
+msgstr "Quitarle un muelle"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 8 Leben."
+msgstr "Eliges 1 de 3 cartas raras. Pierdes 8 de vida."
+
+msgid "Sie schnellt auf deine Finger, lässt sich aber bändigen."
+msgstr "Te salta contra los dedos, pero se deja domar."
+
+msgid "Der verdeckte Händler"
+msgstr "El mercader cubierto"
+
+msgid "Unter einer tief hängenden Laterne stehen drei verschlossene Kisten auf rotem Tuch. Der Mann im Mantel hebt die Hände: „Immer eine nach der anderen.“"
+msgstr "Bajo un farol colgado muy bajo hay tres cajas cerradas sobre un paño rojo. El hombre del abrigo alza las manos: «Siempre de una en una»."
+
+msgid "Erste Kiste kaufen"
+msgstr "Comprar la primera caja"
+
+msgid "Gib 35 Lohn. Finde einen Trank und 1 geschärfte zufällige Karte."
+msgstr "Das 35 monedas. Encuentras una poción y 1 carta afilada al azar."
+
+msgid "Der Deckel springt auf. Er schiebt schon die mittlere Kiste vor."
+msgstr "La tapa salta. Él ya empuja hacia delante la caja del medio."
+
+msgid "Er schlägt das Tuch wieder über die Kisten."
+msgstr "Vuelve a echar el paño sobre las cajas."
+
+msgid "Die mittlere Kiste ist schwerer und riecht nach altem Öl. „Diesmal nicht mit Geld“, flüstert er."
+msgstr "La caja del medio pesa más y huele a aceite viejo. «Esta vez no con dinero», susurra."
+
+msgid "Zweite Kiste öffnen"
+msgstr "Abrir la segunda caja"
+
+msgid "Verliere 9 Leben. Nimm eine von 3 kostbaren Karten."
+msgstr "Pierdes 9 de vida. Eliges 1 de 3 cartas raras."
+
+msgid "Der Riegel klemmt kurz an deinem Daumen, dann liegt der Inhalt frei."
+msgstr "El pestillo te pellizca un instante el pulgar y luego deja al descubierto el interior."
+
+msgid "Lieber die dritte Kiste sehen"
+msgstr "Mejor ver la tercera caja"
+
+msgid "Gib 55 Lohn. Finde ein Relikt."
+msgstr "Das 55 monedas. Encuentras una reliquia."
+
+msgid "Er nickt anerkennend. Die kleinste Kiste war immer die teuerste."
+msgstr "Asiente con respeto. La caja más pequeña siempre fue la más cara."
+
+msgid "Genug gehandelt"
+msgstr "Basta de tratos"
+
+msgid "„Ein kluger Kunde“, murmelt er und löscht die Lampe."
+msgstr "«Buen cliente», murmura, y apaga la lámpara."
+
+msgid "Das Eichamt"
+msgstr "La oficina de pesas y medidas"
+
+msgid "Auf einer grauen Steinplatte steht eine Messingwaage. Links liegt ein klarer Kristall, rechts eine Feder. Sie stehen nicht im Gleichgewicht."
+msgstr "Sobre una losa gris hay una balanza de latón. A la izquierda reposa un cristal transparente; a la derecha, una pluma. No están en equilibrio."
+
+msgid "Last abwiegen und abgeben"
+msgstr "Pesar la carga y soltarla"
+
+msgid "Gib 35 Lohn. Nimm deine Spur der Eigenkraft um 1 zurück und heile 10 Leben."
+msgstr "Das 35 monedas. Reduces en 1 la huella de tu poder y curas 10 de vida."
+
+msgid "Die Zunge der Waage zittert und kommt genau in der Mitte zur Ruhe."
+msgstr "El fiel de la balanza tiembla y se detiene justo en el centro."
+
+msgid "Schwerer werden"
+msgstr "Ganar peso"
+
+msgid "Deine Spur der Eigenkraft wächst um 1. Dafür findest du ein Relikt."
+msgstr "La huella de tu poder aumenta en 1. A cambio, encuentras una reliquia."
+
+msgid "Die Schale sinkt tief. Aus der Schublade unter dem Tisch schiebt sich ein altes Stück."
+msgstr "El platillo desciende hondo. Del cajón bajo la mesa sale despacio una pieza antigua."
+
+msgid "Die Gewichte mitnehmen"
+msgstr "Llevarte las pesas"
+
+msgid "Gutes Messing. Unten fragt niemand nach dem Eichstempel."
+msgstr "Buen latón. Abajo nadie pregunta por el sello oficial."
+
+msgid "Die drei Feuerkörbe"
+msgstr "Los tres braseros"
+
+msgid "Drei Eisenkörbe brennen mitten im Stollen: rot, blau und golden. Jeder wärmt anders, aber nur eine Glut hält bis zu den nächsten Gängen."
+msgstr "Tres cestos de hierro arden en mitad de la galería: rojo, azul y dorado. Cada uno calienta distinto, pero solo una brasa aguanta hasta los próximos tramos."
+
+msgid "Am roten Feuer wärmen"
+msgstr "Calentarte en el fuego rojo"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 2 Wucht."
+msgstr "En los próximos 3 combates: 2 de Ímpetu al inicio del combate."
+
+msgid "Deine Arme werden schwer und ruhig zugleich."
+msgstr "Tus brazos se vuelven pesados y serenos a la vez."
+
+msgid "Am blauen Feuer wärmen"
+msgstr "Calentarte en el fuego azul"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 12 Deckung."
+msgstr "En los próximos 3 combates: 12 de Bloqueo en el primer turno."
+
+msgid "Kühle Luft legt sich wie ein Mantel um deine Schultern."
+msgstr "Un aire fresco te envuelve los hombros como un abrigo."
+
+msgid "Am goldenen Feuer wärmen"
+msgstr "Calentarte en el fuego dorado"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug ziehe 2 Karten mehr."
+msgstr "En los próximos 3 combates: roba 2 cartas más en el primer turno."
+
+msgid "Die Funken tanzen genau dort, wo du gleich hinsehen musst."
+msgstr "Las chispas bailan justo donde tendrás que mirar enseguida."
+
+msgid "Die Vitrine"
+msgstr "La vitrina"
+
+msgid "Mitten auf dem Pflaster steht ein hoher Schaukasten unter einem einsamen Lichtstrahl. Darin dreht sich langsam ein goldenes Stück."
+msgstr "En mitad del empedrado se alza una vitrina alta bajo un solitario haz de luz. Dentro gira despacio una pieza dorada."
+
+msgid "Gegen ein eigenes Relikt tauschen"
+msgstr "Cambiarla por una reliquia propia"
+
+msgid "Gib ein zufälliges Relikt her. Nimm eine von 3 kostbaren Karten und 100 Lohn."
+msgstr "Entregas una reliquia al azar. Eliges 1 de 3 cartas raras y recibes 100 monedas."
+
+msgid "Die Scheibe gibt lautlos nach, als wäre sie schon auf dich eingestellt gewesen."
+msgstr "El cristal cede sin ruido, como si ya hubiera estado ajustado a tu medida."
+
+msgid "Das Glas einschlagen"
+msgstr "Romper el cristal"
+
+msgid "Kampf gegen einen Blechernen Schutzmann und eine Gehende Uhr. Danach 2 Relikte."
+msgstr "Combate contra un Guardia de hojalata y un Reloj andante. Después, 2 reliquias."
+
+msgid "Die Scherben klingeln die ganze Straße hinunter. Zwei Schatten lösen sich aus dem Torbogen."
+msgstr "Los cristales tintinean calle abajo. Dos sombras se desprenden del arco."
+
+msgid "Nur das Schild lesen"
+msgstr "Leer solo el cartel"
+
+msgid "Finde 20 Lohn."
+msgstr "Encuentras 20 monedas."
+
+msgid "Darunter steht kein Preis, aber im Sockel klemmte Wechselgeld."
+msgstr "Debajo no hay ningún precio, pero en la peana había calderilla encajada."
+
+msgid "Das Salzfass"
+msgstr "El barril de sal"
+
+msgid "Auf einem nassen Steg steht ein übervolles Fass mit grobem, schimmerndem Salz. Jedes Korn knistert, wenn man ihm zu nahe kommt."
+msgstr "Sobre una pasarela mojada hay un barril rebosante de sal gruesa y reluciente. Cada grano crepita si te acercas demasiado."
+
+msgid "Die Wunden einreiben"
+msgstr "Frotarte las heridas"
+
+msgid "Verliere 12 Leben. Höchstes Leben +10."
+msgstr "Pierdes 12 de vida. Vida máxima +10."
+
+msgid "Es brennt weiß vor den Augen, aber die Haut darunter wird hart wie Leder."
+msgstr "Te ciega un ardor blanco, pero la piel debajo se endurece como el cuero."
+
+msgid "Salzwasser schöpfen"
+msgstr "Sacar agua salada"
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf 1 Licht mehr im ersten Zug."
+msgstr "Pierdes 6 de vida máxima. Te curas del todo y en el próximo combate tienes 1 más de Luz en el primer turno."
+
+msgid "Ein tiefer Zug, und alle Müdigkeit fällt ab — nur etwas anderes schrumpft dabei mit."
+msgstr "Un trago hondo y todo el cansancio se desprende — solo que algo más encoge con él."
+
+msgid "Eine Handvoll einpacken"
+msgstr "Guardar un puñado"
+
+msgid "Finde 1 Trank und 5 Erz."
+msgstr "Encuentras 1 poción y 5 de mineral."
+
+msgid "Unten hält Salz länger als Brot."
+msgstr "Abajo la sal dura más que el pan."
+
+msgid "Der alte Taucheranzug"
+msgstr "El viejo traje de buzo"
+
+msgid "Auf den Planken sitzt ein schwerer Messinghelm samt Anzug, noch feucht. Tief im klaren Wasser unter dem Steg schimmert es in drei Stufen."
+msgstr "Sobre las tablas descansa un pesado casco de latón con su traje, todavía húmedo. En lo hondo del agua clara bajo el embarcadero reluce algo en tres niveles."
+
+msgid "Flach abtauchen"
+msgstr "Sumergirse poco"
+
+msgid "Verliere 5 Leben. Finde 8 Erz. Danach kannst du tiefer tauchen."
+msgstr "Pierdes 5 de vida. Encuentras 8 de mineral. Después puedes bajar más hondo."
+
+msgid "Der Schlauch pfeift, aber du hebst eine volle Hand Erz vom Grund."
+msgstr "La manguera silba, pero levantas del fondo un buen puñado de mineral."
+
+msgid "Am Steg bleiben"
+msgstr "Quedarse en el embarcadero"
+
+msgid "Der Helm sieht dir nach, bis das Wasser still wird."
+msgstr "El casco te sigue con la mirada hasta que el agua se queda quieta."
+
+msgid "Zehn Meter tiefer liegt eine trockene Blechbüchse zwischen den Algen. Der Druck auf der Brust wird spürbar."
+msgstr "Diez metros más abajo hay una lata seca entre las algas. La presión en el pecho ya se nota."
+
+msgid "Noch tiefer gehen"
+msgstr "Bajar aún más"
+
+msgid "Verliere 7 Leben. Finde eine geschärfte seltene Karte. Danach lockt der Grund."
+msgstr "Pierdes 7 de vida. Encuentras una carta poco común afilada. Después te llama el fondo."
+
+msgid "Die Ohren sausen, doch die Büchse lässt sich aufdrehen."
+msgstr "Te zumban los oídos, pero la lata se deja desenroscar."
+
+msgid "Auftauchen"
+msgstr "Salir a flote"
+
+msgid "Du ziehst an der Leine und schnappst oben dankbar nach Luft."
+msgstr "Tiras del cabo y arriba tomas aire con alivio."
+
+msgid "Ganz unten ruht eine schwere Truhe im blauen Schlick. Noch ein Atemzug reicht kaum."
+msgstr "En el fondo del todo reposa un cofre pesado en el limo azul. Apenas te queda aliento para un respiro más."
+
+msgid "Bis zum Grund tauchen"
+msgstr "Bajar hasta el fondo"
+
+msgid "Verliere 10 Leben. Finde ein Relikt und 50 Lohn."
+msgstr "Pierdes 10 de vida. Encuentras una reliquia y 50 monedas."
+
+msgid "Mit letzter Luft stemmst du den Deckel auf und stößt dich nach oben ab."
+msgstr "Con el último aliento fuerzas la tapa y te impulsas hacia arriba."
+
+msgid "Jetzt hinauf"
+msgstr "Subir ahora"
+
+msgid "Besser lebendig am Steg als reich am Grund."
+msgstr "Mejor vivo en el embarcadero que rico en el fondo."
+
+msgid "Die offenen Flaschen"
+msgstr "Las botellas abiertas"
+
+msgid "Halb versunken im seichten Wasser stehen bunte Flaschen. Aus einer steigt goldener Rauch und wickelt sich fragend um deinen Gürtel."
+msgstr "Medio hundidas en el agua somera hay botellas de colores. De una sube un humo dorado que se enrosca con curiosidad en tu cinturón."
+
+msgid "Alle Tränke neu mischen"
+msgstr "Volver a mezclar todas las pociones"
+
+msgid "Tausche alle Tränke am Gürtel aus. Dazu 1 Platz mehr am Gürtel und 1 Trank."
+msgstr "Cambias todas las pociones del cinturón. Además, 1 hueco más en el cinturón y 1 poción."
+
+msgid "Die Farben wirbeln durcheinander und setzen sich klarer wieder ab."
+msgstr "Los colores se arremolinan y vuelven a posarse más limpios."
+
+msgid "Den Rauch einatmen"
+msgstr "Aspirar el humo"
+
+msgid "In den nächsten 3 Kämpfen: Alle Gegner beginnen 3-mal mürbe."
+msgstr "En los próximos 3 combates: todos los enemigos empiezan con 3 de Frágil."
+
+msgid "Es riecht nach Gewitter über dem Meer. Jede Rüstung wirkt plötzlich dünn."
+msgstr "Huele a tormenta sobre el mar. De pronto cualquier armadura parece fina."
+
+msgid "Den Korken wieder draufdrücken"
+msgstr "Volver a poner el corcho"
+
+msgid "Ein leises Seufzen aus dem Glas, dann Ruhe."
+msgstr "Un leve suspiro dentro del vidrio, y luego calma."
+
+msgid "Die Strandgut-Auktion"
+msgstr "La subasta de pecios"
+
+msgid "Auf dem Steg steht ein leeres Pult mit einer Messingglocke. Niemand ist zu sehen, doch als du herantrittst, läutet die Glocke einmal: „Dreißig Lohn für die Kiste!“"
+msgstr "Sobre el embarcadero hay un atril vacío con una campana de latón. No se ve a nadie, pero al acercarte la campana suena una vez: «¡Treinta monedas por la caja!»."
+
+msgid "30 Lohn bieten"
+msgstr "Pujar 30 monedas"
+
+msgid "Gib 30 Lohn. Vielleicht gehört die Kiste dir — oder jemand überbietet."
+msgstr "Das 30 monedas. Quizá la caja sea tuya — o alguien mejore la puja."
+
+msgid "Eine unsichtbare Stimme aus dem Nebel ruft sofort: „Sechzig!“"
+msgstr "Una voz invisible desde la niebla grita al instante: «¡Sesenta!»."
+
+msgid "Nur die Kisten durchstöbern"
+msgstr "Rebuscar solo entre las cajas"
+
+msgid "Neben dem Pult lag noch ein verlorener Beutel."
+msgstr "Junto al atril había todavía una bolsa extraviada."
+
+msgid "Die Glocke schwingt ungeduldig. Der Nebel bietet mit."
+msgstr "La campana oscila impaciente. La niebla también puja."
+
+msgid "Noch 45 Lohn drauflegen"
+msgstr "Añadir 45 monedas más"
+
+msgid "Gib 45 Lohn. Finde ein Relikt und 1 Trank."
+msgstr "Das 45 monedas. Encuentras una reliquia y 1 poción."
+
+msgid "„Zum Dritten!“ Die Glocke verstummt, und das Schloss springt auf."
+msgstr "«¡A la de tres!». La campana enmudece y la cerradura salta."
+
+msgid "Aussteigen"
+msgstr "Retirarse"
+
+msgid "Finde eine seltene Karte als Trost."
+msgstr "Encuentras una carta poco común como consuelo."
+
+msgid "Etwas Kleines rutscht über die Planken vor deine Füße."
+msgstr "Algo pequeño resbala por las tablas hasta tus pies."
+
+msgid "Das singende Riff"
+msgstr "El arrecife cantor"
+
+msgid "Zwischen den Klippen ragen helle Kristallnadeln aus dem Wasser. Wenn eine Welle sie streift, klingt jeder Ton zweimal nach."
+msgstr "Entre los riscos asoman claras agujas de cristal sobre el agua. Cuando una ola las roza, cada nota resuena dos veces."
+
+msgid "Dem Echo lauschen"
+msgstr "Escuchar el eco"
+
+msgid "In den nächsten 2 Kämpfen wirkt deine erste Karte jedes Zuges zweimal. Dafür 1 Fluch."
+msgstr "En los próximos 2 combates, tu primera carta de cada turno se activa dos veces. A cambio, 1 maldición."
+
+msgid "Der Klang bleibt in deinen Ohren hängen, süß und ein wenig zu laut."
+msgstr "El sonido se te queda prendido en los oídos, dulce y un poco demasiado fuerte."
+
+msgid "Einen Kristall abschlagen"
+msgstr "Arrancar un cristal"
+
+msgid "Das Riff bricht mitten im Ton ab und schweigt."
+msgstr "El arrecife se corta a mitad de nota y enmudece."
+
+msgid "Vorbeirudern"
+msgstr "Remar de largo"
+
+msgid "Finde 7 Erz."
+msgstr "Encuentras 7 de mineral."
+
+msgid "Am Rand des Riffs schimmert gutes Gestein."
+msgstr "En el borde del arrecife reluce buena roca."
+
+msgid "Der Wolkenamboss"
+msgstr "El yunque de nubes"
+
+msgid "Auf einer Klippe aus Nebel und Stein steht ein riesiger Amboss. Jeder Hammerschlag klingt hier oben wie fernes Wetterleuchten."
+msgstr "En un risco de niebla y piedra se alza un yunque enorme. Aquí arriba cada martillazo suena como un relámpago lejano."
+
+msgid "Alle Grundkarten schärfen"
+msgstr "Afilar todas las cartas básicas"
+
+msgid "Verliere 8 höchstes Leben. Alle Grundkarten in deinem Deck werden geschärft."
+msgstr "Pierdes 8 de vida máxima. Todas las cartas básicas de tu mazo quedan afiladas."
+
+msgid "Funken treiben waagerecht in die Wolken. Das alte Werkzeug glänzt wie neu."
+msgstr "Las chispas vuelan de lado hacia las nubes. Las viejas herramientas brillan como nuevas."
+
+msgid "Eine Karte verdoppeln"
+msgstr "Duplicar una carta"
+
+msgid "Ein Schlag, ein klarer Klang, und es liegen zwei vor dir."
+msgstr "Un golpe, un sonido limpio, y ante ti hay dos."
+
+msgid "Altes Eisen einschmelzen"
+msgstr "Fundir hierro viejo"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 50 Lohn."
+msgstr "Eliminas una carta a tu elección. Encuentras 50 monedas."
+
+msgid "Was weg ist, trägt nicht mehr nach unten."
+msgstr "Lo que ya no está, no tira hacia abajo."
+
+msgid "Die Sternenkarte"
+msgstr "La carta estelar"
+
+msgid "Auf einer steinernen Balustrade liegt eine riesige Himmelskarte, darauf zwei Zirkel aus Messing. Die eingezeichneten Sterne bewegen sich langsam."
+msgstr "Sobre una balaustrada de piedra hay un enorme mapa celeste, con dos compases de latón encima. Las estrellas dibujadas se mueven despacio."
+
+msgid "Den Kurs für diese Sohle abstecken"
+msgstr "Trazar el rumbo de este nivel"
+
+msgid "Gib 50 Lohn. Auf dieser Sohle: zu Beginn jedes Zuges Vorausschau 2."
+msgstr "Das 50 monedas. En este nivel: Previsión 2 al inicio de cada turno."
+
+msgid "Du weißt schon, was hinter der nächsten Wolke liegt."
+msgstr "Ya sabes qué hay detrás de la próxima nube."
+
+msgid "Neue Wege eintragen"
+msgstr "Anotar nuevos caminos"
+
+msgid "Verliere 8 Leben. Auf dieser Sohle nach Kämpfen 1 Karte mehr zur Auswahl."
+msgstr "Pierdes 8 de vida. En este nivel, 1 carta más para elegir tras los combates."
+
+msgid "Die Zirkelspitze sticht kurz, aber die Linien stimmen."
+msgstr "La punta del compás pincha un instante, pero las líneas cuadran."
+
+msgid "Die Karte aufrollen"
+msgstr "Enrollar el mapa"
+
+msgid "Zwischen den Seiten rieselt Sternenstaub, schwer wie Erz."
+msgstr "Entre los pliegues se desliza polvo de estrellas, pesado como mineral."
+
+msgid "Das Luftschiff am Steg"
+msgstr "El dirigible en el muelle"
+
+msgid "Ein altes Messingschiff wiegt sich sanft an den Tauen. An Deck steht ein fremder Kapitän — oder nur ein Sturm, der eine Mütze trägt."
+msgstr "Una vieja nave de latón se mece suavemente en las amarras. En cubierta hay un capitán desconocido — o quizá solo una tormenta con gorra."
+
+msgid "Um die Fracht kämpfen"
+msgstr "Pelear por la carga"
+
+msgid "Kampf gegen ein brennendes Gewitter. Bei Sieg: eine legendäre Karte zur Wahl und ein Relikt."
+msgstr "Combate contra una tormenta en llamas. Si vences: una carta legendaria a elegir y una reliquia."
+
+msgid "Die Taue reißen, und der Himmel über dem Steg wird schwarz."
+msgstr "Las amarras se rompen y el cielo sobre el muelle se vuelve negro."
+
+msgid "Ein Stück mitfliegen"
+msgstr "Volar un tramo con ellos"
+
+msgid "Heile 20 Leben und finde 1 Trank."
+msgstr "Curas 20 de vida y encuentras 1 poción."
+
+msgid "Keiner fragt, wohin. Der Wind trägt dich zwei Wolken weiter."
+msgstr "Nadie pregunta adónde. El viento te lleva dos nubes más allá."
+
+msgid "Proviant tauschen"
+msgstr "Cambiar provisiones"
+
+msgid "Tausche eine Karte deiner Wahl gegen eine zufällige seltene. Finde 35 Lohn."
+msgstr "Cambias una carta a tu elección por una poco común al azar. Encuentras 35 monedas."
+
+msgid "Aus der Kombüse reicht man dir ein warmes Paket."
+msgstr "Desde la cocina de a bordo te pasan un paquete caliente."
+
+msgid "Die große Pendeluhr"
+msgstr "El gran reloj de péndulo"
+
+msgid "Zwischen zwei Nebelsäulen tickt eine mannshohe Standuhr. Ihr Zifferblatt hat keine Stunden, sondern kleine Zeichen für Glück und Pech."
+msgstr "Entre dos columnas de niebla suena el tictac de un reloj de pie alto como una persona. Su esfera no marca horas, sino pequeños signos de suerte y desdicha."
+
+msgid "Am Pendel anstoßen"
+msgstr "Empujar el péndulo"
+
+msgid "Finde 50 Lohn und 6 Erz. Danach kannst du noch einmal drehen."
+msgstr "Encuentras 50 monedas y 6 de mineral. Después puedes girar una vez más."
+
+msgid "Die Zahnräder singen. Der Zeiger zittert vor dem nächsten Feld."
+msgstr "Los engranajes cantan. La aguja tiembla ante la siguiente casilla."
+
+msgid "Die Uhr anhalten"
+msgstr "Detener el reloj"
+
+msgid "Für einen Moment vergeht keine Zeit. Das tut gut."
+msgstr "Por un momento no pasa el tiempo. Sienta bien."
+
+msgid "Das Werk läuft schneller. Die Zeiger stehen knapp vor einem goldenen Zeichen — daneben wartet ein schwarzes."
+msgstr "La maquinaria gira más deprisa. Las agujas están a punto de llegar a un signo dorado — justo al lado espera uno negro."
+
+msgid "Noch einmal drehen"
+msgstr "Girar una vez más"
+
+msgid "In 60 % der Fälle ein Relikt und 1 Karte schärfen, sonst ein Fluch und 8 Leben Verlust."
+msgstr "En un 60 % de los casos, una reliquia y afilas 1 carta; si no, una maldición y pierdes 8 de vida."
+
+msgid "Die Glocke schlägt hell. Eine Klappe im Sockel springt auf."
+msgstr "La campana tañe clara. Una portezuela en la base salta abierta."
+
+msgid "Die Feder schnarrt laut und schlägt dir über die Hand."
+msgstr "El muelle chasquea con fuerza y te golpea la mano."
+
+msgid "Es dabei belassen"
+msgstr "Dejarlo así"
+
+msgid "Du trittst zurück, bevor die nächste Stunde schlägt."
+msgstr "Das un paso atrás antes de que dé la próxima hora."
+
+msgid "Der vernagelte Stollen"
+msgstr "La galería tapiada"
+
+msgid "Hinter losen Brettern verbirgt sich eine alte Kammer mit Kisten, Seilen und Werkbänken. Jemand hat hier Vorräte zurückgelassen."
+msgstr "Detrás de unas tablas flojas se esconde una vieja cámara con cajas, cuerdas y bancos de trabajo. Alguien dejó aquí provisiones."
+
+msgid "Die Ausrüstung ausmisten"
+msgstr "Aligerar el equipo"
+
+msgid "Verliere 10 Leben. Entferne 2 Karten deiner Wahl."
+msgstr "Pierdes 10 de vida. Eliminas 2 cartas a tu elección."
+
+msgid "Die Nägel wehren sich, aber dein Bündel ist danach halb so schwer."
+msgstr "Los clavos se resisten, pero después tu hatillo pesa la mitad."
+
+msgid "Die hintere Kiste aufbrechen"
+msgstr "Forzar la caja del fondo"
+
+msgid "Finde ein Relikt und 1 Fluch."
+msgstr "Encuentras una reliquia y 1 maldición."
+
+msgid "Sie war aus gutem Grund vernagelt. Du nimmst trotzdem, was drin lag."
+msgstr "Estaba clavada por algo. Aun así te llevas lo que había dentro."
+
+msgid "Frisches Lampenöl zapfen"
+msgstr "Sacar aceite de lámpara limpio"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 1 Licht mehr."
+msgstr "En los próximos 3 combates: 1 más de Luz en el primer turno."
+
+msgid "Klares Öl. Die Flamme steht kerzengerade."
+msgstr "Aceite limpio. La llama arde recta como una vela."
+
+msgid "Die Echokammer"
+msgstr "La cámara del eco"
+
+msgid "Ein rundes Steingewölbe, in der Mitte eine einsame Laterne. Jedes Geräusch kommt dreimal aus den Bögen zurück, und jedes Mal ein wenig deutlicher."
+msgstr "Una bóveda redonda de piedra con un farol solitario en el centro. Cada ruido vuelve tres veces desde los arcos, y cada vez un poco más nítido."
+
+msgid "Eine Karte doppelt rufen"
+msgstr "Llamar a una carta por duplicado"
+
+msgid "Verdopple eine Karte deiner Wahl. Dafür 10 Leben Verlust."
+msgstr "Duplicas una carta a tu elección. A cambio, pierdes 10 de vida."
+
+msgid "Das Echo legt dir das Abbild direkt in die offene Hand."
+msgstr "El eco te deposita la copia directamente en la mano abierta."
+
+msgid "Die Laterne schärfen lassen"
+msgstr "Dejar que el farol afile"
+
+msgid "Der Klang schneidet wie Glas."
+msgstr "El sonido corta como el cristal."
+
+msgid "Schweigend sammeln"
+msgstr "Recoger en silencio"
+
+msgid "Kein Laut. Nur das leise Knirschen der Sohlen."
+msgstr "Ni un ruido. Solo el leve crujido de las suelas."
+
+msgid "Ein Faden Rot"
+msgstr "Un hilo rojo"
+
+msgid "An einem rostigen Nagel im Stempel hängt ein ausgefranster roter Wollschal. Du fasst instinktiv an deinen Hals — deiner ist noch da, aber an genau derselben Stelle fehlt ein Stück."
+msgstr "De un clavo oxidado en un poste cuelga una bufanda roja de lana, deshilachada. Te llevas la mano al cuello por instinto: la tuya sigue ahí, pero le falta un trozo justo en el mismo sitio."
+
+msgid "Den Faden herausziehen"
+msgstr "Tirar del hilo"
+
+msgid "Er riecht nach Kohlenstaub und nach dem ersten Morgen, an dem du den Korb betratst."
+msgstr "Huele a polvo de carbón y a la primera mañana en que subiste a la jaula."
+
+msgid "Den Stempel prüfen"
+msgstr "Comprobar el poste"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Risse auf alle Gegner."
+msgstr "En los próximos 3 combates: al inicio del combate, 4 Grietas a todos los enemigos."
+
+msgid "Dein rechter Arm kennt das Holz. Es war schon einmal knapp hier."
+msgstr "Tu brazo derecho conoce esta madera. Aquí ya estuvo a punto de pasar algo una vez."
+
+msgid "Ihn hängen lassen"
+msgstr "Dejarla colgada"
+
+msgid "Vielleicht braucht ihn noch jemand, der den Weg zurück sucht."
+msgstr "Quizá todavía la necesite alguien que busque el camino de vuelta."
+
+msgid "Noch ein Faden Rot"
+msgstr "Otro hilo rojo"
+
+msgid "An demselben Nagel hängen jetzt zwei rote Fäden, sauber verknotet. Daneben lehnt ein kleiner Beutel, warm, als hätte ihn eben erst jemand abgestellt."
+msgstr "Del mismo clavo cuelgan ahora dos hilos rojos, bien anudados. Al lado se apoya una bolsita, todavía tibia, como si alguien acabara de dejarla."
+
+msgid "Den Beutel öffnen"
+msgstr "Abrir la bolsita"
+
+msgid "Finde ein Relikt und 30 Lohn."
+msgstr "Encuentras una reliquia y 30 monedas."
+
+msgid "Kein Zettel drin. Du wüsstest die Handschrift ohnehin."
+msgstr "No hay ninguna nota dentro. De todos modos reconocerías la letra."
+
+msgid "Einen dritten Knoten machen"
+msgstr "Hacer un tercer nudo"
+
+msgid "Dreimal hält besser als einmal."
+msgstr "Tres veces aguanta mejor que una."
+
+msgid "Wo der Arm herkommt"
+msgstr "De dónde viene el brazo"
+
+msgid "In der Schieferwand ist eine dunkle Vertiefung, geformt wie ein Unterarm mit geballter Faust. Wenn du deinen Felsarm dagegenhältst, passt jeder Knöchel auf den Millimeter."
+msgstr "En la pared de pizarra hay una hendidura oscura con la forma de un antebrazo y un puño cerrado. Si acercas tu brazo de roca, cada nudillo encaja al milímetro."
+
+msgid "Die Faust hineinlegen"
+msgstr "Meter el puño"
+
+msgid "Ein Stein mehr im Arm. Dafür findest du ein Relikt und 40 Lohn."
+msgstr "Una Piedra más en el brazo. A cambio, encuentras una reliquia y 40 monedas."
+
+msgid "Der Berg drückt zurück — kurz, fest, wie ein alter Gruß. Etwas löst sich aus der Spalte."
+msgstr "La montaña te devuelve la presión — breve, firme, como un viejo saludo. Algo se desprende de la grieta."
+
+msgid "Stein abklopfen"
+msgstr "Desprender piedra a golpes"
+
+msgid "Ein Stein weniger im Arm. Heile 16 Leben."
+msgstr "Una Piedra menos en el brazo. Curas 16 de vida."
+
+msgid "Graue Splitter fallen auf deine Schuhe. Für eine Weile spürst du wieder Wärme in den Fingern."
+msgstr "Unas lascas grises caen sobre tus zapatos. Durante un rato vuelves a sentir calor en los dedos."
+
+msgid "Du ziehst den Ärmel herunter. Manche Fragen sind schwer genug."
+msgstr "Te bajas la manga. Algunas preguntas ya pesan bastante."
+
+msgid "Der Tisch in der Bergstraße"
+msgstr "La mesa de la calle de la Mina"
+
+msgid "Hinter einer halboffenen Tür steht der Küchentisch eurer alten Wohnung. Ein Stuhl ist leicht abgerückt, und auf der Platte dampfen zwei emaillierte Schüsseln Suppe."
+msgstr "Tras una puerta entreabierta está la mesa de cocina de vuestro antiguo piso. Una silla está ligeramente apartada, y sobre el tablero humean dos cuencos esmaltados de sopa."
+
+msgid "Sich an den freien Platz setzen"
+msgstr "Sentarte en el sitio libre"
+
+msgid "Höchstes Leben +6 und heile 18 Leben."
+msgstr "Vida máxima +6 y curas 18 de vida."
+
+msgid "Lauch, Kartoffeln, ein bisschen zu viel Salz. Genau wie früher. Niemand kommt herein."
+msgstr "Puerro, patatas, un poco pasada de sal. Igual que antes. No entra nadie."
+
+msgid "Das Messer vom Tisch mitnehmen"
+msgstr "Llevarte el cuchillo de la mesa"
+
+msgid "Es hat denselben kleinen Brandfleck am Griff wie oben."
+msgstr "Tiene la misma pequeña quemadura en el mango que el de arriba."
+
+msgid "Die Tür leise zuziehen"
+msgstr "Cerrar la puerta despacio"
+
+msgid "Es ist besser, wenn die Suppe warm bleibt."
+msgstr "Mejor que la sopa no se enfríe."
+
+msgid "Marke 311"
+msgstr "Ficha 311"
+
+msgid "In einer verlassenen Steigerstube hängt das Markenbrett. Auf dem offenen Schichtbuch stehen seitenweise dieselben Eintragungen, immer in deiner Handschrift — immer die 311."
+msgstr "En un cuarto de capataz abandonado cuelga el tablero de fichas. En el libro de turnos abierto se repiten páginas enteras con las mismas anotaciones, siempre con tu letra — siempre el 311."
+
+msgid "Eine Zeile streichen"
+msgstr "Tachar una línea"
+
+msgid "Die Tinte ist noch nicht ganz trocken. Ein Stück weiter oben raschelt Papier."
+msgstr "La tinta aún no está del todo seca. Un poco más arriba cruje papel."
+
+msgid "Das Buch durchblättern"
+msgstr "Hojear el libro"
+
+msgid "Nimm eine von 3 kostbaren Karten. Verliere 7 Leben."
+msgstr "Eliges 1 de 3 cartas raras. Pierdes 7 de vida."
+
+msgid "Zwischen den letzten Seiten steckt ein schweres Stück Eisen, scharf geschliffen."
+msgstr "Entre las últimas páginas hay un trozo pesado de hierro, bien afilado."
+
+msgid "Den Haken polieren"
+msgstr "Pulir el gancho"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn eine Stütze mit 8."
+msgstr "En los próximos 3 combates: al inicio del combate, un Puntal de 8."
+
+msgid "Ordnung muss sein, sagt Odilie immer."
+msgstr "Hay que mantener el orden, dice siempre Odilie."
+
+msgid "Salz im Gestein"
+msgstr "Sal en la roca"
+
+msgid "Kaltes Meerwasser schwappt über eine niedrige Schieferbank. Wo die Gischt deinen rechten Arm trifft, löst sich alter grauer Staub in dünnen Fäden."
+msgstr "Agua fría de mar lame un banco bajo de pizarra. Donde la espuma alcanza tu brazo derecho, el viejo polvo gris se desprende en hilos finos."
+
+msgid "Den Arm ins Wasser halten"
+msgstr "Meter el brazo en el agua"
+
+msgid "Ein Stein weniger im Arm. Heile 22 Leben."
+msgstr "Una Piedra menos en el brazo. Curas 22 de vida."
+
+msgid "Das Salz brennt in den Rissen, aber das Gelenk knackt endlich wieder leicht."
+msgstr "La sal escuece en las grietas, pero la articulación por fin vuelve a crujir suelta."
+
+msgid "Salz in die Risse reiben"
+msgstr "Frotar sal en las grietas"
+
+msgid "Schärfe 2 zufällige Karten. Verliere 6 Leben."
+msgstr "Afilas 2 cartas al azar. Pierdes 6 de vida."
+
+msgid "Es funkelt weiß zwischen dem dunklen Stein. Jeder Schlag sitzt härter."
+msgstr "Centellea blanco entre la piedra oscura. Cada golpe cae más duro."
+
+msgid "Kristalle auflesen"
+msgstr "Recoger cristales"
+
+msgid "Krummholz zahlt gut für trockenes Tiefensalz."
+msgstr "Krummholz paga bien por sal seca de las profundidades."
+
+msgid "Der zweite Hammer"
+msgstr "El segundo martillo"
+
+msgid "An der Kante einer Wolkenklippe lehnt ein alter Fäustel. Der Holzgriff ist genau an den Stellen blank, an denen deine Finger liegen."
+msgstr "Al borde de un risco de nubes se apoya una vieja maza. El mango de madera está pulido justo en los puntos donde se posan tus dedos."
+
+msgid "Ihn ausprobieren"
+msgstr "Probarla"
+
+msgid "Finde eine legendäre Karte. Verliere 12 Leben."
+msgstr "Encuentras una carta legendaria. Pierdes 12 de vida."
+
+msgid "Er ist schwerer als deiner — und seltsamerweise leichter zugleich."
+msgstr "Pesa más que la tuya — y, curiosamente, menos a la vez."
+
+msgid "Den eigenen daran wetzen"
+msgstr "Afilar la tuya contra ella"
+
+msgid "Schärfe 2 Karten deiner Wahl."
+msgstr "Afilas 2 cartas a tu elección."
+
+msgid "Metall auf Metall. Der Ton trägt weit in den unteren Himmel."
+msgstr "Metal contra metal. El sonido se extiende lejos por el cielo de abajo."
+
+msgid "Ihn stehen lassen"
+msgstr "Dejarla donde está"
+
+msgid "Höchstes Leben +8."
+msgstr "Vida máxima +8."
+
+msgid "Du hast schon einen. Und wer ihn hier abgestellt hat, weiß vermutlich, warum."
+msgstr "Tú ya tienes una. Y quien la dejó aquí probablemente sabe por qué."
+
+msgid "Der kalte Meiler"
+msgstr "La carbonera fría"
+
+msgid "Mitten im Stollen steht ein sauber geschichteter Kohlenmeiler, genau wie oben an deinem Hang über Hollern. Er ist kalt — aber das Holz ist trocken."
+msgstr "En mitad de la galería hay una carbonera bien apilada, igual que arriba, en tu ladera sobre Hollern. Está fría — pero la madera está seca."
+
+msgid "Ihn wieder anfachen"
+msgstr "Volver a prenderla"
+
+msgid "In den nächsten 3 Kämpfen: deine erste Hand glimmt schon, dazu 5 Rauch."
+msgstr "En los próximos 3 combates: las cartas de tu primera mano ya están tibias; además, 5 de Humo."
+
+msgid "Ein einziger Funke reicht. Der vertraute Geruch füllt den ganzen Gang."
+msgstr "Basta una sola chispa. El olor familiar llena toda la galería."
+
+msgid "Gute Buche herausziehen"
+msgstr "Sacar buena madera de haya"
+
+msgid "Trocken wie Zunder. Du weißt genau, wie man damit umgeht."
+msgstr "Seca como la yesca. Sabes muy bien qué hacer con ella."
+
+msgid "Die Erde festklopfen"
+msgstr "Apisonar la tierra"
+
+msgid "Ein ruhiger Griff, hundertmal geübt. Deine Schultern sinken."
+msgstr "Un gesto tranquilo, repetido cien veces. Tus hombros se relajan."
+
+msgid "Die fertige Kohle"
+msgstr "El carbón listo"
+
+msgid "Dein Meiler hier unten ist durchgebrannt. Als du die Erde aufreißt, liegt tiefschwarze, klingende Kohle darunter — die beste, die du je gebrannt hast."
+msgstr "Tu carbonera de aquí abajo ya se ha hecho del todo. Al abrir la tierra, debajo aparece carbón negro intenso y sonoro — el mejor que has hecho nunca."
+
+msgid "Die Herzstücke herauslesen"
+msgstr "Escoger las mejores piezas"
+
+msgid "Finde ein Relikt und 50 Lohn."
+msgstr "Encuentras una reliquia y 50 monedas."
+
+msgid "Sie klingt wie Glas, wenn man sie aneinanderschlägt."
+msgstr "Suena como cristal al chocar una pieza contra otra."
+
+msgid "Eine Handvoll einstecken"
+msgstr "Guardarte un puñado"
+
+msgid "Schärfe 2 zufällige Karten und 8 Erz."
+msgstr "Afilas 2 cartas al azar y encuentras 8 de mineral."
+
+msgid "Gute Arbeit hält auch unter Tage."
+msgstr "El trabajo bien hecho también aguanta bajo tierra."
+
+msgid "Brot im Tuch"
+msgstr "Pan en el paño"
+
+msgid "Auf einem bemoosten Baumstumpf liegt ein halber Laib Bauernbrot, sauber in helles Leinen gewickelt. Du erinnerst dich an die Sonntage, an denen immer ein Laib am Zaun lag."
+msgstr "Sobre un tocón cubierto de musgo descansa media hogaza de pan de pueblo, bien envuelta en lino claro. Recuerdas los domingos en que siempre aparecía una hogaza junto a la cerca."
+
+msgid "Essen und kurz ausruhen"
+msgstr "Comer y descansar un momento"
+
+msgid "Höchstes Leben +5 und heile 18 Leben."
+msgstr "Vida máxima +5 y curas 18 de vida."
+
+msgid "Noch lauwarm. Du hast nie gefragt, wer es hochgetragen hat. Vielleicht hättest du es tun sollen."
+msgstr "Todavía templado. Nunca preguntaste quién lo subía. Quizá deberías haberlo hecho."
+
+msgid "Das kühle Tuch auf die Brandmale legen"
+msgstr "Poner el paño fresco sobre las quemaduras"
+
+msgid "Ein Brandmal weniger. Heile 10 Leben."
+msgstr "Una Quemadura menos. Curas 10 de vida."
+
+msgid "Es zischt leise, dann lässt das Ziehen unter der Haut nach."
+msgstr "Sisea suavemente y luego cede la tirantez bajo la piel."
+
+msgid "Ein paar Münzen darunterlegen"
+msgstr "Dejar unas monedas debajo"
+
+msgid "Gib 20 Lohn. Nimm eine von 4 Karten."
+msgstr "Das 20 monedas. Eliges 1 de 4 cartas."
+
+msgid "Man schuldet niemandem gern ein Brot."
+msgstr "A nadie le gusta deber un pan."
+
+msgid "Am Waldrand von Unterhollern"
+msgstr "En la linde del bosque de Hollern de Abajo"
+
+msgid "Wo die letzte Straße endet, stehen hohe Bäume aus grauem, stehendem Rauch. Es riecht nach Harz und nach dem Herbst, in dem du nicht mehr ins Dorf gegangen bist."
+msgstr "Donde acaba la última calle se alzan árboles altos hechos de humo gris e inmóvil. Huele a resina y al otoño en que dejaste de bajar al pueblo."
+
+msgid "Eine alte Karte einäschern"
+msgstr "Reducir a cenizas una carta vieja"
+
+msgid "Entferne eine Karte deiner Wahl. In den nächsten 3 Kämpfen: zu Kampfbeginn 4 Rauch."
+msgstr "Eliminas una carta a tu elección. En los próximos 3 combates: 4 de Humo al inicio del combate."
+
+msgid "Sie löst sich ohne Flamme auf und zieht zu den Kronen empor."
+msgstr "Se deshace sin llama y sube hacia las copas."
+
+msgid "Durch den Rauch gehen"
+msgstr "Cruzar entre el humo"
+
+msgid "Die Augen tränen, aber du kennst jeden Schritt blind."
+msgstr "Te lloran los ojos, pero conoces cada paso a ciegas."
+
+msgid "Am Rand stehen bleiben"
+msgstr "Quedarte en la orilla"
+
+msgid "Auf dem Grenzstein liegt altes Holzgeld."
+msgstr "Sobre el mojón reposan viejas monedas de leñador."
+
+msgid "Die zweite Ofentür"
+msgstr "La segunda puerta del horno"
+
+msgid "In einer dunklen Mauer sitzt eine schwere gusseiserne Ofentür. Durch das Schlüsselloch glüht es orange, und auf dem Riegel ist dein eigenes Zeichen eingebrannt."
+msgstr "En un muro oscuro hay encastrada una pesada puerta de horno de hierro fundido. Por la cerradura brilla un resplandor naranja y en el pestillo está grabada a fuego tu propia marca."
+
+msgid "Mit bloßer Hand öffnen"
+msgstr "Abrirla con la mano desnuda"
+
+msgid "Ein Brandmal mehr. Dafür ein Relikt und eine kostbare Karte."
+msgstr "Una Quemadura más. A cambio, una reliquia y una carta rara."
+
+msgid "Es riecht kurz nach versengtem Leder. Drinnen lag etwas, das nur Hitze verträgt."
+msgstr "Huele un instante a cuero chamuscado. Dentro había algo que solo soporta el calor."
+
+msgid "Die Klinke kalt werden lassen"
+msgstr "Dejar que el picaporte se enfríe"
+
+msgid "Ein Brandmal weniger. Heile 12 Leben."
+msgstr "Una Quemadura menos. Curas 12 de vida."
+
+msgid "Du wartest, bis der Riegel dunkel wird. Man muss nicht jedes Feuer anfassen."
+msgstr "Esperas a que el pestillo se oscurezca. No hace falta tocar todos los fuegos."
+
+msgid "Asche aus dem Kasten kehren"
+msgstr "Barrer la ceniza del cajón"
+
+msgid "Unten im Rost glänzen schwere Klumpen."
+msgstr "Abajo, en la parrilla, relucen pesados terrones."
+
+msgid "Nasses Treibholz"
+msgstr "Madera a la deriva mojada"
+
+msgid "Am schwarzen Kieselstrand liegt verkohltes Treibholz. Obwohl die Wellen darüberlaufen, glimmt unter der Rinde noch ein schmaler orangefarbener Streifen."
+msgstr "En la playa de guijarros negros yace madera a la deriva carbonizada. Aunque las olas pasan por encima, bajo la corteza aún arde una fina franja naranja."
+
+msgid "Die Glut anblasen"
+msgstr "Avivar las brasas"
+
+msgid "Schärfe 1 zufällige Karte. Danach kannst du weiter anfachen."
+msgstr "Afilas 1 carta al azar. Después puedes seguir avivando el fuego."
+
+msgid "Zischender Dampf steigt auf, und die Glut frisst sich tiefer ins nasse Holz."
+msgstr "Se alza un vapor siseante y las brasas se abren paso más adentro en la madera mojada."
+
+msgid "Dich ruhig daran wärmen"
+msgstr "Calentarte junto a ella con calma"
+
+msgid "Salzluft und Holzrauch. Seltsam friedlich."
+msgstr "Aire salado y humo de leña. Extrañamente apacible."
+
+msgid "Das Holz knackt laut und schlägt weiße Funken. Noch ein Zug Luft, und es bricht auf — oder verbrennt dir die Hände."
+msgstr "La madera cruje fuerte y suelta chispas blancas. Un soplo más de aire y se abrirá — o te quemará las manos."
+
+msgid "Bis zur Weißglut treiben"
+msgstr "Llevarla hasta el blanco vivo"
+
+msgid "Verliere 9 Leben. Finde ein Relikt und 35 Lohn."
+msgstr "Pierdes 9 de vida. Encuentras una reliquia y 35 monedas."
+
+msgid "Der Stamm platzt der Länge nach auf und gibt seinen Kern frei."
+msgstr "El tronco se parte a lo largo y deja libre su corazón."
+
+msgid "Das Wasser löschen lassen"
+msgstr "Dejar que el agua la apague"
+
+msgid "Finde 5 Erz."
+msgstr "Encuentras 5 de mineral."
+
+msgid "Die nächste Welle nimmt das Zischen mit."
+msgstr "La siguiente ola se lleva el siseo."
+
+msgid "Rauch über dem Wald"
+msgstr "Humo sobre el bosque"
+
+msgid "Von einer hohen Wolkenkante siehst du fern einen dünnen, ruhigen Rauchfaden aufsteigen. Genau so steigt der Rauch deines Meilers, wenn die Luftlöcher stimmen. Jemand legt noch Holz nach."
+msgstr "Desde lo alto de un borde de nubes ves alzarse a lo lejos un hilo fino y tranquilo de humo. Así sube justo el humo de tu carbonera cuando los respiraderos están en su punto. Alguien sigue echando leña."
+
+msgid "Lange zusehen"
+msgstr "Quedarte mirando un buen rato"
+
+msgid "Höchstes Leben +8 und heile 15 Leben."
+msgstr "Vida máxima +8 y curas 15 de vida."
+
+msgid "Es geht also weiter da oben. Das nimmt dir eine Last von der Brust."
+msgstr "Así que ahí arriba sigue adelante. Eso te quita un peso del pecho."
+
+msgid "Ein Stück Glut mitnehmen"
+msgstr "Llevarte un trozo de brasa"
+
+msgid "Was gut gebrannt ist, hält zweimal."
+msgstr "Lo que está bien cocido dura el doble."
+
+msgid "Die Spur verfolgen"
+msgstr "Seguir el rastro"
+
+msgid "Finde 14 Erz."
+msgstr "Encuentras 14 de mineral."
+
+msgid "Unter dem Nebel liegt ein ganzer Schwaden dunklen Gesteins."
+msgstr "Bajo la niebla se extiende toda una veta de roca oscura."
+
+msgid "Die verlorene Leine"
+msgstr "El cordel perdido"
+
+msgid "Eine straff gespannte Messleine verschwindet senkrecht im festen Felsboden. Daneben liegt eine alte Messinghaspel mit den eingekratzten Anfangsbuchstaben deines Vaters."
+msgstr "Un cordel de medir muy tenso desaparece en vertical dentro del suelo de roca firme. Al lado yace un viejo carrete de latón con las iniciales de tu padre grabadas a punta."
+
+msgid "Nachmessen und notieren"
+msgstr "Medir de nuevo y anotar"
+
+msgid "In den nächsten 3 Kämpfen: vor dem ersten Zug Peilung 3."
+msgstr "En los próximos 3 combates: Otear 3 antes del primer turno."
+
+msgid "Die Knotenabstände sind enger als im Lehrbuch. Er hat etwas gefunden, das er nicht melden konnte."
+msgstr "Los nudos están más juntos que en el manual. Encontró algo que no pudo consignar."
+
+msgid "Die Leine einholen"
+msgstr "Recoger el cordel"
+
+msgid "Schärfe eine Karte deiner Wahl und finde 35 Lohn."
+msgstr "Afilas una carta a tu elección y encuentras 35 monedas."
+
+msgid "Sie gibt Zentimeter um Zentimeter nach — ganz am Ende hängt gar kein Gewicht mehr."
+msgstr "Cede centímetro a centímetro — al final del todo ya no cuelga ningún peso."
+
+msgid "Ein eigenes Lot dazuhängen"
+msgstr "Colgar una plomada propia"
+
+msgid "Eine Abweichung weniger. Heile 12 Leben."
+msgstr "Un Desvío menos. Curas 12 de vida."
+
+msgid "Beide Schnüre hängen still. Für einen Moment stimmt der Berg wieder."
+msgstr "Ambos cordeles cuelgan quietos. Por un instante la montaña vuelve a cuadrar."
+
+msgid "Die gespannte Leine"
+msgstr "El cordel tenso"
+
+msgid "Die Messleine deines Vaters bewegt sich. Zweimal kurz, einmal lang — das alte Zeichen für: Sohle erreicht. Neben der Haspel liegt ein kleines Päckchen."
+msgstr "El cordel de tu padre se mueve. Dos tirones cortos, uno largo — la vieja señal de: nivel alcanzado. Junto al carrete hay un paquetito."
+
+msgid "Das Päckchen öffnen"
+msgstr "Abrir el paquetito"
+
+msgid "Finde ein Relikt und 1 Trank."
+msgstr "Encuentras una reliquia y 1 poción."
+
+msgid "Ein sauber kalibriertes Stück. Noch warm vom Halten."
+msgstr "Una pieza calibrada con esmero. Aún tibia de haberla sostenido."
+
+msgid "Zurückzupfen"
+msgstr "Responder con un tirón"
+
+msgid "Die Leine erschlafft. Aber jetzt weißt du die genaue Tiefe."
+msgstr "El cordel se afloja. Pero ahora sabes la profundidad exacta."
+
+msgid "Der falsche Grubenriss"
+msgstr "El plano de mina falso"
+
+msgid "Auf einem staubigen Zeichentisch liegt ein alter Grubenriss der Zeche. Er zeigt eine Sohle mehr, als in den Büchern steht — jede Zahl sauber in der Handschrift deines Vaters."
+msgstr "Sobre una mesa de dibujo polvorienta hay un viejo plano de la mina. Muestra un nivel más de los que figuran en los libros — cada cifra escrita limpiamente con la letra de tu padre."
+
+msgid "Die Fehler korrigieren"
+msgstr "Corregir los errores"
+
+msgid "Tausche 2 Karten deiner Wahl gegen zufällige seltene."
+msgstr "Cambias 2 cartas a tu elección por otras poco comunes al azar."
+
+msgid "Während du radierst, erscheinen neue Linien unter dem Papier."
+msgstr "Mientras borras, aparecen nuevas líneas bajo el papel."
+
+msgid "Die extra Sohle abpausen"
+msgstr "Calcar el nivel de más"
+
+msgid "Sie ergibt rechnerisch keinen Sinn. Und trotzdem führt dein Weg genau dort lang."
+msgstr "En los cálculos no tiene sentido. Y sin embargo tu camino pasa justo por ahí."
+
+msgid "Den Zirkel einstecken"
+msgstr "Guardarte el compás"
+
+msgid "Schweres Messing. Die Spitzen sind noch tadellos."
+msgstr "Latón pesado. Las puntas siguen impecables."
+
+msgid "Das Vermessungsamt"
+msgstr "La oficina de topografía"
+
+msgid "Reihen leerer Schreibtische voller Rechenschieber und Protokolle. Auf dem vordersten Blatt steht ein roter Stempel über einer unmöglichen Tiefenzahl."
+msgstr "Hileras de escritorios vacíos llenos de reglas de cálculo y actas. En la primera hoja hay un sello rojo sobre una cifra de profundidad imposible."
+
+msgid "Die Abweichung gegenrechnen"
+msgstr "Compensar el desvío"
+
+msgid "Eine Abweichung weniger. Heile 14 Leben."
+msgstr "Un Desvío menos. Curas 14 de vida."
+
+msgid "Die Spalten gehen wieder auf. Das Brummen hinter deiner Stirn lässt nach."
+msgstr "Las columnas vuelven a cuadrar. El zumbido detrás de tu frente remite."
+
+msgid "Die unmögliche Zahl übernehmen"
+msgstr "Adoptar la cifra imposible"
+
+msgid "Eine Abweichung mehr. Dafür eine kostbare Karte und 75 Lohn."
+msgstr "Un Desvío más. A cambio, una carta rara y 75 monedas."
+
+msgid "Wenn der Berg lügt, kann man auch mit der Lüge rechnen."
+msgstr "Si la montaña miente, también se puede calcular con la mentira."
+
+msgid "Einen sauberen Bogen mitnehmen"
+msgstr "Llevarte un pliego en blanco"
+
+msgid "Weniger Papier, klarerer Blick."
+msgstr "Menos papel, mirada más clara."
+
+msgid "Rotweiße Pflöcke"
+msgstr "Estacas rojas y blancas"
+
+msgid "Eine schnurgerade Reihe identischer Holzpflöcke führt mitten durch die neblige Straße — direkt auf eine geschlossene Steinwand zu. Du misst nach: jeder steht genau 1,81 Meter vom nächsten."
+msgstr "Una fila rectísima de estacas de madera idénticas cruza la calle brumosa — directo hacia un muro cerrado de piedra. Lo compruebas: cada una dista exactamente 1,81 metros de la siguiente."
+
+msgid "Die Linie ins Gedächtnis brennen"
+msgstr "Grabar la línea en la memoria"
+
+msgid "In den nächsten 3 Kämpfen: zu Kampfbeginn bekommt jeder Gegner 2 Festpunkte."
+msgstr "En los próximos 3 combates: al inicio del combate cada enemigo recibe 2 Hitos."
+
+msgid "Die Winkel im Raum fügen sich von selbst."
+msgstr "Los ángulos del espacio encajan por sí solos."
+
+msgid "Einen Pflock herausziehen"
+msgstr "Arrancar una estaca"
+
+msgid "Im Loch darunter steht schon der nächste, genau bündig."
+msgstr "En el agujero de debajo ya asoma la siguiente, justo a ras."
+
+msgid "An der Wand abklopfen"
+msgstr "Dar golpecitos en la pared"
+
+msgid "Massiver Stein. Aber hinter dem Putz klappert etwas Metallisches."
+msgstr "Piedra maciza. Pero detrás del revoque suena algo metálico."
+
+msgid "Lot über dem Grund"
+msgstr "Plomada sobre el fondo"
+
+msgid "Du lässt dein Messinglot ins stille Meerwasser sinken. Es fällt nicht nach unten, sondern zieht schräg seitwärts zu einer dunklen Turmspitze unter den Wellen."
+msgstr "Dejas caer tu plomada de latón en el agua quieta del mar. No baja en vertical, sino que tira en diagonal hacia una oscura aguja de torre bajo las olas."
+
+msgid "Die Schnur weiter geben"
+msgstr "Soltar más cordel"
+
+msgid "Finde 7 Erz. Danach kannst du noch weiter loten."
+msgstr "Encuentras 7 de mineral. Después puedes seguir sondeando."
+
+msgid "Zehn Meter, zwanzig. Das Lot scharrt an sauber behauenem Stein."
+msgstr "Diez metros, veinte. La plomada roza piedra bien labrada."
+
+msgid "Das Lot einholen"
+msgstr "Recoger la plomada"
+
+msgid "Nicht jede Tiefe muss heute vermessen werden."
+msgstr "No hace falta medir hoy todas las profundidades."
+
+msgid "Fünfzig Meter Schnur sind draußen. Ein leichter Ruck geht durch das Messing, als hätte unten jemand das Lot kurz angehoben."
+msgstr "Han salido cincuenta metros de cordel. Un ligero tirón recorre el latón, como si alguien abajo acabara de alzar un instante la plomada."
+
+msgid "Bis zum Anschlag loten"
+msgstr "Sondear hasta el tope"
+
+msgid "Verliere 8 Leben. Finde ein Relikt und eine seltene Karte."
+msgstr "Pierdes 8 de vida. Encuentras una reliquia y una carta poco común."
+
+msgid "Die Schnur schneidet dir in die Handfläche, aber was du heraufziehst, war festgebunden."
+msgstr "El cordel te corta la palma, pero lo que subes venía bien atado."
+
+msgid "Die Messung abbrechen"
+msgstr "Interrumpir la medición"
+
+msgid "Schärfe 1 zufällige Karte."
+msgstr "Afilas 1 carta al azar."
+
+msgid "Du machst einen Strich ins Heft. Die Richtung merkst du dir."
+msgstr "Haces una raya en el cuaderno. Te guardas la dirección."
+
+msgid "Verkehrtes Lot"
+msgstr "Plomada invertida"
+
+msgid "An einem Geländer hängen fünf Messinglote — alle zeigen gerade nach oben in die Wolken. Nur deines schwingt ruhig zur Seite und zeigt waagerecht in den Nebel."
+msgstr "De una barandilla cuelgan cinco plomadas de latón — todas apuntan recto hacia arriba, a las nubes. Solo la tuya se balancea tranquila hacia un lado y señala en horizontal dentro de la niebla."
+
+msgid "Dem eigenen Lot folgen"
+msgstr "Seguir tu propia plomada"
+
+msgid "Höchstes Leben +7. In den nächsten 3 Kämpfen: deine erste Karte ist sicher eine Punktlandung."
+msgstr "Vida máxima +7. En los próximos 3 combates: tu primera carta acierta seguro (En el clavo)."
+
+msgid "Im Nebel ist niemand mehr zu sehen, aber im Staub liegt ein frischer Fußabdruck."
+msgstr "En la niebla ya no se ve a nadie, pero en el polvo hay una huella reciente."
+
+msgid "Die fremden Lote abnehmen"
+msgstr "Descolgar las otras plomadas"
+
+msgid "Schweres, reines Messing. Deine Berechnungen sitzen auf den Strich."
+msgstr "Latón puro y pesado. Tus cálculos clavan el trazo."
+
+msgid "Alte Rechnungen wegwerfen"
+msgstr "Tirar viejas cuentas"
+
+msgid "Entferne eine Karte deiner Wahl. Finde 55 Lohn."
+msgstr "Eliminas una carta a tu elección. Encuentras 55 monedas."
+
+msgid "Die Zettel treiben aufwärts, wie umgekehrter Schnee."
+msgstr "Los papeles flotan hacia arriba, como nieve al revés."
+
+msgid "Haus in der Birkengasse"
+msgstr "Casa en la calleja de los Abedules"
+
+msgid "Eine dunkelgrüne Haustür steht einen Spalt breit offen. Drinnen brennt warmes Licht, und ein Tisch ist für zwei gedeckt. Der Schlüssel in deiner Jackentasche passt genau ins Schloss."
+msgstr "Una puerta verde oscuro está entreabierta apenas una rendija. Dentro brilla una luz cálida y hay una mesa puesta para dos. La llave de tu bolsillo encaja exacta en la cerradura."
+
+msgid "Leise anklopfen"
+msgstr "Llamar suavemente"
+
+msgid "Niemand antwortet, doch ein Stuhl knarrt ganz leise. Lotte legt den Kopf schief."
+msgstr "Nadie contesta, pero una silla cruje muy despacio. Lotte ladea la cabeza."
+
+msgid "Einen Krümel auf die Schwelle legen"
+msgstr "Dejar una miga en el umbral"
+
+msgid "In den nächsten 3 Kämpfen: alle Vögel beginnen mit +1 Kraft."
+msgstr "En los próximos 3 combates: todos los pájaros empiezan con +1 de Fuerza."
+
+msgid "Der Schwarm zwitschert leise, fast wie zu Hause."
+msgstr "La bandada pía bajito, casi como en casa."
+
+msgid "Die Tür nur anlehnen und gehen"
+msgstr "Entornar la puerta y marcharte"
+
+msgid "Manche Türen öffnet man erst, wenn der Weg zu Ende ist."
+msgstr "Algunas puertas solo se abren cuando el camino ha terminado."
+
+msgid "Licht in der Birkengasse"
+msgstr "Luz en la calleja de los Abedules"
+
+msgid "Die grüne Tür ist wieder angelehnt. Auf der Fensterbank steht eine kleine Schale Hirse, frisch gestreut, und daneben ein sauber gewickeltes Päckchen."
+msgstr "La puerta verde vuelve a estar entornada. En el alféizar hay un cuenquito de mijo recién echado y, al lado, un paquete bien envuelto."
+
+msgid "Das Päckchen mitnehmen"
+msgstr "Llevarte el paquete"
+
+msgid "Finde ein Relikt und 45 Lohn."
+msgstr "Encuentras una reliquia y 45 monedas."
+
+msgid "Elfriede pickt ein Korn auf und flattert zufrieden zurück auf deine Schulter."
+msgstr "Elfriede picotea un grano y vuelve aleteando contenta a tu hombro."
+
+msgid "Den Schwarm füttern lassen"
+msgstr "Dejar comer a la bandada"
+
+msgid "Heile 24 Leben und schärfe 1 zufällige Karte."
+msgstr "Curas 24 de vida y afilas 1 carta al azar."
+
+msgid "Es reicht für alle acht. Und für einen Moment bist du nicht allein."
+msgstr "Alcanza para los ocho. Y por un instante no estás solo."
+
+msgid "Der alte Nistkasten"
+msgstr "La vieja casita nido"
+
+msgid "Hoch an einem Stempel hängt ein verbeulter Holzkasten, wie du sie neunzehn Jahre lang gewartet hast. Im Stroh liegen winzige Messingringe und ein paar gelbe Federn."
+msgstr "En lo alto de un poste cuelga una caja de madera abollada, como las que cuidaste durante diecinueve años. Entre la paja hay diminutas anillas de latón y unas cuantas plumas amarillas."
+
+msgid "Die Ringe säubern"
+msgstr "Limpiar las anillas"
+
+msgid "In den nächsten 3 Kämpfen: dein schwächster Vogel bekommt +2 Kraft."
+msgstr "En los próximos 3 combates: tu pájaro más débil recibe +2 de Fuerza."
+
+msgid "Du erkennst jeden einzelnen Schlag der Zange. Damals zitterten deine Hände noch nicht."
+msgstr "Reconoces cada marca de los alicates. Por entonces todavía no te temblaban las manos."
+
+msgid "Das Stroh durchsuchen"
+msgstr "Registrar la paja"
+
+msgid "Finde 1 Trank und 35 Lohn."
+msgstr "Encuentras 1 poción y 35 monedas."
+
+msgid "Die Vögel tragen eben alles zusammen, was glänzt."
+msgstr "Los pájaros acaban reuniendo todo lo que brilla."
+
+msgid "Den Kasten richten"
+msgstr "Enderezar la casita"
+
+msgid "Gerade aufgehängt, Dach dicht. Gute Arbeit."
+msgstr "Colgada recta, tejado bien cerrado. Buen trabajo."
+
+msgid "Der leere Vogelstand"
+msgstr "El puesto de pájaros vacío"
+
+msgid "Auf dem nebligen Platz schwanken leere Messingkäfige an einem Holzstand. Auf dem Tresen liegt verstreute Hirse, als sei der Händler eben erst weggegangen."
+msgstr "En la plaza brumosa se mecen jaulas de latón vacías en un puesto de madera. Sobre el mostrador hay mijo esparcido, como si el vendedor acabara de irse."
+
+msgid "Einen Gefangenen gut versorgen"
+msgstr "Atender bien a un Cautivo"
+
+msgid "Gib 30 Lohn. Dein schwächster Gefangener wird um 2 stärker."
+msgstr "Das 30 monedas. Tu Cautivo más débil gana 2 de fuerza."
+
+msgid "Er schnappt nach der Hirse und knurrt zum ersten Mal fast dankbar."
+msgstr "Atrapa el mijo de un bocado y gruñe por primera vez casi agradecido."
+
+msgid "Einen Gefangenen hier lassen"
+msgstr "Dejar aquí a un Cautivo"
+
+msgid "Lass deinen schwächsten Gefangenen frei. Finde ein Relikt."
+msgstr "Sueltas a tu Cautivo más débil. Encuentras una reliquia."
+
+msgid "Er huscht in den Nebel. Auf dem Tresen liegt plötzlich ein altes Stück Messing."
+msgstr "Se escabulle en la niebla. De pronto, sobre el mostrador aparece una vieja pieza de latón."
+
+msgid "Die Hirse einsammeln"
+msgstr "Recoger el mijo"
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug 2 Flüge mehr."
+msgstr "En los próximos 3 combates: 2 vuelos más en el primer turno."
+
+msgid "Die Flügel rascheln ungeduldig. Heute hören sie aufs erste Pfeifen."
+msgstr "Las alas crujen impacientes. Hoy obedecen al primer silbido."
+
+msgid "Zwei Töne, der zweite tiefer"
+msgstr "Dos notas, la segunda más grave"
+
+msgid "Aus einem dunklen Seitengang pfeift jemand exakt deinen eigenen Lockruf — zwei Töne, der zweite eine Terz tiefer. Alle deine Vögel erstarren auf einmal."
+msgstr "Desde una galería lateral oscura alguien silba exactamente tu propio reclamo — dos notas, la segunda una tercera más grave. Todos tus pájaros se quedan inmóviles a la vez."
+
+msgid "Dem Ruf nachgehen"
+msgstr "Seguir la llamada"
+
+msgid "Kampf gegen einen Verirrten Hauer und zwei Lampenmotten. Danach ein Relikt."
+msgstr "Combate contra un Picador perdido y dos Polillas de lámpara. Después, una reliquia."
+
+msgid "Wer dort pfeift, weiß schon gar nicht mehr, wen er eigentlich ruft."
+msgstr "Quien silba allí ya ni siquiera sabe a quién está llamando."
+
+msgid "Leise zurückpfeifen"
+msgstr "Responder con un silbido suave"
+
+msgid "Der Gang wird still. Dann antwortet nur noch Kasimir, ein wenig trotzig."
+msgstr "La galería queda en silencio. Luego solo contesta Kasimir, algo desafiante."
+
+msgid "Den Käfig zudecken"
+msgstr "Tapar la jaula"
+
+msgid "Am Eingang zum Seitengang liegt eine abgewetzte Blechpfeife neben ein paar Münzen."
+msgstr "A la entrada de la galería lateral hay un silbato de lata gastado junto a unas monedas."
+
+msgid "Die Küste der Zugvögel"
+msgstr "La costa de las aves migratorias"
+
+msgid "Auf einer langen Mole sitzen Dutzende fremder Singvögel still im Nebel. Elfriede flattert hinüber, neigt den Kopf — und einer der fremden Vögel neigt ihn genau gleich zurück."
+msgstr "Sobre un largo espigón reposan en silencio docenas de pájaros cantores desconocidos entre la niebla. Elfriede vuela hasta allí, inclina la cabeza — y uno de los pájaros desconocidos la inclina exactamente igual."
+
+msgid "Sie ziehen lassen"
+msgstr "Dejarlos marchar"
+
+msgid "Höchstes Leben +6 und heile 12 Leben."
+msgstr "Vida máxima +6 y curas 12 de vida."
+
+msgid "Sie heben gemeinsam ab, Richtung Horizont, obwohl es hier gar keinen gibt."
+msgstr "Alzan el vuelo juntos hacia el horizonte, aunque aquí no exista ninguno."
+
+msgid "Den Wind beobachten"
+msgstr "Observar el viento"
+
+msgid "Dein Schwarm lernt den Aufwind sofort ab."
+msgstr "Tu bandada aprende enseguida a aprovechar la corriente ascendente."
+
+msgid "Altes Gepäck ablegen"
+msgstr "Soltar viejo equipaje"
+
+msgid "Wer weit fliegen will, trägt nichts Überflüssiges."
+msgstr "Quien quiere volar lejos no carga con nada superfluo."
+
+msgid "Der neunte Ring"
+msgstr "La novena anilla"
+
+msgid "An einer dünnen Wolkenleine hängt ein einzelner kleiner Messingring — genau wie die an den Füßen deiner acht Vögel, nur noch leer und seltsam warm."
+msgstr "De un fino hilo de nube cuelga una sola anillita de latón — igual que las de las patas de tus ocho pájaros, solo que vacía todavía y extrañamente tibia."
+
+msgid "Ihn einstecken"
+msgstr "Guardártela"
+
+msgid "Vielleicht kommt irgendwann noch einer dazu. Platz auf der Schulter wäre noch."
+msgstr "Quizá algún día se sume uno más. Sitio en el hombro todavía queda."
+
+msgid "Die anderen Ringe nachbiegen"
+msgstr "Ajustar las otras anillas"
+
+msgid "Jeder sitzt locker und sauber, keiner drückt."
+msgstr "Todas quedan holgadas y limpias; ninguna aprieta."
+
+msgid "Finde 12 Erz."
+msgstr "Encuentras 12 de mineral."
+
+msgid "Der Wind lässt ihn leise klingen, fast wie ein kleiner Ruf."
+msgstr "El viento la hace tintinear despacio, casi como una pequeña llamada."
+
+msgid "Dein Messinglot wird glühend heiß. Was du herausziehst, schneidet Luft."
+msgstr "Tu plomada de latón se pone al rojo vivo. Lo que sacas corta el aire."
+
+msgid "Mitten in der Strecke hängt ein gelber Briefkasten. Darin steckt ein Umschlag: „Hedwig Lot, unterwegs“. Die Handschrift ist deine."
+msgstr "En mitad de la galería cuelga un buzón amarillo. Dentro hay un sobre: «Hedwig Lot, de camino». La letra es tuya."
+
+msgid "Eine Lohntüte liegt auf den Schienen, prall gefüllt und zugeklebt. „Lot, H.“ steht darauf und ein Datum im nächsten Monat."
+msgstr "Sobre los raíles hay un sobre de paga, bien lleno y cerrado. Pone «Lot, H.» y una fecha del mes que viene."
+
+msgid "Der Fels ist hier glatt wie ein Spiegel. Deine Spiegelung kommt einen halben Schritt zu spät und hält das Lot in der falschen Hand."
+msgstr "Aquí la roca es lisa como un espejo. Tu reflejo llega medio paso tarde y sostiene la plomada en la otra mano."
+
+msgid "Das Lot richten"
+msgstr "Enderezar la plomada"
+
+msgid "Er ist kleiner als in deiner Erinnerung. Er riecht nach Kreide und altem Papier."
+msgstr "Es más pequeño de lo que recordabas. Huele a tiza y a papel viejo."
+
+msgid "Die Kapuze mitwaschen"
+msgstr "Lavar también la capucha"
+
+msgid "Jemand ruft nach Hedwig. Jemand antwortet."
+msgstr "Alguien llama a Hedwig. Alguien contesta."
+
+msgid "Eine Glocke aus Messing hängt an einer Kette ins Wasser. Durch das Bullauge siehst du eine Bank, eine Lampe und noch eine Frau mit Messinglot, von hinten."
+msgstr "Una campana de latón cuelga de una cadena dentro del agua. Por el ojo de buey ves un banco, una lámpara y a otra mujer con plomada de latón, de espaldas."
+
+msgid "„Herr Aschenbrenner“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Bart tragen."
+msgstr "«Señor Aschenbrenner», dice el cajero, «su saldo ha ido creciendo». Te acerca una bandeja. Detrás hay una cola de gente, y todos llevan tu barba."
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Aschenbrenner nahm Bargeld.“"
+msgstr "«Sabia elección», dice. «El último señor Aschenbrenner se lo llevó en efectivo»."
+
+msgid "„Frau Lot“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deine Kapuze tragen."
+msgstr "«Señora Lot», dice el cajero, «su saldo ha ido creciendo». Te acerca una bandeja. Detrás hay una cola de gente, y todos llevan tu capucha."
+
+msgid "„Eine kluge Wahl“, sagt er. „Die letzte Frau Lot nahm Bargeld.“"
+msgstr "«Sabia elección», dice. «La última señora Lot se lo llevó en efectivo»."
+
+msgid "„Herr Zeisig“, sagt der Kassierer, „Ihr Guthaben hat sich entwickelt.“ Er schiebt dir ein Tablett hin. Dahinter steht eine Schlange von Leuten, die alle deinen Käfig tragen."
+msgstr "«Señor Zeisig», dice el cajero, «su saldo ha ido creciendo». Te acerca una bandeja. Detrás hay una cola de gente, y todos llevan tu jaula."
+
+msgid "„Eine kluge Wahl“, sagt er. „Der letzte Herr Zeisig nahm Bargeld.“"
+msgstr "«Sabia elección», dice. «El último señor Zeisig se lo llevó en efectivo»."
+
+msgid "Ein Flugzeug aus gefaltetem Papier landet neben dir. Der Pilot ist ein Spatz. „Lot? Unterschreiben Sie hier. Und hier. Und hier für die andere.“"
+msgstr "Un avión de papel plegado aterriza a tu lado. El piloto es un gorrión. «¿Lot? Firme aquí. Y aquí. Y aquí por la otra»."
+
+msgid "Gib 1 Trank ab. Im nächsten Kampf: 3 Wucht und im ersten Zug Soll +4."
+msgstr "Entregas 1 poción. En el próximo combate: 3 de Ímpetu y Cuota +4 en el primer turno."
+
+msgid "Verliere 6 höchstes Leben. Heile dich ganz und im nächsten Kampf Soll +4 im ersten Zug."
+msgstr "Pierdes 6 de vida máxima. Te curas del todo y en el próximo combate tienes Cuota +4 en el primer turno."
+
+msgid "In den nächsten 3 Kämpfen: im ersten Zug Soll +4."
+msgstr "En los próximos 3 combates: Cuota +4 en el primer turno."
+
+msgid "Alle (%d)"
+msgstr "Todos (%d)"
+
+msgid "Vögel direkt"
+msgstr "Pájaros directos"
+
+msgid "Kettenflug"
+msgstr "Vuelo en cadena"
+
+msgid "sofort"
+msgstr "al instante"
+
+msgid "erst wählen"
+msgstr "elegir antes"
+
+msgid "für den Anfang"
+msgstr "para empezar"
+
+msgid "→ Punktlandung!"
+msgstr "→ ¡En el clavo!"
+
+msgid "→ noch %d"
+msgstr "→ faltan %d"
+
+msgid "Umschalt+Klick: %d zugleich"
+msgstr "Mayús+clic: %d a la vez"
+
+msgid "%s: %d zugleich"
+msgstr "%s: %d a la vez"
+
+msgid "Bleibt am Zugende Maß übrig: {n} Schaden an alle."
+msgstr "Si te sobra Medida al final del turno: {n} de daño a todos."
+
+msgid "In den ersten 2 Kämpfen: im ersten Zug Soll +4 und ziehe 2 Karten mehr."
+msgstr "En los primeros 2 combates: Cuota +4 en el primer turno y roba 2 cartas más."

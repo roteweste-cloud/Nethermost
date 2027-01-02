@@ -20,6 +20,8 @@ var leinwand: Node2D                  # die Voegel, ueber der Hand
 var vogel := -1                       # aufgenommener oder gerade ausgesuchter Vogel
 var stufe := 0                        # Controller: 0 = welcher Vogel, 1 = wohin
 var platz: Array = []                 # Ziel als [ort, karte], leer = keins
+var _manuell := false                 # Vogel von Hand ausgesucht (statt automatisch staerksten freien)
+var _kette_ziel: Array = []           # letztes Ziel fuer Kettenflug nach dem Abspielen
 var _v: Array[Dictionary] = []        # Vogel -> {p, von, t, dauer, ort, karte, pick, zu, puls, links}
 var _bisse: Array[Dictionary] = []    # Gefangene, die eben zuschnappen: id, von, zu, t, weg
 var _auf := 0.0                       # Kaefigtuer steht eben offen
@@ -121,36 +123,60 @@ func _schaut_links(v: int) -> bool: var o: int = voegel()[v].ort; return o >= 0 
 func gezogen(v: int) -> bool: return a.modus == Kampfbild.FLUG and v == vogel and Eingabe.maus
 
 # --- Umsetzen: anfassen, Platz suchen, fliegen ---
+func _ordnung() -> Array[int]: return a.k.voegel_nach_staerke(true)
+func _bester_fuer(z: Array) -> int:
+	if z.is_empty(): return -1
+	for v: int in _ordnung(): if a.k.geht(v, z[0], z[1]): return v
+	return -1
+func hat_kette() -> bool: return not _kette_ziel.is_empty()
 func nimm(v: int) -> bool:
 	if a.beschaeftigt or v < 0: return false
 	if not a.k.kann_fliegen(): a._klage_an("Kein Flug mehr in diesem Zug"); return false
 	if voegel()[v].ort == Schwarm.KARTE and Eingabe.maus: a.hand.wahl = -1
-	vogel = v; stufe = 1; platz = []; a.modus = Kampfbild.FLUG; a.schau = []; Klang.spiele("fluegel", 1.2); if not Eingabe.maus: _erster_platz()
+	vogel = v; stufe = 1; platz = []; _manuell = true; _kette_ziel = []; a.modus = Kampfbild.FLUG; a.schau = []; Klang.spiele("fluegel", 1.2); if not Eingabe.maus: _erster_platz()
 	a._rechne_vor(); return true
-## Controller und Tastatur: erst den Vogel aussuchen
+## Eigener Shortcut / Fluegel-Klick: waehlt den staerksten freien Vogel und springt (je nach Option) direkt zur Zielwahl
 func greife() -> void:
 	if a.beschaeftigt: return
 	if not a.k.kann_fliegen(): a._klage_an("Kein Flug mehr in diesem Zug"); return
-	a._schau_aus(); a._gurt_zu(); vogel = clampi(vogel, 0, voegel().size() - 1); stufe = 0; platz = []; a.modus = Kampfbild.FLUG; Klang.spiele("fluegel", 1.0)
-func aus() -> void: a.modus = Kampfbild.WAHL; platz = []; stufe = 0; a._vor = {}; a._maus_unten = Vector2.INF; a._zieht = false
+	a._schau_aus(); a._gurt_zu(); var ord := _ordnung(); if ord.is_empty(): return
+	vogel = ord[0]; platz = []; _manuell = false; _kette_ziel = []; a.modus = Kampfbild.FLUG; Klang.spiele("fluegel", 1.0)
+	if a.vogel_direkt:
+		stufe = 1; if not Eingabe.maus: _erster_platz(); a._rechne_vor()
+	else: stufe = 0
+func aus() -> void: a.modus = Kampfbild.WAHL; platz = []; stufe = 0; _manuell = false; a._vor = {}; a._maus_unten = Vector2.INF; a._zieht = false
 func zurueck() -> void:
-	if stufe == 1 and not Eingabe.maus: stufe = 0; platz = []; a._vor = {}; Klang.spiele("tick", 0.8)
+	_kette_ziel = []
+	if stufe == 1 and not Eingabe.maus and not a.vogel_direkt: stufe = 0; platz = []; a._vor = {}; Klang.spiele("tick", 0.8)
 	else: Klang.spiele("fluegel", 0.8); aus()
-## Alle Plaetze, auf die dieser Vogel darf, von links nach rechts: Kaefig, Pirmin, Handkarten, Gegner
+## Alle Plaetze, auf die geflogen werden darf (im Direkt-Modus alle Ziele, die irgendein Vogel erreichen kann)
 func plaetze() -> Array:
-	var l := []; for o: int in [Schwarm.KAEFIG, Schwarm.PIRMIN]: if a.k.geht(vogel, o): l.append([o, 0])
-	for i in a.lebend(): if a.k.geht(vogel, i): l.append([i, 0])
-	for c in a.hand.karten: if a.k.geht(vogel, Schwarm.KARTE, c.karte.nr): l.append([Schwarm.KARTE, c.karte.nr])
+	var frei := a.vogel_direkt and not _manuell
+	var ok_ziel := func(o: int, k := 0) -> bool: return _bester_fuer([o, k]) >= 0 if frei else a.k.geht(vogel, o, k)
+	var l := []; for o: int in [Schwarm.KAEFIG, Schwarm.PIRMIN]: if ok_ziel.call(o): l.append([o, 0])
+	for i in a.lebend(): if ok_ziel.call(i): l.append([i, 0])
+	for c in a.hand.karten: if ok_ziel.call(Schwarm.KARTE, c.karte.nr): l.append([Schwarm.KARTE, c.karte.nr])
 	return l
 func _erster_platz() -> void:
 	var l := plaetze(); platz = l[0] if not l.is_empty() else []
 	for q: Array in l: if q[0] >= 0: platz = q; break
+	_passe_vogel_an()
+func _passe_vogel_an() -> void:
+	if not a.vogel_direkt or _manuell or platz.is_empty(): return
+	if not a.k.geht(vogel, platz[0], platz[1]):
+		var b := _bester_fuer(platz); if b >= 0: vogel = b
+func wechsle_vogel(r: int) -> void:
+	var ord := _ordnung(); if ord.is_empty(): return
+	vogel = ord[posmod(ord.find(vogel) + r, ord.size())]; _manuell = true; Klang.spiele("tick")
+	if stufe == 1:
+		if platz.is_empty() or not a.k.geht(vogel, platz[0], platz[1]): _erster_platz()
+		a._rechne_vor()
 func waehle(r: int) -> void:
-	if stufe == 0: vogel = posmod(vogel + r, voegel().size()); Klang.spiele("tick"); return
+	if stufe == 0: var ord := _ordnung(); if not ord.is_empty(): vogel = ord[posmod(ord.find(vogel) + r, ord.size())]; Klang.spiele("tick"); return
 	var l := plaetze(); if l.is_empty(): return
-	platz = l[posmod(l.find(platz) + r, l.size())]; Klang.spiele("tick"); a._rechne_vor()
+	platz = l[posmod(l.find(platz) + r, l.size())]; _passe_vogel_an(); Klang.spiele("tick"); a._rechne_vor()
 func ja() -> void:
-	if stufe == 0: stufe = 1; _erster_platz(); Klang.spiele("fluegel", 1.2); a._rechne_vor()
+	if stufe == 0: stufe = 1; _manuell = true; _erster_platz(); Klang.spiele("fluegel", 1.2); a._rechne_vor()
 	else: fliege()
 func zeige_auf(p: Vector2) -> void:
 	var neu := []; var g := a._gegner_unter(p); var n := a.hand.unter(p)
@@ -158,27 +184,55 @@ func zeige_auf(p: Vector2) -> void:
 	elif n >= 0: neu = [Schwarm.KARTE, a.hand.karten[n].karte.nr]
 	elif im_kaefig(p): neu = [Schwarm.KAEFIG, 0]
 	elif a.held.flaeche().has_point(p): neu = [Schwarm.PIRMIN, 0]
-	if not neu.is_empty() and not a.k.geht(vogel, neu[0], neu[1]): neu = []
+	if not neu.is_empty():
+		if a.vogel_direkt and not _manuell:
+			var b := _bester_fuer(neu)
+			if b >= 0: vogel = b
+			else: neu = []
+		elif not a.k.geht(vogel, neu[0], neu[1]): neu = []
 	a.hand.wahl = n if not neu.is_empty() and neu[0] == Schwarm.KARTE else -1
 	if neu != platz: platz = neu; if not neu.is_empty(): Klang.spiele("tick")
 	if not neu.is_empty(): a._rechne_vor()
 	else: a._vor = {}
+func anzahl_alle() -> int:
+	if stufe != 1 or platz.is_empty() or vogel < 0 or vogel >= voegel().size(): return 0
+	var start := vogel if _manuell or voegel()[vogel].ort == Schwarm.KAEFIG else -1
+	return a.k.mehrere_ziele(platz[0], platz[1], start).size()
 func fliege() -> void:
 	if platz.is_empty(): zurueck(); return
-	var v := vogel; var z := platz; aus(); if Eingabe.maus: a.hand.wahl = -1
+	var v := vogel; var z := platz; var war_kaefig: bool = voegel()[v].ort == Schwarm.KAEFIG
+	_kette_ziel = z if a.vogel_kette and not war_kaefig and z[0] != Schwarm.KARTE else []
+	aus(); if Eingabe.maus: a.hand.wahl = -1
 	if a.k.fliege(v, z[0], z[1]): a._spiele_ab()
-## Maus im Modus FLUG: loslassen nach dem Ziehen fliegt, antippen auch. Daneben legt ihn zurueck, ein anderer Vogel loest ab
+	else: _kette_ziel = []
+func fliege_alle() -> void:
+	if stufe != 1 or platz.is_empty() or vogel < 0 or vogel >= voegel().size(): return
+	var z := platz; var start := vogel if _manuell or voegel()[vogel].ort == Schwarm.KAEFIG else -1
+	_kette_ziel = []; aus(); if Eingabe.maus: a.hand.wahl = -1
+	if a.k.fliege_mehrere(z[0], z[1], start) > 0: a._spiele_ab()
+func nach_flug() -> void:
+	if _kette_ziel.is_empty() or a.modus != Kampfbild.WAHL or not a.k.kann_fliegen(): _kette_ziel = []; return
+	var z := _kette_ziel; _kette_ziel = []; var next := _bester_fuer(z)
+	if next < 0: return
+	vogel = next; stufe = 1; platz = z; _manuell = false; a.modus = Kampfbild.FLUG; a._rechne_vor()
+## Maus im Modus FLUG: loslassen nach dem Ziehen fliegt, antippen auch. Mit Umschalt fliegen alle bis max. Fluege mit
 func klick(e: InputEventMouseButton, p: Vector2) -> void:
-	var links := e.button_index == MOUSE_BUTTON_LEFT
+	var links := e.button_index == MOUSE_BUTTON_LEFT; var alle := Input.is_key_pressed(KEY_SHIFT)
 	if not e.pressed:
-		if links and a._zieht: fliege()
+		if links and a._zieht:
+			if alle: fliege_alle()
+			else: fliege()
 		a._maus_unten = Vector2.INF; a._zieht = false; return
 	var neu := -1; for v in _v.size(): if v != vogel and p.distance_to(_v[v].p - Vector2(0, 16)) < 27.0: neu = v
 	if not links or (platz.is_empty() and neu < 0): zurueck()
 	elif platz.is_empty(): nimm(neu)
+	elif alle: fliege_alle()
 	else: fliege()
 func probe() -> Kampf:
-	var q := a.k._verdeckte_kopie(); if not platz.is_empty(): q.fliege(vogel, platz[0], platz[1])
+	var q := a.k._verdeckte_kopie()
+	if not platz.is_empty():
+		if Input.is_key_pressed(KEY_SHIFT) and Eingabe.maus: q.fliege_mehrere(platz[0], platz[1], vogel if _manuell or voegel()[vogel].ort == Schwarm.KAEFIG else -1)
+		else: q.fliege(vogel, platz[0], platz[1])
 	return q
 
 # --- Kaefig zu: der Knopf ---
@@ -230,7 +284,7 @@ func male_fluege(ci: CanvasItem) -> void:
 	var p := fluegort(); var n: int = a.b.h.fluege; var an: bool = n > 0 and a._hell > 0.0 and a.k.ausgang == ""; var g := 50.0 + 12.0 * _puls; ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(48, 44), Vector2(96, 88)), false, Color(0.02, 0.03, 0.05, 0.85))
 	if an: ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(44, 40), Vector2(88, 80)), false, Color(1.0, 0.85, 0.3, 0.34 + 0.10 * sin(a._zeit * 2.6) + 0.3 * _puls))
 	Stil.symbol(ci, "ding/fluegel", p - Vector2(3, 5), g, Color.WHITE if an else Color(0.42, 0.45, 0.5, 0.9)); Stil.zeile(ci, p + Vector2(13, 21), str(n), 27, Color("fff0c2") if an else Color("8a949c"), "zahl", 0, 6)
-	if an and not a.beschaeftigt and a.modus in [Kampfbild.WAHL, Kampfbild.SCHAU]: a._zeichen(ci, p + Vector2(26, -24), "zieh")
+	if an and not a.beschaeftigt and a.modus in [Kampfbild.WAHL, Kampfbild.SCHAU]: a._zeichen(ci, p + Vector2(26, -24), "vogel")
 func male_knopf(ci: CanvasItem) -> void:
 	var p := a._armort(); var n := gefangen().size(); var an: bool = a.modus == Kampfbild.ARM; var bereit: bool = a._hell > 0.0 and (not fangbar().is_empty() if not a.beschaeftigt else false); var offen: bool = a.b.h.zu_weg == 0 and n < Schwarm.FANG_MAX; var hier := a.schau == ["arm"]; var z := a._zeit
 	ci.draw_texture_rect(Effekt.weich(), Rect2(p - Vector2(76, 70), Vector2(152, 146)), false, Color(0.02, 0.03, 0.05, 0.85))
@@ -248,6 +302,7 @@ func male_ansage(ci: CanvasItem) -> void:
 	var q: Dictionary = voegel()[vogel]; var name: String = Schwarm.NAMEN[int(q.wer)]; var s := Sprache.t(name) + (Sprache.t(": nehmen?") if stufe == 0 else Sprache.t(": wohin?"))
 	if stufe == 1 and not platz.is_empty():
 		var alle: bool = q.ort == Schwarm.KAEFIG; var zu := _ziel_ort(); s = ("Tür auf, alle zusammen " if alle else name + " ") + satz(platz[0], q); if not Eingabe.maus: _bogen(ci, _v[vogel].p - Vector2(0, 20), zu)
+		var viel := anzahl_alle(); if not alle and viel > 1: s += " · " + (Sprache.f("Umschalt+Klick: %d zugleich", viel) if Eingabe.maus else Sprache.f("%s: %d zugleich", [Eingabe.name_von("behalten"), viel]))
 		if platz[0] >= 0: a._winkel(ci, a._fig(platz[0]).flaeche().grow(4.0 + 3.0 * sin(a._zeit * 6.0)), GOLD)
 		elif platz[0] == Schwarm.PIRMIN: a._winkel(ci, a.held.flaeche().grow(3.0 * sin(a._zeit * 6.0)), GOLD)
 		elif platz[0] == Schwarm.KARTE: var c := _karte(platz[1]); if c: var gr := Kartenbild.G * c.masse * c.scale; a._winkel(ci, Rect2(c.position - gr * 0.5, gr).grow(5.0), GOLD)
@@ -276,7 +331,7 @@ func vogeltafel(v: int) -> Array:
 		Schwarm.KAEFIG: wo = "Sitzt im Käfig und wird jeden Zug um 1 stärker. Holst du einen heraus, kommen alle mit."
 		Schwarm.KARTE: wo = Sprache.f("Sitzt auf einer Karte. Am Zugende bleibt sie auf der Hand und bekommt %d dazu.", m[0])
 		_: wo = Sprache.f("Sitzt auf dem Gegner, pickt am Zugende für %d und macht jeden seiner Hiebe um 1 schwächer.", m[0])
-	return [Schwarm.NAMEN[int(q.wer)] + Sprache.f(", Kraft %d", q.kraft), wo + ((" Zieh ihn, wohin du willst." if Eingabe.maus else Sprache.f(" Umsetzen: %s.", Eingabe.name_von("zieh"))) if a.k.kann_fliegen() else ""), GOLD, "zeichen/schwarm"]
+	return [Schwarm.NAMEN[int(q.wer)] + Sprache.f(", Kraft %d", q.kraft), wo + ((" Zieh ihn, wohin du willst." if Eingabe.maus else Sprache.f(" Umsetzen: %s.", Eingabe.name_von("vogel"))) if a.k.kann_fliegen() else ""), GOLD, "zeichen/schwarm"]
 func fluegtafel() -> Array: var n: int = a.b.h.fluege; return ["Kein Flug mehr" if n == 0 else "1 Flug" if n == 1 else Sprache.f("%d Flüge", n), "Ein Flug setzt einen Vogel um: auf einen Gegner, auf Pirmin, auf eine Karte oder in den Käfig. Jeden Zug ist einer umsonst.", Color("7fe0d8"), "zeichen/lockruf"]
 func knopftafel() -> Array:
 	var n := gefangen().size(); var wie := "Der Käfig ist voll." if n >= Schwarm.FANG_MAX else "In diesem Kampf sitzt schon einer." if a.b.h.zu_weg > 0 else Sprache.f("Einmal je Kampf fängst du einen Gegner, der höchstens %d %% Leben hat. Wächter passen nicht hinein.", a.k.fanggrenze())
@@ -285,7 +340,7 @@ func fangtafeln() -> Array: return gefangen().map(func(g: Dictionary) -> Array: 
 func kaefigtafeln() -> Array:
 	var n := voegel().filter(func(q: Dictionary) -> bool: return q.ort == Schwarm.KAEFIG).size(); return [[Sprache.t("Der Käfig"), (Sprache.t("Leer. ") if n == 0 else Sprache.t("Ein Vogel darin. ") if n == 1 else Sprache.f("%d Vögel darin. ", n)) + Sprache.t("Vögel im Käfig werden jeden Zug um 1 stärker, tun sonst aber nichts. Holst du einen heraus, kommen alle zusammen."), GOLD, "zeichen/kaefig"]] + fangtafeln()
 func lehre() -> Array:
-	var b := a.b; var ziehen := "Zieh einen Vogel hin." if Eingabe.maus else Sprache.f("Vogel nehmen: %s.", Eingabe.name_von("zieh")); var l := a.lebend(); var f := a._fig(l[0]) if not l.is_empty() else null
+	var b := a.b; var ziehen := "Zieh einen Vogel hin." if Eingabe.maus else Sprache.f("Vogel nehmen: %s.", Eingabe.name_von("vogel")); var l := a.lebend(); var f := a._fig(l[0]) if not l.is_empty() else null
 	var leer := not a.hand.karten.any(func(c: Kartenbild) -> bool: return c.spielbar)
 	if b.zug <= 1 and b.h.umgesetzt == 0: return ["Deine Vögel", Sprache.f("Sie arbeiten für dich, je nachdem, wo sie sitzen. Auf einem Gegner picken sie am Zugende und machen seine Hiebe schwächer. %s", ziehen), f.mitte() if f else a.held.mitte(), 120.0]
 	if leer and b.zug <= 2: return [Sprache.t("Mehr Licht ist nicht da"), Sprache.t("Beende den Zug") + (Sprache.t(" mit dem Knopf unten rechts.") if Eingabe.maus else Sprache.f(": %s.", (Sprache.f("%s halten", Eingabe.name_von("ende")) if Eingabe.pad else Eingabe.name_von("ende")))) + Sprache.t(" Dann tut jeder Vogel, was sein Platz hergibt."), a._knopffeld().get_center(), 104.0]

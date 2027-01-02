@@ -160,59 +160,127 @@ const EINS := {
 	"leiterchen": {"text": "Kommen mindestens 3 Vögel zugleich aus dem Käfig: 1 Licht, ziehe 1 Karte. Im ersten Zug: 3 Deckung.", "haken": [["kaefig_auf", [["ab", 3, ["licht", 1]], ["ab", 3, ["ziehen", 1]]]], ["erster_zug", [["deckung", 3]]]]},
 	"zweiter_boden": {"text": "Im Käfig ist Platz für 2 mehr. Vögel darin wachsen in jedem zweiten Zug um 1 mehr.", "haken": [["zugstart", [["zug_je", 2, ["reife", 1]]]]]},
 }
-## Eigenheiten: N steht fuer den Wert, auf Stufe 3 verdoppelt er sich
+## Eigenheiten: N steht fuer den Wert (-N fuer negativ), auf Stufe 3 verdoppelt er sich
 const EIGEN := {
+	# --- Universell: Kampf, Tempo, Spielstil ---
 	"warm": {"name": "Handwarm", "text": "Im ersten Zug: {n} Deckung.", "n": 2, "haken": [["erster_zug", [["deckung", "N"]]]]},
-	"spitz": {"name": "Spitz", "text": "Dein erster Angriff im Kampf: {n} Risse auf das Ziel.", "n": 1, "haken": [["angriff", [["erster_risse", "N"]]]]},
 	"scharf": {"name": "Scharf", "text": "Dein erster Angriff im Kampf: {n} Schaden extra.", "n": 2, "haken": [["angriff", [["erster_schaden", "N"]]]]},
-	"zaeh": {"name": "Zäh", "text": "Endet dein Zug ohne Deckung: {n} Deckung.", "n": 1, "haken": [["zugende", [["nackt", "N"]]]]},
+	"zaeh": {"name": "Zäh", "text": "Endet dein Zug ohne Deckung: {n} Deckung.", "n": 2, "haken": [["zugende", [["nackt", "N"]]]]},
 	"klingend": {"name": "Klingend", "text": "Nach jedem Kampf: {n} Lohn mehr.", "n": 4, "lauf": {"lohn_nach_kampf": "N"}},
 	"lebendig": {"name": "Lebendig", "text": "Nach jedem Kampf: heile {n} Leben.", "n": 1, "lauf": {"heil_nach_kampf": "N"}},
-	"harzig": {"name": "Harzig", "text": "Im ersten Zug: Stütze mit {n}.", "n": 2, "haken": [["erster_zug", [["stuetze", "N"]]]]},
-	"russig": {"name": "Rußig", "text": "Verpufft Staub: {n} Deckung.", "n": 1, "haken": [["verpufft", [["deckung", "N"]]]]},
 	"hungrig": {"name": "Hungrig", "text": "Fällt ein Gegner: heile {n} Leben.", "n": 1, "haken": [["gegner_tot", [["heilen", "N"]]]]},
 	"durstig": {"name": "Durstig", "text": "Trinkst du einen Trank: {n} Deckung.", "n": 3, "haken": [["trank", [["deckung", "N"]]]]},
+	"schwer": {"name": "Erzschwer", "text": "{n} Erz mehr von Brocken und Wächtern.", "n": 3, "lauf": {"erz_brocken": "N"}},
+	"wach": {"name": "Wachsam", "text": "Vor dem ersten Zug: Vorausschau {n}.", "n": 2, "haken": [["erster_zug", [["vorausschau", "N"]]]]},
+	"blendend": {"name": "Blendend", "text": "Zu Kampfbeginn: Der stärkste Gegner ist {n}-mal geblendet.", "n": 1, "haken": [["kampfstart", [["blendung_stark", "N"]]]]},
+	"morsch": {"name": "Brüchig", "text": "Dein erster Angriff im Kampf: Das Ziel wird {n}-mal mürbe.", "n": 1, "haken": [["angriff", [["erster_muerbe", "N"]]]]},
+	"stachelig": {"name": "Stachelig", "text": "Wer dich angreift, nimmt je Hieb {n} Schaden.", "n": 1, "haken": [["angegriffen", [["schade", "N"]]]]},
+	"tief": {"name": "Tiefgründig", "text": "Spielst du eine Schicht: {n} Deckung.", "n": 2, "haken": [["schicht_gespielt", [["deckung", "N"]]]]},
+	"fluechtig": {"name": "Flüchtig", "text": "Verbraucht sich eine einmalige Karte: {n} Schaden an einem zufälligen Gegner.", "n": 3, "haken": [["verbraucht", [["spaene", "N"]]]]},
+	"sparsam": {"name": "Sparsam", "text": "Jede Karte, die 0 kostet: {n} Schaden an einem zufälligen Gegner.", "n": 2, "haken": [["gratis", [["spaene", "N"]]]]},
+	"wuchtig": {"name": "Wuchtig", "text": "Jede Karte, die 2 oder mehr kostet: {n} Deckung.", "n": 2, "haken": [["teuer", [["deckung", "N"]]]]},
+	"taktvoll": {"name": "Im Takt", "text": "In jedem dritten Zug: {n} Deckung.", "n": 3, "haken": [["zugstart", [["zug_je", 3, ["deckung", "N"]]]]]},
+	"beharrlich": {"name": "Beharrlich", "text": "Im vierten Zug: {n} Wucht.", "n": 1, "haken": [["zugstart", [["zug_genau", 4, ["wucht", "N"]]]]]},
+	"flink": {"name": "Flink", "text": "Im ersten Zug: ziehe 1 Karte mehr und {n} Deckung.", "n": 1, "mod": {"start_ziehen": 1}, "haken": [["erster_zug", [["deckung", "N"]]]]},
+	"leer": {"name": "Ausgeräumt", "text": "Endet dein Zug mit leerer Hand: {n} Deckung.", "n": 3, "haken": [["zugende", [["wenn", "leere_hand", ["deckung", "N"]]]]]},
+	"hell": {"name": "Überschuss", "text": "Bleibt am Zugende Licht übrig: {n} Schaden an alle.", "n": 2, "haken": [["zugende", [["wenn", "licht_uebrig", ["schaden_alle", "N"]]]]]},
+	"trotzig": {"name": "Trotzig", "text": "Beginnst du den Zug mit höchstens halbem Leben: {n} Deckung.", "n": 3, "haken": [["zugstart", [["wenn", "halb", ["deckung", "N"]]]]]},
+	"gastlich": {"name": "Gastlich", "text": "Im Nachtlager heilst du {n} Leben mehr.", "n": 4, "lauf": {"rast_plus": "N"}},
+	"feilschend": {"name": "Feilschend", "text": "Beim Trödler ist alles {n} % billiger.", "n": 5, "lauf": {"preis_p": "-N"}},
+	"neugierig": {"name": "Neugierig", "text": "Bei jedem Fund am Weg: {n} Lohn.", "n": 8, "lauf": {"fund_lohn": "N"}},
+	"dunkel": {"name": "Schattengänger", "text": "Jede unbeleuchtete Strecke: {n} Lohn.", "n": 10, "lauf": {"dunkel_lohn": "N"}},
+	# --- Kantig (kleiner Preis fuer staerkeren Vorteil) ---
+	"gierig": {"name": "Gierig", "text": "Nach jedem Kampf: {n} Lohn mehr. Beim Trödler ist alles 5 % teurer.", "n": 9, "lauf": {"lohn_nach_kampf": "N", "preis_p": 5}},
+	"hastig": {"name": "Hastig", "text": "Im ersten Zug: {n} Wucht nur für diesen Zug. Kostet zu Kampfbeginn 2 Leben.", "n": 2, "haken": [["erster_zug", [["wucht_zug", "N"]]], ["kampfstart", [["aderlass", 2]]]]},
+	"eigensinnig": {"name": "Eigensinnig", "text": "Im ersten Zug: {n} Schaden an alle. Dafür 1 Schutt in die Ablage.", "n": 4, "haken": [["erster_zug", [["schaden_alle", "N"]]], ["kampfstart", [["schutt_ablage", 1]]]]},
+	"blutig": {"name": "Blutig", "text": "Fällt ein Gegner: {n} Deckung. Kostet zu Kampfbeginn 1 Leben.", "n": 4, "haken": [["gegner_tot", [["deckung", "N"]]], ["kampfstart", [["aderlass", 1]]]]},
+	"ueberladen": {"name": "Überladen", "text": "Beim ersten Treffer, der dich Leben kostet: {n} Schaden zurück. Zu Kampfbeginn 1 Schutt in die Ablage.", "n": 4, "haken": [["verletzt", [["erster_gegen", "N"]]], ["kampfstart", [["schutt_ablage", 1]]]]},
+	"waghalsig": {"name": "Waghalsig", "text": "Gegen Brocken und Wächter: {n} Wucht. Im Nachtlager heilst du 3 Leben weniger.", "n": 1, "haken": [["kampfstart", [["wenn", "gross", ["wucht", "N"]]]]], "lauf": {"rast_plus": -3}},
+	# --- Figuren-Eigenheiten (3 je Figur) ---
+	"spitz": {"name": "Spitz", "text": "Dein erster Angriff im Kampf: {n} Risse auf das Ziel.", "n": 1, "haken": [["angriff", [["erster_risse", "N"]]]]},
+	"harzig": {"name": "Harzig", "text": "Im ersten Zug: Stütze mit {n}.", "n": 2, "haken": [["erster_zug", [["stuetze", "N"]]]]},
+	"russig": {"name": "Rußig", "text": "Verpufft Staub: {n} Deckung.", "n": 2, "haken": [["verpufft", [["deckung", "N"]]]]},
 	"glimmend": {"name": "Glimmend", "text": "Im ersten Zug: Deine kälteste Handkarte wird {n} heißer.", "n": 1, "haken": [["erste_hand", [["fache_heisseste", "N"]]]]},
 	"qualmend": {"name": "Qualmend", "text": "Im ersten Zug: {n} Rauch.", "n": 2, "haken": [["erster_zug", [["rauch", "N"]]]]},
+	"geschichtet": {"name": "Geschichtet", "text": "Kommt eine Karte aus dem Meiler: {n} Deckung.", "n": 2, "haken": [["meiler_fertig", [["deckung", "N"]]]]},
 	"weitsichtig": {"name": "Weitsichtig", "text": "Vor dem ersten Zug: Peilung {n}.", "n": 2, "haken": [["erster_zug", [["peilung", "N"]]]]},
 	"nagelfest": {"name": "Nagelfest", "text": "Dein erster Angriff im Kampf: {n} Festpunkt auf das Ziel.", "n": 1, "haken": [["angriff", [["erster_fest", "N"]]]]},
+	"genau": {"name": "Punktgenau", "text": "Punktlandung: {n} Schaden an einem zufälligen Gegner.", "n": 2, "haken": [["landung", [["spaene", "N"]]]]},
 	"zahm": {"name": "Zahm", "text": "Zu Kampfbeginn: Dein schwächster Vogel bekommt +{n} Kraft.", "n": 1, "haken": [["kampfstart", [["futter", "N"]]]]},
 	"gefiedert": {"name": "Gefiedert", "text": "Im ersten Zug: {n} Flug mehr.", "n": 1, "haken": [["erster_zug", [["lockruf", "N"]]]]},
-	"schwer": {"name": "Erzschwer", "text": "{n} Erz mehr von Brocken und Wächtern.", "n": 3, "lauf": {"erz_brocken": "N"}},
+	"nestwarm": {"name": "Nestwarm", "text": "Fliegt ein Vogel in den Käfig: {n} Deckung.", "n": 2, "haken": [["eingesperrt", [["deckung", "N"]]]]},
 }
 ## Relikte fuer alle koennen Eigenheiten haben, die nur Marthe nuetzen. Andere Figuren lesen dort ihre eigenen
-const ERSATZ := {"jost": {"spitz": "glimmend", "harzig": "glimmend", "russig": "qualmend"}, "hedwig": {"spitz": "nagelfest", "harzig": "weitsichtig", "russig": "weitsichtig"}, "pirmin": {"spitz": "zahm", "harzig": "gefiedert", "russig": "zahm"}}
+const ERSATZ := {
+	"jost": {"spitz": "glimmend", "harzig": "geschichtet", "russig": "qualmend"},
+	"hedwig": {"spitz": "nagelfest", "harzig": "genau", "russig": "weitsichtig"},
+	"pirmin": {"spitz": "zahm", "harzig": "nestwarm", "russig": "gefiedert"},
+}
 static func eigen_von(id: String, wahl: int, held: String) -> String: var q: String = ZWEI[id][wahl]; return ERSATZ.get(held, {}).get(q, q)
 const ZWEI := {
-	"meissel": ["spitz", "scharf"], "stimmgabel": ["warm", "spitz"], "lupe": ["spitz", "klingend"], "bernstein": ["hungrig", "spitz"],
-	"fichte": ["harzig", "warm"], "eisenschuh": ["harzig", "zaeh"], "zollstock": ["zaeh", "schwer"], "diele": ["scharf", "harzig"],
-	"halstuch": ["lebendig", "russig"], "feuerstein": ["russig", "scharf"], "kanarienfeder": ["lebendig", "warm"], "schaufel": ["schwer", "russig"],
-	"korb": ["lebendig", "klingend"], "zweitlampe": ["warm", "scharf"], "sohlen": ["zaeh", "warm"], "lohnbeutel": ["klingend", "schwer"], "pfeife": ["warm", "spitz"], "schleifstein": ["scharf", "spitz"],
-	"filzhut": ["zaeh", "lebendig"], "hering": ["lebendig", "hungrig"], "knochenwuerfel": ["klingend", "schwer"], "taschenuhr": ["zaeh", "scharf"], "oelkanne": ["warm", "hungrig"], "handschuh": ["scharf", "zaeh"],
-	"echolot": ["spitz", "warm"], "diamantspitze": ["scharf", "schwer"], "wuenschelrute": ["spitz", "klingend"], "kittmesser": ["scharf", "zaeh"],
-	"wasserwaage": ["harzig", "zaeh"], "harztopf": ["harzig", "lebendig"], "bleistift": ["harzig", "scharf"], "nagelbrett": ["scharf", "hungrig"],
-	"blasrohr": ["russig", "scharf"], "russbrille": ["russig", "warm"], "goldsieb": ["klingend", "russig"], "zunderdose": ["russig", "durstig"],
-	"grubenfahne": ["scharf", "schwer"], "hufeisen": ["klingend", "scharf"], "spiegel": ["warm", "zaeh"], "wecker": ["warm", "scharf"], "sanduhr": ["zaeh", "lebendig"], "taschenmesser": ["scharf", "hungrig"],
-	"spieluhr": ["warm", "lebendig"], "schnuersenkel": ["scharf", "warm"], "fingerhut": ["zaeh", "warm"], "glocke": ["scharf", "schwer"], "kohlestift": ["zaeh", "schwer"], "notizbuch": ["warm", "klingend"],
-	"zigarrenkiste": ["durstig", "warm"], "kartenspiel": ["klingend", "zaeh"], "schutzbrief": ["zaeh", "lebendig"], "stacheldraht": ["scharf", "zaeh"], "stoffpuppe": ["hungrig", "lebendig"], "steppdecke": ["lebendig", "warm"],
-	"murmel": ["klingend", "zaeh"], "laternenglas": ["warm", "zaeh"], "waermflasche": ["warm", "lebendig"], "besen": ["warm", "schwer"], "steckbrief": ["schwer", "scharf"], "kompass": ["klingend", "schwer"],
-	"wanderstab": ["lebendig", "warm"], "blechschwein": ["klingend", "schwer"], "visitenkarte": ["klingend", "durstig"], "feile": ["scharf", "schwer"], "goldzahn": ["klingend", "hungrig"], "schwarzbrot": ["lebendig", "hungrig"],
-	"gluecksgroschen": ["klingend", "lebendig"], "guertel": ["durstig", "zaeh"], "destille": ["durstig", "schwer"], "messbecher": ["durstig", "scharf"], "korkenzieher": ["durstig", "klingend"], "feldflasche": ["durstig", "lebendig"],
-	"fernrohr": ["warm", "spitz"], "sieb": ["scharf", "klingend"], "grubenbuch": ["warm", "schwer"], "kesselstein": ["zaeh", "warm"], "talisman": ["lebendig", "zaeh"], "aschenbecher": ["scharf", "hungrig"], "schwarze_kohle": ["zaeh", "russig"], "schlagwetter_zeiger": ["schwer", "scharf"], "streichholz": ["warm", "scharf"], "loch_tasche": ["durstig", "schwer"],
-	"topflappen": ["glimmend", "warm"], "wetzstahl": ["zaeh", "scharf"], "schmiedehammer": ["scharf", "schwer"], "zunderschachtel": ["scharf", "hungrig"], "wachskerze": ["lebendig", "klingend"], "ofenkachel": ["warm", "zaeh"], "kupferkessel": ["durstig", "glimmend"], "glutschale": ["glimmend", "scharf"],
-	"spaten": ["schwer", "warm"], "holzkiepe": ["zaeh", "schwer"], "moospolster": ["warm", "lebendig"], "koehlerglocke": ["scharf", "klingend"], "kohlenkorb": ["zaeh", "warm"], "kiefernzapfen": ["klingend", "lebendig"], "windrad": ["warm", "scharf"], "strohballen": ["zaeh", "hungrig"],
-	"raeucheraal": ["lebendig", "qualmend"], "nasser_lappen": ["warm", "qualmend"], "russkruste": ["qualmend", "zaeh"], "kaminbesen": ["klingend", "qualmend"], "schnupftabak": ["durstig", "lebendig"], "fliegengitter": ["qualmend", "warm"], "aschekasten": ["schwer", "klingend"], "zunderschwamm": ["scharf", "hungrig"],
-	"rechenschieber": ["zaeh", "klingend"], "stechzirkel": ["scharf", "warm"], "abakus": ["klingend", "schwer"], "briefwaage": ["scharf", "schwer"], "schieblehre": ["zaeh", "warm"], "zaehlsteine": ["lebendig", "zaeh"], "karoheft": ["klingend", "warm"], "radiergummi": ["scharf", "lebendig"],
-	"senkblei": ["schwer", "warm"], "leselupe": ["lebendig", "klingend"], "stativ": ["zaeh", "schwer"], "blaue_kreide": ["scharf", "hungrig"], "brillenetui": ["warm", "lebendig"], "kartenrolle": ["weitsichtig", "klingend"], "windrose": ["weitsichtig", "scharf"], "leuchtziffern": ["zaeh", "durstig"],
-	"hammerstiel": ["nagelfest", "scharf"], "schnurrolle": ["zaeh", "warm"], "eisenstifte": ["schwer", "nagelfest"], "spannschloss": ["scharf", "klingend"], "fluchtstab": ["nagelfest", "warm"], "grenzbuch": ["hungrig", "klingend"], "glockendraht": ["scharf", "schwer"], "messmarke": ["hungrig", "lebendig"],
-	"nistkasten": ["zahm", "warm"], "hirsekolben": ["zahm", "lebendig"], "sepiaschale": ["scharf", "schwer"], "eierkarton": ["klingend", "zahm"], "daunenkissen": ["zaeh", "warm"], "beringungszange": ["klingend", "schwer"], "vogelkralle": ["hungrig", "scharf"], "spiegelchen": ["scharf", "lebendig"],
-	"blechpfeife": ["gefiedert", "warm"], "lockfeder": ["zaeh", "gefiedert"], "windfahne": ["gefiedert", "schwer"], "gummiring": ["scharf", "klingend"], "landekreuz": ["scharf", "hungrig"], "zugseil": ["warm", "klingend"], "notenblatt": ["lebendig", "gefiedert"], "wetterhahn": ["zaeh", "durstig"],
-	"samtdecke": ["zahm", "warm"], "futternapf": ["lebendig", "zahm"], "tuerglocke": ["scharf", "klingend"], "vorhaengeschloss": ["zaeh", "schwer"], "zeitungspapier": ["warm", "zaeh"], "schaukel": ["lebendig", "hungrig"], "leiterchen": ["klingend", "schwer"], "zweiter_boden": ["schwer", "durstig"],
+	# --- Risse ---
+	"meissel": ["spitz", "morsch"], "stimmgabel": ["taktvoll", "spitz"], "lupe": ["wach", "spitz"], "bernstein": ["blutig", "spitz"],
+	"echolot": ["hell", "spitz"], "diamantspitze": ["hastig", "schwer"], "wuenschelrute": ["neugierig", "spitz"], "kittmesser": ["sparsam", "morsch"],
+	# --- Stuetzen ---
+	"fichte": ["harzig", "tief"], "eisenschuh": ["stachelig", "harzig"], "zollstock": ["taktvoll", "schwer"], "diele": ["eigensinnig", "harzig"],
+	"wasserwaage": ["harzig", "tief"], "harztopf": ["harzig", "gastlich"], "bleistift": ["wach", "harzig"], "nagelbrett": ["stachelig", "ueberladen"],
+	# --- Staub ---
+	"halstuch": ["flink", "russig"], "feuerstein": ["eigensinnig", "russig"], "kanarienfeder": ["hell", "flink"], "schaufel": ["wuchtig", "russig"],
+	"blasrohr": ["sparsam", "russig"], "russbrille": ["blendend", "russig"], "goldsieb": ["feilschend", "russig"], "zunderdose": ["fluechtig", "russig"],
+	# --- Allgemein ---
+	"korb": ["lebendig", "gastlich"], "zweitlampe": ["blendend", "hell"], "sohlen": ["zaeh", "warm"], "lohnbeutel": ["gierig", "feilschend"],
+	"pfeife": ["flink", "spitz"], "schleifstein": ["hastig", "morsch"], "filzhut": ["trotzig", "ueberladen"], "hering": ["gastlich", "hungrig"],
+	"knochenwuerfel": ["neugierig", "gierig"], "taschenuhr": ["taktvoll", "beharrlich"], "oelkanne": ["sparsam", "flink"], "handschuh": ["wuchtig", "zaeh"],
+	"grubenfahne": ["waghalsig", "beharrlich"], "hufeisen": ["morsch", "neugierig"], "spiegel": ["blendend", "stachelig"], "wecker": ["flink", "hastig"],
+	"sanduhr": ["beharrlich", "taktvoll"], "taschenmesser": ["scharf", "sparsam"], "spieluhr": ["taktvoll", "hell"], "schnuersenkel": ["leer", "flink"],
+	"fingerhut": ["tief", "zaeh"], "glocke": ["beharrlich", "waghalsig"], "kohlestift": ["wuchtig", "tief"], "notizbuch": ["tief", "wach"],
+	"zigarrenkiste": ["fluechtig", "durstig"], "kartenspiel": ["leer", "wach"], "schutzbrief": ["ueberladen", "trotzig"], "stacheldraht": ["stachelig", "ueberladen"],
+	"stoffpuppe": ["blutig", "hungrig"], "steppdecke": ["trotzig", "gastlich"], "murmel": ["leer", "sparsam"], "laternenglas": ["hell", "dunkel"],
+	"waermflasche": ["gastlich", "warm"], "besen": ["leer", "eigensinnig"], "steckbrief": ["waghalsig", "schwer"], "kompass": ["dunkel", "neugierig"],
+	"wanderstab": ["gastlich", "dunkel"], "blechschwein": ["gierig", "schwer"], "visitenkarte": ["feilschend", "klingend"], "feile": ["morsch", "hastig"],
+	"goldzahn": ["gierig", "blutig"], "schwarzbrot": ["gastlich", "lebendig"], "gluecksgroschen": ["neugierig", "feilschend"], "guertel": ["durstig", "wuchtig"],
+	"destille": ["durstig", "fluechtig"], "messbecher": ["durstig", "hell"], "korkenzieher": ["durstig", "flink"], "feldflasche": ["durstig", "trotzig"],
+	"fernrohr": ["wach", "dunkel"], "sieb": ["eigensinnig", "fluechtig"], "grubenbuch": ["wach", "tief"], "kesselstein": ["fluechtig", "trotzig"],
+	"talisman": ["trotzig", "blendend"], "aschenbecher": ["ueberladen", "hungrig"], "schwarze_kohle": ["fluechtig", "russig"], "schlagwetter_zeiger": ["waghalsig", "morsch"],
+	"streichholz": ["hastig", "fluechtig"], "loch_tasche": ["durstig", "gierig"],
+	# --- Glut (Jost) ---
+	"topflappen": ["glimmend", "trotzig"], "wetzstahl": ["morsch", "glimmend"], "schmiedehammer": ["hastig", "wuchtig"], "zunderschachtel": ["eigensinnig", "blutig"],
+	"wachskerze": ["hell", "taktvoll"], "ofenkachel": ["tief", "warm"], "kupferkessel": ["durstig", "glimmend"], "glutschale": ["glimmend", "beharrlich"],
+	# --- Meiler (Jost) ---
+	"spaten": ["geschichtet", "schwer"], "holzkiepe": ["geschichtet", "wuchtig"], "moospolster": ["gastlich", "geschichtet"], "koehlerglocke": ["eigensinnig", "geschichtet"],
+	"kohlenkorb": ["geschichtet", "zaeh"], "kiefernzapfen": ["hell", "geschichtet"], "windrad": ["flink", "taktvoll"], "strohballen": ["beharrlich", "trotzig"],
+	# --- Rauch (Jost) ---
+	"raeucheraal": ["qualmend", "gastlich"], "nasser_lappen": ["blendend", "qualmend"], "russkruste": ["qualmend", "stachelig"], "kaminbesen": ["flink", "qualmend"],
+	"schnupftabak": ["durstig", "qualmend"], "fliegengitter": ["wach", "qualmend"], "aschekasten": ["fluechtig", "dunkel"], "zunderschwamm": ["blutig", "eigensinnig"],
+	# --- Mass (Hedwig) ---
+	"rechenschieber": ["genau", "taktvoll"], "stechzirkel": ["genau", "flink"], "abakus": ["genau", "feilschend"], "briefwaage": ["genau", "morsch"],
+	"schieblehre": ["hell", "zaeh"], "zaehlsteine": ["trotzig", "genau"], "karoheft": ["taktvoll", "wach"], "radiergummi": ["fluechtig", "sparsam"],
+	# --- Peilung (Hedwig) ---
+	"senkblei": ["weitsichtig", "schwer"], "leselupe": ["weitsichtig", "neugierig"], "stativ": ["tief", "beharrlich"], "blaue_kreide": ["eigensinnig", "weitsichtig"],
+	"brillenetui": ["blendend", "weitsichtig"], "kartenrolle": ["weitsichtig", "flink"], "windrose": ["weitsichtig", "dunkel"], "leuchtziffern": ["hell", "taktvoll"],
+	# --- Festpunkt (Hedwig) ---
+	"hammerstiel": ["nagelfest", "hastig"], "schnurrolle": ["nagelfest", "stachelig"], "eisenstifte": ["waghalsig", "nagelfest"], "spannschloss": ["wuchtig", "nagelfest"],
+	"fluchtstab": ["nagelfest", "morsch"], "grenzbuch": ["blutig", "dunkel"], "glockendraht": ["stachelig", "nagelfest"], "messmarke": ["blutig", "hungrig"],
+	# --- Schwarm (Pirmin) ---
+	"nistkasten": ["zahm", "tief"], "hirsekolben": ["zahm", "gastlich"], "sepiaschale": ["morsch", "zahm"], "eierkarton": ["taktvoll", "zahm"],
+	"daunenkissen": ["trotzig", "warm"], "beringungszange": ["feilschend", "zahm"], "vogelkralle": ["blutig", "hastig"], "spiegelchen": ["blendend", "sparsam"],
+	# --- Lockruf (Pirmin) ---
+	"blechpfeife": ["gefiedert", "flink"], "lockfeder": ["gefiedert", "leer"], "windfahne": ["gefiedert", "dunkel"], "gummiring": ["sparsam", "gefiedert"],
+	"landekreuz": ["morsch", "stachelig"], "zugseil": ["beharrlich", "gefiedert"], "notenblatt": ["taktvoll", "gefiedert"], "wetterhahn": ["hell", "gefiedert"],
+	# --- Kaefig (Pirmin) ---
+	"samtdecke": ["nestwarm", "trotzig"], "futternapf": ["nestwarm", "gastlich"], "tuerglocke": ["eigensinnig", "nestwarm"], "vorhaengeschloss": ["nestwarm", "stachelig"],
+	"zeitungspapier": ["beharrlich", "nestwarm"], "schaukel": ["taktvoll", "nestwarm"], "leiterchen": ["flink", "nestwarm"], "zweiter_boden": ["nestwarm", "wuchtig"],
 }
 static func stufe(n: int) -> int:
 	var s := 0
 	for g: int in SCHWELLE: if n >= g: s += 1
 	return s
+static func _setze_n(x: Variant, n: int) -> Variant:
+	if x is String:
+		if x == "N": return n
+		if x == "-N": return -n
+	if x is Array: return x.map(func(y: Variant) -> Variant: return _setze_n(y, n))
+	return x
 static func eigen_text(id: String, st: int) -> String: var q: Dictionary = EIGEN[id]; return Sprache.fuelle(q.text, {"n": q.n * (2 if st >= 3 else 1)})
 static func reif(id: String, st: int, wahl: int, held := "marthe") -> Dictionary:
 	var d: Dictionary = Relikte.D[id].merged(EINS[id], true).duplicate(true)
@@ -220,10 +288,16 @@ static func reif(id: String, st: int, wahl: int, held := "marthe") -> Dictionary
 	var welche := eigen_von(id, wahl, held); var q: Dictionary = EIGEN[welche]; var n: int = q.n * (2 if st >= 3 else 1); d.text = Sprache.t(d.text) + "\n" + Sprache.f("%s: %s", [q.name, eigen_text(welche, st)])
 	if q.has("haken"):
 		var l: Array = d.get("haken", [])
-		for h: Array in q.haken: l.append([h[0], h[1].map(func(t: Array) -> Array: return t.map(func(x: Variant) -> Variant: return n if x is String and x == "N" else x))])
+		for h: Array in q.haken: l.append([h[0], _setze_n(h[1], n)])
 		d["haken"] = l
+	if q.has("mod"):
+		var l: Dictionary = d.get("mod", {})
+		for k: String in q.mod:
+			var v: Variant = _setze_n(q.mod[k], n)
+			l[k] = v if v is bool else int(l.get(k, 0)) + int(v)
+		d["mod"] = l
 	if q.has("lauf"):
 		var l: Dictionary = d.get("lauf", {})
-		for k: String in q.lauf: l[k] = int(l.get(k, 0)) + n
+		for k: String in q.lauf: l[k] = int(l.get(k, 0)) + int(_setze_n(q.lauf[k], n))
 		d["lauf"] = l
 	return d

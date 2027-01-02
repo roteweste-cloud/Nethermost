@@ -14,6 +14,7 @@ var _ende_lauf: Lauf
 var _ende_neu := {}
 var _schleier := ColorRect.new()
 var _woher := "titel"          # von wo es zur Figurenwahl ging, dorthin fuehrt auch ihr Zurueck
+var _kaue_ort := ""            # zuletzt in der Kaue gewaehlter Ort (fuer Rueckkehr aus Geaeder/Sammlung/...)
 var _ergebnis := []            # [Titel, Text]: was Segen oder Schrein gebracht haben
 var meldungen := Meldungen.new()
 const DAHEIM := ["titel", "wahl", "neuigkeiten", "kaue", "geaeder", "sammlung", "faehrten", "abstieg", "buch", "abschluss"]      # hier spielt immer das Lied der Kaue
@@ -84,10 +85,10 @@ func oeffne_menue() -> void:
 	if menue != null or wechselt: return
 	menue = Menuebild.neu(st, not wo in ["titel", "neuigkeiten"] and st.lauf != null); menue.z_index = 1000; menue.top_level = true; add_child(menue); get_tree().paused = true; menue.fertig.connect(_menue_zu, CONNECT_DEFERRED)
 func _menue_zu(was: Variant) -> void:
-	menue.queue_free(); menue = null; get_tree().paused = false; if schirm is Kampfbild: schirm.tempo = _kampftempo(); schirm.ruettel = st.opt.ruettel; schirm.buehne = st.opt.buehne
+	menue.queue_free(); menue = null; get_tree().paused = false; if schirm is Kampfbild: schirm.tempo = _kampftempo(); schirm.ruettel = st.opt.ruettel; schirm.buehne = st.opt.buehne; schirm.vogel_direkt = st.opt.vogel_direkt; schirm.vogel_kette = st.opt.vogel_kette
 	match was:
 		"titel": st.sichere(); geh("titel")
-		"zurueckgesetzt": st.setze_zurueck(); _ende_lauf = null; _ende_neu = {}; _ergebnis = []; _woher = "titel"; Klang.spiele("stempel"); geh("titel")
+		"zurueckgesetzt": st.setze_zurueck(); _ende_lauf = null; _ende_neu = {}; _ergebnis = []; _woher = "titel"; _kaue_ort = ""; Klang.spiele("stempel"); geh("titel")
 		"aufgeben": st.lauf.gib_auf(); st.kampf = {}; weiter()
 		"neustart": var w: Dictionary = st.lauf.start.duplicate(true); st.lauf.gib_auf(); st.fort.verbuche(st.lauf); st.lauf = null; w["saat"] = w.tag if int(w.get("tag", 0)) > 0 else 0; beginne(w)
 
@@ -97,7 +98,7 @@ func _bau(w: String) -> Node2D:
 	match w:
 		"titel": return Titelbild.neu(st)
 		"neuigkeiten": var n := Neuigkeitenbild.neu(st, _meldung); _meldung = ""; return n
-		"kaue": return Kauenbild.neu(st)
+		"kaue": return Kauenbild.neu(st, _kaue_ort)
 		"geaeder": return Geaederbild.neu(st)
 		"sammlung": return Sammlungsbild.neu(st)
 		"faehrten": return Brettbild.neu(st)
@@ -136,8 +137,8 @@ func _bau(w: String) -> Node2D:
 		"verwerfung": return Wahlschirm.neu(st, {"titel": "Eine Verwerfung", "unter": "Das Gestein ist hier verrutscht. Such dir aus, womit du leben kannst.", "ort": "ort/wende", "dunkel": 0.5, "wahl": (l.angebot.wahl as Array).map(func(v: String) -> Dictionary: var d := Tiefe.verwerfung(v); return {"id": v, "titel": d.name, "text": d.text, "farbe": Color("ff8a6a"), "bild": Deutung.VERWERFUNG[v], "fuss": "bleibt bis zum Ende"})})
 	push_error("Unbekannter Ort " + w); return Titelbild.neu(st)
 func _bau_segen() -> Node2D:
-	var l := st.lauf; var farben := {"sicher": Color("8fd0dc"), "deck": Stil.GOLD, "gier": Color("ff7a8a"), "warm": Color("ffb26a"), "herz": Color("ff9a6a")}; var fuss := {"sicher": "ohne Haken", "deck": "für dein Deck", "gier": "gegen einen Preis", "warm": "weil es zuletzt so kurz war", "herz": "statt des Schlusssteins"}; var n: int = l.angebot.wahl.size()
-	return Wahlschirm.neu(st, {"titel": "Odilies Segen", "unter": "„Nimm wenigstens etwas mit, Kind.“", "ort": "ort/kaue", "dunkel": 0.62, "b": 290.0 if n < 4 else 272.0, "wahl": range(n).map(func(i: int) -> Dictionary: var q: Dictionary = l.angebot.wahl[i]; return {"id": "s%d" % i, "titel": q.name, "text": q.text if q.art != "herz" else Sprache.t(Relikte.HERZ[q.tun[0][1]].text) + Sprache.t(" Dafür gibt es auf der ersten Sohle keinen Schlussstein."), "farbe": farben[q.art], "bild": q.bild, "fuss": fuss[q.art]})})
+	var l := st.lauf; var farben := {"sicher": Color("8fd0dc"), "deck": Stil.GOLD, "taktik": Color("a8e090"), "gier": Color("ff7a8a"), "warm": Color("ffb26a"), "herz": Color("ff9a6a")}; var fuss := {"sicher": "ohne Haken", "deck": "für dein Deck", "taktik": "für den Anfang", "gier": "gegen einen Preis", "warm": "weil es zuletzt so kurz war", "herz": "statt des Schlusssteins"}; var n: int = l.angebot.wahl.size()
+	return Wahlschirm.neu(st, {"titel": "Odilies Segen", "unter": "„Nimm wenigstens etwas mit, Kind.“", "ort": "ort/kaue", "dunkel": 0.62, "b": 272.0 if n <= 4 else 226.0, "wahl": range(n).map(func(i: int) -> Dictionary: var q: Dictionary = l.angebot.wahl[i]; return {"id": "s%d" % i, "titel": q.name, "text": Sprache.t(Mass.sprich(q.text, l.held())) if q.art != "herz" else Sprache.t(Mass.sprich(Relikte.HERZ[q.tun[0][1]].text, l.held())) + Sprache.t(" Dafür gibt es auf der ersten Sohle keinen Schlussstein."), "farbe": farben[q.art], "bild": q.bild, "fuss": fuss[q.art]})})
 func _bau_schrein() -> Node2D:
 	var l := st.lauf; var a := l.angebot; var opfer: String = a.opfer; var fluch: Dictionary = Blatt.daten(a.fluch); var karte := {"id": a.karte, "plus": true}
 	return Wahlschirm.neu(st, {"titel": "Schrein der Tiefe", "unter": "Jemand hat hier Kerzen hingestellt. Sie brennen nach unten.", "ort": "ort/wende", "dunkel": 0.5, "h": 370.0, "y": 200.0, "b": 310.0, "knopf": "Weitergehen", "wahl": [
@@ -156,7 +157,7 @@ func _kampftempo() -> float: return tempo * [1.0, 1.8, 3.2][clampi(int(st.opt.sc
 func _bau_kampf() -> Kampfbild:
 	var l := st.lauf; kampf = Kampf.laden(st.kampf) if not st.kampf.is_empty() else l.beginne_kampf(); if st.kampf.is_empty(): st.kampf = kampf.sichern(); st.sichere()
 	var b := Kampfbild.neu(kampf, {"sohle": l.sohle, "etage": l.etage + 1, "ort": "Wächter" if l.etage >= Weg.ETAGEN else Sprache.f("Etage %d", (l.etage + 1)), "lohn": l.lohn, "plaetze": l.guertel(), "relikte": l.relikte, "schluss": l.schluss, "steine": l.steine(), "verwerfungen": l.verwerfungen, "patina": l.ausbau.get("patina", {}), "bild": "ort/" + (_waechterort(l.zone) if l.etage >= Weg.ETAGEN else l.zone), "lehre": st.fort.wert("runs") == 0 and l.kaempfe == 0})
-	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.buehne = st.opt.buehne; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); _melde(); st.sichere()); return b
+	b.tempo = _kampftempo(); b.ruettel = st.opt.ruettel; b.buehne = st.opt.buehne; b.vogel_direkt = st.opt.vogel_direkt; b.vogel_kette = st.opt.vogel_kette; b.menue.connect(oeffne_menue); b.stand.connect(func() -> void: st.kampf = kampf.sichern(); _melde(); st.sichere()); return b
 
 # --- Was nach einem Bildschirm geschieht ---
 func _fertig(was: Variant) -> void:
@@ -167,12 +168,12 @@ func _fertig(was: Variant) -> void:
 		"titel":
 			if was == "beenden": st.sichere(); get_tree().quit()
 			elif was == "weiter": weiter()
-			else: _woher = "titel"; geh(was)
+			else: _woher = "titel"; _kaue_ort = ""; geh(was)
 		"neuigkeiten": geh("titel")
 		"kaue":
-			if was != "abstieg": geh(was)
+			if was != "abstieg": _kaue_ort = was; geh(was)
 			elif st.lauf != null: weiter()
-			else: _woher = "kaue"; geh("wahl")
+			else: _woher = "kaue"; _kaue_ort = "abstieg"; geh("wahl")
 		"abstieg":
 			if was is String: geh("wahl")
 			else: beginne(was)
@@ -180,7 +181,7 @@ func _fertig(was: Variant) -> void:
 			if was is String: geh(_woher)
 			elif was.has("held"): st.fort.held = was.held; st.sichere(); geh("abstieg")
 			else: beginne(was)
-		"abschluss": _woher = "kaue"; geh(was)
+		"abschluss": _woher = "kaue"; _kaue_ort = ""; geh(was)
 		"ergebnis": weiter()
 		"segen": _zeige_ergebnis("Odilies Segen", l.nimm_segen(int(was.substr(1))), "zeichen/fluch" if l.deck.any(func(k: Dictionary) -> bool: return Blatt.fluch(k.id)) else "weg/truhe")
 		"schrein": Klang.spiele("fluch" if was == "fluch" else "ja"); _zeige_ergebnis("Der Schrein", l.nimm_schrein("" if was == "nein" else was), "weg/schrein")

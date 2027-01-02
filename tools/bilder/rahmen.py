@@ -1,10 +1,10 @@
 """Baut die Kartenrahmen und die Zeichen der Kartenart nach kunst/karte/: python tools/bilder/rahmen.py [ha ss gesprengt ...]
 Aufteilung in Einheiten von 156 x 218, dieselben Zahlen stehen in ansicht/karte.gd. Gezeichnet wird vierfach.
-Je Rang und Kartenart entstehen Lagen, die das Spiel uebereinander legt und in der Aderfarbe toent:
-  email_<rang>          Emaille in Grau, das Spiel toent sie (zweifarbige Karten in zwei Haelften)
-  rahmen_<rang>_<art>   Blech, Messing, Namensband, Textfeld und Schatten, schon in Farbe
-  ader_<rang>_<art>     die leuchtenden Risse in Weiss, das Spiel toent sie
-Rang g = Blech, h = Emaille mit abgeplatztem Rand, s = ein Riss, k = die Ader laeuft durch den ganzen Rahmen, l = der Rahmen ist gesprengt.
+Je Rang und Kartenart entstehen Lagen, die das Spiel uebereinander legt:
+  email_<rang>          handgemalte Emaille in Neutralgrau, das Spiel toent sie (zweifarbige Karten in zwei Haelften)
+  rahmen_<rang>_<art>   handgemaltes Blech, Silber, Messing, Namensband, Textfeld und Schatten, schon in Farbe
+  ader_<rang>_<art>     handgemalte metallische Risse in Silber (s) bzw. Gold (k)
+Rang g = Blech (keine Risse), h = Emaille (keine Risse), s = leichte Risse mit Silber, k = mehrere Risse mit Gold, l = gesprengt wie bisher.
 Art a = Angriff (Ecke ab, Unterkante schraeg), h = Handgriff (Bogen), s = Schicht (Stufen), x = Fluch, Schutt und Funde (gerade).
 Die legendaeren Lagen haben rundherum M Einheiten Luft. Die drei Zeichen (art_*.png) sind in jedem Rang gleich."""
 import sys
@@ -32,12 +32,54 @@ def facetten(saat, zelle):
     return cv2.GaussianBlur(cv2.remap(w, xx + rausch(saat + 1, 7) * 5, yy + rausch(saat + 2, 7) * 5, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT), (0, 0), .9)
 def verlauf(w, farben): p = np.clip((w + 1) / 2, 0, 1) * (len(farben) - 1); i = np.minimum(p.astype(int), len(farben) - 2); t = (p - i)[..., None]; f = np.array(farben, np.float32); return f[i] * (1 - t) + f[i + 1] * t
 TOENE = {"messing": "8a5a1e b07c2c cb9a40 e6bf68", "tafel": "0c1a22 11232d 152a35 1a313c", "nacht": "090d12 0c1117 10161d 141b23", "blech": "55575a 6c6d6f 7e7e7d 979590", "fels": "0b1519 152830 21404a 3c626b", "email": "8c8c8c b0b0b0 c8c8c8 e2e2e2"}
+_G = W / "art_raw/gemini/karten"
+_TEX = {}
+def _lade_karte(im):
+    """Passt eine gemalte Kartentextur auf (156*F, 218*F) an und polstert sie in (H, B)"""
+    q = cv2.resize(im[..., ::-1].astype(np.float32) / 255.0, (156 * F, 218 * F), interpolation=cv2.INTER_AREA)
+    return np.pad(q, ((M * F, M * F), (M * F, M * F), (0, 0)), mode="reflect")
+def _quadrant(im, r, c):
+    h, w = im.shape[:2]; y0 = int(h * (.05 if r == 0 else .55)); y1 = int(h * (.45 if r == 0 else .95)); x0 = int(w * (.05 if c == 0 else .55)); x1 = int(w * (.45 if c == 0 else .95))
+    return im[y0:y1, x0:x1]
+def _hand_stoff(art):
+    if art in _TEX: return _TEX[art]
+    if art == "blech" and (_G / "blech_g.jpg").exists():
+        c = _lade_karte(lies(_G / "blech_g.jpg")) * 1.18
+    elif art == "email" and (_G / "email_neutral.jpg").exists():
+        q = _lade_karte(lies(_G / "email_neutral.jpg")); g = q.mean(-1, keepdims=True)
+        g = np.clip((g - g.mean()) * 1.15 + 0.72, 0.38, 0.96); c = np.repeat(g, 3, axis=-1)
+    elif art in ("tafel", "silber", "messing", "nacht") and (_G / "tafel_metall.jpg").exists():
+        tm = lies(_G / "tafel_metall.jpg")
+        pos = {"tafel": (0, 0), "silber": (0, 1), "messing": (1, 0), "nacht": (1, 1)}[art]
+        q = _lade_karte(_quadrant(tm, *pos))
+        if art == "tafel": c = np.clip(q * 0.42, 0.03, 0.24)
+        elif art == "nacht": c = np.clip(q * 0.50, 0.04, 0.30)
+        elif art == "silber": c = np.clip(q * 1.05, 0.25, 0.96)
+        else: c = np.clip(q * 1.08, 0.18, 0.98)
+    else:
+        return None
+    _TEX[art] = c.astype(np.float32); return _TEX[art]
 def stoff(art, saat=1):
+    h = _hand_stoff(art)
+    if h is not None: return h
     f = facetten(saat, 40) * .42 + facetten(saat + 9, 20) * .26 + rausch(saat + 5, 2.2, -.7, 9) * .11 + rausch(saat + 8, 60) * .15
     if art == "fels": f = facetten(saat, 17) * .62 + facetten(saat + 9, 8) * .4 + rausch(saat + 5, 2.2, -.7, 9) * .08
     c = verlauf(f, [rgb(q) for q in TOENE[art].split()])
     if art == "blech": r = np.clip((rausch(saat + 3, 26) * .6 + facetten(saat + 4, 6) * .6 - 1.15) * 4, 0, 1)[..., None] * .85; c = c * (1 - r) + verlauf(facetten(saat + 6, 5), [rgb("6d3517"), rgb("9a5226"), rgb("b36a34")]) * r
     return c
+def handrisse(dunkel, hell, pfad, maske, hof=0.38, boost=1.18, kerbe_r=4.6):
+    """Legt handgemalte metallische Risse (Silber oder Gold) auf die Karte: dunkle Kerbe in dunkel, farbiges Metall in hell"""
+    raw = cv2.resize(lies(pfad)[..., ::-1].astype(np.float32) / 255.0, (156 * F, 218 * F), interpolation=cv2.INTER_AREA)
+    raw = np.pad(raw, ((M * F, M * F), (M * F, M * F), (0, 0)), mode="constant", constant_values=0.0)
+    v = raw.max(-1); kern = np.clip((v - 0.06) / 0.22, 0.0, 1.0) * maske
+    kerbe = cv2.dilate((kern > 0.16).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(kerbe_r * F) | 1, int(kerbe_r * F) | 1))).astype(np.float32)
+    kerbe = weich(kerbe, 0.8) * maske
+    dunkel.leg(np.float32([0.025, 0.025, 0.035]), kerbe, 0.88)
+    # Leichter metallischer Schein um die hellsten Stellen + die gemalten Risse selbst in echter Farbe
+    hell_kern = np.clip((v - 0.30) / 0.70, 0.0, 1.0) * maske
+    rgb_boost = np.clip(raw * boost, 0.0, 1.0)
+    hell.leg(rgb_boost, weich(hell_kern, 2.4) * maske, hof)
+    hell.leg(rgb_boost, np.clip(kern * 1.45, 0.0, 1.0))
 def kante(m, breit, kraft=1.0, hohl=False):
     """Angeschraegte Kante, Licht von links oben, als Faktor"""
     d = np.minimum(cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5) / F, breit); d = cv2.GaussianBlur(d, (0, 0), 1.6); l = (cv2.Sobel(d, -1, 1, 0) * .55 + cv2.Sobel(d, -1, 0, 1) * .85) * F / 8 * (-1 if hohl else 1); return np.clip(1 + l * .85 * kraft, .3, 2.0)
@@ -74,18 +116,17 @@ def glutader(dunkel, hell, linien, breit, maske, hof=.55):
         return m.astype(np.float32) / 255 * maske
     a, b, c = zieh(2.3), zieh(1.25), zieh(.45); dunkel.leg(np.float32([.03, .03, .04]), a, .9); hell.leg(np.float32([.9] * 3), weich(b, 3.2) * maske, hof); hell.leg(np.float32([.84] * 3), b); hell.leg(np.float32([1.35] * 3), c)
 def einfach(rang, art, saat=5):
-    e, g, ad = Lage(), Lage(), Lage(); um, fe, tf = poly(acht(0, 0, 156, 218, 9)), poly(fenster(art)), poly(recht(10, 139, 146, 208.5)); r = np.random.default_rng(saat + 2); frei = um * (1 - fe) * (1 - tf)
+    e, g, ad = Lage(), Lage(), Lage(); um, fe, tf = poly(acht(0, 0, 156, 218, 9)), poly(fenster(art)), poly(recht(10, 139, 146, 208.5)); frei = um * (1 - fe) * (1 - tf)
     if rang == "g": g.platte(um, stoff("blech", saat), 3, .95, 0)
-    else:
-        e.platte(um, stoff("email", saat) * (.64 if rang == "k" else .8), 3, .95, 0)
-        if rang == "h": a = np.clip((.9 + np.clip(rausch(saat + 40, 9) * 1.3, -1, 3) - cv2.distanceTransform((um > .5).astype(np.uint8), cv2.DIST_L2, 5) / F) * 3, 0, 1) * um; g.leg(stoff("blech", saat) * .8, a)
-    ra = "blech" if rang in "gh" else "messing"; g.platte(poly(fenster(art, 1.8)), stoff(ra, saat + 3) * .85, 1.2, .9, .3); g.stanze(fe)
+    else: e.platte(um, stoff("email", saat) * (.70 if rang == "k" else .86), 3, .95, 0)
+    ra = {"g": "blech", "h": "blech", "s": "silber", "k": "messing"}[rang]; g.platte(poly(fenster(art, 2.0)), stoff(ra, saat + 3) * (.92 if rang in "sk" else .88), 1.3, .95, .35); g.stanze(fe)
     tief = cv2.warpAffine(fe, np.float32([[1, 0, 1.0 * F], [0, 1, 1.8 * F]]), (B, H)); g.leg(np.zeros(3, np.float32), fe * (1 - weich(tief, 1.3)), .75)      # Schatten des Rahmens auf dem Bild
-    g.platte(poly(recht(8.4, 137.4, 147.6, 210.1)), stoff(ra, saat + 5) * .85, .9, .9, 0); g.platte(tf, stoff("tafel", saat), 1.4, .8, 0, True)
-    if rang == "s": glutader(g, ad, ast(r, (4.5, 14), 1.57, 78, .16, 5, .0, 0) + ast(r, (4.5, 14), .06, 60, .22, 5, .3, 1) + ast(r, (4, 90), 1.6, 60, .16, 5, .0, 0), 3.0, frei, .5)
-    if rang == "k": glutader(g, ad, ast(r, (5, 0), 1.6, 150, .2, 5, .2, 1) + ast(r, (4, 137), .02, 150, .12, 6, .25, 1) + ast(r, (151, 218), -1.58, 120, .2, 5, .2, 1) + ast(r, (4, 8), .1, 100, .25, 5, .2, 1) + ast(r, (30, 214), .0, 110, .15, 5, .1, 1), 1.9, frei, .6)
-    band = poly(recht(11, 19, 145, 19 + 18)); ad.stanze(band); g.platte(band, {"g": stoff("blech", saat + 11) * 1.12, "h": stoff("blech", saat + 11) * 1.2, "s": stoff("messing", saat + 11), "k": stoff("nacht", saat + 11) * 1.2}[rang], 1.5, .9, .5)
-    if rang == "k": g.platte(rand(band, 7), stoff("messing", saat), .6, .5, 0)
+    g.platte(poly(recht(8.4, 137.4, 147.6, 210.1)), stoff(ra, saat + 5) * (.92 if rang in "sk" else .88), 1.0, .95, 0); g.platte(tf, stoff("tafel", saat), 1.4, .8, 0, True)
+    if rang == "s": handrisse(g, ad, _G / "risse_silber.jpg", frei, .48, 1.45, 3.6)
+    if rang == "k": handrisse(g, ad, _G / "risse_gold.jpg", frei, .46, 1.20, 4.8)
+    band = poly(recht(11, 19, 145, 19 + 18)); ad.stanze(band); g.platte(band, {"g": stoff("blech", saat + 11) * 1.12, "h": stoff("blech", saat + 11) * 1.18, "s": stoff("silber", saat + 11) * 1.05, "k": stoff("nacht", saat + 11) * 1.15}[rang], 1.5, .9, .5)
+    if rang == "s": g.platte(rand(band, 5), stoff("silber", saat) * 1.12, .6, .5, 0)
+    if rang == "k": g.platte(rand(band, 7), stoff("messing", saat) * 1.08, .6, .6, 0)
     return e, g, ad
 # Grosse, unregelmaessige Bruchstuecke des gesprengten Rahmens und wohin sie treiben (x, y, Grad)
 STUECK = [[(0, 60), (0, 9), (9, 0), (44, 0), (36, 9), (30, 17), (15, 20), (12, 40), (15, 52)], [(48, 0), (92, 0), (86, 10), (60, 14), (41, 10)], [(96, 0), (147, 0), (156, 9), (156, 38), (143, 33), (140, 17), (118, 14), (90, 11)], [(156, 42), (156, 96), (146, 88), (141, 66), (143, 37)], [(156, 101), (156, 150), (144, 146), (147, 118), (143, 92)], [(156, 155), (156, 209), (147, 218), (112, 218), (120, 209), (145, 207), (145, 150)], [(107, 218), (52, 218), (60, 209), (98, 211), (116, 209)], [(47, 218), (9, 218), (0, 209), (0, 162), (11, 158), (12, 206), (55, 209)], [(0, 157), (0, 112), (10, 104), (13, 128), (11, 153)], [(0, 107), (0, 65), (15, 57), (17, 78), (11, 99)]]

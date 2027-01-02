@@ -24,6 +24,8 @@ var k: Kampf
 var info := {"sohle": 1, "etage": 1, "lohn": 0, "relikte": [], "schluss": "", "patina": {}, "bild": "ort/alter_mann", "lehre": false, "plaetze": 3, "steine": [], "verwerfungen": []}
 var ruettel := true
 var buehne := true                    # die Buehne wird mit jedem ausgegebenen Licht dunkler
+var vogel_direkt := true              # Pirmin: Shortcut springt direkt zur Zielwahl mit dem staerksten Vogel
+var vogel_kette := true               # Pirmin: nach einem Flug auf demselben Ziel bleiben, solange Fluege da sind
 var b := {}                           # Stand, den die Anzeige gerade zeigt
 var modus := WAHL
 var beschaeftigt := false
@@ -138,6 +140,7 @@ func _spiele_ab() -> void:
 	if k.ausgang == "sieg": modus = AUS; await warte(0.75); fertig.emit(k)
 	elif k.ausgang == "tod": modus = AUS; await warte(1.9); fertig.emit(k)
 	elif not k.wahl.is_empty(): _oeffne_auswahl()
+	elif pirmin != null and pirmin.hat_kette(): pirmin.nach_flug()
 	elif hand.wahl < 0 and not Eingabe.maus: hand.wahl = _erste_spielbare()
 func _stand(s: Dictionary) -> void:
 	b = s; hand.gleiche_ab(b.hand, hand.stapel); tasche = tasche.filter(func(n: int) -> bool: return b.hand.any(func(c: Dictionary) -> bool: return c.nr == n)); _faerbe_hand()
@@ -431,7 +434,7 @@ func _process(d: float) -> void:
 		if modus == WAHL and not Eingabe.maus:
 			if Eingabe.schritt("links") and not hand.karten.is_empty(): hand.wahl = posmod(maxi(hand.wahl, 0) - 1, hand.karten.size()); _schau_zeit = 0.0; Klang.spiele("tick")
 			if Eingabe.schritt("rechts") and not hand.karten.is_empty(): hand.wahl = posmod(hand.wahl + 1, hand.karten.size()); _schau_zeit = 0.0; Klang.spiele("tick")
-		for a: String in ["ja", "nein", "behalten", "ende", "zieh", "ablage", "hoch", "runter", "trank", "arm"]:
+		for a: String in ["ja", "nein", "behalten", "ende", "zieh", "ablage", "hoch", "runter", "trank", "arm", "vogel"]:
 			if not Eingabe.gedrueckt(a) or (a == "ende" and Eingabe.pad): continue
 			if frei: tue(a)
 			elif a in ["ja", "ende"]: _merke_vor(a)
@@ -491,17 +494,25 @@ func tue(a: String) -> void:
 			elif modus in [GURT, WURF, ARM]: _gurt_zu()
 			elif modus == FLUG: pirmin.zurueck()
 		"arm": greife_arm()
+		"vogel":
+			if pirmin != null:
+				if modus == FLUG: pirmin.aus()
+				elif modus in [WAHL, SCHAU, ZIEL, GURT, WURF, ARM]:
+					if modus == ZIEL: lege_zurueck()
+					pirmin.greife()
 		"trank":
 			if modus in [GURT, WURF]: _gurt_zu()
 			elif modus in [WAHL, SCHAU, ARM]:
 				if k.traenke.is_empty(): _klage_an("An deinem Gürtel hängt kein Trank")
 				else: _schau_aus(); modus = GURT; gurt = clampi(gurt, 0, k.traenke.size() - 1); Klang.spiele("karte", 1.2); _rechne_vor()
-		"behalten": if modus == WAHL: merke(hand.wahl)
+		"behalten":
+			if modus == WAHL: merke(hand.wahl)
+			elif modus == FLUG and pirmin != null: pirmin.fliege_alle()
 		"ende": if modus in [WAHL, SCHAU, GURT, FLUG]: _schau_aus(); beende_zug()
 		"zieh", "ablage":
-			if a == "zieh" and hedwig != null and modus in [WAHL, SCHAU] and k.kann_oben(): greife_oben()
-			elif a == "zieh" and pirmin != null and modus in [WAHL, SCHAU] and k.kann_fliegen(): pirmin.greife()
-			elif a == "zieh" and (modus == FLUG or (modus == ARM and armtat == "oben")): _gurt_zu(); zeige_stapel(a)
+			if modus == FLUG and pirmin != null: pirmin.wechsle_vogel(-1 if a == "zieh" else 1)
+			elif a == "zieh" and hedwig != null and modus in [WAHL, SCHAU] and k.kann_oben(): greife_oben()
+			elif a == "zieh" and modus == ARM and armtat == "oben": _gurt_zu(); zeige_stapel(a)
 			elif modus in [WAHL, SCHAU]: zeige_stapel(a)
 func _einzeln() -> bool: return hand.auf != null and Blatt.daten(hand.auf.karte.id).ziel == "einer"
 func nimm(i: int) -> bool:
@@ -724,6 +735,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if _knopffeld().has_point(p): beende_zug(); return
 		if p.distance_to(_armort()) < 40.0: greife_arm(); return
 		if hedwig != null and hedwig.unter(p) == 0 and k.kann_oben(): greife_oben(); return
+		if pirmin != null and p.distance_to(pirmin.fluegort()) < 34.0 and k.kann_fliegen(): pirmin.greife(); return
 		if pirmin != null and pirmin.unter(p) >= 0 and (k.kann_fliegen() or hand.unter(p) < 0):
 			if pirmin.nimm(pirmin.unter(p)): _maus_unten = p; _zieht = false
 			return
@@ -759,7 +771,12 @@ func _bewege(d: float) -> void:
 		q.p += (q.v + Vector2(sin(_zeit * 0.7 + q.z) * 8.0, 0)) * d; if q.p.y < 40.0 or q.p.y > 610.0 or q.p.x < li - 30 or q.p.x > re + 30: q.p = Vector2(randf_range(li, re), randf_range(480, 600))
 	for i in _pf.size(): var q := _pf[i]; q.x = lerpf(q.x, _pf_x(i), 1.0 - exp(-12.0 * d)); q.hoch = lerpf(q.hoch, 1.0, 1.0 - exp(-16.0 * d)); q.zuck = move_toward(q.zuck, 0.0, d * 3.5); q.blitz = move_toward(q.blitz, 0.0, d * 3.0)
 	_laufe("held", b.h.leben, d); for i in b.gegner.size(): if _anz.has(i): _laufe(i, b.gegner[i].leben, d)
-	for i in hand.karten.size(): var c := hand.karten[i]; c.scheinfarbe = Color("ff6a1c") if feuer else Stil.GOLD if c != hand.auf else Kartenbild.farbe(c.karte); c.schein = (0.95 if i == hand.wahl or c == hand.auf else 0.36) if c.spielbar and not beschaeftigt else (0.5 if i == hand.wahl else 0.0)
+	if hedwig != null: hedwig.aktualisiere_hilfe()
+	for i in hand.karten.size():
+		var c := hand.karten[i]
+		if c.passts == 2 and i != hand.wahl and c != hand.auf: c.scheinfarbe = Color("ffe08a"); c.schein = 0.82 + 0.14 * sin(_zeit * 6.0)
+		elif c.passts == 1 and i != hand.wahl and c != hand.auf: c.scheinfarbe = Color("7fb2ff"); c.schein = 0.52
+		else: c.scheinfarbe = Color("ff6a1c") if feuer else Stil.GOLD if c != hand.auf else Kartenbild.farbe(c.karte); c.schein = (0.95 if i == hand.wahl or c == hand.auf else 0.36) if c.spielbar and not beschaeftigt else (0.5 if i == hand.wahl else 0.0)
 	hand.ruhig = beschaeftigt or (modus == SCHAU and not Eingabe.maus); hand.unten = lerpf(hand.unten, 1.0 if k.ausgang != "" else 0.0, 1.0 - exp(-6.0 * d))
 func _wenig() -> bool: return b.h.leben * 4 < b.h.max and b.h.leben > 0
 ## Risse, Wut und Flammen liegen auf den Figuren selbst
@@ -957,7 +974,8 @@ func _zeichen(ci: CanvasItem, c: Vector2, a: String) -> float:
 	Stil.zeile(ci, c + Vector2(0, 5), s, 15, Color.WHITE, "fett", 0); return w
 func _hinweise(ci: CanvasItem) -> void:
 	if beschaeftigt or modus in [AUS, AUSWAHL] or Eingabe.maus: return
-	var l: Array = [["ja", "Diese"], ["nein", "Doch nicht"]] if modus == WAHL and feuer else [["ja", "Verheizen‖Knopf"], ["nein", "Zurück"]] if modus == ZIEL and feuer else [["ja", "Aufnehmen"], ["behalten", "Behalten" if jost == null else "Schonen"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["ja", "Trinken" if gurt < b.traenke.size() and Traenke.D[b.traenke[gurt]].ziel != "einer" else "Zielen"], ["nein", "Zurück"]] if modus == GURT else [["ja", "Werfen"], ["nein", "Zurück"]] if modus == WURF else [["ja", "Fangen" if hedwig == null else "Er irrt sich" if armtat == "irrt" else "Spielen"], ["nein", "Zurück"]] if modus == ARM else [["ja", "Nehmen" if pirmin.stufe == 0 else "Fliegen"], ["nein", "Zurück"]] if modus == FLUG else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
+	var flug_l: Array = ([["ja", "Nehmen"]] if pirmin == null or pirmin.stufe == 0 else [["ja", "Fliegen"]] + ([["behalten", Sprache.f("Alle (%d)", pirmin.anzahl_alle())]] if pirmin.anzahl_alle() > 1 else []) + [["zieh", ""], ["ablage", "Vogel"]]) + [["nein", "Zurück"]]
+	var l: Array = [["ja", "Diese"], ["nein", "Doch nicht"]] if modus == WAHL and feuer else [["ja", "Verheizen‖Knopf"], ["nein", "Zurück"]] if modus == ZIEL and feuer else [["ja", "Aufnehmen"], ["behalten", "Behalten" if jost == null else "Schonen"]] if modus == WAHL else [["ja", "Spielen"], ["nein", "Zurück"]] if modus == ZIEL else [["ja", "Trinken" if gurt < b.traenke.size() and Traenke.D[b.traenke[gurt]].ziel != "einer" else "Zielen"], ["nein", "Zurück"]] if modus == GURT else [["ja", "Werfen"], ["nein", "Zurück"]] if modus == WURF else [["ja", "Fangen" if hedwig == null else "Er irrt sich" if armtat == "irrt" else "Spielen"], ["nein", "Zurück"]] if modus == ARM else flug_l if modus == FLUG else [["nein", "Zurück"]]; var x := re - 16.0; l.reverse()
 	for q: Array in l: x -= Stil.breite(q[1], 16) ; Stil.zeile(ci, Vector2(x, ob + 62), q[1], 16, Stil.MATT, "text", -1, 4); var w := Schirm.tastenbreite(q[0]); x -= 7.0 + w * 0.5; _zeichen(ci, Vector2(x, ob + 57), q[0]); x -= w * 0.5 + 14.0
 
 # =============================== Ganz oben: Zielbogen, Erklaerungen, Ansagen ===============================
@@ -1085,7 +1103,7 @@ func _armtafel() -> Array:
 func _held_tafeln(l: Array) -> void:
 	l.append(_armtafel())
 	if droht > 0: l.append([Sprache.f("Es drohen %d", droht), "So viel Leben kostet dich der nächste Gegnerzug, wenn du jetzt aufhörst.", Color("ff9a86"), "zeichen/hieb"])
-	if b.h.rauch > 0: l.append(jost.rauchtafel())
+	if b.h.rauch > 0 and jost != null: l.append(jost.rauchtafel())
 	if hedwig != null: l.append(hedwig.solltafel())
 	if b.h.deckung > 0: l.append([Sprache.f("%d Deckung", b.h.deckung), Stil.STICHWORT.deckung[1], Stil.BLAU, "zeichen/panzer"])
 	if not b.stuetzen.is_empty(): l.append([Sprache.f("%d Stützen", b.stuetzen.size()), Stil.STICHWORT.stuetze[1], Stil.ADER.stuetzen, "ding/stuetze_1"])

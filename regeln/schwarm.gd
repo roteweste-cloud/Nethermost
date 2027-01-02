@@ -86,6 +86,33 @@ func fliege(v: int, ort: int, karte := 0) -> bool:
 	h.fluege -= 1; if voegel[v].ort == KAEFIG: oeffne(ort)
 	else: setze(v, ort, karte)
 	return true
+## Alle Voegel, staerkster zuerst (bei Gleichstand vorderster). Optional freie Voegel vor denen im Kaefig
+func voegel_nach_staerke(draussen_zuerst := true) -> Array[int]:
+	var o: Array[int] = []; for v in voegel.size(): o.append(v)
+	o.sort_custom(func(a: int, b: int) -> bool:
+		if draussen_zuerst and (voegel[a].ort == KAEFIG) != (voegel[b].ort == KAEFIG): return voegel[a].ort != KAEFIG
+		if voegel[a].kraft != voegel[b].kraft: return voegel[a].kraft > voegel[b].kraft
+		return a < b)
+	return o
+## Welche Voegel bei einem Schwarm-Befehl an diesen Platz fliegen wuerden (staerkste zuerst, hoechstens so viele wie Fluege)
+func mehrere_ziele(ort: int, karte := 0, start := -1) -> Array[int]:
+	if not kann_fliegen(): return []
+	if start >= 0 and start < voegel.size() and voegel[start].ort == KAEFIG:
+		return [start] if geht(start, ort, karte) else []
+	var ord := voegel_nach_staerke(true); var l: Array[int] = []
+	if start >= 0 and start < voegel.size() and voegel[start].ort != KAEFIG and geht(start, ort, karte): l.append(start)
+	for v: int in ord:
+		if v in l or voegel[v].ort == KAEFIG: continue
+		if geht(v, ort, karte): l.append(v)
+	var grenze: int = mini(int(h.fluege), 1 if ort == KARTE else kaefig_platz() if ort == KAEFIG else l.size())
+	return l.slice(0, maxi(grenze, 0))
+## Schickt mehrere Voegel nacheinander an denselben Platz: je Vogel 1 Flug, volle Regel-Treue
+func fliege_mehrere(ort: int, karte := 0, start := -1) -> int:
+	var l := mehrere_ziele(ort, karte, start); var n := 0
+	for v: int in l:
+		if fliege(v, ort, karte): n += 1
+		else: break
+	return n
 func mehr_fluege(n: int) -> void: if n > 0: h.fluege += n; e("fluege", {"n": n})
 ## ort = wohin alle fliegen, VERTEILT = jeder auf einen zufaelligen Gegner. mal = so oft pickt jeder sofort. Gibt zurueck, wer herausgekommen ist
 const VERTEILT := -9

@@ -83,6 +83,13 @@ func w_jeder_dritte(t: Array, w: Dictionary, _i: int) -> void: if zug % 3 == 0: 
 # --- Geaeder und Patina ---
 func w_erster_risse(t: Array, w: Dictionary, i: int) -> void: if zaehl.angriffe == 1: risse(i, _v(t, 1, w))
 func w_erster_schaden(t: Array, w: Dictionary, i: int) -> void: if zaehl.angriffe == 1: schade(i, _v(t, 1, w))
+func w_erster_muerbe(t: Array, w: Dictionary, i: int) -> void: if zaehl.angriffe == 1: _auf(i, "muerbe", _v(t, 1, w))
+func w_blendung_stark(t: Array, w: Dictionary, _i: int) -> void:
+	var b := -1
+	for k in lebende(): if b < 0 or gegner[k].leben > gegner[b].leben: b = k
+	if b >= 0: _auf(b, "blendung", _v(t, 1, w))
+func w_schutt_ablage(t: Array, w: Dictionary, _i: int) -> void: schutt_ablage(_v(t, 1, w))
+func w_erster_gegen(t: Array, w: Dictionary, i: int) -> void: if zaehl.treffer_genommen == 1: schade(i, _v(t, 1, w))
 func w_nachhall(t: Array, w: Dictionary, _i: int) -> void: if int(w.menge) >= _v(t, 1, w): ziehe(1)
 ## Risse auf den Gegner mit dem meisten Leben
 func w_narbe(t: Array, w: Dictionary, _i: int) -> void:

@@ -103,3 +103,71 @@ static func sprich_vorlage(s: String) -> String:
 		var zahl_ := t.get_string(3); var z_ := "{4" + zahl_.substr(1) if zahl_.begins_with("{") else mal_licht(zahl_)
 		o += s.substr(ab, t.get_start() - ab) + ("im nächsten Zug " if t.get_string(1) != "" or t.get_string(2) != "" else "") + ("Soll −" if t.get_string(4) == " weniger" else "Soll +") + z_; ab = t.get_end()
 	return o + s.substr(ab)
+
+## Was nach einer Karte vom Soll uebrig bleibt (inkl. Soll-Aenderungen durch Karten wie Abrunden, Nachmessen, Vorgezogen)
+static func delta_nach(k: Kampf, karte: Dictionary, ziel := -1) -> Dictionary:
+	var c := k.kosten(karte); var d := Blatt.daten(karte.id); var w := Blatt.werte(karte)
+	if c < 0 or c > int(k.h.licht): return {"rest": -1, "landet": false, "sicher": int(k.h.sicher), "kosten": c}
+	var alles: bool = d.has("alles"); var landet := c > 0 and not alles and k.wuerde_landen(c)
+	var rest := 0 if alles or landet else int(k.h.licht) - c
+	var gelegt_neu := int(k.h.soll) - rest; var mal := 2 if landet else 1; var sicher_neu := 0
+	var val := func(t: Array, idx: int) -> int: return int(w[t[idx]]) if t[idx] is String else int(t[idx])
+	for t: Array in d.tun:
+		match t[0]:
+			"soll": rest += val.call(t, 1) * mal
+			"soll_weg": rest = maxi(rest - val.call(t, 1) * mal, 0)
+			"landet": if landet and t[1][0] == "soll": rest += val.call(t[1], 1) * mal
+			"vorgezogen": rest = maxi(int(k.h.soll_dann) - gelegt_neu, 0)
+			"winkelmass": if ziel >= 0 and k.lebt(ziel): rest += val.call(t, 1) * int(k.gegner[ziel].fest) * mal
+			"vorschuss": if k.offen() > 0: rest += k.obere_zahl() * mal
+			"licht": rest += val.call(t, 1) * LICHT * mal
+			"sicher": sicher_neu += val.call(t, 1) * mal
+	if landet and k.schichten.has("nullpunkt") and int(k.h.nullpunkt) == 0: rest += int(k.schichten.nullpunkt)
+	var sicher := maxi(int(k.h.sicher) - (1 if landet and int(k.h.sicher) > 0 else 0), 0) + sicher_neu
+	return {"rest": maxi(rest, 0), "landet": landet, "sicher": sicher, "kosten": c}
+## Berechnet passende Folge-Karten fuer eine gehoverte/aufgenommene Karte: direkt (2er-Kombi -> Gold) und kombi (3+-Kombi -> Blau-Silber)
+static func kombis(k: Kampf, idx_hand: int, von_oben := false, ziel := -1) -> Dictionary:
+	var karte: Dictionary = k.zieh[-1] if von_oben and not k.zieh.is_empty() else k.hand[idx_hand] if idx_hand >= 0 and idx_hand < k.hand.size() else {}
+	if karte.is_empty(): return {"rest": -1, "landet": false, "kosten": -1, "direkt": {}, "kombi": {}}
+	var info := delta_nach(k, karte, ziel); var direkt := {}; var kombi := {}
+	if info.rest <= 0: return {"rest": info.rest, "landet": info.landet, "kosten": info.kosten, "direkt": direkt, "kombi": kombi}
+	var tol := int(k.schichten.get("feinmass", 0)) + int(k.m("toleranz")); var cands := []
+	var dazu := func(nr: int, c_dict: Dictionary) -> void:
+		if Blatt.hindernis(c_dict.id) or c_dict.has("eis") or Blatt.daten(c_dict.id).has("alles"): return
+		var bc := Blatt.kosten(c_dict, "hedwig"); if bc < 0: return
+		var d := Blatt.daten(c_dict.id); var w := Blatt.werte(c_dict); var sd := 0
+		for t: Array in d.tun:
+			if t[0] == "soll": sd += int(w[t[1]]) if t[1] is String else int(t[1])
+			elif t[0] == "soll_weg": sd -= int(w[t[1]]) if t[1] is String else int(t[1])
+			elif t[0] == "licht": sd += (int(w[t[1]]) if t[1] is String else int(t[1])) * LICHT
+		var passt: bool = d.get("passt", false) and not (c_dict.has("frei") or c_dict.has("geschenkt"))
+		cands.append({"nr": nr, "c": bc, "passt": passt, "m": int(w.get("m", 0)), "sd": sd})
+	for i in k.hand.size(): if von_oben or i != idx_hand: dazu.call(k.hand[i].nr, k.hand[i])
+	if not von_oben and k.schichten.has("ich_weiss") and not k.zieh.is_empty(): dazu.call(-1, k.zieh[-1])
+	for q: Dictionary in cands:
+		var trifft: bool = (info.sicher > 0 and (q.passt or (q.c > 0 and q.c <= info.rest))) or (q.passt and info.rest <= q.m + tol) or (not q.passt and q.c > 0 and q.c <= info.rest and info.rest - q.c <= tol)
+		if trifft: direkt[q.nr] = true
+	var schritte := [0]
+	_suche_kombi(cands, info.rest, tol, [], 0, kombi, schritte)
+	for nr in direkt: kombi.erase(nr)
+	return {"rest": info.rest, "landet": info.landet, "kosten": info.kosten, "direkt": direkt, "kombi": kombi}
+static func _suche_kombi(cands: Array, rem: int, tol: int, pfad: Array, maske: int, aus: Dictionary, schritte: Array) -> void:
+	if schritte[0] > 600 or pfad.size() >= 4: return
+	schritte[0] += 1
+	for i in cands.size():
+		if (maske & (1 << i)) != 0: continue
+		var q: Dictionary = cands[i]
+		if q.passt:
+			if pfad.size() >= 1 and rem > 0 and rem <= q.m + tol:
+				for p in pfad: aus[p] = true
+				aus[q.nr] = true
+			continue
+		if q.c > 0 and q.c <= rem:
+			if rem - q.c <= tol:
+				if pfad.size() >= 1:
+					for p in pfad: aus[p] = true
+					aus[q.nr] = true
+			elif rem - q.c + q.sd > 0 and pfad.size() < 3:
+				_suche_kombi(cands, rem - q.c + q.sd, tol, pfad + [q.nr], maske | (1 << i), aus, schritte)
+		elif q.c == 0 and q.sd != 0 and rem + q.sd > 0 and pfad.size() < 3:
+			_suche_kombi(cands, rem + q.sd, tol, pfad + [q.nr], maske | (1 << i), aus, schritte)

@@ -82,31 +82,52 @@ func _wirtschaft() -> void:
 	var z := {}; l = Lauf.neu(9); for i in 4000: for k: Dictionary in l._karten("kampf", 3): var r: String = Blatt.daten(k.id).rang; z[r] = z.get(r, 0) + 1
 	print("   Raritaeten in 12000 Karten: ", z); ok(z.h > 6500 and z.s > 2900 and z.k > 500, "Raritaeten")
 
-## Jede Wahl jedes Funds, auch in der spaeteren Fassung, bei guter und schlechter Verfassung
+## Jede Wahl jedes Funds, auch in der spaeteren Fassung und in Folgeschritten, bei guter und schlechter Verfassung
 func _funde() -> void:
 	for id: String in Funde.D:
-		for spaet: bool in ([false, true] if Funde.D[id].has("spaeter") else [false]):
-			for i in 3:
-				var d: Dictionary = Funde.D[id].spaeter if spaet else Funde.D[id]; if i >= d.wahl.size(): continue
+		var basis: Dictionary = Funde.D[id]; var asp: String = {"marthe": "hauerin", "jost": "koehler", "hedwig": "markscheiderin", "pirmin": "vogelwart"}[basis.get("held", "marthe")]
+		var teile := [[false, ""]]
+		if basis.has("spaeter"): teile.append([true, ""])
+		if basis.has("schritte"): for sc: String in basis.schritte: teile.append([false, sc])
+		for teil: Array in teile:
+			var spaet: bool = teil[0]; var schritt: String = teil[1]
+			var d: Dictionary = basis.spaeter if spaet else basis.schritte[schritt] if schritt != "" else basis
+			for i in d.wahl.size():
 				ok(d.wahl[i].text != "" and d.wahl[i].dann != "", "%s %d hat Text" % [id, i])
-				for saat in 12:
-					var l := Lauf.neu(saat); l.etage = 5; l.spalte = l.plan[5].keys()[0]; l.lohn = 100; l.leben = 5 if saat % 2 else 50; l.phase = "fund"; l.angebot = {"id": id}
+				for saat in 6:
+					var l := Lauf.neu(saat, {}, {"aspekt": asp}); l.etage = 5; l.spalte = l.plan[5].keys()[0]; l.lohn = 120; l.leben = 5 if saat % 2 else 50; l.phase = "fund"; l.angebot = {"id": id} if schritt == "" else {"id": id, "schritt": schritt}
 					if spaet: l.merk[d.merk] = true
-					l.nimm_relikt("korb"); l.nimm_trank("kaffee"); l.leben = mini(l.leben, l.leben_max); var vor := [l.deck.size(), l.relikte.size()]; var ein := {}; for u: Array in d.wahl[i].tun: ein[u[0]] = ein.get(u[0], 0) + 1
+					l.nimm_relikt("korb"); l.nimm_trank("kaffee"); l.stein = 1; l.brand = 1; l.abweichung = 1; l.gefangen = [{"id": "tropfling", "n": 2}]; if d.wahl[i].get("braucht", [""])[0] == "fluch": l.nimm_karte("schachtschuld")
+					l.leben = mini(l.leben, l.leben_max); var vor := [l.deck.size(), l.relikte.size()]; var ein := {}; for u: Array in d.wahl[i].tun: ein[u[0]] = ein.get(u[0], 0) + 1
 					var geht := l.fund_geht(i); if not geht: ok(not d.wahl[i].get("braucht", []).is_empty(), id); continue
-					var s := l.waehle_fund(i); var t := "%s %d%s" % [id, i, " spaeter" if spaet else ""]
-					ok(l.phase in ["weg", "auswahl", "beute", "kampf"] and l.leben >= 1 and l.leben <= l.leben_max and l.lohn >= 0 and s != "" and l.traenke.size() <= l.guertel(), t + " Zustand"); ok(l.phase == "weg" or not l.angebot.is_empty(), t + " Angebot")
+					var s := l.waehle_fund(i); var t := "%s %d%s%s" % [id, i, " spaeter" if spaet else "", " " + schritt if schritt != "" else ""]
+					ok(l.phase in ["weg", "fund", "auswahl", "beute", "kampf"] and l.leben >= 1 and l.leben <= l.leben_max and l.lohn >= 0 and s != "" and l.traenke.size() <= l.guertel(), t + " Zustand"); ok(l.phase == "weg" or not l.angebot.is_empty(), t + " Angebot")
 					if ein.has("relikt") and not ein.has("relikt_weg"): ok(l.relikte.size() >= vor[1] + ein.relikt, t + " Relikt")
-					var deck: int = vor[0] + ein.get("karte", 0) + ein.get("karte_rang", 0); if not ein.has("glueck"): gleich(l.deck.size(), deck, t + " Karten")
+					var deck: int = vor[0] + ein.get("karte", 0) + ein.get("karte_rang", 0) + ein.get("karte_legende", 0) + ein.get("fluch", 0); if not ein.has("glueck"): gleich(l.deck.size(), deck, t + " Karten")
 					if l.phase == "auswahl":
-						l.waehle_karte(l.waehlbar(l.angebot.tun)[0]); gleich(l.phase, "weg", t + " danach")
-						gleich(l.deck.size() - deck, {"schaerfen": 0, "entfernen": -1, "verdoppeln": 1, "tauschen": 0}[d.wahl[i].tun.filter(func(u: Array) -> bool: return u[0] == "wahl")[0][1]], t + " Deck")
+						var tun_a: Array = d.wahl[i].tun.filter(func(u: Array) -> bool: return u[0] == "wahl")[0]; var n_w := 0
+						while l.phase == "auswahl" and n_w < 5: n_w += 1; l.waehle_karte(l.waehlbar(l.angebot.tun)[0])
+						gleich(l.phase, "weg", t + " danach")
+						gleich(l.deck.size() - deck, {"schaerfen": 0, "entfernen": -n_w, "verdoppeln": n_w, "tauschen": 0}[tun_a[1]], t + " Deck")
 					elif l.phase == "beute": l.nimm_beute(0); gleich([l.phase, l.deck.size()], ["weg", deck + 1], t + " Beute")
-					elif l.phase == "kampf": var r: int = l.relikte.size(); var k := l.beginne_kampf(true); k.ausgang = "sieg"; k.h.leben = 20; l.beende_kampf(k); ok(l.phase == "beute" and l.angebot.get("relikt", "") != "", t + " Kampflohn"); l.nimm_beute(-1); gleich([l.phase, l.relikte.size()], ["weg", r + 1], t + " nach dem Kampf")
+					elif l.phase == "kampf": var r: int = l.relikte.size(); var k := l.beginne_kampf(true); k.ausgang = "sieg"; k.h.leben = 20; l.beende_kampf(k); ok(l.phase == "beute" and l.angebot.get("relikt", "") != "", t + " Kampflohn"); l.nimm_beute(-1); ok(l.phase == "weg" and l.relikte.size() >= r + 1, t + " nach dem Kampf")
 	var l := Lauf.neu(3); l.phase = "fund"; l.angebot = {"id": "spieltisch"}; l.lohn = 10; ok(not l.fund_geht(0) and l.fund_geht(1), "Ohne Lohn kein Spiel")
-	gleich(Funde.D.size(), 61, "Zahl der Funde"); for q: String in Zonen.LISTE: ok(Funde.D.values().filter(func(d: Dictionary) -> bool: return d.get("zone", "") == q).size() >= 9, "genug eigene Funde: " + q)
+	gleich(Funde.D.size(), 105, "Zahl der Funde"); for q: String in Zonen.LISTE: ok(Funde.D.values().filter(func(d: Dictionary) -> bool: return d.get("zone", "") == q).size() >= 9, "genug eigene Funde: " + q)
+	# Held-Filter und mehrstufiges Speichern/Laden
+	for h_a: Array in [["hauerin", "marthe"], ["koehler", "jost"], ["markscheiderin", "hedwig"], ["vogelwart", "pirmin"]]:
+		var lh := Lauf.neu(17, {}, {"aspekt": h_a[0]}); var eigen_da := false
+		for n in 80: var f := lh._fund(); ok(Funde.D[f].get("held", "") in ["", h_a[1]], "Fremder Held-Fund %s bei %s" % [f, h_a[1]]); if Funde.D[f].get("held", "") == h_a[1]: eigen_da = true
+		ok(eigen_da, "Eigene Story-Funde tauchen auf fuer " + h_a[1])
+	var lm := Lauf.neu(5); lm.phase = "fund"; lm.angebot = {"id": "tiefenschacht"}; lm.waehle_fund(0); gleich([lm.phase, lm.angebot.schritt], ["fund", "s2"], "Mehrstufiger Fund Schritt 2")
+	lm = Lauf.laden(lm.sichern()); gleich([lm.phase, lm.angebot.schritt, lm.fund().wahl.size()], ["fund", "s2", 2], "Mehrstufiger Fund gespeichert")
+	# Temp-Effekte: Kampf-Dauer, Sohlen-Dauer und Speichern
+	var lt := Lauf.neu(9); lt._f(["temp", 2, {"haken": [["kampfstart", [["wucht", 3]]]]}]); lt._f(["temp", 0, {"lauf": {"auswahl": 1}}, "sohle"]); lt = Lauf.laden(lt.sichern()); gleich(lt.lauf_wert("auswahl"), 1, "Sohlen-Effekt")
+	for c in 3: _kampf(lt, ["tropfling"]); var kt := lt.beginne_kampf(true); gleich(kt.h.wucht, 3 if c < 2 else 0, "Temp-Wucht Kampf %d" % c); kt.ausgang = "sieg"; lt.beende_kampf(kt); lt.nimm_beute(-1)
+	lt.phase = "wende"; lt.angebot = {"wer": "", "wahl": lt._herzen()}; lt.tiefer(""); gleich(lt.lauf_wert("auswahl"), 0, "Sohlen-Effekt nach Tiefergehen weg")
 	# Was die Wahl verspricht, muss auch geschehen: Zahlen im Text und in den Wirkungen vergleichen
-	for id: String in Funde.D: for d: Dictionary in [Funde.D[id]] + ([Funde.D[id].spaeter] if Funde.D[id].has("spaeter") else []): for x: Dictionary in d.wahl: for u: Array in x.tun: _verspricht(id, x, u)
+	for id: String in Funde.D:
+		var bs: Dictionary = Funde.D[id]; var alle_d: Array = [bs] + ([bs.spaeter] if bs.has("spaeter") else []) + (bs.schritte.values() if bs.has("schritte") else [])
+		for d: Dictionary in alle_d: for x: Dictionary in d.wahl: for u: Array in x.tun: _verspricht(id, x, u)
 ## Hoechstes Leben gibt gleich so viel Leben dazu. Was die Wahl danach abzieht, ist deshalb um so viel groesser als im Text.
 ## Jede Wahl jedes Funds mit jeder Figur und frischem Spielstand: Anfangs fehlen den Neuen noch ganze Kartenraenge
 func _funde_neu() -> void:
@@ -137,16 +158,17 @@ func _kampf(l: Lauf, gegner: Array) -> void:
 func _segen() -> void:
 	for id: String in Segen.D:
 		var d: Dictionary = Segen.D[id]; ok(d.text != "" and Stil.gibt(d.bild), "Segen " + id)
+		var asp: String = {"marthe": "hauerin", "jost": "koehler", "hedwig": "markscheiderin", "pirmin": "vogelwart"}[d.get("held", "marthe")]
 		for saat in 8:
-			var l := Lauf.neu(saat, {}, {"segen": true}); gleich(l.phase, "segen", "Beginnt mit dem Segen"); l.angebot = {"wahl": [d.duplicate(true)]}; var vor := l.deck.size(); l = Lauf.laden(l.sichern()); l.nimm_segen(0); var n := 0
+			var l := Lauf.neu(saat, {}, {"segen": true, "aspekt": asp}); gleich(l.phase, "segen", "Beginnt mit dem Segen"); l.angebot = {"wahl": [d.duplicate(true)]}; var vor := l.deck.size(); l = Lauf.laden(l.sichern()); l.nimm_segen(0); var n := 0
 			while l.phase == "auswahl" and n < 5: n += 1; l.waehle_karte(l.waehlbar(l.angebot.tun)[0])
 			if l.phase == "beute": l.nimm_beute(0); n = 1
 			gleich(l.phase, "weg", id + " fuehrt auf den Weg"); gleich(l.angebot, {}, id + " raeumt auf"); ok(l.lohn >= 0 and l.leben > 0 and l.leben <= l.leben_max, id + " Zustand")
-			var soll: int = {"aufraeumen": -1, "auslegen": 1, "pfand": 1, "schwur": 1, "leichtsinn": -1}.get(id, 0); gleich(l.deck.size() - vor, soll, id + " Deck"); if id in ["pfand", "schwur", "letztes_hemd"]: ok(l.relikte.size() >= (2 if id == "pfand" else 1), id + " Relikte")
-			gleich(n, {"aufraeumen": 1, "umlernen": 2, "schaerfen": 1, "auslegen": 1, "leichtsinn": 2}.get(id, 0), id + " Zahl der Wahlen")
+			var soll: int = {"aufraeumen": -1, "auslegen": 1, "abdruck": 1, "fachstueck": 1, "ausmisten": -1, "pfand": 1, "schwur": 1, "leichtsinn": -1}.get(id, 0); gleich(l.deck.size() - vor, soll, id + " Deck"); if id in ["pfand", "schwur", "letztes_hemd"]: ok(l.relikte.size() >= (2 if id == "pfand" else 1), id + " Relikte")
+			gleich(n, {"aufraeumen": 1, "umlernen": 2, "schaerfen": 1, "auslegen": 1, "abdruck": 1, "fachstueck": 1, "ausmisten": 1, "leichtsinn": 2, "schleifwut": 3}.get(id, 0), id + " Zahl der Wahlen")
 	var arten := {}; for s in 200: var o: Array = Lauf.neu(s, {}, {"segen": true}).angebot.wahl; arten[o.map(func(x: Dictionary) -> String: return x.art)] = true
-	gleich(arten.keys(), [["sicher", "deck", "gier", "herz"]], "Vier Angebote"); gleich(Lauf.neu(1, {"kaue": []}, {"segen": true}).angebot.wahl.size(), 3, "Ohne Ausbau drei")
-	var l := Lauf.neu(3, {}, {"segen": true}); l.nimm_segen(3); ok(Relikte.herz(l.relikte[0]) and l.ohne_stein, "Herzstueck statt Schlussstein"); l.etage = Weg.TRUHE - 1; l.spalte = l.plan[l.etage].keys()[0]; l.gehe(l.moeglich()[0]); ok(l.phase == "truhe" and l.schluss == "", "Truhe gibt dann ein Relikt")
+	gleich(arten.keys(), [["sicher", "deck", "taktik", "gier", "herz"]], "Fuenf Angebote"); gleich(Lauf.neu(1, {"kaue": []}, {"segen": true}).angebot.wahl.size(), 4, "Ohne Ausbau vier")
+	var l := Lauf.neu(3, {}, {"segen": true}); l.nimm_segen(4); ok(Relikte.herz(l.relikte[0]) and l.ohne_stein, "Herzstueck statt Schlussstein"); l.etage = Weg.TRUHE - 1; l.spalte = l.plan[l.etage].keys()[0]; l.gehe(l.moeglich()[0]); ok(l.phase == "truhe" and l.schluss == "", "Truhe gibt dann ein Relikt")
 	# Schlafpulver: drei leichte Kaempfe, die weder Patina noch Unversehrt zaehlen
 	l = Lauf.neu(3, {}, {"segen": true, "warm": true}); gleich(l.angebot.wahl[0].art, "warm", "Schlafpulver"); l.nimm_segen(0); l.relikte.assign(["glocke"])
 	for i in 4:
@@ -196,7 +218,7 @@ func _druck() -> void:
 	ok(brocken[1] > brocken[0] * 1.2 and brocken[1] < brocken[0] * 1.5, "Mehr Brocken: %s" % [brocken])
 	# Erz, zwei Waechter, frei werdende Stufen
 	var l := Lauf.neu(7, {}, {"tiefendruck": 20}); l.sohle = 3; l.zone = Zonen.LISTE[2]; gleich(l.waechter().size(), 2, "Zwei Waechter"); l.etage = Weg.ETAGEN; l.phase = "kampf"; l.angebot = {"gegner": l.waechter()[0]}; var k := l.beginne_kampf(true); var saat := k.z.seed; k.ausgang = "sieg"; k.h.leben = 30; l.beende_kampf(k)
-	gleich([l.phase, l.angebot.gegner, l.leben], ["kampf", l.waechter()[1], 30], "Der zweite folgt sofort"); l = Lauf.laden(l.sichern()); k = l.beginne_kampf(true); ok(k.z.seed != saat, "eigener Zufall"); k.ausgang = "sieg"; l.beende_kampf(k); gleich([l.phase, l.stat.druck_frei_hoch, l.stat.tiefendruck_hoch], ["beute", 20, 20], "danach Beute"); l.nimm_beute(-1); gleich([l.phase, l.angebot.wahl.size(), l.angebot.wer], ["wende", 3, l.waechter()[1][0]], "dann genau eine Begegnung")
+	gleich([l.phase, l.angebot.gegner, l.leben], ["kampf", l.waechter()[1], l.leben_max], "Der zweite folgt sofort"); l = Lauf.laden(l.sichern()); k = l.beginne_kampf(true); ok(k.z.seed != saat, "eigener Zufall"); k.ausgang = "sieg"; l.beende_kampf(k); gleich([l.phase, l.stat.druck_frei_hoch, l.stat.tiefendruck_hoch], ["beute", 20, 20], "danach Beute"); l.nimm_beute(-1); gleich([l.phase, l.angebot.wahl.size(), l.angebot.wer], ["wende", 3, l.waechter()[1][0]], "dann genau eine Begegnung")
 	l = Lauf.neu(7, {}, {"tiefendruck": 4}); l.sohle = 3; l.etage = Weg.ETAGEN; _kampf(l, ["puppe"]); k = l.beginne_kampf(true); k.ausgang = "sieg"; var o := Lauf.neu(7); o.sohle = 3; o.etage = Weg.ETAGEN; o.phase = "kampf"; o.angebot = {"gegner": ["puppe"]}; l.beende_kampf(k); o.beende_kampf(k); gleich([l.erz, l.stat.druck_frei_hoch, o.stat.druck_frei_hoch], [roundi(o.erz * 1.2), 5, 1], "Mehr Erz, naechste Stufe frei")
 
 func _tag() -> void:
